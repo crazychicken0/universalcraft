@@ -1,6 +1,28 @@
 member protected dev.universalcraft.api.UEvent(dev.universalcraft.api.ULevel)
+member public abstract boolean dev.universalcraft.api.UHost.dropItem(dev.universalcraft.api.ULevel,dev.universalcraft.api.UPos,java.lang.String,int)
+member public abstract boolean dev.universalcraft.api.UHost.isClient(dev.universalcraft.api.ULevel)
 member public abstract boolean dev.universalcraft.api.UHost.mobGriefingRule(dev.universalcraft.api.ULevel)
+member public abstract boolean dev.universalcraft.api.UHost.setBlock(dev.universalcraft.api.ULevel,dev.universalcraft.api.UPos,dev.universalcraft.api.UBlockState)
+member public abstract boolean dev.universalcraft.api.UHost.setBlock(dev.universalcraft.api.ULevel,dev.universalcraft.api.UPos,java.lang.String)
 member public abstract dev.universalcraft.api.UBlockBreakEvent dev.universalcraft.api.UHost.breakBlock(dev.universalcraft.api.ULevel,dev.universalcraft.api.UPos,dev.universalcraft.api.UPlayer,boolean)
+member public abstract dev.universalcraft.api.UBlockState dev.universalcraft.api.UHost.block(dev.universalcraft.api.ULevel,dev.universalcraft.api.UPos)
+member public abstract dev.universalcraft.api.ULog dev.universalcraft.api.UModContext.log()
+member public abstract dev.universalcraft.api.UPos dev.universalcraft.api.UHost.posPlus(dev.universalcraft.api.UPos,int,int,int)
+member public abstract int dev.universalcraft.api.UHost.posX(dev.universalcraft.api.UPos)
+member public abstract int dev.universalcraft.api.UHost.posY(dev.universalcraft.api.UPos)
+member public abstract int dev.universalcraft.api.UHost.posZ(dev.universalcraft.api.UPos)
+member public abstract java.lang.String dev.universalcraft.api.UHost.blockId(dev.universalcraft.api.UBlockState)
+member public abstract java.lang.String dev.universalcraft.api.UHost.playerName(dev.universalcraft.api.UPlayer)
+member public abstract java.lang.String dev.universalcraft.api.UModContext.id()
+member public abstract java.lang.String dev.universalcraft.api.UModContext.registerBlock(java.lang.String,dev.universalcraft.api.UBlockSettings)
+member public abstract java.lang.String dev.universalcraft.api.UModContext.registerItem(java.lang.String,dev.universalcraft.api.UItemSettings)
+member public abstract void dev.universalcraft.api.UBlockUse.used(dev.universalcraft.api.ULevel,dev.universalcraft.api.UPos,dev.universalcraft.api.UPlayer)
+member public abstract void dev.universalcraft.api.UHost.sendMessage(dev.universalcraft.api.UPlayer,java.lang.String)
+member public abstract void dev.universalcraft.api.ULog.error(java.lang.String)
+member public abstract void dev.universalcraft.api.ULog.error(java.lang.String,java.lang.Throwable)
+member public abstract void dev.universalcraft.api.ULog.info(java.lang.String)
+member public abstract void dev.universalcraft.api.ULog.warn(java.lang.String)
+member public abstract void dev.universalcraft.api.UMod.start(dev.universalcraft.api.UModContext)
 member public boolean dev.universalcraft.api.Decision.apply(boolean)
 member public boolean dev.universalcraft.api.UBlockBreakEvent.cancelled()
 member public boolean dev.universalcraft.api.UBlockPlaceEvent.cancelled()
@@ -8,10 +30,29 @@ member public boolean dev.universalcraft.api.UCropGrowPreEvent.grows()
 member public boolean dev.universalcraft.api.UCropGrowPreEvent.vanilla()
 member public boolean dev.universalcraft.api.UMobGriefingEvent.allowed()
 member public boolean dev.universalcraft.api.UMobGriefingEvent.rule()
+member public default boolean dev.universalcraft.api.UBlockState.isBlock(java.lang.String)
+member public default boolean dev.universalcraft.api.ULevel.dropItem(dev.universalcraft.api.UPos,java.lang.String,int)
+member public default boolean dev.universalcraft.api.ULevel.isClient()
+member public default boolean dev.universalcraft.api.ULevel.setBlock(dev.universalcraft.api.UPos,dev.universalcraft.api.UBlockState)
+member public default boolean dev.universalcraft.api.ULevel.setBlock(dev.universalcraft.api.UPos,java.lang.String)
+member public default dev.universalcraft.api.UBlockState dev.universalcraft.api.ULevel.block(dev.universalcraft.api.UPos)
+member public default dev.universalcraft.api.UPos dev.universalcraft.api.UPos.plus(int,int,int)
+member public default int dev.universalcraft.api.UPos.x()
+member public default int dev.universalcraft.api.UPos.y()
+member public default int dev.universalcraft.api.UPos.z()
+member public default java.lang.String dev.universalcraft.api.UBlockState.blockId()
+member public default java.lang.String dev.universalcraft.api.UPlayer.name()
+member public default void dev.universalcraft.api.UPlayer.sendMessage(java.lang.String)
 member public dev.universalcraft.api.Decision dev.universalcraft.api.UCropGrowPreEvent.decision()
 member public dev.universalcraft.api.Decision dev.universalcraft.api.UMobGriefingEvent.decision()
 member public dev.universalcraft.api.UBlockBreakEvent(dev.universalcraft.api.ULevel,dev.universalcraft.api.UPos,dev.universalcraft.api.UBlockState,dev.universalcraft.api.UPlayer)
 member public dev.universalcraft.api.UBlockPlaceEvent(dev.universalcraft.api.ULevel,java.util.List,dev.universalcraft.api.UBlockState,dev.universalcraft.api.UEntity)
+member public dev.universalcraft.api.UBlockSettings dev.universalcraft.api.UBlockSettings.light(int)
+member public dev.universalcraft.api.UBlockSettings dev.universalcraft.api.UBlockSettings.maxStack(int)
+member public dev.universalcraft.api.UBlockSettings dev.universalcraft.api.UBlockSettings.onUse(dev.universalcraft.api.UBlockUse)
+member public dev.universalcraft.api.UBlockSettings dev.universalcraft.api.UBlockSettings.sound(dev.universalcraft.api.USound)
+member public dev.universalcraft.api.UBlockSettings dev.universalcraft.api.UBlockSettings.strength(float)
+member public dev.universalcraft.api.UBlockSettings()
 member public dev.universalcraft.api.UBlockState dev.universalcraft.api.UBlockBreakEvent.state()
 member public dev.universalcraft.api.UBlockState dev.universalcraft.api.UBlockPlaceEvent.against()
 member public dev.universalcraft.api.UBlockState dev.universalcraft.api.UCropGrowPostEvent.originalState()
@@ -19,10 +60,13 @@ member public dev.universalcraft.api.UBlockState dev.universalcraft.api.UCropGro
 member public dev.universalcraft.api.UBlockState dev.universalcraft.api.UCropGrowPreEvent.state()
 member public dev.universalcraft.api.UBlockState dev.universalcraft.api.UPlacedBlock.placed()
 member public dev.universalcraft.api.UBlockState dev.universalcraft.api.UPlacedBlock.replaced()
+member public dev.universalcraft.api.UBlockUse dev.universalcraft.api.UBlockSettings.onUse()
 member public dev.universalcraft.api.UCropGrowPostEvent(dev.universalcraft.api.ULevel,dev.universalcraft.api.UPos,dev.universalcraft.api.UBlockState,dev.universalcraft.api.UBlockState)
 member public dev.universalcraft.api.UCropGrowPreEvent(dev.universalcraft.api.ULevel,dev.universalcraft.api.UPos,dev.universalcraft.api.UBlockState,boolean)
 member public dev.universalcraft.api.UEntity dev.universalcraft.api.UBlockPlaceEvent.entity()
 member public dev.universalcraft.api.UEntity dev.universalcraft.api.UMobGriefingEvent.entity()
+member public dev.universalcraft.api.UItemSettings dev.universalcraft.api.UItemSettings.maxStack(int)
+member public dev.universalcraft.api.UItemSettings()
 member public dev.universalcraft.api.ULevel dev.universalcraft.api.UEvent.level()
 member public dev.universalcraft.api.UMobGriefingEvent(dev.universalcraft.api.ULevel,dev.universalcraft.api.UEntity,boolean)
 member public dev.universalcraft.api.UPlacedBlock(dev.universalcraft.api.UPos,dev.universalcraft.api.UBlockState,dev.universalcraft.api.UBlockState,int)
@@ -31,10 +75,15 @@ member public dev.universalcraft.api.UPos dev.universalcraft.api.UBlockBreakEven
 member public dev.universalcraft.api.UPos dev.universalcraft.api.UCropGrowPostEvent.pos()
 member public dev.universalcraft.api.UPos dev.universalcraft.api.UCropGrowPreEvent.pos()
 member public dev.universalcraft.api.UPos dev.universalcraft.api.UPlacedBlock.pos()
+member public dev.universalcraft.api.USound dev.universalcraft.api.UBlockSettings.sound()
 member public final boolean dev.universalcraft.api.UPlacedBlock.equals(java.lang.Object)
 member public final int dev.universalcraft.api.UPlacedBlock.hashCode()
 member public final java.lang.String dev.universalcraft.api.UPlacedBlock.toString()
+member public float dev.universalcraft.api.UBlockSettings.strength()
 member public int dev.universalcraft.api.UBlockBreakEvent.experience()
+member public int dev.universalcraft.api.UBlockSettings.light()
+member public int dev.universalcraft.api.UBlockSettings.maxStack()
+member public int dev.universalcraft.api.UItemSettings.maxStack()
 member public int dev.universalcraft.api.UPlacedBlock.flags()
 member public java.util.List dev.universalcraft.api.UBlockPlaceEvent.blocks()
 member public static boolean dev.universalcraft.api.UEvents.heard(java.lang.Class)
@@ -42,11 +91,22 @@ member public static dev.universalcraft.api.Decision dev.universalcraft.api.Deci
 member public static dev.universalcraft.api.Decision[] dev.universalcraft.api.Decision.values()
 member public static dev.universalcraft.api.UEvent dev.universalcraft.api.UEvents.post(dev.universalcraft.api.UEvent)
 member public static dev.universalcraft.api.UHost dev.universalcraft.api.UEvents.host()
+member public static dev.universalcraft.api.USound dev.universalcraft.api.USound.valueOf(java.lang.String)
+member public static dev.universalcraft.api.USound[] dev.universalcraft.api.USound.values()
 member public static final dev.universalcraft.api.Decision dev.universalcraft.api.Decision.ALLOW
 member public static final dev.universalcraft.api.Decision dev.universalcraft.api.Decision.DEFAULT
 member public static final dev.universalcraft.api.Decision dev.universalcraft.api.Decision.DENY
+member public static final dev.universalcraft.api.USound dev.universalcraft.api.USound.GLASS
+member public static final dev.universalcraft.api.USound dev.universalcraft.api.USound.GRASS
+member public static final dev.universalcraft.api.USound dev.universalcraft.api.USound.GRAVEL
+member public static final dev.universalcraft.api.USound dev.universalcraft.api.USound.METAL
+member public static final dev.universalcraft.api.USound dev.universalcraft.api.USound.SAND
+member public static final dev.universalcraft.api.USound dev.universalcraft.api.USound.STONE
+member public static final dev.universalcraft.api.USound dev.universalcraft.api.USound.WOOD
+member public static final dev.universalcraft.api.USound dev.universalcraft.api.USound.WOOL
 member public static void dev.universalcraft.api.UEvents.host(dev.universalcraft.api.UHost)
 member public static void dev.universalcraft.api.UEvents.listen(java.lang.Class,java.util.function.BooleanSupplier,java.util.function.Consumer)
+member public static void dev.universalcraft.api.UEvents.listen(java.lang.Class,java.util.function.Consumer)
 member public void dev.universalcraft.api.UBlockBreakEvent.setCancelled(boolean)
 member public void dev.universalcraft.api.UBlockBreakEvent.setExperience(int)
 member public void dev.universalcraft.api.UBlockPlaceEvent.setCancelled(boolean)
@@ -55,15 +115,22 @@ member public void dev.universalcraft.api.UMobGriefingEvent.setDecision(dev.univ
 type dev.universalcraft.api.Decision extends java.lang.Enum implements []
 type dev.universalcraft.api.UBlockBreakEvent extends dev.universalcraft.api.UEvent implements []
 type dev.universalcraft.api.UBlockPlaceEvent extends dev.universalcraft.api.UEvent implements []
+type dev.universalcraft.api.UBlockSettings extends java.lang.Object implements []
 type dev.universalcraft.api.UBlockState extends - implements []
+type dev.universalcraft.api.UBlockUse extends - implements []
 type dev.universalcraft.api.UCropGrowPostEvent extends dev.universalcraft.api.UEvent implements []
 type dev.universalcraft.api.UCropGrowPreEvent extends dev.universalcraft.api.UEvent implements []
 type dev.universalcraft.api.UEntity extends - implements []
 type dev.universalcraft.api.UEvent extends java.lang.Object implements []
 type dev.universalcraft.api.UEvents extends java.lang.Object implements []
 type dev.universalcraft.api.UHost extends - implements []
+type dev.universalcraft.api.UItemSettings extends java.lang.Object implements []
 type dev.universalcraft.api.ULevel extends - implements []
+type dev.universalcraft.api.ULog extends - implements []
 type dev.universalcraft.api.UMobGriefingEvent extends dev.universalcraft.api.UEvent implements []
+type dev.universalcraft.api.UMod extends - implements []
+type dev.universalcraft.api.UModContext extends - implements []
 type dev.universalcraft.api.UPlacedBlock extends java.lang.Record implements []
 type dev.universalcraft.api.UPlayer extends - implements [dev.universalcraft.api.UEntity]
 type dev.universalcraft.api.UPos extends - implements []
+type dev.universalcraft.api.USound extends java.lang.Enum implements []

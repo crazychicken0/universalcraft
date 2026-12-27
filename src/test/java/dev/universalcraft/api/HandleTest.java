@@ -10,7 +10,6 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.commons.ClassRemapper;
 import org.objectweb.asm.commons.Remapper;
-import org.objectweb.asm.commons.SimpleRemapper;
 import org.objectweb.asm.tree.ClassNode;
 
 import java.io.IOException;
@@ -179,7 +178,7 @@ class HandleTest {
                 if (e.isDirectory() || e.getName().startsWith("META-INF/")) continue;
                 assertTrue(e.getName().startsWith("dev/universalcraft/api/") && e.getName().endsWith(".class"), e.getName());
                 names.add(e.getName().replace(".class", "").replace('/', '.'));
-                Remapper collect = new SimpleRemapper(Map.of()) {
+                Remapper collect = new Remapper() {
                     @Override
                     public String map(String name) {
                         if (!name.startsWith("java/") && !name.startsWith("dev/universalcraft/api/")) outside.add(name);
