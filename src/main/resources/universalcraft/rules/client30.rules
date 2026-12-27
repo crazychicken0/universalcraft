@@ -1,0 +1,28 @@
+# Client side of Forge 1.20.1 mods, fifth part (area client30): old models that draw themselves, skull models and
+# skull drawing, items on heads. Shims: dev/universalcraft/shim/ClientOld{Model,SkullModel,PiglinHeadModel,Drawn} and
+# Client30Skulls; Forge's CreateSkullModels in EntityRenderersEvent; mixins in dev/universalcraft/client30/mixin.
+
+## Model (class_3879), SkullModelBase (class_5598) and PiglinHeadModel (class_7946) before 1.21: models drew themselves
+## in renderToBuffer(pose, buffer, light, overlay, r, g, b, a), and skull models were posed by setupAnim(mouth, yRot,
+## xRot). The stand-ins give old subclasses an empty root and send the game's drawing and posing to the old methods
+## (Client30ModelMixin).
+<1.21 extend net/minecraft/class_3879 dev/universalcraft/shim/ClientOldModel
+<1.21 extend net/minecraft/class_5598 dev/universalcraft/shim/ClientOldSkullModel
+<1.21 extend net/minecraft/class_7946 dev/universalcraft/shim/ClientOldPiglinHeadModel
+
+## SkullModelBase.setupAnim(mouth, yRot, xRot) on any skull model, the game's included: the same values in a state.
+call net/minecraft/class_5598.method_2821(FFF)V Client30Skulls.setupAnim
+## ModelPart.render with the colour as four floats, one packed int since 1.21.
+call net/minecraft/class_630.method_22699(Lnet/minecraft/class_4587;Lnet/minecraft/class_4588;IIFFFF)V Client30Skulls.renderPart
+
+## SkullBlockRenderer's old statics: createSkullRenderers(models), getRenderType(type, profile), renderSkull(...).
+call net/minecraft/class_836.method_32160(Lnet/minecraft/class_5599;)Ljava/util/Map; Client30Skulls.createSkullRenderers
+call net/minecraft/class_836.method_3578(Lnet/minecraft/class_2484$class_2485;Lcom/mojang/authlib/GameProfile;)Lnet/minecraft/class_1921; Client30Skulls.getRenderType
+call net/minecraft/class_836.method_32161(Lnet/minecraft/class_2350;FFLnet/minecraft/class_4587;Lnet/minecraft/class_4597;ILnet/minecraft/class_5598;Lnet/minecraft/class_1921;)V Client30Skulls.renderSkull
+
+## ItemInHandRenderer.renderItem(entity, stack, context, leftHand, pose, buffers, light), into an old renderer's buffers.
+call net/minecraft/class_759.method_3233(Lnet/minecraft/class_1309;Lnet/minecraft/class_1799;Lnet/minecraft/class_811;ZLnet/minecraft/class_4587;Lnet/minecraft/class_4597;I)V Client30Skulls.renderItem
+
+## ItemFrameRenderer (class_915) before 1.21.2: the old render with the frame, its protected helpers and its renderer
+## fields (ClientOldItemFrameRenderer).
+<1.21.2 extend net/minecraft/class_915 dev/universalcraft/shim/ClientOldItemFrameRenderer

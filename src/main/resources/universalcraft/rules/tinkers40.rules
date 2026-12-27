@@ -1,0 +1,25 @@
+# tinkers40
+# PotionUtils.addPotionTooltip(stack|effects, lines, factor): the game hands the lines to a consumer now.
+call net/minecraft/class_1844.method_47372(Lnet/minecraft/class_1799;Ljava/util/List;F)V T40Potions.stackTooltip
+call net/minecraft/class_1844.method_8065(Ljava/util/List;Ljava/util/List;F)V T40Potions.effectsTooltip
+# ThrownTrident.isChanneling: lightning rods asked it; T40TridentMixin asks it again.
+adapt net/minecraft/class_1685.method_31551()Z universalcraft$isChanneling()Z up= down=
+# client members that moved (I18n.exists, LevelRenderer.blockChanged, MultiPlayerGameMode.getPickRange)
+call net/minecraft/class_1074.method_4663(Ljava/lang/String;)Z T40Client.exists
+call net/minecraft/class_761.method_8570(Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Lnet/minecraft/class_2680;I)V T40Client.blockChanged
+call net/minecraft/class_636.method_2904()F T40Client.pickRange
+# instruments and banner patterns come with the world now; a pattern lost its short code
+get net/minecraft/class_7923.field_41166:Lnet/minecraft/class_2378; T40Registries.instruments
+get net/minecraft/class_7923.field_41165:Lnet/minecraft/class_2378; T40Registries.bannerPatterns
+call net/minecraft/class_2582.method_10946(Ljava/lang/String;)Lnet/minecraft/class_6880; T40Registries.byHash
+call net/minecraft/class_2582.method_10945()Ljava/lang/String; T40Registries.hashname
+# EnchantedBookItem is gone
+call net/minecraft/class_1772.method_7808(Lnet/minecraft/class_1889;)Lnet/minecraft/class_1799; T40Game.enchantedBook
+call net/minecraft/class_1772.method_7806(Lnet/minecraft/class_1799;)Lnet/minecraft/class_2499; T40Game.bookEnchantments
+# armour stands: the game's methods became private and take the level
+call net/minecraft/class_1531.method_6908(Lnet/minecraft/class_1282;)V T40Game.brokenByAnything
+adapt net/minecraft/class_1531.method_6924(Lnet/minecraft/class_1282;)V universalcraft$brokenByPlayer(Lnet/minecraft/class_1282;)V up=$0 down=$0
+# end gateways take entities as portals now
+call net/minecraft/class_2643.method_11409(Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Lnet/minecraft/class_1297;Lnet/minecraft/class_2643;)V T40Game.teleportThroughGateway
+# Forge's Block.getBeaconColorMultiplier (T40BeaconMixin asks it)
+adapt net/minecraft/class_2248.getBeaconColorMultiplier(Lnet/minecraft/class_2680;Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;Lnet/minecraft/class_2338;)[F universalcraft$getBeaconColorMultiplier(Lnet/minecraft/class_2680;Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;Lnet/minecraft/class_2338;)[F up=$0,$1,$2,$3 down=$0,$1,$2,$3

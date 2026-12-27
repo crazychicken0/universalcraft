@@ -1,0 +1,26 @@
+# tinkers6's loot rules for 26.4, with Mojang's names (see tinkers6.rules). On 26.4 the loot type registries hold
+# MapCodecs, so the three type classes become MapCodec and the serializer's codec is registered itself; mods' getType
+# methods become the codec() the game asks for. LootPoolSingletonContainer became SingleEntryContainerBase.
+class net/minecraft/world/level/storage/loot/Serializer dev/universalcraft/shim/T6LootSerializer
+class net/minecraft/world/level/storage/loot/functions/LootItemConditionalFunction$Serializer dev/universalcraft/shim/T6ConditionalFunctionSerializer
+class net/minecraft/world/level/storage/loot/entries/LootPoolSingletonContainer$Serializer dev/universalcraft/shim/T6SingletonSerializer
+class net/minecraft/world/level/storage/loot/entries/LootPoolSingletonContainer dev/universalcraft/shim/T6SingletonContainer
+class net/minecraft/world/level/storage/loot/predicates/LootItemConditionType com/mojang/serialization/MapCodec
+class net/minecraft/world/level/storage/loot/functions/LootItemFunctionType com/mojang/serialization/MapCodec
+class net/minecraft/world/level/storage/loot/entries/LootPoolEntryType com/mojang/serialization/MapCodec
+new com/mojang/serialization/MapCodec(Ldev/universalcraft/shim/T6LootSerializer;)V T6Loot.lootCodec
+name net/minecraft/world/level/storage/loot/predicates/LootItemCondition.getType()Lcom/mojang/serialization/MapCodec; codec
+name net/minecraft/world/level/storage/loot/functions/LootItemFunction.getType()Lcom/mojang/serialization/MapCodec; codec
+name net/minecraft/world/level/storage/loot/functions/LootItemConditionalFunction.getType()Lcom/mojang/serialization/MapCodec; codec
+name net/minecraft/world/level/storage/loot/entries/LootPoolEntryContainer.getType()Lcom/mojang/serialization/MapCodec; codec
+<1.20.5 implement net/minecraft/world/level/storage/loot/predicates/LootItemCondition dev/universalcraft/shim/T6LootCondition
+call net/minecraft/world/level/storage/loot/LootContext.getParamOrNull(Lnet/minecraft/util/context/ContextKey;)Ljava/lang/Object; T6Loot.paramOrNull
+call net/minecraft/world/level/storage/loot/LootContext.getParameter(Lnet/minecraft/util/context/ContextKey;)Ljava/lang/Object; T6Loot.param
+call net/minecraft/world/level/storage/loot/functions/LootItemFunctions.compose([Ljava/util/function/BiFunction;)Ljava/util/function/BiFunction; T6Loot.compose
+call net/minecraft/world/level/storage/loot/functions/LootItemFunction.decorate(Ljava/util/function/BiFunction;Ljava/util/function/Consumer;Lnet/minecraft/world/level/storage/loot/LootContext;)Ljava/util/function/Consumer; T6Loot.decorate
+# Loot parameter sets became the registry CONTEXT_KEY_SET.
+call net/minecraft/world/level/storage/loot/parameters/LootContextParamSets.get(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/util/context/ContextKeySet; T6Loot.paramSet
+call net/minecraft/world/level/storage/loot/parameters/LootContextParamSets.getKey(Lnet/minecraft/util/context/ContextKeySet;)Lnet/minecraft/resources/Identifier; T6Loot.paramSetKey
+# Composting is the COMPOSTABLE item component on 26.4 (see T6Compost).
+call net/minecraft/world/level/block/ComposterBlock.add(FLnet/minecraft/world/level/ItemLike;)V T6Compost.add
+call net/minecraft/server/packs/resources/SimpleJsonResourceReloadListener.scanDirectory(Lnet/minecraft/server/packs/resources/ResourceManager;Ljava/lang/String;Lcom/google/gson/Gson;Ljava/util/Map;)V T6Reload.scanDirectory

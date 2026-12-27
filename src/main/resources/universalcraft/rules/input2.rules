@@ -1,0 +1,59 @@
+# Keyboard and mouse input of screens, widgets and handlers, and key mappings, from 1.20.1 - 1.21.8 to 1.21.9+.
+# Shims: InputBridge (the same on every target) and InputKeys (numbers and events; fabric-26 has its own).
+# Overrides get before=/back= so the event the game passed reaches the old method's own calls unchanged.
+
+# ---- GuiEventListener (covers Screen, widgets, list entries and containers through their ancestors) ----
+adapt net/minecraft/class_364.method_25402(DDI)Z method_25402(Lnet/minecraft/class_11909;Z)Z up=InputBridge.click($0;$1;$2),InputBridge.clickDouble($0;$1;$2) down=InputBridge.clickX,InputBridge.clickY,InputBridge.clickButton before=InputBridge.enterClick back=InputBridge.leftClick
+adapt net/minecraft/class_364.method_25406(DDI)Z method_25406(Lnet/minecraft/class_11909;)Z up=InputBridge.click($0;$1;$2) down=InputBridge.mouseX,InputBridge.mouseY,InputBridge.mouseButton before=InputBridge.enterMouse back=InputBridge.leftMouse
+adapt net/minecraft/class_364.method_25403(DDIDD)Z method_25403(Lnet/minecraft/class_11909;DD)Z up=InputBridge.click($0;$1;$2),$3,$4 down=InputBridge.dragX,InputBridge.dragY,InputBridge.dragButton,$1,$2 before=InputBridge.enterDrag back=InputBridge.leftDrag
+adapt net/minecraft/class_364.method_25404(III)Z method_25404(Lnet/minecraft/class_11908;)Z up=InputBridge.key($0;$1;$2) down=InputKeys.key,InputKeys.scancode,InputKeys.mods before=InputBridge.enterKey back=InputBridge.leftKey
+adapt net/minecraft/class_364.method_16803(III)Z method_16803(Lnet/minecraft/class_11908;)Z up=InputBridge.key($0;$1;$2) down=InputKeys.key,InputKeys.scancode,InputKeys.mods before=InputBridge.enterKey back=InputBridge.leftKey
+adapt net/minecraft/class_364.method_25400(CI)Z method_25400(Lnet/minecraft/class_11905;)Z up=InputBridge.character($0;$1) down=InputBridge.charOf,InputKeys.charMods before=InputBridge.enterChar back=InputBridge.leftChar
+# 1.20.1 had one scroll delta, the vertical one.
+adapt net/minecraft/class_364.method_25401(DDD)Z method_25401(DDDD)Z up=$0,$1,InputBridge.noScroll($2),$2 down=$0,$1,$3
+
+# ---- AbstractWidget and AbstractButton ----
+adapt net/minecraft/class_339.method_25348(DD)V method_25348(Lnet/minecraft/class_11909;Z)V up=InputBridge.clickAt($0;$1),InputBridge.clickAtDouble($0;$1) down=InputBridge.clickX,InputBridge.clickY before=InputBridge.enterClick back=InputBridge.leaveClick
+adapt net/minecraft/class_339.method_25357(DD)V method_25357(Lnet/minecraft/class_11909;)V up=InputBridge.clickAt($0;$1) down=InputBridge.mouseX,InputBridge.mouseY before=InputBridge.enterMouse back=InputBridge.leaveMouse
+adapt net/minecraft/class_339.method_25349(DDDD)V method_25349(Lnet/minecraft/class_11909;DD)V up=InputBridge.clickAt($0;$1),$2,$3 down=InputBridge.dragX,InputBridge.dragY,$1,$2 before=InputBridge.enterDrag back=InputBridge.leaveDrag
+adapt net/minecraft/class_339.method_25351(I)Z method_25351(Lnet/minecraft/class_11910;)Z up=InputBridge.info($0) down=InputKeys.button
+call net/minecraft/class_339.method_25361(DD)Z InputBridge.clicked
+adapt net/minecraft/class_4264.method_25306()V method_25306(Lnet/minecraft/class_11907;)V up=InputBridge.pressInput() down= before=InputBridge.enterPress back=InputBridge.leavePress
+
+# ---- AbstractContainerScreen ----
+adapt net/minecraft/class_465.method_2381(DDIII)Z method_2381(DDII)Z up=$0,$1,$2,$3 down=$0,$1,$2,$3,InputBridge.activeButton($0)
+adapt net/minecraft/class_465.method_2384(II)Z method_2384(Lnet/minecraft/class_11908;)Z up=InputBridge.keyFor($0;$1) down=InputKeys.key,InputKeys.scancode before=InputBridge.enterKey back=InputBridge.leftKey
+
+# ---- Screen's static helpers, and Minecraft.ON_OSX ----
+call net/minecraft/class_437.method_25441()Z InputBridge.hasControlDown
+call net/minecraft/class_437.method_25442()Z InputBridge.hasShiftDown
+call net/minecraft/class_437.method_25443()Z InputBridge.hasAltDown
+call net/minecraft/class_437.method_25436(I)Z InputBridge.isCut
+call net/minecraft/class_437.method_25438(I)Z InputBridge.isCopy
+call net/minecraft/class_437.method_25437(I)Z InputBridge.isPaste
+call net/minecraft/class_437.method_25439(I)Z InputBridge.isSelectAll
+get net/minecraft/class_310.field_1703:Z InputBridge.onOsx
+
+# ---- InputConstants: a window handle became the Window ----
+call net/minecraft/class_3675.method_15987(JI)Z InputKeys.isKeyDown
+call net/minecraft/class_3675.method_15985(II)Lnet/minecraft/class_3675$class_306; InputKeys.getKey
+call net/minecraft/class_3675.method_15984(JIDD)V InputKeys.grabOrRelease
+
+# ---- KeyMapping: string categories became KeyMapping.Category ----
+adapt net/minecraft/class_304.<init>(Ljava/lang/String;ILjava/lang/String;)V <init>(Ljava/lang/String;ILnet/minecraft/class_304$class_11900;)V up=$0,InputKeys.bindingKey(null;$1),InputBridge.category($2)
+adapt net/minecraft/class_304.<init>(Ljava/lang/String;Lnet/minecraft/class_3675$class_307;ILjava/lang/String;)V <init>(Ljava/lang/String;Lnet/minecraft/class_3675$class_307;ILnet/minecraft/class_304$class_11900;)V up=$0,$1,InputKeys.bindingKey($1;$2),InputBridge.category($3)
+adapt net/minecraft/class_304.method_1423()Ljava/lang/String; method_1423()Lnet/minecraft/class_304$class_11900; up= ret=InputBridge.categoryName
+adapt net/minecraft/class_304.method_1417(II)Z method_1417(Lnet/minecraft/class_11908;)Z up=InputBridge.keyFor($0;$1) down=InputKeys.key,InputKeys.scancode
+adapt net/minecraft/class_304.method_1433(I)Z method_1433(Lnet/minecraft/class_11909;)Z up=InputBridge.mouseFor($0) down=InputKeys.mouseButton
+
+# ---- KeyboardHandler and MouseHandler, for mixins into them (the methods are private now) ----
+adapt net/minecraft/class_309.method_1466(JIIII)V method_1466(JILnet/minecraft/class_11908;)V down=$0,InputKeys.pressKey,InputKeys.pressScancode,InputKeys.pressAction,InputKeys.pressMods
+adapt net/minecraft/class_309.method_1457(JII)V method_1457(JLnet/minecraft/class_11905;)V down=$0,InputKeys.typedChar,InputKeys.typedMods
+adapt net/minecraft/class_312.method_1601(JIII)V method_1601(JLnet/minecraft/class_11910;I)V down=$0,InputKeys.pressButton,$2,InputKeys.pressButtonMods
+adapt net/minecraft/class_309.method_1472(J)V method_1472(Lnet/minecraft/class_1041;)V down=InputKeys.handle
+adapt net/minecraft/class_312.method_1607(J)V method_1607(Lnet/minecraft/class_1041;)V down=InputKeys.handle
+
+# TabNavigationBar.keyPressed(int), until 1.21.8
+call net/minecraft/class_8089.method_48988(I)Z InputBridge.tabKey
+# Forge's and NeoForge's KeyMapping.getKey()
+call net/minecraft/class_304.getKey()Lnet/minecraft/class_3675$class_306; InputBridge.boundKey

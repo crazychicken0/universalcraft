@@ -1,0 +1,4 @@
+# What joining a world in the real client showed on 26.4 (area start36): a mod's command permission check stopped the join.
+<26.4 call com/mojang/brigadier/builder/ArgumentBuilder.requires(Ljava/util/function/Predicate;)Lcom/mojang/brigadier/builder/ArgumentBuilder; S36Commands.requires
+<26.4 call com/mojang/brigadier/builder/LiteralArgumentBuilder.requires(Ljava/util/function/Predicate;)Lcom/mojang/brigadier/builder/ArgumentBuilder; S36Commands.literal
+<26.4 call com/mojang/brigadier/builder/RequiredArgumentBuilder.requires(Ljava/util/function/Predicate;)Lcom/mojang/brigadier/builder/ArgumentBuilder; S36Commands.argument

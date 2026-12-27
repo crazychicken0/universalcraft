@@ -1,0 +1,4 @@
+# tinkers17: 1.20.1 members both targets lack. Shims: T17Shims. Also Forge classes GameData, MissingMappingsEvent and
+# IForgeBlockEntity (net/minecraftforge).
+# ServerLevel.isAreaLoaded(BlockPos, int) (Forge's LevelReader extension)
+call net/minecraft/class_3218.isAreaLoaded(Lnet/minecraft/class_2338;I)Z T17Shims.isAreaLoaded

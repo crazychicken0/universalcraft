@@ -1,0 +1,5 @@
+# fluids3: Forge flowing fluids that rewrite how they spread (Mantle's InvertedFluid). Names are intermediary.
+# A mod's direct subclass of Forge's ForgeFlowingFluid extends dev/universalcraft/shim/Fluids3Forge, which declares
+# 1.20.1's FlowingFluid spreading methods and helpers (spread, getNewLiquid, getSpread, getSlopeDistance, spreadToSides,
+# canSpreadTo, canPassThroughWall, canHoldFluid, getCacheKey) with their old signatures and has the game call them.
+<1.21.2 extend net/minecraftforge/fluids/ForgeFlowingFluid dev/universalcraft/shim/Fluids3Forge

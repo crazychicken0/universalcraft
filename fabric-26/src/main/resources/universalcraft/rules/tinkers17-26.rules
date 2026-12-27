@@ -1,0 +1,13 @@
+# tinkers17's 26.4-only rules (Mojang names). Shims: T17Shims26 (fabric-26 only). Hooks: T17Bounce, mixin17.
+# Item.getCraftingRemainingItem() (Item, or null): 26.4 keeps an ItemStackTemplate
+call net/minecraft/world/item/Item.getCraftingRemainder()Lnet/minecraft/world/item/Item; T17Shims26.remainder
+call net/minecraft/world/item/Item.getDescription()Lnet/minecraft/network/chat/Component; T17Shims26.itemDescription
+call net/minecraft/world/entity/player/Inventory.placeItemBackInInventory(Lnet/minecraft/world/item/ItemStack;)V T17Shims26.placeItemBack
+call net/minecraft/world/entity/player/Player.hasPermissions(I)Z T17Shims26.hasPermissions
+new net/minecraft/core/particles/DustParticleOptions(Lorg/joml/Vector3f;F)V T17Shims26.newDust
+call net/minecraft/world/item/DyeColor.getMapColor()Lnet/minecraft/world/level/material/MapColor; T17Shims26.dyeMapColor
+# MobType damage bonus: getMobType remembers its entity (replaces mantle26-26's rule; it calls M26Mantle.mobType)
+call net/minecraft/world/entity/LivingEntity.getMobType()Ldev/universalcraft/shim/M26MobType; T17Shims26.mobType
+call net/minecraft/world/item/enchantment/EnchantmentHelper.getDamageBonus(Lnet/minecraft/world/item/ItemStack;Ldev/universalcraft/shim/M26MobType;)F T17Shims26.damageBonus
+# Block.updateEntityMovementAfterFallOn: a hook the mixins add and call (T17Bounce)
+adapt net/minecraft/world/level/block/Block.updateEntityMovementAfterFallOn(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;)V universalcraft$updateEntityMovementAfterFallOn(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;)V up=$0,$1 down=$0,$1

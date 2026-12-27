@@ -1,0 +1,14 @@
+# Screens and HUD on 26.4, second wave, in 26.4's names. Shims: fabric-26 GuiHud26 and GuiEntities, GuiFonts.
+# The HUD moved out of Gui (now the screen manager, still Minecraft.gui) into Gui.hud
+call net/minecraft/client/gui/Gui.getGuiTicks()I GuiHud26.guiTicks
+# Minecraft.UNIFORM_FONT and ALT_FONT are gone; the font ids are not
+get net/minecraft/client/Minecraft.UNIFORM_FONT:Lnet/minecraft/resources/Identifier; GuiFonts.uniformFont
+get net/minecraft/client/Minecraft.ALT_FONT:Lnet/minecraft/resources/Identifier; GuiFonts.altFont
+# toasts moved to Minecraft.gui; a link to confirm is a URI
+call net/minecraft/client/Minecraft.getToastManager()Lnet/minecraft/client/gui/components/toasts/ToastManager; GuiHud26.toastManager
+new net/minecraft/client/gui/screens/ConfirmLinkScreen(Lit/unimi/dsi/fastutil/booleans/BooleanConsumer;Ljava/lang/String;Z)V GuiHud26.confirmLink
+# SmithingScreen.ARMOR_STAND_ANGLE became a Quaternionfc
+get net/minecraft/client/gui/screens/inventory/SmithingScreen.ARMOR_STAND_ANGLE:Lorg/joml/Quaternionf; GuiEntities.armorStandAngle
+# ChatFormatting.getByName and TextureManager.INTENTIONAL_MISSING_TEXTURE are gone
+call net/minecraft/ChatFormatting.getByName(Ljava/lang/String;)Lnet/minecraft/ChatFormatting; GuiText26.chatFormatting
+get net/minecraft/client/renderer/texture/TextureManager.INTENTIONAL_MISSING_TEXTURE:Lnet/minecraft/resources/Identifier; GuiText26.intentionalMissingTexture

@@ -1,0 +1,31 @@
+# Screens and HUD, second wave. Shims: GuiForge, GuiIcons, InputForge; Forge API classes under net/minecraftforge/client.
+# Classes: Gui class_329, GuiGraphics class_332, KeyMapping class_304, InputConstants$Key class_3675$class_306.
+
+# Forge's ForgeGui is the game's Gui here (Minecraft.gui is a plain Gui, so mods' "instanceof ForgeGui" holds); what
+# ForgeGui added is kept by GuiForge and dev.universalcraft.gui.ForgeOverlays
+class net/minecraftforge/client/gui/overlay/ForgeGui net/minecraft/class_329
+get net/minecraft/class_329.leftHeight:I GuiForge.leftHeight
+put net/minecraft/class_329.leftHeight:I GuiForge.setLeftHeight
+get net/minecraft/class_329.rightHeight:I GuiForge.rightHeight
+put net/minecraft/class_329.rightHeight:I GuiForge.setRightHeight
+call net/minecraft/class_329.setupOverlayRenderState(ZZ)V GuiForge.setupOverlayRenderState
+call net/minecraft/class_329.shouldDrawSurvivalElements()Z GuiForge.shouldDrawSurvivalElements
+# Gui.renderSlot(graphics, x, y, partialTick, player, stack, seed) of 1.20.1; the hotbar slot draw is private now
+call net/minecraft/class_329.method_1762(Lnet/minecraft/class_332;IIFLnet/minecraft/class_1657;Lnet/minecraft/class_1799;I)V GuiForge.renderSlot
+# Gui.GUI_ICONS_LOCATION, icons.png: GuiDraw.blit256 draws its regions as the HUD sprites that replaced them
+get net/minecraft/class_329.field_44654:Lnet/minecraft/class_2960; GuiIcons.location
+
+# Forge's KeyMapping(name, conflictContext, key, category)
+new net/minecraft/class_304(Ljava/lang/String;Lnet/minecraftforge/client/settings/IKeyConflictContext;Lnet/minecraft/class_3675$class_306;Ljava/lang/String;)V InputForge.keyMapping
+# Font(Function<ResourceLocation, FontSet>, filterFishyGlyphs) of 1.20; class_327 is Font
+new net/minecraft/class_327(Ljava/util/function/Function;Z)V GuiFonts.font
+
+# entities in a GUI, 1.20.1: drawn at once with the feet at (x, y); now drawn into a box (GuiEntities); class_490 is InventoryScreen
+call net/minecraft/class_490.method_48472(Lnet/minecraft/class_332;IIILorg/joml/Quaternionf;Lorg/joml/Quaternionf;Lnet/minecraft/class_1309;)V GuiEntities.entity
+call net/minecraft/class_490.method_2486(Lnet/minecraft/class_332;IIIFFLnet/minecraft/class_1309;)V GuiEntities.followsMouse
+
+# Minecraft.getTextureAtlas(atlas) (class_310 is Minecraft) and RenderSystem.colorMask, as GUI code used them
+call net/minecraft/class_310.method_1549(Lnet/minecraft/class_2960;)Ljava/util/function/Function; GuiLegacy.textureAtlas
+call com/mojang/blaze3d/systems/RenderSystem.colorMask(ZZZZ)V GuiLegacy.colorMask
+# ComponentContents.EMPTY (class_7417) became PlainTextContents.EMPTY
+get net/minecraft/class_7417.field_39004:Lnet/minecraft/class_7417; GuiLegacy.emptyContents

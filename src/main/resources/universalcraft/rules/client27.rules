@@ -1,0 +1,77 @@
+# Client side of Forge 1.20.1 mods, second part (area client27). Shims: dev/universalcraft/shim/Client*, Forge's client
+# events and extensions in net/minecraftforge/client, mixins in dev/universalcraft/client27/mixin.
+
+## MobEffectTextureManager (class_4074), gone since 1.21.2: effect icons are in the GUI atlas under "mob_effect/".
+class net/minecraft/class_4074 dev/universalcraft/shim/ClientEffectTextures
+call net/minecraft/class_310.method_18505()Ldev/universalcraft/shim/ClientEffectTextures; ClientEffectTextures.of
+
+## Particle providers: SpriteParticleRegistration (class_702$class_4091) is gone since 1.21.9, and createParticle
+## (class_707.method_3090) gained the random source to use; old providers ignore it, old callers pass the level's.
+class net/minecraft/class_702$class_4091 dev/universalcraft/shim/ClientSpriteRegistration
+adapt net/minecraft/class_707.method_3090(Lnet/minecraft/class_2394;Lnet/minecraft/class_638;DDDDDD)Lnet/minecraft/class_703; method_3090(Lnet/minecraft/class_2394;Lnet/minecraft/class_638;DDDDDDLnet/minecraft/class_5819;)Lnet/minecraft/class_703; up=$0,$1,$2,$3,$4,$5,$6,$7,ClientParticles.random($1) down=$0,$1,$2,$3,$4,$5,$6,$7
+
+## TextureSheetParticle (class_4003), gone since 1.21.9: a quad particle whose render type names its layer. The colour
+## and roll fields moved from Particle to SingleQuadParticle under new ids, as did TextureSheetParticle's sprite.
+class net/minecraft/class_4003 dev/universalcraft/shim/ClientOldSheetParticle
+name net/minecraft/class_703.field_3861:F field_62633
+name net/minecraft/class_703.field_3842:F field_62634
+name net/minecraft/class_703.field_3859:F field_62635
+name net/minecraft/class_703.field_3841:F field_62636
+name net/minecraft/class_703.field_3839:F field_62637
+name net/minecraft/class_703.field_3857:F field_62638
+name dev/universalcraft/shim/ClientOldSheetParticle.field_17886:Lnet/minecraft/class_1058; field_62632
+call net/minecraft/class_703.method_3084(FFF)V ClientParticles.setColor
+# The four texture sheet render types (CUSTOM, a particle drawing itself, has no counterpart).
+get net/minecraft/class_3999.field_17827:Lnet/minecraft/class_3999; ClientParticles.terrainSheet
+get net/minecraft/class_3999.field_17828:Lnet/minecraft/class_3999; ClientParticles.sheetOpaque
+get net/minecraft/class_3999.field_17829:Lnet/minecraft/class_3999; ClientParticles.sheetTranslucent
+get net/minecraft/class_3999.field_17830:Lnet/minecraft/class_3999; ClientParticles.sheetLit
+# BreakingItemParticle (class_647) was made from an item stack.
+<1.21.9 extend net/minecraft/class_647 dev/universalcraft/shim/ClientOldItemParticle
+
+## Particle types and options before 1.20.5 (loaded on both sides): a deserializer instead of a stream codec, a Codec
+## instead of a MapCodec, and options that wrote themselves to the network.
+class net/minecraft/class_2394$class_2395 dev/universalcraft/shim/ClientOldParticleDeserializer
+<1.20.5 implement net/minecraft/class_2394 dev/universalcraft/shim/ClientOldParticleOptions
+<1.20.5 extend net/minecraft/class_2396 dev/universalcraft/shim/ClientOldParticleType
+adapt net/minecraft/class_2396.method_29138()Lcom/mojang/serialization/Codec; method_29138()Lcom/mojang/serialization/MapCodec; down= back=ClientParticleTypes.mapCodec
+
+## ArmorStandRenderer (class_877) before 1.21.2: the old render and questions, asked with the stand.
+<1.21.2 extend net/minecraft/class_877 dev/universalcraft/shim/ClientOldArmorStandRenderer
+
+## ModelLayers.PLAYER_OUTER_ARMOR (class_5602.field_27580), gone since 1.21.9: the old whole outer armour mesh, registered.
+get net/minecraft/class_5602.field_27580:Lnet/minecraft/class_5601; ClientArmorLayers.playerOuterArmor
+
+## Client round 27, on both sides: what Farmer's Delight needs to start.
+# Enchantments are data since 1.21 (shims C27Enchantment, C27EnchantmentCategory, C27Rarity).
+class net/minecraft/class_1886 dev/universalcraft/shim/C27EnchantmentCategory
+class net/minecraft/class_1887$class_1888 dev/universalcraft/shim/C27Rarity
+extend net/minecraft/class_1887 dev/universalcraft/shim/C27Enchantment
+get net/minecraft/class_1887.field_9083:Ldev/universalcraft/shim/C27EnchantmentCategory; C27Enchantment.categoryOf
+# Forge's FenceGateBlock(Properties, SoundEvent, SoundEvent).
+extend net/minecraft/class_2349 dev/universalcraft/shim/C27FenceGate
+call net/minecraft/class_572$class_573.create(Ljava/lang/String;ZLnet/minecraftforge/client/IArmPoseTransformer;)Lnet/minecraft/class_572$class_573; C27Poses.create
+call net/minecraft/class_3532.method_15353(FFF)I C27Colors.color
+# DiggerItem and ItemNameBlockItem, gone from the game.
+class net/minecraft/class_1766 dev/universalcraft/shim/OldDiggerItem
+class net/minecraft/class_1798 dev/universalcraft/shim/OldItemNameBlockItem
+# FlowerBlock takes the effect's holder and seconds as a float since 1.20.5.
+adapt net/minecraft/class_2356.<init>(Lnet/minecraft/class_1291;ILnet/minecraft/class_4970$class_2251;)V <init>(Lnet/minecraft/class_6880;FLnet/minecraft/class_4970$class_2251;)V up=C27Flowers.holder($0),C27Flowers.seconds($1),$2
+# Copying a crop's properties must not keep its map colour, which asks for the crop's own age property.
+<1.20.5 call net/minecraft/class_4970$class_2251.method_9630(Lnet/minecraft/class_4970;)Lnet/minecraft/class_4970$class_2251; C27Props.copy
+# FoodProperties.Builder.meat(), gone since 1.20.5.
+call net/minecraft/class_4174$class_4175.method_19236()Lnet/minecraft/class_4174$class_4175; C27Props.meat
+# The animals' food lists, which are item tags now (shim C27Animals).
+get net/minecraft/class_1428.field_6742:Lnet/minecraft/class_1856; C27Animals.chickenFood
+put net/minecraft/class_1428.field_6742:Lnet/minecraft/class_1856; C27Animals.setChickenFood
+get net/minecraft/class_1452.field_6817:Lnet/minecraft/class_1856; C27Animals.pigFood
+put net/minecraft/class_1452.field_6817:Lnet/minecraft/class_1856; C27Animals.setPigFood
+get net/minecraft/class_1453.field_6825:Ljava/util/Set; C27Animals.parrotFood
+get net/minecraft/class_1451.field_6809:Lnet/minecraft/class_1856; C27Animals.catFood
+put net/minecraft/class_1451.field_6809:Lnet/minecraft/class_1856; C27Animals.setCatFood
+get net/minecraft/class_1646.field_18527:Ljava/util/Set; C27Animals.villagerItems
+put net/minecraft/class_1646.field_18527:Ljava/util/Set; C27Animals.setVillagerItems
+# A mod's own class extending Ingredient itself (Forge allowed it): the game's is final now.
+extend net/minecraft/class_1856 net/minecraftforge/common/crafting/AbstractIngredient
+# Forge's ItemStack.serializeNBT().
+call net/minecraft/class_1799.serializeNBT()Lnet/minecraft/class_2487; WorldStacks.serialize

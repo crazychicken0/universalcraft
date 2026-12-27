@@ -1,0 +1,20 @@
+# Screens, fourth wave, on 26.4 with its names (area gui4). Shims: GuiBuffers, GuiBufferSource, GuiBufferPictures,
+# RenderBufferSource and GuiSlots of fabric-26; mixins in dev/universalcraft/gui4/mixin.
+
+## MultiBufferSource.BufferSource is gone with MultiBufferSource (RenderBuffers, render26.rules). In GUI drawing it is
+## GuiBufferSource: what is written is drawn as a picture in the GUI, through the same render types, with depth.
+class net/minecraft/client/renderer/MultiBufferSource$BufferSource dev/universalcraft/shim/RenderBufferSource
+call net/minecraft/client/gui/GuiGraphicsExtractor.bufferSource()Ldev/universalcraft/shim/RenderBufferSource; GuiBuffers.bufferSource
+call dev/universalcraft/shim/RenderBuffers.immediate(Lcom/mojang/blaze3d/vertex/BufferBuilder;)Ldev/universalcraft/shim/RenderBufferSource; GuiBuffers.immediate
+call net/minecraft/client/renderer/GameRenderer.getMapRenderer()Lnet/minecraft/client/renderer/MapRenderer; GuiBuffers.mapRenderer
+# MapRenderer.render(pose, buffers, mapId, data, active, light) of before 1.21.2 (named submit by the port)
+call net/minecraft/client/renderer/MapRenderer.submit(Lcom/mojang/blaze3d/vertex/PoseStack;Ldev/universalcraft/shim/RenderBuffers;ILnet/minecraft/world/level/saveddata/maps/MapItemSavedData;ZI)V GuiBuffers.renderMap
+
+## AbstractContainerScreen.renderSlot(graphics, slot): slots are SlotWidgets, which ask the old method first (GuiSlots)
+adapt net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.renderSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/inventory/Slot;)V universalcraft$renderSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/inventory/Slot;)V up=$0,$1 down=$0,$1
+
+## HUD state the HUD code of before 26.1 read (GuiHudState)
+get net/minecraft/client/Options.hideGui:Z GuiHudState.hideGui
+get net/minecraft/client/Options.renderDebug:Z GuiHudState.renderDebug
+get net/minecraft/client/Minecraft.cameraEntity:Lnet/minecraft/world/entity/Entity; GuiHudState.cameraEntity
+call net/minecraft/client/Minecraft.getProfiler()Lnet/minecraft/util/profiling/ProfilerFiller; GuiHudState.profiler

@@ -1,0 +1,20 @@
+# 26.4 reads keys through SDL3: one keyboard key type counted in SDL scancodes, and mouse buttons from 1.
+# Old mods keep GLFW's numbers (InputConstants.KEY_ constants are compiled into them); InputKeys translates.
+field com/mojang/blaze3d/platform/InputConstants$Type.KEYSYM:Lcom/mojang/blaze3d/platform/InputConstants$Type; com/mojang/blaze3d/platform/InputConstants$Type.KEYBOARD:Lcom/mojang/blaze3d/platform/InputConstants$Type;
+field com/mojang/blaze3d/platform/InputConstants$Type.SCANCODE:Lcom/mojang/blaze3d/platform/InputConstants$Type; com/mojang/blaze3d/platform/InputConstants$Type.KEYBOARD:Lcom/mojang/blaze3d/platform/InputConstants$Type;
+<26.1 call com/mojang/blaze3d/platform/InputConstants$Type.getOrCreate(I)Lcom/mojang/blaze3d/platform/InputConstants$Key; InputKeys.keyOf
+<26.1 call com/mojang/blaze3d/platform/InputConstants$Key.getValue()I InputKeys.valueOf
+call net/minecraft/client/MouseHandler.xpos()D InputKeys.mouseXpos
+call net/minecraft/client/MouseHandler.ypos()D InputKeys.mouseYpos
+# Mods made for 1.21.9 - 1.21.11 already use the event objects, but read and make them with GLFW's numbers.
+call com/mojang/blaze3d/platform/InputConstants.isKeyDown(Lcom/mojang/blaze3d/platform/Window;I)Z InputKeys.isKeyDownIn
+new net/minecraft/client/input/KeyEvent(III)V InputKeys.keyEvent
+call net/minecraft/client/input/KeyEvent.scancode()I InputKeys.scancode
+<26.1 call net/minecraft/client/input/KeyEvent.key()I InputKeys.key
+<26.1 call net/minecraft/client/input/KeyEvent.modifiers()I InputKeys.mods
+new net/minecraft/client/input/CharacterEvent(II)V InputKeys.charEvent
+call net/minecraft/client/input/CharacterEvent.modifiers()I InputKeys.charMods
+<26.1 call net/minecraft/client/input/MouseButtonInfo.button()I InputKeys.button
+<26.1 call net/minecraft/client/input/MouseButtonInfo.modifiers()I InputKeys.buttonMods
+<26.1 call net/minecraft/client/input/MouseButtonEvent.button()I InputKeys.mouseButton
+<26.1 call net/minecraft/client/input/MouseButtonEvent.modifiers()I InputKeys.mouseMods

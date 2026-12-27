@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.forge.mixin4",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["OldItemPropertiesMixin", "OldItemAnswersMixin", "OldEnchantValueMixin", "TierSortingServerMixin",
+    "ForgeItemHookItemMixin", "ForgeItemHookStackMixin", "ForgeStackSizeMixin", "ForgeUseItemMixin", "ForgeBlockStartBreakMixin", "ForgePickSlotMixin",
+    "ForgeLeftClickMixin", "ForgeCustomItemEntityMixin", "ForgeBlockHookBlockMixin", "ForgeBlockHookStateMixin", "ForgePickBlockMixin", "ForgePathTypeMixin",
+    "ForgeEntityCapsMixin", "ForgeHorseInventoryAccessor", "ForgeBlockEntityAttachMixin",
+    "ForgeSoundTypeBlockMixin", "ForgeSoundTypeStateMixin", "OldArrowPickupMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

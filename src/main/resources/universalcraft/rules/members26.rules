@@ -1,0 +1,36 @@
+# members26: ItemStack, EnchantmentHelper, BlockState and Entity members of 1.20.1 (vanilla and Forge's) that later
+# versions lack. Shims: Mb26Stacks, Mb26Enchants, Mb26States (Forge hooks of old mods' items and blocks via Mb26Forge).
+# ItemStack.tag (Forge access transformer) and ATTRIBUTE_MODIFIER_FORMAT
+get net/minecraft/class_1799.field_8040:Lnet/minecraft/class_2487; Mb26Stacks.tag
+put net/minecraft/class_1799.field_8040:Lnet/minecraft/class_2487; Mb26Stacks.setTag
+get net/minecraft/class_1799.field_8029:Ljava/text/DecimalFormat; Mb26Stacks.attributeFormat
+# vanilla 1.20.1 ItemStack: hurt, hurtEnemy, getEnchantmentTags, hasAdventureModePlaceTagForBlock
+call net/minecraft/class_1799.method_7970(ILnet/minecraft/class_5819;Lnet/minecraft/class_3222;)Z Mb26Stacks.hurt
+call net/minecraft/class_1799.method_7979(Lnet/minecraft/class_1309;Lnet/minecraft/class_1657;)V Mb26Stacks.hurtEnemy
+call net/minecraft/class_1799.method_7921()Lnet/minecraft/class_2499; Mb26Stacks.enchantmentTags
+call net/minecraft/class_1799.method_7944(Lnet/minecraft/class_2378;Lnet/minecraft/class_2694;)Z Mb26Stacks.placeTagForBlock
+# Forge's IForgeItemStack
+call net/minecraft/class_1799.canEquip(Lnet/minecraft/class_1304;Lnet/minecraft/class_1297;)Z Mb26Stacks.canEquip
+call net/minecraft/class_1799.doesSneakBypassUse(Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;Lnet/minecraft/class_1657;)Z Mb26Stacks.doesSneakBypassUse
+call net/minecraft/class_1799.getEnchantmentLevel(Lnet/minecraft/class_1887;)I Mb26Stacks.enchantmentLevel
+call net/minecraft/class_1799.getFoodProperties(Lnet/minecraft/class_1309;)Lnet/minecraft/class_4174; Mb26Stacks.foodProperties
+call net/minecraft/class_1799.getSweepHitBox(Lnet/minecraft/class_1657;Lnet/minecraft/class_1297;)Lnet/minecraft/class_238; Mb26Stacks.sweepHitBox
+call net/minecraft/class_1799.makesPiglinsNeutral(Lnet/minecraft/class_1309;)Z Mb26Stacks.piglinsNeutral
+call net/minecraft/class_1799.onItemUseFirst(Lnet/minecraft/class_1838;)Lnet/minecraft/class_1269; Mb26Stacks.itemUseFirst
+# EnchantmentHelper: deserializeEnchantments, getFireAspect, hasAquaAffinity, getSweepingDamageRatio, the two curses,
+# Forge's getTagEnchantmentLevel (vanilla's getItemEnchantmentLevel under Forge's name)
+call net/minecraft/class_1890.method_22445(Lnet/minecraft/class_2499;)Ljava/util/Map; Mb26Enchants.deserialize
+call net/minecraft/class_1890.method_8199(Lnet/minecraft/class_1309;)I Mb26Enchants.fireAspect
+call net/minecraft/class_1890.method_8200(Lnet/minecraft/class_1309;)Z Mb26Enchants.aquaAffinity
+call net/minecraft/class_1890.method_8217(Lnet/minecraft/class_1309;)F Mb26Enchants.sweepingRatio
+call net/minecraft/class_1890.method_8224(Lnet/minecraft/class_1799;)Z Mb26Enchants.bindingCurse
+call net/minecraft/class_1890.method_8221(Lnet/minecraft/class_1799;)Z Mb26Enchants.vanishingCurse
+call net/minecraft/class_1890.getTagEnchantmentLevel(Lnet/minecraft/class_1887;Lnet/minecraft/class_1799;)I WorldMore.stackLevel
+# Forge's IForgeBlockState
+call net/minecraft/class_2680.canHarvestBlock(Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;Lnet/minecraft/class_1657;)Z Mb26States.canHarvestBlock
+call net/minecraft/class_2680.onDestroyedByPlayer(Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_1657;ZLnet/minecraft/class_3610;)Z Mb26States.onDestroyedByPlayer
+call net/minecraft/class_2680.isSlimeBlock()Z Mb26States.isSlimeBlock
+call net/minecraft/class_2680.getFriction(Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;Lnet/minecraft/class_1297;)F Mb26States.friction
+call net/minecraft/class_2680.collisionExtendsVertically(Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;Lnet/minecraft/class_1297;)Z Mb26States.collisionExtendsVertically
+# Entity.isInvulnerableTo(DamageSource) of 1.20.1 (now protected isInvulnerableToBase / LivingEntity's with a level)
+call net/minecraft/class_1297.method_5679(Lnet/minecraft/class_1282;)Z Mb26States.invulnerableTo

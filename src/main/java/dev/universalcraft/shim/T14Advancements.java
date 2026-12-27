@@ -1,0 +1,72 @@
+package dev.universalcraft.shim;
+
+import net.minecraft.advancements.Advancement;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.ServerAdvancementManager;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * Advancements as mods made before 1.20.2 used them (tinkers14.rules): an Advancement knew its id, and the server's
+ * advancement manager listed Advancements. Since 1.20.2 the id is on the AdvancementHolder that wraps it.
+ */
+public final class T14Advancements {
+    private T14Advancements() { }
+
+    /** ServerAdvancementManager.getAllAdvancements: the advancements themselves, in the manager's order. */
+    public static Collection<Advancement> all(ServerAdvancementManager manager) {
+        List<Advancement> out = new ArrayList<>();
+        for (AdvancementHolder h : manager.getAllAdvancements()) out.add(h.value());
+        return out;
+    }
+
+    /**
+     * Advancement.getId: the id of the server's holder of this very advancement (the dedicated server's, or the one in
+     * this process in singleplayer). Advancements a client received are other objects, so they are not found.
+     */
+    public static ResourceLocation id(Advancement advancement) {
+        ResourceLocation known = C32Advancements.id(advancement); // the client's, handed to an old listener (client32)
+        if (known != null) return known;
+        Object game = net.fabricmc.loader.api.FabricLoader.getInstance().getGameInstance();
+        MinecraftServer server = game instanceof MinecraftServer s ? s : null;
+        if (server == null && net.fabricmc.loader.api.FabricLoader.getInstance().getEnvironmentType() == net.fabricmc.api.EnvType.CLIENT) {
+            server = Client.server();
+        }
+        if (server != null) {
+            for (AdvancementHolder h : server.getAdvancements().getAllAdvancements()) {
+                if (h.value() == advancement) return h.id();
+            }
+        }
+        throw new IllegalStateException("the advancement " + advancement + " is not one of the server's in this process, "
+                + "and since 1.20.2 an advancement no longer knows its id");
+    }
+
+    /**
+     * Advancement.Builder.serializeToJson: the advancement the builder makes, written with the game's codec, so in the
+     * format the running game reads (Tinkers' melting-recipe command writes it into a data pack for this game). The
+     * id given to build is not part of what is written.
+     */
+    public static com.google.gson.JsonObject serializeToJson(Advancement.Builder builder) {
+        Advancement a = builder.build(ResourceLocation.fromNamespaceAndPath("universalcraft", "serialized")).value();
+        return Advancement.CODEC.encodeStart(WorldRegistries.current().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE), a)
+                .getOrThrow(IllegalStateException::new).getAsJsonObject();
+    }
+
+    /** Advancement.getRewards */
+    public static net.minecraft.advancements.AdvancementRewards rewards(Advancement advancement) {
+        return advancement.rewards();
+    }
+
+    /** AdvancementRewards.getRecipes: the ids of the recipes it unlocks, in its order. */
+    public static ResourceLocation[] rewardRecipes(net.minecraft.advancements.AdvancementRewards rewards) {
+        return rewards.recipes().stream().map(net.minecraft.resources.ResourceKey::location).toArray(ResourceLocation[]::new);
+    }
+
+    private static final class Client {
+        static MinecraftServer server() { return net.minecraft.client.Minecraft.getInstance().getSingleplayerServer(); }
+    }
+}

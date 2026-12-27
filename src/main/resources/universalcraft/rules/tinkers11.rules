@@ -1,0 +1,10 @@
+# tinkers11: SpawnPlacements.Type (an enum until 1.20.4) became the interface SpawnPlacementType with its constants in
+# SpawnPlacementTypes; Forge's SpawnPlacementRegisterEvent takes the new type (net/minecraftforge/event/entity).
+# net/minecraft/world/entity/SpawnPlacements$Type -> net/minecraft/world/entity/SpawnPlacementType
+class net/minecraft/class_1317$class_1319 net/minecraft/class_9168
+get net/minecraft/class_9168.field_6317:Lnet/minecraft/class_9168; T11Spawns.onGround
+get net/minecraft/class_9168.field_6318:Lnet/minecraft/class_9168; T11Spawns.inWater
+get net/minecraft/class_9168.field_19350:Lnet/minecraft/class_9168; T11Spawns.noRestrictions
+get net/minecraft/class_9168.field_23221:Lnet/minecraft/class_9168; T11Spawns.inLava
+# DispenserBlock.getDispensePosition(BlockSource) kept its meaning under a new intermediary name (the old one is now the overload with an offset).
+name net/minecraft/class_2315.method_10010(Lnet/minecraft/class_2342;)Lnet/minecraft/class_2374; method_58682

@@ -1,0 +1,46 @@
+# mantle26's 26.4-only rules (Mojang names, as the converter reports them): Mantle's server and common calls.
+# Shims: M26Mantle, M26MobType, M26BlockEntityBuilder, M26TriFunction (fabric-26 only).
+
+# Chunks: setUnsaved(boolean) became markUnsaved / tryMarkSaved
+call net/minecraft/world/level/chunk/LevelChunk.setUnsaved(Z)V M26Mantle.setUnsaved
+call net/minecraft/world/level/chunk/ChunkAccess.setUnsaved(Z)V M26Mantle.chunkSetUnsaved
+
+# MobType: replaced by entity type tags in 1.20.5. Old overrides of getMobType are still asked (M26Mantle.mobType).
+class net/minecraft/world/entity/MobType dev/universalcraft/shim/M26MobType
+call net/minecraft/world/entity/LivingEntity.getMobType()Ldev/universalcraft/shim/M26MobType; M26Mantle.mobType
+called net/minecraft/world/entity/LivingEntity.getMobType()Ldev/universalcraft/shim/M26MobType;
+
+# Tags and ids (Forge's IReverseTag / Holder extensions, ResourceLocation, DamageSource)
+call net/minecraft/core/Holder$Reference.containsTag(Lnet/minecraft/tags/TagKey;)Z M26Mantle.containsTag
+call net/minecraft/core/Holder.getTagKeys()Ljava/util/stream/Stream; M26Mantle.tagKeys
+call net/minecraft/resources/Identifier.compareNamespaced(Lnet/minecraft/resources/Identifier;)I M26Mantle.compareNamespaced
+call net/minecraft/world/damagesource/DamageSource.isIndirect()Z M26Mantle.isIndirect
+
+# Server and commands
+call net/minecraft/server/MinecraftServer.getServerDirectory()Ljava/io/File; M26Mantle.serverDirectory
+call net/minecraft/server/MinecraftServer.getFile(Ljava/lang/String;)Ljava/io/File; M26Mantle.serverFile
+call net/minecraft/commands/CommandSourceStack.getRecipeManager()Lnet/minecraft/world/item/crafting/RecipeManager; M26Mantle.recipeManager
+call net/minecraft/commands/CommandSourceStack.getRecipeNames()Ljava/util/stream/Stream; M26Mantle.recipeNames
+call net/minecraft/commands/arguments/ResourceArgument.resource(Lnet/minecraft/commands/CommandBuildContext;Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/commands/arguments/ResourceArgument; M26Mantle.resourceArgument
+call net/minecraft/world/entity/projectile/ProjectileUtil.getEntityHitResult(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;)Lnet/minecraft/world/phys/EntityHitResult; M26Mantle.entityHit
+call net/minecraft/world/level/block/LecternBlock.tryPlaceBook(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/item/ItemStack;)Z M26Mantle.tryPlaceBook
+
+# Registration: block set and wood types are records without a list; the pressure plate's sensitivity is in the set type
+new net/minecraft/world/level/block/state/properties/BlockSetType(Ljava/lang/String;)V M26Mantle.blockSetType
+call net/minecraft/world/level/block/state/properties/BlockSetType.register(Lnet/minecraft/world/level/block/state/properties/BlockSetType;)Lnet/minecraft/world/level/block/state/properties/BlockSetType; M26Mantle.registerSetType
+call net/minecraft/world/level/block/state/properties/WoodType.register(Lnet/minecraft/world/level/block/state/properties/WoodType;)Lnet/minecraft/world/level/block/state/properties/WoodType; M26Mantle.registerWoodType
+class net/minecraft/world/level/block/PressurePlateBlock$Sensitivity net/minecraft/world/level/block/state/properties/BlockSetType$PressurePlateSensitivity
+adapt net/minecraft/world/level/block/PressurePlateBlock.<init>(Lnet/minecraft/world/level/block/state/properties/BlockSetType$PressurePlateSensitivity;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;Lnet/minecraft/world/level/block/state/properties/BlockSetType;)V <init>(Lnet/minecraft/world/level/block/state/properties/BlockSetType;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V up=M26Mantle.plateType($2;$0),$1
+# Forge's supplier constructors
+adapt net/minecraft/world/level/block/StairBlock.<init>(Ljava/util/function/Supplier;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V <init>(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V up=M26Mantle.stairState($0),$1
+adapt net/minecraft/world/level/block/FlowerPotBlock.<init>(Ljava/util/function/Supplier;Ljava/util/function/Supplier;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V <init>(Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V up=M26Mantle.potContent($0;$1),$2
+call net/minecraft/world/level/block/FlowerPotBlock.addPlant(Lnet/minecraft/resources/Identifier;Ljava/util/function/Supplier;)V M26Mantle.addPlant
+call net/minecraft/world/level/block/state/BlockBehaviour$Properties.dropsLike(Lnet/minecraft/world/level/block/Block;)Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties; M26Mantle.dropsLike
+# Block entity and entity types
+class net/minecraft/world/level/block/entity/BlockEntityType$Builder dev/universalcraft/shim/M26BlockEntityBuilder
+new net/minecraft/world/level/block/entity/BlockEntityType(Lnet/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier;Ljava/util/Set;Lcom/mojang/datafixers/types/Type;)V M26Mantle.blockEntityType
+call net/minecraft/world/entity/EntityType$Builder.build(Ljava/lang/String;)Lnet/minecraft/world/entity/EntityType; M26Mantle.buildEntityType
+# Signs: SignItem is gone; the standing and wall item attached downwards does the same, the sign block opens the editor
+class net/minecraft/world/item/SignItem net/minecraft/world/item/StandingAndWallBlockItem
+adapt net/minecraft/world/item/StandingAndWallBlockItem.<init>(Lnet/minecraft/world/item/Item$Properties;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/block/Block;)V <init>(Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/core/Direction;Lnet/minecraft/world/item/Item$Properties;)V up=$1,$2,M26Mantle.signDirection(),$0
+class net/minecraft/data/models/blockstates/PropertyDispatch$TriFunction dev/universalcraft/shim/M26TriFunction

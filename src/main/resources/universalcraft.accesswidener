@@ -1,0 +1,20 @@
+accessWidener v2 named
+# tinkers8: ApplyBonusCount's formulas, which Forge mods' loot functions read and write (shim T8Loot; TConstruct's own
+# access transformer opened the same).
+accessible class net/minecraft/world/level/storage/loot/functions/ApplyBonusCount$Formula
+accessible class net/minecraft/world/level/storage/loot/functions/ApplyBonusCount$FormulaType
+accessible field net/minecraft/world/level/storage/loot/functions/ApplyBonusCount FORMULAS Ljava/util/Map;
+# tinkers11: the game's spawn placements, which Forge's SpawnPlacementRegisterEvent merges into (Tinkers11Events).
+accessible class net/minecraft/world/entity/SpawnPlacements$Data
+
+# world26: mods of 1.20.4 and older extend ResourceLocation (Tinkers' MaterialId, ModifierId...) and call the constructor
+# that skips validation (rule in world26.rules); since 1.21 the class is final and that constructor private.
+extendable class net/minecraft/resources/ResourceLocation
+accessible method net/minecraft/resources/ResourceLocation <init> (Ljava/lang/String;Ljava/lang/String;)V
+# mantle27: Forge's ArgumentTypeInfos.registerByClass (shim M27Commands) puts into the game's by-class map.
+accessible field net/minecraft/commands/synchronization/ArgumentTypeInfos BY_CLASS Ljava/util/Map;
+
+# client27: mods' own enchantment classes (shim C27Enchantment); the game's Enchantment is a final record.
+extendable class net/minecraft/world/item/enchantment/Enchantment
+# breadth39: a mod's own game rules (Forge opened it the same way).
+accessible method net/minecraft/world/level/GameRules register (Ljava/lang/String;Lnet/minecraft/world/level/GameRules$Category;Lnet/minecraft/world/level/GameRules$Type;)Lnet/minecraft/world/level/GameRules$Key;

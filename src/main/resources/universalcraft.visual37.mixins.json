@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.forge.mixin37",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["V37TabBuilderMixin", "V37BlockEntityTypeMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

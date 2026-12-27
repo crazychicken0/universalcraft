@@ -1,0 +1,22 @@
+# Round 38 (area play38): really playing the mods in a client.
+
+## A mod's own sprite source (Tinkers' banner modifier on shields): the supplier of 1.20.1 is a DiscardableLoader whose
+## get takes the resource loader; the sprite's constructor and the banner sprite list changed.
+<1.21.9 adapt net/minecraft/client/renderer/texture/atlas/SpriteSource$DiscardableLoader.get()Lnet/minecraft/client/renderer/texture/SpriteContents; get(Lnet/minecraft/client/renderer/texture/atlas/SpriteResourceLoader;)Lnet/minecraft/client/renderer/texture/SpriteContents; up=V38Sprites.noLoader down=
+get net/minecraft/client/renderer/Sheets.SHIELD_MATERIALS:Ljava/util/Map; V38Sprites.shieldMaterials
+get net/minecraft/client/resources/metadata/animation/AnimationMetadataSection.EMPTY:Lnet/minecraft/client/resources/metadata/animation/AnimationMetadataSection; V38Sprites.noAnimation
+new net/minecraft/client/renderer/texture/SpriteContents(Lnet/minecraft/resources/Identifier;Lnet/minecraft/client/resources/metadata/animation/FrameSize;Lcom/mojang/blaze3d/platform/NativeImage;Lnet/minecraft/client/resources/metadata/animation/AnimationMetadataSection;Lnet/minecraftforge/client/textures/ForgeTextureMetadata;)V V38Sprites.contents
+
+## The 1.20 sign renderer (Farmer's Delight's canvas signs draw their own board). A plain reference to SignRenderer still
+## means the game's standing sign renderer (client27-26.rules); only a mod's subclass of it gets the old shape.
+<1.21.9 extend net/minecraft/client/renderer/blockentity/StandingSignRenderer dev/universalcraft/shim/V38SignRenderer
+class net/minecraft/client/renderer/blockentity/SignRenderer$SignModel dev/universalcraft/shim/V38SignModel
+class net/minecraft/client/renderer/blockentity/HangingSignRenderer$HangingSignModel dev/universalcraft/shim/V38HangingSignModel
+<1.21.9 call net/minecraft/client/model/geom/ModelLayers.createSignModelName(Lnet/minecraft/world/level/block/state/properties/WoodType;)Lnet/minecraft/client/model/geom/ModelLayerLocation; V38Signs.signModelName
+<1.21.9 call net/minecraft/client/model/geom/ModelLayers.createHangingSignModelName(Lnet/minecraft/world/level/block/state/properties/WoodType;)Lnet/minecraft/client/model/geom/ModelLayerLocation; V38Signs.hangingSignModelName
+<1.21.9 call net/minecraft/client/renderer/blockentity/BlockEntityRendererProvider$Context.bakeLayer(Lnet/minecraft/client/model/geom/ModelLayerLocation;)Lnet/minecraft/client/model/geom/ModelPart; V38Signs.bakeLayer
+get net/minecraft/client/renderer/Sheets.SIGN_SHEET:Lnet/minecraft/resources/Identifier; V38Signs.signSheet
+call net/minecraft/client/resources/model/sprite/SpriteId.buffer(Ldev/universalcraft/shim/RenderBuffers;Ljava/util/function/Function;)Lcom/mojang/blaze3d/vertex/VertexConsumer; RenderModels.materialBuffer
+call net/minecraft/world/level/block/entity/SignBlockEntity.getFrontText()Lnet/minecraft/world/level/block/entity/SignText; V38Signs.front
+call net/minecraft/world/level/block/entity/SignBlockEntity.getBackText()Lnet/minecraft/world/level/block/entity/SignText; V38Signs.back
+<1.21.9 call net/minecraft/client/renderer/blockentity/BlockEntityRendererProvider$Context.getFont()Lnet/minecraft/client/gui/Font; V38Signs.font

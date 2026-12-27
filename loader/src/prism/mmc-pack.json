@@ -1,0 +1,7 @@
+{
+  "formatVersion": 1,
+  "components": [
+    { "uid": "net.minecraft", "version": "${minecraft}", "important": true },
+    { "uid": "dev.universalcraft.loader", "version": "${version}" }
+  ]
+}

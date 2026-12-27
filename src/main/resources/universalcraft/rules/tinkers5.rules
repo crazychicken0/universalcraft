@@ -1,0 +1,29 @@
+# Forge ingredients (Tinkers' Construct and Mantle need these). Shims: OldIngredients; Forge layer: AbstractIngredient,
+# CraftingHelper, ForgeIngredients. Ingredient became final with only a set of items in 1.21.2; Forge's ingredients
+# are Fabric API custom ingredients now, and what Forge gave every Ingredient is asked of OldIngredients.
+get net/minecraft/class_1856.field_9017:Lnet/minecraft/class_1856; OldIngredients.empty
+class net/minecraft/class_1856$class_1859 dev/universalcraft/shim/OldIngredientValue
+class net/minecraft/class_1856$class_1857 dev/universalcraft/shim/OldItemValue
+class net/minecraft/class_1856$class_1858 dev/universalcraft/shim/OldTagValue
+# The Ingredient methods mods override get the names AbstractIngredient declares them under; on the game's own
+# ingredients the calls go to OldIngredients. test(ItemStack) is the game's method_8093, which Forge's names kept as "test".
+name net/minecraft/class_1856.test(Lnet/minecraft/class_1799;)Z method_8093
+name net/minecraft/class_1856.method_8105()[Lnet/minecraft/class_1799; getItems
+name net/minecraft/class_1856.method_8089()Lcom/google/gson/JsonElement; toJson
+name net/minecraft/class_1856.method_8100()Lit/unimi/dsi/fastutil/ints/IntList; getStackingIds
+call net/minecraft/class_1856.getItems()[Lnet/minecraft/class_1799; OldIngredients.getItems
+call net/minecraft/class_1856.toJson()Lcom/google/gson/JsonElement; OldIngredients.toJson
+call net/minecraft/class_1856.getStackingIds()Lit/unimi/dsi/fastutil/ints/IntList; OldIngredients.stackingIds
+call net/minecraft/class_1856.isSimple()Z OldIngredients.isSimple
+call net/minecraft/class_1856.isVanilla()Z OldIngredients.isVanilla
+call net/minecraft/class_1856.checkInvalidation()Z OldIngredients.checkInvalidation
+call net/minecraft/class_1856.method_8092(Ljava/util/stream/Stream;)Lnet/minecraft/class_1856; OldIngredients.fromValues
+call net/minecraft/class_1856.method_8107(Lcom/google/gson/JsonObject;)Ldev/universalcraft/shim/OldIngredientValue; OldIngredients.valueFromJson
+call net/minecraft/class_1856.invalidateAll()V OldIngredients.invalidateAll
+
+# Forge's crafting remainder hooks, now per stack through the hooks mixin5.ForgeRemainderItemMixin adds to Item
+# (later than world.rules' item-only answers, so these win).
+call net/minecraft/class_1799.getCraftingRemainingItem()Lnet/minecraft/class_1799; OldRemainders.stack
+call net/minecraft/class_1799.hasCraftingRemainingItem()Z OldRemainders.stackHas
+# Forge's EntityType.Builder.setShouldReceiveVelocityUpdates, through Fabric API's alwaysUpdateVelocity.
+call net/minecraft/class_1299$class_1300.setShouldReceiveVelocityUpdates(Z)Lnet/minecraft/class_1299$class_1300; OldEntityBuilders.velocityUpdates

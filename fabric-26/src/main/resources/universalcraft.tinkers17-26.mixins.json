@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.forge.mixin17",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["T17BlockFallOnMixin", "T17EntityBounceMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

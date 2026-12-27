@@ -1,0 +1,50 @@
+# Forge 1.20.1's client model system on 26.4, with Mojang's names. Shims: dev/universalcraft/shim/Models* (the model
+# kit of before 1.21.2), Forge's model API in net/minecraftforge/client/model, and dev/universalcraft/models, which
+# draws the old models in the game.
+
+## The model kit of before 1.21.2. 26.4 still has classes under these numbers, standing for other things now, so the
+## renames only apply to Forge mods made for older versions: Fabric and NeoForge mods of those versions name the
+## game's classes in their mixins, which these renames would point at the shims.
+<1.21.2:forge class net/minecraft/client/renderer/block/dispatch/BlockStateModel dev/universalcraft/shim/ModelsBakedModel
+<1.21.2:forge class net/minecraft/client/renderer/block/dispatch/ModelState dev/universalcraft/shim/ModelsModelState
+<1.21.2:forge class net/minecraft/client/resources/model/ModelBaker dev/universalcraft/shim/ModelsModelBaker
+<1.21.2:forge class net/minecraft/client/resources/model/UnbakedModel dev/universalcraft/shim/ModelsUnbakedModel
+<1.21.2:forge class net/minecraft/client/renderer/block/model/BlockModel dev/universalcraft/shim/ModelsBlockModel
+<1.21.2:forge class net/minecraft/client/resources/model/cuboid/CuboidModel$Deserializer dev/universalcraft/shim/ModelsBlockModel$Deserializer
+<1.21.2:forge class net/minecraft/client/resources/model/cuboid/CuboidModelElement dev/universalcraft/shim/ModelsBlockElement
+<1.21.2:forge class net/minecraft/client/resources/model/cuboid/CuboidFace dev/universalcraft/shim/ModelsBlockElementFace
+<1.21.2:forge class net/minecraft/client/resources/model/cuboid/CuboidRotation dev/universalcraft/shim/ModelsBlockElementRotation
+<1.21.2:forge class net/minecraft/client/resources/model/cuboid/FaceBakery dev/universalcraft/shim/ModelsFaceBakery
+<1.21.2:forge class net/minecraft/client/resources/model/geometry/BakedQuad dev/universalcraft/shim/ModelsBakedQuad
+<1.21.2:forge class net/minecraft/client/resources/model/ModelResourceLocation net/minecraft/resources/Identifier
+
+## Gone in 26.4
+class net/minecraft/client/renderer/block/model/ItemOverrides dev/universalcraft/shim/ModelsItemOverrides
+class net/minecraft/client/resources/model/SimpleBakedModel dev/universalcraft/shim/ModelsSimpleBakedModel
+class net/minecraft/client/resources/model/SimpleBakedModel$Builder dev/universalcraft/shim/ModelsSimpleBakedModel$Builder
+class net/minecraft/client/renderer/block/model/BlockFaceUV dev/universalcraft/shim/ModelsBlockFaceUV
+
+## Material is SpriteId; the atlas manager finds its sprite
+call net/minecraft/client/resources/model/sprite/SpriteId.sprite()Lnet/minecraft/client/renderer/texture/TextureAtlasSprite; ModelsShims.materialSprite
+
+## Transformation: a read-only matrix, identity a field, and Forge's additions
+call com/mojang/math/Transformation.isIdentity()Z ModelsTransformations.isIdentity
+call com/mojang/math/Transformation.identity()Lcom/mojang/math/Transformation; ModelsTransformations.identity
+call com/mojang/math/Transformation.getMatrix()Lorg/joml/Matrix4f; ModelsTransformations.getMatrix
+call com/mojang/math/Transformation.rotateTransform(Lnet/minecraft/core/Direction;)Lnet/minecraft/core/Direction; ModelsTransformations.rotateTransform
+call com/mojang/math/Transformation.applyOrigin(Lorg/joml/Vector3f;)Lcom/mojang/math/Transformation; ModelsTransformations.applyOrigin
+new com/mojang/math/Transformation(Lorg/joml/Vector3f;Lorg/joml/Quaternionf;Lorg/joml/Vector3f;Lorg/joml/Quaternionf;)V ModelsTransformations.create
+call com/mojang/blaze3d/vertex/PoseStack.pushTransformation(Lcom/mojang/math/Transformation;)V ModelsTransformations.pushTransformation
+
+## Models by name
+get net/minecraft/client/resources/model/ModelBakery.MISSING_MODEL_LOCATION:Lnet/minecraft/resources/Identifier; ModelsShims.missingModelLocation
+call net/minecraft/client/resources/model/ModelManager.getMissingModel()Ldev/universalcraft/shim/ModelsBakedModel; ModelsShims.missingModel
+call net/minecraft/client/resources/model/ModelManager.getModel(Lnet/minecraft/resources/Identifier;)Ldev/universalcraft/shim/ModelsBakedModel; ModelsShims.getModel
+
+## The model block renderer drew baked models straight into a vertex consumer
+call net/minecraft/client/renderer/block/ModelBlockRenderer.renderModel(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/level/block/state/BlockState;Ldev/universalcraft/shim/ModelsBakedModel;FFFII)V ModelsRender.renderModel
+call net/minecraft/client/renderer/block/ModelBlockRenderer.tesselateBlock(Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Ldev/universalcraft/shim/ModelsBakedModel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;JILnet/minecraftforge/client/model/data/ModelData;Lnet/minecraft/client/renderer/rendertype/RenderType;)V ModelsRender.tesselateBlock
+## Forge's client hooks and render types that model code used
+call net/minecraftforge/client/ForgeHooksClient.fillNormal([ILnet/minecraft/core/Direction;)V ModelsShims.fillNormal
+call net/minecraftforge/client/ForgeHooksClient.handleCameraTransforms(Lcom/mojang/blaze3d/vertex/PoseStack;Ldev/universalcraft/shim/ModelsBakedModel;Lnet/minecraft/world/item/ItemDisplayContext;Z)Ldev/universalcraft/shim/ModelsBakedModel; ModelsShims.handleCameraTransforms
+class net/minecraftforge/client/ForgeRenderTypes dev/universalcraft/shim/ModelsForgeRenderTypes

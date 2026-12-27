@@ -1,0 +1,10 @@
+# tinkers11's 26.4-only rules (Mojang names). Dispenser behaviours became data (DispenseBehavior, item component
+# dispense_behavior); the old code API gets stand-ins and registerBehavior binds a code behaviour to the item
+# (T11Dispense26, mixin T11DispenserMixin; see tinkers11's DESIGN.md).
+class net/minecraft/core/dispenser/DispenseItemBehavior dev/universalcraft/shim/T11DispenseItemBehavior
+class net/minecraft/core/dispenser/DefaultDispenseItemBehavior dev/universalcraft/shim/T11DefaultDispense
+class net/minecraft/core/dispenser/OptionalDispenseItemBehavior dev/universalcraft/shim/T11OptionalDispense
+call net/minecraft/world/level/block/DispenserBlock.registerBehavior(Lnet/minecraft/world/level/ItemLike;Ldev/universalcraft/shim/T11DispenseItemBehavior;)V T11Dispense26.registerBehavior
+# Forge's LivingEntity.broadcastBreakEvent(EquipmentSlot), as 1.21.10's WorldEntities.broadcastBreak: the break of the slot's item.
+call net/minecraft/world/entity/LivingEntity.onEquippedItemBroken(Lnet/minecraft/world/entity/EquipmentSlot;)V T11Misc26.broadcastBreak
+call net/minecraft/world/entity/player/Player.onEquippedItemBroken(Lnet/minecraft/world/entity/EquipmentSlot;)V T11Misc26.broadcastBreak

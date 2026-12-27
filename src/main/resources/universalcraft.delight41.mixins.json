@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.forge.mixin41",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["D41BlockMixin", "D41BreakMixin", "D41CropMixin", "D41SignMixin", "D41StateMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

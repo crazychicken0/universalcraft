@@ -1,0 +1,16 @@
+# tinkers12: the old projectile dispenser, old throwable constructors, EntityType's spawn helpers with a tag, and
+# 1.20.1 merchant offers. Shims are T12*; 26.4 has its own copies of T12ProjectileDispense and T12Spawn.
+# net/minecraft/core/dispenser/AbstractProjectileDispenseBehavior (before 1.20.5; now ProjectileDispenseBehavior(Item))
+<1.20.5 class net/minecraft/class_2965 dev/universalcraft/shim/T12ProjectileDispense
+# net/minecraft/world/entity/projectile/ThrowableItemProjectile: its constructors took no item before 1.21.2
+<1.21.2 extend net/minecraft/class_3857 dev/universalcraft/shim/T12ThrowableItem
+# ThrowableItemProjectile.getItemRaw(), Fireball.getItemRaw()
+call net/minecraft/class_3857.method_16943()Lnet/minecraft/class_1799; T12Spawn.thrownItemRaw
+call net/minecraft/class_3855.method_16938()Lnet/minecraft/class_1799; T12Spawn.fireballItemRaw
+# EntityType.appendDefaultStackConfig / createDefaultStackConfig with a Player, spawn / create with a CompoundTag
+call net/minecraft/class_1299.method_48156(Ljava/util/function/Consumer;Lnet/minecraft/class_3218;Lnet/minecraft/class_1799;Lnet/minecraft/class_1657;)Ljava/util/function/Consumer; T12Spawn.appendDefaultStackConfig
+call net/minecraft/class_1299.method_48009(Lnet/minecraft/class_3218;Lnet/minecraft/class_1799;Lnet/minecraft/class_1657;)Ljava/util/function/Consumer; T12Spawn.createDefaultStackConfig
+call net/minecraft/class_1299.method_5899(Lnet/minecraft/class_3218;Lnet/minecraft/class_2487;Ljava/util/function/Consumer;Lnet/minecraft/class_2338;Lnet/minecraft/class_3730;ZZ)Lnet/minecraft/class_1297; T12Spawn.spawnWithTag
+call net/minecraft/class_1299.method_5888(Lnet/minecraft/class_3218;Lnet/minecraft/class_2487;Ljava/util/function/Consumer;Lnet/minecraft/class_2338;Lnet/minecraft/class_3730;ZZ)Lnet/minecraft/class_1297; T12Spawn.createWithTag
+# new MerchantOffer(ItemStack cost, ItemStack result, int maxUses, int xp, float priceMultiplier)
+new net/minecraft/class_1914(Lnet/minecraft/class_1799;Lnet/minecraft/class_1799;IIF)V T12Trades.offer

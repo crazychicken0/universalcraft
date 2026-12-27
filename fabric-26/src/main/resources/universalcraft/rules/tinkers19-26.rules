@@ -1,0 +1,6 @@
+# tinkers19's 26.4-only rules (Mojang names). Shims: T19Shims26.
+# SimpleWeightedRandomList is WeightedList now (entries are Weighted records, the codec is a bare list).
+class net/minecraft/util/random/SimpleWeightedRandomList net/minecraft/util/random/WeightedList
+call net/minecraft/util/random/WeightedList.getRandomValue(Lnet/minecraft/util/RandomSource;)Ljava/util/Optional; T19Shims26.randomValue
+call net/minecraft/util/random/WeightedList.wrappedCodecAllowingEmpty(Lcom/mojang/serialization/Codec;)Lcom/mojang/serialization/Codec; T19Shims26.wrappedCodecAllowingEmpty
+call net/minecraft/util/random/WeightedList.wrappedCodec(Lcom/mojang/serialization/Codec;)Lcom/mojang/serialization/Codec; T19Shims26.wrappedCodec

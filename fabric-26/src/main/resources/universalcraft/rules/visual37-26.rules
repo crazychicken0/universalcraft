@@ -1,0 +1,5 @@
+# Round 37 (area visual37): what a real client found.
+## The block entity renderers' context has no item renderer either (the items on a stove, a cutting board).
+call net/minecraft/client/renderer/blockentity/BlockEntityRendererProvider$Context.getItemRenderer()Ldev/universalcraft/shim/ClientItemRenderer; ClientRenderers.blockItemRenderer
+## SignText.setColor was renamed (Farmer's Delight's dark canvas signs).
+name net/minecraft/world/level/block/entity/SignText.setColor(Lnet/minecraft/world/item/DyeColor;)Lnet/minecraft/world/level/block/entity/SignText; withColor

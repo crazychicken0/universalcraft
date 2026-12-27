@@ -1,0 +1,9 @@
+# Area client31 (1.21.10, intermediary names). Shim: Client31Frames.
+
+## Old drawing calls of item frame renderers (Tinkers' FancyItemFrameRenderer), into the old renderer's RenderCapture
+# GameRenderer.getMapRenderer()
+call net/minecraft/class_757.method_3194()Lnet/minecraft/class_330; Client31Frames.mapRenderer
+# MapRenderer.render(pose, buffers, mapId, data, active, light) of before 1.21.2
+call net/minecraft/class_330.method_1773(Lnet/minecraft/class_4587;Lnet/minecraft/class_4597;ILnet/minecraft/class_22;ZI)V Client31Frames.renderMap
+# ItemRenderer.renderStatic(stack, context, light, overlay, pose, buffers, level, seed)
+call net/minecraft/class_918.method_23178(Lnet/minecraft/class_1799;Lnet/minecraft/class_811;IILnet/minecraft/class_4587;Lnet/minecraft/class_4597;Lnet/minecraft/class_1937;I)V Client31Frames.renderStatic

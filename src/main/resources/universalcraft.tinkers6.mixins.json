@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.forge.mixin6",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["ForgeReloadMixin", "ForgeDatapackSyncMixin", "ForgeCriticalHitMixin", "ForgeFallMixin", "ForgeCraftingPlayerMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

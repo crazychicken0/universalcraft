@@ -1,0 +1,6 @@
+{
+  "parent": "forge:item/bucket",
+  "textures": {
+    "fluid": "forge:item/mask/bucket_fluid_drip"
+  }
+}

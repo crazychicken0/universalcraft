@@ -1,0 +1,22 @@
+# recipes26: cooking recipes and CustomRecipe before 1.20.2 (Mantle's *ResultRecipe and CookingRecipeBuilder, Tinkers'
+# overslime / modifier repair / repair kit recipes), and Item.verifyTagAfterLoad. Shims: R26Cooking, R26SmeltingRecipe,
+# R26BlastingRecipe, R26SmokingRecipe, R26CampfireRecipe, R26CustomRecipe, R26Items (26.4 has its own copies).
+# Subclasses get the old constructor (id, group, category, ingredient, result, experience, time) and the old matches,
+# assemble, getResultItem, getId and getIngredients, which the game's methods ask.
+<1.20.2 extend net/minecraft/class_3861 dev/universalcraft/shim/R26SmeltingRecipe
+<1.20.2 extend net/minecraft/class_3859 dev/universalcraft/shim/R26BlastingRecipe
+<1.20.2 extend net/minecraft/class_3862 dev/universalcraft/shim/R26SmokingRecipe
+<1.20.2 extend net/minecraft/class_3920 dev/universalcraft/shim/R26CampfireRecipe
+# new SmeltingRecipe(id, ...) and its siblings (CookingRecipeBuilder's constructor references) make the old-style recipe
+new net/minecraft/class_3861(Lnet/minecraft/class_2960;Ljava/lang/String;Lnet/minecraft/class_7709;Lnet/minecraft/class_1856;Lnet/minecraft/class_1799;FI)V R26Cooking.smelting
+new net/minecraft/class_3859(Lnet/minecraft/class_2960;Ljava/lang/String;Lnet/minecraft/class_7709;Lnet/minecraft/class_1856;Lnet/minecraft/class_1799;FI)V R26Cooking.blasting
+new net/minecraft/class_3862(Lnet/minecraft/class_2960;Ljava/lang/String;Lnet/minecraft/class_7709;Lnet/minecraft/class_1856;Lnet/minecraft/class_1799;FI)V R26Cooking.smoking
+new net/minecraft/class_3920(Lnet/minecraft/class_2960;Ljava/lang/String;Lnet/minecraft/class_7709;Lnet/minecraft/class_1856;Lnet/minecraft/class_1799;FI)V R26Cooking.campfire
+# AbstractCookingRecipe.ingredient (protected): the input
+get net/minecraft/class_1874.field_9061:Lnet/minecraft/class_1856; R26Cooking.ingredient
+# CustomRecipe(id, category) and getId
+<1.20.2 extend net/minecraft/class_1852 dev/universalcraft/shim/R26CustomRecipe
+# Item.verifyTagAfterLoad(CompoundTag): an old item's override becomes the hook dev.universalcraft.world.mixinr26 adds to
+# Item and calls where stacks are read (R26ItemLoads); calls, super calls included, get 1.20.1's Item's (nothing).
+adapt net/minecraft/class_1792.method_7860(Lnet/minecraft/class_2487;)V universalcraft$verifyTagAfterLoad(Lnet/minecraft/class_2487;)V down=$0
+call net/minecraft/class_1792.method_7860(Lnet/minecraft/class_2487;)V R26Items.verifyTagAfterLoad

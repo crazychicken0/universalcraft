@@ -1,0 +1,9 @@
+# hooks26: 1.20.1 Item methods the game lost, whose overrides mods still have. Overrides become hooks that
+# dev.universalcraft.forge.hooks26.H26ItemMixin adds to Item and the game asks (H26ItemMixin, H26StackMixin); calls,
+# super calls included, get 1.20.1's default answer (H26Items).
+# net/minecraft/world/item/Item.getDescriptionId(ItemStack): Item.getName(ItemStack) asks an override
+adapt net/minecraft/class_1792.method_7866(Lnet/minecraft/class_1799;)Ljava/lang/String; universalcraft$getDescriptionId(Lnet/minecraft/class_1799;)Ljava/lang/String; down=$0
+call net/minecraft/class_1792.method_7866(Lnet/minecraft/class_1799;)Ljava/lang/String; H26Items.descriptionId
+# net/minecraft/world/item/Item.getDefaultAttributeModifiers(EquipmentSlot): Forge's getAttributeModifiers default, which ItemStack.forEachModifier asks
+adapt net/minecraft/class_1792.method_7844(Lnet/minecraft/class_1304;)Lcom/google/common/collect/Multimap; universalcraft$getDefaultAttributeModifiers(Lnet/minecraft/class_1304;)Lcom/google/common/collect/Multimap; down=$0
+call net/minecraft/class_1792.method_7844(Lnet/minecraft/class_1304;)Lcom/google/common/collect/Multimap; H26Items.defaultModifiers

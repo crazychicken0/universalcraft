@@ -1,0 +1,4 @@
+# What the first real client start of Tinkers' Construct on 26.4 ran into (area start34).
+
+# FogShape, gone since 1.21.6. Mods list its constants to read their files, so an empty stand-in is not enough.
+class com/mojang/blaze3d/shaders/FogShape dev/universalcraft/shim/S34FogShape

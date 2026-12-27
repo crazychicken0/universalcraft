@@ -1,0 +1,5 @@
+# What the first client starts with screenshots showed on 26.4 (area start35): Tinkers' Construct, a black window.
+# Each of these was asked for by a mod's own model or colour code at every resource load.
+
+call net/minecraft/network/chat/TextColor.parseColor(Ljava/lang/String;)Lnet/minecraft/network/chat/TextColor; S35Values.parseColor
+call net/minecraft/world/phys/Vec2.equals(Lnet/minecraft/world/phys/Vec2;)Z S35Values.sameVec2

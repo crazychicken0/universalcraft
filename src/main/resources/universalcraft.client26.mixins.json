@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["ClientColorEventsMixin", "ClientReloadListenersMixin", "ClientTintsMixin", "ItemStackRenderStateAccess", "LayerRenderStateAccess"],
+  "injectors": { "defaultRequire": 1 }
+}

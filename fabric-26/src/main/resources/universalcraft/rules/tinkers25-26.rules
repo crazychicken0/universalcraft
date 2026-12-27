@@ -1,0 +1,17 @@
+# tinkers25 (26.4 only): 1.20.1 members server code uses.
+call net/minecraft/class_1657.method_7287(Lnet/minecraft/class_1297;Lnet/minecraft/class_1268;)Lnet/minecraft/class_1269; T25Server26.interactOn
+call net/minecraft/class_1767.method_7787()[F T25Server26.diffuseColors
+call net/minecraft/class_1767.method_16357()I T25Server26.textColor
+call net/minecraft/class_1767.getTag()Lnet/minecraft/class_6862; T25Server26.dyeTag
+call net/minecraft/class_1767.getColor(Lnet/minecraft/class_1799;)Lnet/minecraft/class_1767; T25Server26.colorOf
+call net/minecraft/class_2530.onCaughtFire(Lnet/minecraft/class_2680;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2350;Lnet/minecraft/class_1309;)V T25Server26.onCaughtFire
+get net/minecraft/class_3489.field_41892:Lnet/minecraft/class_6862; T25Server26.trimTemplates
+call net/minecraft/class_8055.method_48440(Lnet/minecraft/class_5455;Lnet/minecraft/class_1799;)Ljava/util/Optional; T25Server26.trimMaterial
+call net/minecraft/class_8057.method_48448(Lnet/minecraft/class_5455;Lnet/minecraft/class_1799;)Ljava/util/Optional; T25Server26.trimPattern
+call net/minecraft/class_3244.method_14360(DDDFFLjava/util/Set;)V T25Server26.teleport
+call net/minecraft/class_1937.method_30274(F)F T25Server26.timeOfDay
+call net/minecraft/class_5424.method_30274(F)F T25Server26.timeOfDay
+call net/minecraft/class_1299.method_5881(Lnet/minecraft/class_1937;Lnet/minecraft/class_1657;Lnet/minecraft/class_1297;Lnet/minecraft/class_2487;)V T25Server26.updateCustomEntityTag
+call net/minecraft/class_1792.method_7870(Lnet/minecraft/class_1799;)Z T25Server26.isEnchantable
+call net/minecraft/class_8174.method_49215(JLnet/minecraft/class_1657;Lnet/minecraft/class_2350;)Z T25Server26.brush
+call net/minecraft/class_1714.method_17399(Lnet/minecraft/class_1703;Lnet/minecraft/class_1937;Lnet/minecraft/class_1657;Lnet/minecraft/class_8566;Lnet/minecraft/class_1731;)V T25Server26.slotChangedCraftingGrid

@@ -1,0 +1,240 @@
+package dev.universalcraft.core;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Rewrites the game's own recipe types from the format before 1.20.5 to the one since 1.21.2. The game skips recipes
+ * it cannot read with only a log line, so anything that is not understood here is reported.
+ */
+final class OldRecipes {
+    private static final Pattern RECIPE = Pattern.compile("data/([^/]+)/recipe/(.+)\\.json");
+    private static final Pattern OTHER = Pattern.compile("data/[^/]+/(advancement|loot_table|worldgen|predicate|item_modifier)/.+\\.json");
+    private static final Set<String> COOKING = Set.of("smelting", "blasting", "smoking", "campfire_cooking");
+
+    private final Set<String> tags;
+    private final Map<String, Integer> problems = new TreeMap<>();
+    private static final Pattern ADVANCEMENT = Pattern.compile("data/[^/]+/advancements?/.+\\.json");
+    private boolean fabricConditions;
+    /** forge: item tags that neither the mods nor Forge define: empty on Forge too, unless another mod fills them. */
+    private final Set<String> unfilled = new java.util.TreeSet<>();
+    private boolean usedConditions;
+
+    /** Moves Forge conditions to Fabric API's resource conditions instead of reporting them; needs Fabric API. */
+    OldRecipes fabricConditions(boolean on) {
+        fabricConditions = on;
+        return this;
+    }
+
+    /** Whether any file's conditions now need Fabric API's resource conditions. */
+    boolean usedConditions() {
+        return usedConditions;
+    }
+
+    /** @param tags item tags that will exist besides the game's own, as "namespace:path" */
+    OldRecipes(Set<String> tags) {
+        this.tags = tags;
+    }
+
+    /** The item tags a data pack defines, by either folder name. */
+    static void tags(Iterable<String> files, Set<String> into) {
+        Pattern tag = Pattern.compile("data/([^/]+)/tags/items?/(.+)\\.json");
+        for (String f : files) {
+            Matcher m = tag.matcher(f);
+            if (m.matches()) into.add(m.group(1) + ":" + m.group(2));
+        }
+    }
+
+    void convert(Map<String, byte[]> files, Report report) {
+        int unchecked = 0;
+        for (var e : files.entrySet()) {
+            String name = e.getKey();
+            if (OTHER.matcher(name).matches()) unchecked++;
+            // loot_modifiers are read by Forge's LootModifierManager (tinkers8), biome_modifier by ForgeBiomes (biomes26).
+            if (name.matches("data/[^/]+/forge/(?!biome_).*_modifier/.+\\.json")) problem("a Forge data file kind (" + name.split("/")[2] + ")");
+            if (ADVANCEMENT.matcher(name).matches()) {
+                advancement(e);
+                continue;
+            }
+            if (!RECIPE.matcher(name).matches()) continue;
+            try {
+                JsonObject recipe = Converter.json(e.getValue());
+                if (recipe(recipe)) e.setValue(Converter.bytes(recipe));
+            } catch (RuntimeException bad) { // malformed in any way
+                problem("a recipe that cannot be read");
+            }
+        }
+        problems.forEach((what, n) -> report.blockers.add(n + " data files use " + what + ", which nothing here reads"));
+        if (!unfilled.isEmpty()) report.warnings.add("recipes use " + unfilled.size() + " forge: tags that neither the supplied mods nor Forge define; they stay empty "
+                + "unless another installed mod fills them: " + String.join(", ", unfilled));
+        if (unchecked > 0) report.warnings.add(unchecked + " advancement, loot table, worldgen or predicate files: the game's own parts were translated; parts of mods' own types were not checked");
+    }
+
+    private void problem(String what) {
+        problems.merge(what, 1, Integer::sum);
+    }
+
+    private void advancement(Map.Entry<String, byte[]> e) {
+        JsonObject a;
+        try {
+            a = Converter.json(e.getValue());
+        } catch (RuntimeException bad) { // malformed; passed on as before, and the game reports it
+            return;
+        }
+        if (!a.has("conditions")) return;
+        if (!fabricConditions) {
+            problem("Forge conditions");
+            return;
+        }
+        ForgeDataConditions.wrapTop(a);
+        usedConditions = true;
+        e.setValue(Converter.bytes(a));
+    }
+
+    /** Returns whether the recipe was changed. */
+    private boolean recipe(JsonObject r) {
+        boolean changed = false;
+        if (r.has("conditions")) {
+            if (fabricConditions) {
+                ForgeDataConditions.wrapTop(r);
+                usedConditions = changed = true;
+            } else {
+                problem("Forge conditions");
+            }
+        }
+        String type = r.has("type") ? r.get("type").getAsString() : "";
+        if (fabricConditions && type.equals("forge:conditional")) {
+            for (JsonElement entry : r.getAsJsonArray("recipes")) {
+                JsonObject inner = entry.getAsJsonObject().getAsJsonObject("recipe");
+                if (inner.has("conditions")) problem("Forge conditions inside forge:conditional");
+                else recipe(inner);
+            }
+            ForgeDataConditions.guardConditional(r);
+            usedConditions = true;
+            return true;
+        }
+        if (type.startsWith("forge:")) problem("the recipe type " + type);
+        if (type.contains(":") && !type.startsWith("minecraft:")) return changed; // read by the mod's own code
+        String kind = type.substring(type.indexOf(':') + 1);
+        switch (kind) {
+            case "crafting_shaped" -> {
+                JsonObject key = r.getAsJsonObject("key");
+                for (String k : Set.copyOf(key.keySet())) ingredient(key, k);
+                result(r);
+            }
+            case "crafting_shapeless" -> {
+                JsonArray out = new JsonArray();
+                for (JsonElement i : r.getAsJsonArray("ingredients")) out.add(ingredient(i));
+                r.add("ingredients", out);
+                result(r);
+            }
+            case "smithing_transform" -> {
+                for (String part : Set.of("template", "base", "addition")) if (r.has(part)) ingredient(r, part);
+                result(r);
+            }
+            case "stonecutting" -> {
+                ingredient(r, "ingredient");
+                result(r);
+            }
+            default -> {
+                if (COOKING.contains(kind)) {
+                    ingredient(r, "ingredient");
+                    result(r);
+                } else if (!kind.startsWith("crafting_special_") && !kind.equals("crafting_decorated_pot")) {
+                    problem("the recipe type " + type);
+                }
+            }
+        }
+        return true;
+    }
+
+    private void ingredient(JsonObject holder, String key) {
+        holder.add(key, ingredient(holder.get(key)));
+    }
+
+    /** Forge ingredient types the Forge layer reads (ForgeIngredients); mods' own types are registered by the mods. */
+    private static final Set<String> FORGE_INGREDIENTS = Set.of("forge:difference", "forge:compound", "forge:nbt", "forge:intersection");
+
+    private JsonElement ingredient(JsonElement old) {
+        // Forge's custom ingredients become Fabric API custom ingredients ("fabric:type") read by the Forge layer,
+        // which reads their contents in the old form; a list holding any of them is Forge's compound ingredient.
+        if (fabricConditions && old.isJsonArray()) {
+            for (JsonElement e : old.getAsJsonArray()) {
+                if (e.isJsonObject() && custom(e.getAsJsonObject())) {
+                    JsonObject compound = new JsonObject();
+                    compound.addProperty("fabric:type", "forge:compound");
+                    compound.add("values", old);
+                    return compound;
+                }
+            }
+        }
+        if (fabricConditions && old.isJsonObject() && custom(old.getAsJsonObject())) {
+            JsonObject o = old.getAsJsonObject().deepCopy();
+            String type = o.remove("type").getAsString();
+            if (type.startsWith("forge:") && !FORGE_INGREDIENTS.contains(type)) problem("the ingredient type " + type);
+            JsonObject out = new JsonObject();
+            out.addProperty("fabric:type", type);
+            o.entrySet().forEach(e -> out.add(e.getKey(), e.getValue()));
+            return out;
+        }
+        if (old.isJsonArray()) {
+            JsonArray out = new JsonArray();
+            for (JsonElement e : old.getAsJsonArray()) out.add(ingredient(e));
+            if (out.size() == 1) return out.get(0);
+            for (JsonElement e : out) {
+                if (e.isJsonPrimitive() && e.getAsString().startsWith("#")) {
+                    // client27: the game's lists hold items only; Fabric's "any of" takes each tag as an ingredient.
+                    if (fabricConditions) {
+                        JsonObject any = new JsonObject();
+                        any.addProperty("fabric:type", "fabric:any");
+                        any.add("ingredients", out);
+                        return any;
+                    }
+                    problem("an ingredient that mixes tags and items");
+                    break;
+                }
+            }
+            return out;
+        }
+        JsonObject o = old.getAsJsonObject();
+        if (o.size() != 1 || !(o.has("item") || o.has("tag"))) {
+            problem(o.has("type") ? "the ingredient type " + o.get("type").getAsString() : "an ingredient with extra data");
+            return new com.google.gson.JsonPrimitive("minecraft:barrier");
+        }
+        if (o.has("item")) return o.get("item");
+        String tag = o.get("tag").getAsString();
+        if (tag.startsWith("forge:") && !tags.contains(tag) && !provided(tag)) unfilled.add(tag);
+        return new com.google.gson.JsonPrimitive("#" + tag);
+    }
+
+    /** Whether UniversalCraft ships this forge: item tag, as every one Forge itself defines. */
+    private static boolean provided(String tag) {
+        return OldRecipes.class.getResource("/data/forge/tags/item/" + tag.substring("forge:".length()) + ".json") != null;
+    }
+
+    private static boolean custom(JsonObject o) {
+        return o.has("type") && !o.get("type").getAsString().equals("minecraft:item");
+    }
+
+    private void result(JsonObject r) {
+        JsonElement old = r.get("result");
+        JsonObject out = new JsonObject();
+        if (old.isJsonPrimitive()) {
+            out.add("id", old);
+            if (r.has("count")) out.add("count", r.remove("count"));
+        } else {
+            JsonObject o = old.getAsJsonObject();
+            for (String k : o.keySet()) if (!k.equals("item") && !k.equals("count")) problem("a recipe result with '" + k + "'");
+            out.add("id", o.get("item"));
+            if (o.has("count")) out.add("count", o.get("count"));
+        }
+        r.add("result", out);
+    }
+}

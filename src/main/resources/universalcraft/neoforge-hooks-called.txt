@@ -1,0 +1,1 @@
+# NeoForge's additions to game classes that UniversalCraft really calls: class name(desc), in Mojang's names.

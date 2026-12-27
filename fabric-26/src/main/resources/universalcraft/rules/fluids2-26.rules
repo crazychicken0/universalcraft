@@ -1,0 +1,8 @@
+# fluids2's rules that only 26.4 needs, with Mojang names (see dev/universalcraft/shim/Fluids2Game26).
+# 1.20.1's DimensionType.ultraWarm (water evaporates, lava spreads fast) became 26.4's water_evaporates environment
+# attribute, which a dimension type sets for the whole dimension; ultraWarm is that dimension-level value.
+call net/minecraft/world/level/dimension/DimensionType.ultraWarm()Z Fluids2Game26.ultraWarm
+# 26.4 dropped BlockStateBase.blocksMotion (1.20.1 to 1.21.10: solid, and neither cobweb nor bamboo sapling); Mantle's
+# InvertedFluid and Mantle's and Tinkers' block predicates ask it.
+call net/minecraft/world/level/block/state/BlockState.blocksMotion()Z Fluids2Game26.stateBlocksMotion
+call net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase.blocksMotion()Z Fluids2Game26.blocksMotion

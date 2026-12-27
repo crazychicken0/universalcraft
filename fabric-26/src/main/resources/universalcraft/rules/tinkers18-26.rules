@@ -1,0 +1,4 @@
+# tinkers18's 26.4-only rules (Mojang names). Shims: T18Shims26, and 26.4 copies of T18Cauldron, T18DataSerializer,
+# T18TreeGrower and T18SaplingBlock.
+# LeavesBlock takes an ambient sound first; old leaves had none
+adapt net/minecraft/world/level/block/LeavesBlock.<init>(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V <init>(Ljava/util/Optional;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V up=T18Shims26.noLeafSound($0),$0

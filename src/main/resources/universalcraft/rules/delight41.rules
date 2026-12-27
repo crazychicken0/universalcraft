@@ -1,0 +1,5 @@
+# Round 41: gone from the game, met in Farmer's Delight.
+# Minecraft.getFrameTime.
+call net/minecraft/class_310.method_1488()F D41Client.frameTime
+# item instanceof PickaxeItem: the class went in 1.21.5; tools are told by tag.
+instanceof net/minecraft/class_1810 D41Items.isPickaxe

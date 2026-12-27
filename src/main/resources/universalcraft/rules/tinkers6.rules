@@ -1,0 +1,19 @@
+# Loot types made from 1.20.1 Gson serializers (Tinkers' Construct and Mantle). Since 1.20.5 the game reads loot with
+# codecs; T6LootCodec is a MapCodec that hands the JSON to the old serializer, and the types hold that codec.
+# Shims: T6Loot, T6LootCodec, T6LootGame, T6LootSerializer, T6ConditionalFunction(+Serializer), T6Singleton*.
+class net/minecraft/class_5335 dev/universalcraft/shim/T6LootSerializer
+class net/minecraft/class_120$class_123 dev/universalcraft/shim/T6ConditionalFunctionSerializer
+class net/minecraft/class_85$class_90 dev/universalcraft/shim/T6SingletonSerializer
+new net/minecraft/class_5342(Ldev/universalcraft/shim/T6LootSerializer;)V T6Loot.conditionType
+new net/minecraft/class_5339(Ldev/universalcraft/shim/T6LootSerializer;)V T6Loot.functionType
+new net/minecraft/class_5338(Ldev/universalcraft/shim/T6LootSerializer;)V T6Loot.entryType
+# The constructors took arrays of conditions and functions; the shims keep them for the serializers.
+<1.20.5 extend net/minecraft/class_120 dev/universalcraft/shim/T6ConditionalFunction
+<1.20.5 extend net/minecraft/class_85 dev/universalcraft/shim/T6SingletonContainer
+# LootContext.getParamOrNull, LootItemFunctions.compose(BiFunction...)
+call net/minecraft/class_47.method_296(Lnet/minecraft/class_169;)Ljava/lang/Object; T6Loot.paramOrNull
+call net/minecraft/class_131.method_594([Ljava/util/function/BiFunction;)Ljava/util/function/BiFunction; T6Loot.compose
+
+# SimpleJsonResourceReloadListener(Gson, String) and scanDirectory(..., String, Gson, Map), gone in 1.21.2.
+<1.21.2 extend net/minecraft/class_4309 dev/universalcraft/shim/T6JsonReloadListener
+call net/minecraft/class_4309.method_51148(Lnet/minecraft/class_3300;Ljava/lang/String;Lcom/google/gson/Gson;Ljava/util/Map;)V T6Reload.scanDirectory

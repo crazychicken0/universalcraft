@@ -1,0 +1,2 @@
+# tinkers3.rules as 26.4 needs it, with Mojang's names: assemble takes no registries there.
+adapt net/minecraft/world/item/crafting/CraftingRecipe.assemble(Lnet/minecraft/world/Container;Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/world/item/ItemStack; assemble(Lnet/minecraft/world/item/crafting/RecipeInput;)Lnet/minecraft/world/item/ItemStack; down=RecipeBridge.container($0),RecipeBridge.anyAccess()

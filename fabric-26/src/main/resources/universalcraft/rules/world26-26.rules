@@ -1,0 +1,21 @@
+# world26's 26.4-only rules (Mojang names). Since 26.3 a Feature is a configured feature (the old ConfiguredFeature)
+# and FEATURE_TYPE holds the codecs of the types. An old feature type becomes W26Feature, which is such a codec, so
+# registering it as a type works; W26ConfiguredFeature pairs it with its configuration. The data side (configured_feature
+# files moved to feature, block states written with "id") is core/WorldgenData.
+class net/minecraft/world/level/levelgen/feature/ConfiguredFeature net/minecraft/world/level/levelgen/feature/Feature
+<26.3 class net/minecraft/world/level/levelgen/feature/Feature dev/universalcraft/shim/W26Feature
+class net/minecraft/world/level/levelgen/feature/configurations/FeatureConfiguration dev/universalcraft/shim/W26FeatureConfiguration
+class net/minecraft/world/level/levelgen/feature/FeaturePlaceContext dev/universalcraft/shim/W26FeaturePlaceContext
+class net/minecraft/world/level/levelgen/feature/HugeFungusConfiguration dev/universalcraft/shim/W26HugeFungusConfiguration
+<26.3 class net/minecraft/world/level/levelgen/feature/HugeFungusFeature dev/universalcraft/shim/W26HugeFungusFeature
+new net/minecraft/world/level/levelgen/feature/Feature(Ldev/universalcraft/shim/W26Feature;Ldev/universalcraft/shim/W26FeatureConfiguration;)V W26World.configured
+get net/minecraft/core/registries/Registries.CONFIGURED_FEATURE:Lnet/minecraft/resources/ResourceKey; W26World.configuredFeatureKey
+<26.3 get net/minecraft/core/registries/Registries.FEATURE:Lnet/minecraft/resources/ResourceKey; W26World.featureTypeKey
+get net/minecraftforge/registries/ForgeRegistries.FEATURES:Lnet/minecraftforge/registries/IForgeRegistry; W26World.features
+call net/minecraft/world/level/levelgen/feature/stateproviders/BlockStateProvider.getState(Lnet/minecraft/util/RandomSource;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState; W26World.providerState
+new net/minecraft/world/level/levelgen/feature/rootplacers/RootPlacerType(Lcom/mojang/serialization/Codec;)V W26World.rootPlacerType
+new net/minecraft/world/level/levelgen/feature/treedecorators/TreeDecoratorType(Lcom/mojang/serialization/Codec;)V W26World.treeDecoratorType
+# BlockStateProvider.CODEC reads a Holder since 26.3; the old typed codec is TYPED_CODEC.
+<26.3 get net/minecraft/world/level/levelgen/feature/stateproviders/BlockStateProvider.CODEC:Lcom/mojang/serialization/Codec; W26World.providerCodec
+# SoundEvents.BLAZE_SHOOT is a Holder on 26.4.
+field net/minecraft/sounds/SoundEvents.BLAZE_SHOOT:Lnet/minecraft/sounds/SoundEvent; net/minecraft/sounds/SoundEvents.BLAZE_SHOOT:Lnet/minecraft/core/Holder; get=W26World.soundValue

@@ -1,0 +1,19 @@
+# fluids26: Forge 1.20.1's fluid API that the game lacks on both targets (see dev/universalcraft/shim/FluidsCalls,
+# FluidsLiquidBlock, FluidsBucketItem and net/minecraftforge/fluids/ForgeFlowingFluid). Names are intermediary.
+# Forge's LiquidBlock and BucketItem take their fluid as a supplier and hand it out with getFluid(). Mods' subclasses
+# extend Forge's versions, and direct constructions make them.
+<1.20.5:forge extend net/minecraft/class_2404 dev/universalcraft/shim/FluidsLiquidBlock
+new net/minecraft/class_2404(Ljava/util/function/Supplier;Lnet/minecraft/class_4970$class_2251;)V FluidsCalls.liquidBlock
+call net/minecraft/class_2404.getFluid()Lnet/minecraft/class_3609; FluidsCalls.liquidFluid
+<1.20.5:forge extend net/minecraft/class_1755 dev/universalcraft/shim/FluidsBucketItem
+new net/minecraft/class_1755(Ljava/util/function/Supplier;Lnet/minecraft/class_1792$class_1793;)V FluidsCalls.bucketItem
+call net/minecraft/class_1755.getFluid()Lnet/minecraft/class_3611; FluidsCalls.bucketFluid
+# Forge's FluidState.canConvertToSource(level, pos): the fluid type decides (the game's water and lava keep their rule).
+call net/minecraft/class_3610.canConvertToSource(Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;)Z FluidsCalls.canConvertToSource
+# Buckets: 1.21.10 takes any living entity where 1.20.1 took a player (checkExtraContent), and Forge's emptyContents
+# with the bucket stack is the game's own without it. The stack only fed Forge's vaporising test (FluidType.isVaporizedOnPlacement);
+# the game vaporises water-tagged fluids in ultrawarm dimensions instead, which differs only for a type that overrides that test or a
+# mod fluid tagged as water.
+adapt net/minecraft/class_5633.method_7728(Lnet/minecraft/class_1657;Lnet/minecraft/class_1937;Lnet/minecraft/class_1799;Lnet/minecraft/class_2338;)V method_7728(Lnet/minecraft/class_1309;Lnet/minecraft/class_1937;Lnet/minecraft/class_1799;Lnet/minecraft/class_2338;)V up=$0,$1,$2,$3 down=WorldItems.asPlayer($0),$1,$2,$3
+adapt net/minecraft/class_1755.method_7728(Lnet/minecraft/class_1657;Lnet/minecraft/class_1937;Lnet/minecraft/class_1799;Lnet/minecraft/class_2338;)V method_7728(Lnet/minecraft/class_1309;Lnet/minecraft/class_1937;Lnet/minecraft/class_1799;Lnet/minecraft/class_2338;)V up=$0,$1,$2,$3 down=WorldItems.asPlayer($0),$1,$2,$3
+call net/minecraft/class_5633.emptyContents(Lnet/minecraft/class_1657;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_3965;Lnet/minecraft/class_1799;)Z FluidsCalls.emptyContents

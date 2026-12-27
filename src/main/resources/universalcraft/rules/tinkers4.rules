@@ -1,0 +1,35 @@
+# Tools and armour as mods made before 1.21.2 wrote them (Tinkers' Construct and Mantle need these).
+# Tier, Tiers and TieredItem were removed in 1.21.2, ArmorItem and ArmorItem.Type in 1.21.4; ArmorMaterial became a
+# record in 1.20.5. Their stand-ins turn what the old classes took into data components (durability, armour
+# attributes, enchantability, equipping); OldItemAnswersMixin and OldEnchantValueMixin ask their old methods where
+# 1.20.1 asked them. Forge's TierSortingRegistry is in the Forge layer.
+class net/minecraft/class_1832 dev/universalcraft/shim/OldTier
+class net/minecraft/class_1834 dev/universalcraft/shim/OldTiers
+class net/minecraft/class_1831 dev/universalcraft/shim/OldTieredItem
+class net/minecraft/class_1738 dev/universalcraft/shim/OldArmorItem
+class net/minecraft/class_1738$class_8051 dev/universalcraft/shim/OldArmorItem$Type
+<1.20.5 class net/minecraft/class_1741 dev/universalcraft/shim/OldArmorMaterial
+# Mods ask "instanceof ArmorItem" of the game's armour too, which is no longer one.
+instanceof net/minecraft/class_1738 OldArmorItem.isArmor
+# Properties.defaultDurability: durability unless some was set
+call net/minecraft/class_1792$class_1793.method_7898(I)Lnet/minecraft/class_1792$class_1793; OldItemParts.defaultDurability
+# Forge's damage hooks. Item.canBeDepleted is gone, but mods override it and Forge's isDamageable asks it: the
+# override is renamed to the canBeDepleted the layer adds to Item, calls dispatch to it, and super calls reach the
+# layer's default. Both replace world.rules's call rules, which answered from the components alone.
+call net/minecraft/class_1792.method_7846()Z OldItemParts.canBeDepleted
+adapt net/minecraft/class_1792.method_7846()Z canBeDepleted()Z up= down=
+call net/minecraft/class_1799.method_7956(ILnet/minecraft/class_1309;Ljava/util/function/Consumer;)V OldItemParts.hurtAndBreak
+
+# Forge's Item.isCorrectToolForDrops(ItemStack, BlockState) is the game's own since 1.20.5, which ItemStack asks the
+# same way; only its intermediary name differs.
+name net/minecraft/class_1792.isCorrectToolForDrops(Lnet/minecraft/class_1799;Lnet/minecraft/class_2680;)Z method_58405
+
+# ThrownTrident.tridentItem is the arrow's pickup stack now.
+get net/minecraft/class_1685.field_7650:Lnet/minecraft/class_1799; OldArrows.tridentItem
+put net/minecraft/class_1685.field_7650:Lnet/minecraft/class_1799; OldArrows.setTridentItem
+
+# Forge-added names for what the game has under its own: EntityType.Builder's tracking range and update interval,
+# and Slot's container index.
+name net/minecraft/class_1299$class_1300.setTrackingRange(I)Lnet/minecraft/class_1299$class_1300; method_27299
+name net/minecraft/class_1299$class_1300.setUpdateInterval(I)Lnet/minecraft/class_1299$class_1300; method_27300
+name net/minecraft/class_1735.getSlotIndex()I method_34266

@@ -1,0 +1,15 @@
+# mantle27's 26.4-only rules (Mojang names). Shims: M27ArgumentTypeInfo(s), M27SingletonArgumentInfo, M27Arguments
+# (fabric-26 only) and the mixin M27SuggestionTreeMixin.
+
+# Command argument infos: 26.4 has no commands.synchronization package; old infos are kept as shims whose registered
+# form is a SerializableArgument.Type (RegistryValues), and raw arguments are wrapped where the sent tree is built.
+class net/minecraft/commands/synchronization/ArgumentTypeInfo dev/universalcraft/shim/M27ArgumentTypeInfo
+class net/minecraft/commands/synchronization/ArgumentTypeInfo$Template dev/universalcraft/shim/M27ArgumentTypeInfo$Template
+class net/minecraft/commands/synchronization/ArgumentTypeInfos dev/universalcraft/shim/M27ArgumentTypeInfos
+class net/minecraft/commands/synchronization/SingletonArgumentInfo dev/universalcraft/shim/M27SingletonArgumentInfo
+class net/minecraft/commands/synchronization/SingletonArgumentInfo$Template dev/universalcraft/shim/M27SingletonArgumentInfo$Template
+# Commands.argument: Fabric API refuses raw argument types there (they must be SerializableArguments), so old mods'
+# raw types are given their serializable form first (M27Arguments.argument; the mixin covers the rest of the tree).
+<26.1 call net/minecraft/commands/Commands.argument(Ljava/lang/String;Lcom/mojang/brigadier/arguments/ArgumentType;)Lcom/mojang/brigadier/builder/RequiredArgumentBuilder; M27Arguments.argument
+# RequiredArgumentBuilder.suggests: the same for raw suggestion providers (they become server-only suggestions).
+<26.1 call com/mojang/brigadier/builder/RequiredArgumentBuilder.suggests(Lcom/mojang/brigadier/suggestion/SuggestionProvider;)Lcom/mojang/brigadier/builder/RequiredArgumentBuilder; M27Arguments.suggests

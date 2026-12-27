@@ -1,0 +1,106 @@
+# GUI drawing from mods made for 1.20 to 1.21.8. Shims: GuiDraw (GuiGraphics), GuiTypes (GUI render types),
+# GuiScreens (screens, list entries, render state). Since 1.21.6 GuiGraphics records draws for later: no z, no
+# buffers, colour per draw, a 2D pose, text with alpha 0 skipped. Classes: GuiGraphics class_332, Font class_327,
+# Component class_2561, FormattedCharSequence class_5481, ResourceLocation class_2960, RenderType class_1921.
+
+# pose() was a PoseStack; now a Matrix3x2fStack, which GuiPose follows. flush(): nothing is buffered any more.
+call net/minecraft/class_332.method_51448()Lnet/minecraft/class_4587; GuiDraw.pose
+call net/minecraft/class_332.method_51452()V GuiDraw.flush
+call net/minecraft/class_332.method_51741(Ljava/lang/Runnable;)V GuiDraw.drawManaged
+# the global tint: GuiGraphics.setColor and RenderSystem.setShaderColor, applied by the draws in this file
+call net/minecraft/class_332.method_51422(FFFF)V GuiDraw.setColor
+call com/mojang/blaze3d/systems/RenderSystem.setShaderColor(FFFF)V GuiDraw.shaderColor
+
+# blit before 1.21.2: a texture and no pipeline
+call net/minecraft/class_332.method_25302(Lnet/minecraft/class_2960;IIIIII)V GuiDraw.blit256
+call net/minecraft/class_332.method_25290(Lnet/minecraft/class_2960;IIFFIIII)V GuiDraw.blitSized
+call net/minecraft/class_332.method_25291(Lnet/minecraft/class_2960;IIIFFIIII)V GuiDraw.blitZ
+call net/minecraft/class_332.method_25293(Lnet/minecraft/class_2960;IIIIFFIIII)V GuiDraw.blitScaled
+call net/minecraft/class_332.method_25295(Lnet/minecraft/class_2960;IIIIIFFFF)V GuiDraw.innerBlit
+call net/minecraft/class_332.method_48466(Lnet/minecraft/class_2960;IIIIIFFFFFFFF)V GuiDraw.innerBlitColor
+call net/minecraft/class_332.method_25298(IIIIILnet/minecraft/class_1058;)V GuiDraw.blitSpriteOld
+call net/minecraft/class_332.method_48465(IIIIILnet/minecraft/class_1058;FFFF)V GuiDraw.blitSpriteOldColor
+# blitSprite, 1.20.2 to 1.21.1
+call net/minecraft/class_332.method_52706(Lnet/minecraft/class_2960;IIII)V GuiDraw.sprite
+call net/minecraft/class_332.method_52707(Lnet/minecraft/class_2960;IIIII)V GuiDraw.spriteZ
+call net/minecraft/class_332.method_52708(Lnet/minecraft/class_2960;IIIIIIII)V GuiDraw.spritePart
+call net/minecraft/class_332.method_52709(Lnet/minecraft/class_2960;IIIIIIIII)V GuiDraw.spritePartZ
+# 1.21.2 to 1.21.5: a Function from texture to RenderType (RenderType::guiTextured...) picked the shader
+call net/minecraft/class_332.method_25290(Ljava/util/function/Function;Lnet/minecraft/class_2960;IIFFIIII)V GuiDraw.fnBlit
+call net/minecraft/class_332.method_25291(Ljava/util/function/Function;Lnet/minecraft/class_2960;IIFFIIIII)V GuiDraw.fnBlitColor
+call net/minecraft/class_332.method_25302(Ljava/util/function/Function;Lnet/minecraft/class_2960;IIFFIIIIII)V GuiDraw.fnBlitScaled
+call net/minecraft/class_332.method_25293(Ljava/util/function/Function;Lnet/minecraft/class_2960;IIFFIIIIIII)V GuiDraw.fnBlitScaledColor
+call net/minecraft/class_332.method_52706(Ljava/util/function/Function;Lnet/minecraft/class_2960;IIII)V GuiDraw.fnSprite
+call net/minecraft/class_332.method_52707(Ljava/util/function/Function;Lnet/minecraft/class_2960;IIIII)V GuiDraw.fnSpriteColor
+call net/minecraft/class_332.method_52708(Ljava/util/function/Function;Lnet/minecraft/class_2960;IIIIIIII)V GuiDraw.fnSpritePart
+call net/minecraft/class_332.method_52709(Ljava/util/function/Function;Lnet/minecraft/class_1058;IIII)V GuiDraw.fnAtlasSprite
+call net/minecraft/class_332.method_52710(Ljava/util/function/Function;Lnet/minecraft/class_1058;IIIII)V GuiDraw.fnAtlasSpriteColor
+# the GUI render types those Functions and the fills below named
+call net/minecraft/class_1921.method_51784()Lnet/minecraft/class_1921; GuiTypes.gui
+call net/minecraft/class_1921.method_51785()Lnet/minecraft/class_1921; GuiTypes.guiOverlay
+call net/minecraft/class_1921.method_51786()Lnet/minecraft/class_1921; GuiTypes.guiTextHighlight
+call net/minecraft/class_1921.method_51787()Lnet/minecraft/class_1921; GuiTypes.guiGhostRecipeOverlay
+call net/minecraft/class_1921.method_62284()Lnet/minecraft/class_1921; GuiTypes.guiNauseaOverlay
+call net/minecraft/class_1921.method_62277(Lnet/minecraft/class_2960;)Lnet/minecraft/class_1921; GuiTypes.guiTextured
+call net/minecraft/class_1921.method_62275(Lnet/minecraft/class_2960;)Lnet/minecraft/class_1921; GuiTypes.guiTexturedOverlay
+call net/minecraft/class_1921.method_62276(Lnet/minecraft/class_2960;)Lnet/minecraft/class_1921; GuiTypes.guiOpaqueTexturedBackground
+
+# fills and lines: z dropped, render types turned into pipelines
+call net/minecraft/class_332.method_25292(IIII)V GuiDraw.hLine
+call net/minecraft/class_332.method_25301(IIII)V GuiDraw.vLine
+call net/minecraft/class_332.method_51738(Lnet/minecraft/class_1921;IIII)V GuiDraw.hLineType
+call net/minecraft/class_332.method_51742(Lnet/minecraft/class_1921;IIII)V GuiDraw.vLineType
+call net/minecraft/class_332.method_51737(IIIIII)V GuiDraw.fillZ
+call net/minecraft/class_332.method_51739(Lnet/minecraft/class_1921;IIIII)V GuiDraw.fillType
+call net/minecraft/class_332.method_48196(Lnet/minecraft/class_1921;IIIIII)V GuiDraw.fillTypeZ
+call net/minecraft/class_332.method_33284(IIIIIII)V GuiDraw.gradientZ
+call net/minecraft/class_332.method_51740(Lnet/minecraft/class_1921;IIIIIII)V GuiDraw.gradientType
+call net/minecraft/class_332.method_49601(IIIII)V GuiDraw.outline
+
+# drawString answered the x after the text until 1.21.6, and drew colours without alpha as opaque
+call net/minecraft/class_332.method_25303(Lnet/minecraft/class_327;Ljava/lang/String;III)I GuiDraw.string
+call net/minecraft/class_332.method_51433(Lnet/minecraft/class_327;Ljava/lang/String;IIIZ)I GuiDraw.stringShadow
+call net/minecraft/class_332.method_27535(Lnet/minecraft/class_327;Lnet/minecraft/class_2561;III)I GuiDraw.text
+call net/minecraft/class_332.method_51439(Lnet/minecraft/class_327;Lnet/minecraft/class_2561;IIIZ)I GuiDraw.textShadow
+call net/minecraft/class_332.method_35720(Lnet/minecraft/class_327;Lnet/minecraft/class_5481;III)I GuiDraw.seq
+call net/minecraft/class_332.method_51430(Lnet/minecraft/class_327;Lnet/minecraft/class_5481;IIIZ)I GuiDraw.seqShadow
+call net/minecraft/class_332.method_60649(Lnet/minecraft/class_327;Lnet/minecraft/class_2561;IIII)I GuiDraw.backdrop
+# Forge's and NeoForge's own float overloads
+call net/minecraft/class_332.drawString(Lnet/minecraft/class_327;Ljava/lang/String;FFIZ)I GuiDraw.stringAt
+call net/minecraft/class_332.drawString(Lnet/minecraft/class_327;Lnet/minecraft/class_5481;FFIZ)I GuiDraw.seqAt
+# text calls that kept their signature: only the colour changed meaning
+<1.21.6 call net/minecraft/class_332.method_25300(Lnet/minecraft/class_327;Ljava/lang/String;III)V GuiDraw.centered
+<1.21.6 call net/minecraft/class_332.method_27534(Lnet/minecraft/class_327;Lnet/minecraft/class_2561;III)V GuiDraw.centeredText
+<1.21.6 call net/minecraft/class_332.method_35719(Lnet/minecraft/class_327;Lnet/minecraft/class_5481;III)V GuiDraw.centeredSeq
+<1.21.6 call net/minecraft/class_332.method_51440(Lnet/minecraft/class_327;Lnet/minecraft/class_5348;IIII)V GuiDraw.wordWrap
+
+# items: z and level dropped (the item's level is the client's)
+call net/minecraft/class_332.method_51429(Lnet/minecraft/class_1799;IIII)V GuiDraw.itemZ
+call net/minecraft/class_332.method_51424(Lnet/minecraft/class_1309;Lnet/minecraft/class_1937;Lnet/minecraft/class_1799;III)V GuiDraw.itemFor
+call net/minecraft/class_332.method_51425(Lnet/minecraft/class_1309;Lnet/minecraft/class_1937;Lnet/minecraft/class_1799;IIII)V GuiDraw.itemForZ
+
+# tooltips
+call net/minecraft/class_332.method_51437(Lnet/minecraft/class_327;Ljava/util/List;Ljava/util/Optional;II)V GuiDraw.tooltipWith
+call net/minecraft/class_332.method_51436(Lnet/minecraft/class_327;Ljava/util/List;Lnet/minecraft/class_8000;II)V GuiDraw.tooltipPositioned
+call net/minecraft/class_332.method_51435(Lnet/minecraft/class_327;Ljava/util/List;IILnet/minecraft/class_8000;)V GuiDraw.tooltipNow
+
+# Screen.renderBackground(graphics), 1.20.1: the game now draws the background before render(); overrides still run
+call net/minecraft/class_437.method_25420(Lnet/minecraft/class_332;)V GuiScreens.backgroundAlreadyDrawn
+adapt net/minecraft/class_437.method_25420(Lnet/minecraft/class_332;)V method_25420(Lnet/minecraft/class_332;IIF)V up=$0,-1,-1,GuiScreens.partialTick($0) down=$0
+
+# list entries: render(graphics, index, top, left, width, height, mouseX, mouseY, hovered, partialTick) until 1.21.8
+adapt net/minecraft/class_350$class_351.method_25343(Lnet/minecraft/class_332;IIIIIIIZF)V method_25343(Lnet/minecraft/class_332;IIZF)V down=$0,GuiScreens.entryIndex($this),GuiScreens.entryTop($this),GuiScreens.entryLeft($this),GuiScreens.entryWidth($this),GuiScreens.entryHeight($this),$1,$2,$3,$4
+
+# RenderSystem state that GUI code set around GuiGraphics draws (see GuiScreens for why each has nothing left to do)
+call com/mojang/blaze3d/systems/RenderSystem.setShaderTexture(ILnet/minecraft/class_2960;)V GuiScreens.shaderTexture
+call com/mojang/blaze3d/systems/RenderSystem.enableBlend()V GuiScreens.blendState
+call com/mojang/blaze3d/systems/RenderSystem.disableBlend()V GuiScreens.blendState
+call com/mojang/blaze3d/systems/RenderSystem.defaultBlendFunc()V GuiScreens.blendState
+call com/mojang/blaze3d/systems/RenderSystem.enableDepthTest()V GuiScreens.depthState
+call com/mojang/blaze3d/systems/RenderSystem.disableDepthTest()V GuiScreens.depthState
+
+# Forge's AbstractContainerScreen.getMinecraft(); EditBox.tick() (cursor blink, by the clock since 1.20.2)
+call net/minecraft/class_465.getMinecraft()Lnet/minecraft/class_310; GuiScreens.minecraft
+call net/minecraft/class_342.method_1865()V GuiScreens.editBoxTick
+# Forge's Slot.getSlotIndex() is the slot's index in its container
+call net/minecraft/class_1735.getSlotIndex()I GuiScreens.slotIndex

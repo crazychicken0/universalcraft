@@ -1,0 +1,118 @@
+package dev.universalcraft.core;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.tree.AnnotationNode;
+import org.objectweb.asm.tree.ClassNode;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+/**
+ * A mod converted although it has problems (--force, "Load Anyway"): one mixin the game refuses stops the whole game,
+ * long before the part of the mod it belongs to is used. So what MixinVerifier found broken is left out of the jar,
+ * as little as possible at a time, and every such part is named in the report.
+ */
+final class ForcedMixins {
+    enum Fix {
+        /** A shadow or target is gone: the mixin's code cannot work. */
+        MIXIN,
+        /** An accessor, or a handler that no longer fits what it hooks. */
+        METHOD,
+        /** A hook that finds its place no more; an injector's other hooks may still work. */
+        OPTIONAL
+    }
+
+    private ForcedMixins() { }
+
+    static void apply(Map<String, byte[]> files, Report report) throws IOException {
+        if (report.broken.isEmpty()) return;
+        Map<String, String> done = new TreeMap<>();
+        strip(files, report.broken, done);
+        done.values().forEach(report.warnings::add);
+    }
+
+    private static void strip(Map<String, byte[]> files, Map<String, Map<String, Fix>> broken, Map<String, String> done) throws IOException {
+        for (String name : new ArrayList<>(files.keySet())) {
+            if (name.startsWith("META-INF/jars/") && name.endsWith(".jar")) {
+                Map<String, byte[]> inner = Game.unzip(files.get(name));
+                int before = done.size();
+                strip(inner, broken, done);
+                if (done.size() > before) files.put(name, Converter.zip(inner));
+            }
+        }
+        broken.forEach((mixin, members) -> {
+            byte[] data = files.get(mixin + ".class");
+            if (data == null) return;
+            if (members.containsValue(Fix.MIXIN)) {
+                done.put(mixin, "left out, since the game would not start with it: mixin " + mixin);
+                return;
+            }
+            ClassNode c = new ClassNode();
+            new ClassReader(data).accept(c, 0);
+            members.forEach((member, fix) -> {
+                if (fix == Fix.METHOD) {
+                    if (c.methods.removeIf(m -> (m.name + m.desc).equals(member))) {
+                        done.put(mixin + "." + member, "left out, since the game would not start with it: " + mixin + "." + member);
+                    }
+                    return;
+                }
+                c.methods.stream().filter(m -> (m.name + m.desc).equals(member)).flatMap(m -> Verifier.annotations(m).stream())
+                        .filter(Mixins::injector).forEach(a -> {
+                            set(a, "require", 0);
+                            set(a, "expect", 0);
+                            done.put(mixin + "." + member, "made optional, since the game would not start with it: " + mixin + "." + member);
+                        });
+            });
+            ClassWriter w = new ClassWriter(0);
+            c.accept(w);
+            files.put(mixin + ".class", w.toByteArray());
+        });
+        configs(files, broken);
+    }
+
+    private static void set(AnnotationNode a, String key, Object value) {
+        if (a.values == null) a.values = new ArrayList<>();
+        for (int i = 0; i < a.values.size(); i += 2) {
+            if (a.values.get(i).equals(key)) {
+                a.values.set(i + 1, value);
+                return;
+            }
+        }
+        a.values.add(key);
+        a.values.add(value);
+    }
+
+    /** Takes the mixins that are left out off the lists of the configs that name them. */
+    private static void configs(Map<String, byte[]> files, Map<String, Map<String, Fix>> broken) {
+        byte[] meta = files.get("fabric.mod.json");
+        if (meta == null) return;
+        JsonElement listed = Converter.json(meta).get("mixins");
+        if (listed == null || !listed.isJsonArray()) return;
+        for (JsonElement e : listed.getAsJsonArray()) {
+            String file = e.isJsonObject() ? e.getAsJsonObject().get("config").getAsString() : e.getAsString();
+            if (!files.containsKey(file)) continue;
+            JsonObject config = Converter.json(files.get(file));
+            String pkg = config.has("package") ? config.get("package").getAsString().replace('.', '/') + "/" : "";
+            boolean changed = false;
+            for (String side : List.of("mixins", "client", "server")) {
+                if (!config.has(side) || !config.get(side).isJsonArray()) continue;
+                JsonArray kept = new JsonArray();
+                for (JsonElement m : config.getAsJsonArray(side)) {
+                    Map<String, Fix> members = broken.get(pkg + m.getAsString().replace('.', '/'));
+                    if (members != null && members.containsValue(Fix.MIXIN)) changed = true;
+                    else kept.add(m);
+                }
+                config.add(side, kept);
+            }
+            if (changed) files.put(file, config.toString().getBytes(StandardCharsets.UTF_8));
+        }
+    }
+}

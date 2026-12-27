@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.gui3.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["GuiFrameMixin", "GuiFrameEndMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

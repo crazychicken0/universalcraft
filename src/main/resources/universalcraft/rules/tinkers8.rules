@@ -1,0 +1,36 @@
+# tinkers8: Forge's loot additions and 1.20.1 loot API that Mantle and Tinkers' Construct use. Shims: T8Loot, T8LootData,
+# T8FormulaDeserializer, T8LootGson; the Forge side is ForgeLoot (global loot modifiers, table ids, pool names,
+# LootTableLoadEvent).
+# Mantle's /mantle command lists loot tables through LootDataManager, gone since loot became reloadable registries.
+class net/minecraft/class_60 dev/universalcraft/shim/T8LootData
+call net/minecraft/server/MinecraftServer.method_3857()Ldev/universalcraft/shim/T8LootData; T8Loot.lootData
+call net/minecraft/class_8490.method_51214()Ljava/lang/String; T8Loot.lootDirectory
+# Forge's LootTable.getPool(name) and getLootTableId(); LootPool.entries was an array (made writable by access transformers).
+call net/minecraft/class_52.getPool(Ljava/lang/String;)Lnet/minecraft/class_55; T8Loot.getPool
+call net/minecraft/class_52.getLootTableId()Lnet/minecraft/class_2960; T8Loot.tableId
+get net/minecraft/class_55.field_953:[Lnet/minecraft/class_79; T8Loot.poolEntries
+put net/minecraft/class_55.field_953:[Lnet/minecraft/class_79; T8Loot.setPoolEntries
+# ApplyBonusCount's formulas were read by FormulaDeserializers found in FORMULAS by id, and wrote their own parameters;
+# they have codecs since 1.20.5 (FORMULAS holds their types).
+class net/minecraft/class_94$class_97 dev/universalcraft/shim/T8FormulaDeserializer
+<1.20.5 get net/minecraft/class_94.field_1010:Ljava/util/Map; T8Loot.formulas
+call net/minecraft/class_94$class_96.method_466()Lnet/minecraft/class_2960; T8Loot.formulaId
+call net/minecraft/class_94$class_96.method_465(Lcom/google/gson/JsonObject;Lcom/google/gson/JsonSerializationContext;)V T8Loot.formulaParams
+# Combat API the game dropped (shim T8Combat). An arrow's own knockback and crossbow flag are kept by T8ArrowMixin.
+call net/minecraft/class_1665.method_35207()I T8Combat.arrowKnockback
+call net/minecraft/class_1665.method_7449(I)V T8Combat.setArrowKnockback
+call net/minecraft/class_1665.method_7456()Z T8Combat.shotFromCrossbow
+call net/minecraft/class_1665.method_7442(Z)V T8Combat.setShotFromCrossbow
+# A fireball's power vector is its acceleration along its motion now.
+get net/minecraft/class_1668.field_7601:D T8Combat.xPower
+get net/minecraft/class_1668.field_7600:D T8Combat.yPower
+get net/minecraft/class_1668.field_7599:D T8Combat.zPower
+put net/minecraft/class_1668.field_7601:D T8Combat.setXPower
+put net/minecraft/class_1668.field_7600:D T8Combat.setYPower
+put net/minecraft/class_1668.field_7599:D T8Combat.setZPower
+# Enchantment effects after a hit are post-attack effects now; Knockback's level; the crossbow kill trigger.
+call net/minecraft/class_1890.method_8210(Lnet/minecraft/class_1309;Lnet/minecraft/class_1297;)V T8Combat.doPostHurtEffects
+call net/minecraft/class_1890.method_8213(Lnet/minecraft/class_1309;Lnet/minecraft/class_1297;)V T8Combat.doPostDamageEffects
+call net/minecraft/class_1890.method_8205(Lnet/minecraft/class_1309;)I T8Combat.knockbackBonus
+get net/minecraft/class_174.field_1197:Lnet/minecraft/class_2076; T8Combat.killedByCrossbow
+call net/minecraft/class_2076.method_8980(Lnet/minecraft/class_3222;Ljava/util/Collection;)V T8Combat.triggerKilledByCrossbow

@@ -1,0 +1,1366 @@
+# Vanilla game code that is not screens, input, rendering or mixins. Generated names; the comment above a rule names the member.
+get net/minecraft/class_1937.field_9236:Z WorldShims.isClientSide
+
+## Changed meaning under the same name
+<1.21.2 call net/minecraft/class_5539.method_31600()I WorldBlocks.maxY back=WorldBlocks.lastBelow
+<1.21.2 call net/minecraft/class_5539.method_31597()I WorldBlocks.maxSection back=WorldBlocks.lastBelow
+
+## ResourceLocation
+# new net/minecraft/resources/ResourceLocation
+new net/minecraft/class_2960(Ljava/lang/String;Ljava/lang/String;)V WorldRegistries.newId
+# new net/minecraft/resources/ResourceLocation
+new net/minecraft/class_2960(Ljava/lang/String;)V WorldRegistries.parse
+# net/minecraft/resources/ResourceLocation.of
+call net/minecraft/class_2960.method_12838(Ljava/lang/String;C)Lnet/minecraft/class_2960; WorldRegistries.split
+# net/minecraft/resources/ResourceLocation.isValidResourceLocation
+call net/minecraft/class_2960.method_20207(Ljava/lang/String;)Z WorldRegistries.isValid
+
+## The game version
+# net/minecraft/WorldVersion.getName
+call net/minecraft/class_6489.method_48019()Ljava/lang/String; WorldGame.versionName
+# net/minecraft/WorldVersion.getId
+call net/minecraft/class_6489.method_48018()Ljava/lang/String; WorldGame.versionId
+# net/minecraft/WorldVersion.isStable
+call net/minecraft/class_6489.method_48022()Z WorldGame.versionStable
+# net/minecraft/WorldVersion.getProtocolVersion
+call net/minecraft/class_6489.method_48020()I WorldGame.versionProtocol
+# net/minecraft/WorldVersion.getBuildTime
+call net/minecraft/class_6489.method_48021()Ljava/util/Date; WorldGame.versionTime
+# net/minecraft/WorldVersion.getPackVersion
+call net/minecraft/class_6489.method_48017(Lnet/minecraft/class_3264;)I WorldGame.packVersion
+# net/minecraft/WorldVersion.getDataVersion
+call net/minecraft/class_6489.method_37912()Lnet/minecraft/class_6595; WorldGame.dataVersion
+
+## Colours
+# net/minecraft/util/FastColor
+class net/minecraft/class_5253 dev/universalcraft/shim/OldColors
+# net/minecraft/util/FastColor$ARGB32
+class net/minecraft/class_5253$class_5254 dev/universalcraft/shim/OldColors$Argb
+# net/minecraft/util/FastColor$ABGR32
+class net/minecraft/class_5253$class_8045 dev/universalcraft/shim/OldColors$Abgr
+
+## Text
+# net/minecraft/network/chat/Component$Serializer
+class net/minecraft/class_2561$class_2562 dev/universalcraft/shim/ComponentSerializer
+# net/minecraft/network/chat/HoverEvent$ItemStackInfo
+class net/minecraft/class_2568$class_5249 dev/universalcraft/shim/HoverItemInfo
+# net/minecraft/network/chat/contents/LiteralContents
+class net/minecraft/class_2585 net/minecraft/class_8828
+# new net/minecraft/network/chat/HoverEvent
+new net/minecraft/class_2568(Lnet/minecraft/class_2568$class_5247;Ljava/lang/Object;)V WorldText.hover
+# new net/minecraft/network/chat/ClickEvent
+new net/minecraft/class_2558(Lnet/minecraft/class_2558$class_2559;Ljava/lang/String;)V WorldText.click
+# net/minecraft/network/chat/HoverEvent.getValue
+call net/minecraft/class_2568.method_10891(Lnet/minecraft/class_2568$class_5247;)Ljava/lang/Object; WorldText.hoverValue
+# net/minecraft/network/chat/ClickEvent.getValue
+call net/minecraft/class_2558.method_10844()Ljava/lang/String; WorldText.clickValue
+# net/minecraft/network/chat/ClickEvent$Action.getName
+call net/minecraft/class_2558$class_2559.method_10846()Ljava/lang/String; WorldText.clickActionName
+# net/minecraft/network/chat/HoverEvent$Action.getName
+call net/minecraft/class_2568$class_5247.method_27674()Ljava/lang/String; WorldText.hoverActionName
+# net/minecraft/network/chat/ClickEvent$Action.getByName
+call net/minecraft/class_2558$class_2559.method_10848(Ljava/lang/String;)Lnet/minecraft/class_2558$class_2559; WorldText.clickActionByName
+# net/minecraft/network/chat/HoverEvent$Action.getByName
+call net/minecraft/class_2568$class_5247.method_27670(Ljava/lang/String;)Lnet/minecraft/class_2568$class_5247; WorldText.hoverActionByName
+# net/minecraft/network/chat/Style.withFont
+call net/minecraft/class_2583.method_27704(Lnet/minecraft/class_2960;)Lnet/minecraft/class_2583; WorldText.withFont
+# net/minecraft/network/chat/Style.getFont
+call net/minecraft/class_2583.method_27708()Lnet/minecraft/class_2960; WorldText.getFont
+
+## NBT
+# net/minecraft/nbt/CompoundTag.getByte
+call net/minecraft/class_2487.method_10571(Ljava/lang/String;)B WorldNbt.getByte
+# net/minecraft/nbt/CompoundTag.getShort
+call net/minecraft/class_2487.method_10568(Ljava/lang/String;)S WorldNbt.getShort
+# net/minecraft/nbt/CompoundTag.getInt
+call net/minecraft/class_2487.method_10550(Ljava/lang/String;)I WorldNbt.getInt
+# net/minecraft/nbt/CompoundTag.getLong
+call net/minecraft/class_2487.method_10537(Ljava/lang/String;)J WorldNbt.getLong
+# net/minecraft/nbt/CompoundTag.getFloat
+call net/minecraft/class_2487.method_10583(Ljava/lang/String;)F WorldNbt.getFloat
+# net/minecraft/nbt/CompoundTag.getDouble
+call net/minecraft/class_2487.method_10574(Ljava/lang/String;)D WorldNbt.getDouble
+# net/minecraft/nbt/CompoundTag.getBoolean
+call net/minecraft/class_2487.method_10577(Ljava/lang/String;)Z WorldNbt.getBoolean
+# net/minecraft/nbt/CompoundTag.getString
+call net/minecraft/class_2487.method_10558(Ljava/lang/String;)Ljava/lang/String; WorldNbt.getString
+# net/minecraft/nbt/CompoundTag.getByteArray
+call net/minecraft/class_2487.method_10547(Ljava/lang/String;)[B WorldNbt.getByteArray
+# net/minecraft/nbt/CompoundTag.getIntArray
+call net/minecraft/class_2487.method_10561(Ljava/lang/String;)[I WorldNbt.getIntArray
+# net/minecraft/nbt/CompoundTag.getLongArray
+call net/minecraft/class_2487.method_10565(Ljava/lang/String;)[J WorldNbt.getLongArray
+# net/minecraft/nbt/CompoundTag.getCompound
+call net/minecraft/class_2487.method_10562(Ljava/lang/String;)Lnet/minecraft/class_2487; WorldNbt.getCompound
+# net/minecraft/nbt/CompoundTag.getList
+call net/minecraft/class_2487.method_10554(Ljava/lang/String;I)Lnet/minecraft/class_2499; WorldNbt.getList
+# net/minecraft/nbt/CompoundTag.getTagType
+call net/minecraft/class_2487.method_10540(Ljava/lang/String;)B WorldNbt.getTagType
+# net/minecraft/nbt/CompoundTag.contains
+call net/minecraft/class_2487.method_10573(Ljava/lang/String;I)Z WorldNbt.contains
+# net/minecraft/nbt/CompoundTag.hasUUID
+call net/minecraft/class_2487.method_25928(Ljava/lang/String;)Z WorldNbt.hasUuid
+# net/minecraft/nbt/CompoundTag.getUUID
+call net/minecraft/class_2487.method_25926(Ljava/lang/String;)Ljava/util/UUID; WorldNbt.getUuid
+# net/minecraft/nbt/CompoundTag.putUUID
+call net/minecraft/class_2487.method_25927(Ljava/lang/String;Ljava/util/UUID;)V WorldNbt.putUuid
+# net/minecraft/nbt/CompoundTag.putByteArray
+call net/minecraft/class_2487.method_36110(Ljava/lang/String;Ljava/util/List;)V WorldNbt.putByteList
+# net/minecraft/nbt/CompoundTag.putIntArray
+call net/minecraft/class_2487.method_10572(Ljava/lang/String;Ljava/util/List;)V WorldNbt.putIntList
+# net/minecraft/nbt/CompoundTag.putLongArray
+call net/minecraft/class_2487.method_10538(Ljava/lang/String;Ljava/util/List;)V WorldNbt.putLongList
+# new net/minecraft/nbt/CompoundTag
+new net/minecraft/class_2487(Ljava/util/Map;)V WorldNbt.newCompound
+# net/minecraft/nbt/CollectionTag.getElementType
+call net/minecraft/class_2483.method_10601()B WorldNbt.getElementType
+# net/minecraft/nbt/ListTag.getElementType
+call net/minecraft/class_2499.method_10601()B WorldNbt.getListElementType
+# net/minecraft/nbt/ListTag.getCompound
+call net/minecraft/class_2499.method_10602(I)Lnet/minecraft/class_2487; WorldNbt.getCompoundAt
+# net/minecraft/nbt/ListTag.getList
+call net/minecraft/class_2499.method_10603(I)Lnet/minecraft/class_2499; WorldNbt.getListAt
+# net/minecraft/nbt/ListTag.getShort
+call net/minecraft/class_2499.method_10609(I)S WorldNbt.getShortAt
+# net/minecraft/nbt/ListTag.getInt
+call net/minecraft/class_2499.method_10600(I)I WorldNbt.getIntAt
+# net/minecraft/nbt/ListTag.getFloat
+call net/minecraft/class_2499.method_10604(I)F WorldNbt.getFloatAt
+# net/minecraft/nbt/ListTag.getDouble
+call net/minecraft/class_2499.method_10611(I)D WorldNbt.getDoubleAt
+# net/minecraft/nbt/ListTag.getIntArray
+call net/minecraft/class_2499.method_36111(I)[I WorldNbt.getIntArrayAt
+# net/minecraft/nbt/ListTag.getLongArray
+call net/minecraft/class_2499.method_36112(I)[J WorldNbt.getLongArrayAt
+# net/minecraft/nbt/ListTag.getString
+call net/minecraft/class_2499.method_10608(I)Ljava/lang/String; WorldNbt.getStringAt
+# net/minecraft/nbt/ListTag.add
+call net/minecraft/class_2499.method_10531(ILnet/minecraft/class_2520;)V WorldNbt.addToList
+# net/minecraft/nbt/ListTag.set
+call net/minecraft/class_2499.method_10606(ILnet/minecraft/class_2520;)Lnet/minecraft/class_2520; WorldNbt.setInList
+# net/minecraft/nbt/CollectionTag.add
+call net/minecraft/class_2483.method_10531(ILnet/minecraft/class_2520;)V WorldNbt.addToCollection
+# net/minecraft/nbt/CollectionTag.set
+call net/minecraft/class_2483.method_10606(ILnet/minecraft/class_2520;)Lnet/minecraft/class_2520; WorldNbt.setInCollection
+# new net/minecraft/nbt/ListTag
+new net/minecraft/class_2499(Ljava/util/List;B)V WorldNbt.newList
+# net/minecraft/nbt/Tag.getAsString
+call net/minecraft/class_2520.method_10714()Ljava/lang/String; WorldNbt.getAsString
+# net/minecraft/nbt/NbtUtils.createUUID
+call net/minecraft/class_2512.method_25929(Ljava/util/UUID;)Lnet/minecraft/class_2495; WorldNbt.createUuid
+# net/minecraft/nbt/NbtUtils.loadUUID
+call net/minecraft/class_2512.method_25930(Lnet/minecraft/class_2520;)Ljava/util/UUID; WorldNbt.loadUuid
+# net/minecraft/nbt/NbtUtils.writeBlockPos
+call net/minecraft/class_2512.method_10692(Lnet/minecraft/class_2338;)Lnet/minecraft/class_2487; WorldNbt.writeBlockPos
+# net/minecraft/nbt/NbtUtils.readBlockPos
+call net/minecraft/class_2512.method_10691(Lnet/minecraft/class_2487;)Lnet/minecraft/class_2338; WorldNbt.readBlockPos
+# net/minecraft/nbt/NbtUtils.writeBlockPos
+call net/minecraft/class_2512.method_10692(Lnet/minecraft/class_2338;)Lnet/minecraft/class_2520; WorldNbt.writeBlockPosArray
+# net/minecraft/nbt/NbtUtils.readBlockPos
+call net/minecraft/class_2512.method_10691(Lnet/minecraft/class_2487;Ljava/lang/String;)Ljava/util/Optional; WorldNbt.readBlockPosArray
+# net/minecraft/nbt/NbtUtils.readGameProfile
+call net/minecraft/class_2512.method_10683(Lnet/minecraft/class_2487;)Lcom/mojang/authlib/GameProfile; WorldNbt.readGameProfile
+# net/minecraft/nbt/NbtUtils.writeGameProfile
+call net/minecraft/class_2512.method_10684(Lnet/minecraft/class_2487;Lcom/mojang/authlib/GameProfile;)Lnet/minecraft/class_2487; WorldNbt.writeGameProfile
+# net/minecraft/nbt/TagParser.parseTag
+call net/minecraft/class_2522.method_10718(Ljava/lang/String;)Lnet/minecraft/class_2487; WorldNbt.parseTag
+# new net/minecraft/nbt/NbtAccounter
+new net/minecraft/class_2505(J)V WorldNbt.newAccounter
+# net/minecraft/nbt/NbtAccounter.UNLIMITED
+get net/minecraft/class_2505.field_11556:Lnet/minecraft/class_2505; WorldNbt.unlimited
+# net/minecraft/nbt/NbtIo.readCompressed
+call net/minecraft/class_2507.method_10629(Ljava/io/InputStream;)Lnet/minecraft/class_2487; WorldNbt.readCompressedStream
+# net/minecraft/nbt/NbtIo.readCompressed
+call net/minecraft/class_2507.method_30613(Ljava/io/File;)Lnet/minecraft/class_2487; WorldNbt.readCompressedFile
+# net/minecraft/nbt/NbtIo.writeCompressed
+call net/minecraft/class_2507.method_30614(Lnet/minecraft/class_2487;Ljava/io/File;)V WorldNbt.writeCompressedFile
+# net/minecraft/nbt/NbtIo.read
+call net/minecraft/class_2507.method_10633(Ljava/io/File;)Lnet/minecraft/class_2487; WorldNbt.readFile
+# net/minecraft/nbt/NbtIo.write
+call net/minecraft/class_2507.method_10630(Lnet/minecraft/class_2487;Ljava/io/File;)V WorldNbt.writeFile
+
+## Profiles
+call com/mojang/authlib/GameProfile.getId()Ljava/util/UUID; WorldProfiles.getId
+call com/mojang/authlib/GameProfile.getName()Ljava/lang/String; WorldProfiles.getName
+call com/mojang/authlib/GameProfile.getProperties()Lcom/mojang/authlib/properties/PropertyMap; WorldProfiles.getProperties
+call com/mojang/authlib/GameProfile.isComplete()Z WorldProfiles.isComplete
+new com/mojang/authlib/GameProfile(Ljava/util/UUID;Ljava/lang/String;)V WorldProfiles.newProfile
+new com/mojang/authlib/properties/PropertyMap()V WorldProfiles.newProperties
+call com/mojang/authlib/properties/Property.getName()Ljava/lang/String; WorldProfiles.getPropertyName
+call com/mojang/authlib/properties/Property.getValue()Ljava/lang/String; WorldProfiles.getValue
+call com/mojang/authlib/properties/Property.getSignature()Ljava/lang/String; WorldProfiles.getSignature
+# net/minecraft/world/item/component/ResolvableProfile.gameProfile
+call net/minecraft/class_9296.comp_2413()Lcom/mojang/authlib/GameProfile; WorldProfiles.gameProfile
+# net/minecraft/world/item/component/ResolvableProfile.id
+call net/minecraft/class_9296.comp_2411()Ljava/util/Optional; WorldProfiles.resolvableId
+# net/minecraft/world/item/component/ResolvableProfile.properties
+call net/minecraft/class_9296.comp_2412()Lcom/mojang/authlib/properties/PropertyMap; WorldProfiles.properties
+# net/minecraft/world/item/component/ResolvableProfile.isResolved
+call net/minecraft/class_9296.method_57511()Z WorldProfiles.isResolved
+# net/minecraft/world/item/component/ResolvableProfile.resolve
+call net/minecraft/class_9296.method_57507()Ljava/util/concurrent/CompletableFuture; WorldProfiles.resolve
+# new net/minecraft/world/item/component/ResolvableProfile
+new net/minecraft/class_9296(Lcom/mojang/authlib/GameProfile;)V WorldProfiles.ofProfile
+# new net/minecraft/world/item/component/ResolvableProfile
+new net/minecraft/class_9296(Ljava/util/Optional;Ljava/util/Optional;Lcom/mojang/authlib/properties/PropertyMap;)V WorldProfiles.ofParts
+# net/minecraft/world/level/block/entity/SkullBlockEntity.getOwnerProfile
+call net/minecraft/class_2631.method_11334()Lcom/mojang/authlib/GameProfile; WorldProfiles.headOwner
+# net/minecraft/server/MinecraftServer.getProfilePermissions
+call net/minecraft/server/MinecraftServer.method_3835(Lcom/mojang/authlib/GameProfile;)I WorldProfiles.permissions
+# net/minecraft/server/MinecraftServer.isSingleplayerOwner
+call net/minecraft/server/MinecraftServer.method_19466(Lcom/mojang/authlib/GameProfile;)Z WorldProfiles.isOwner
+# net/minecraft/server/players/PlayerList.isOp
+call net/minecraft/class_3324.method_14569(Lcom/mojang/authlib/GameProfile;)Z WorldProfiles.isOp
+# net/minecraft/server/players/PlayerList.op
+call net/minecraft/class_3324.method_14582(Lcom/mojang/authlib/GameProfile;)V WorldProfiles.op
+# net/minecraft/server/players/PlayerList.deop
+call net/minecraft/class_3324.method_14604(Lcom/mojang/authlib/GameProfile;)V WorldProfiles.deop
+# net/minecraft/server/players/PlayerList.isWhiteListed
+call net/minecraft/class_3324.method_14587(Lcom/mojang/authlib/GameProfile;)Z WorldProfiles.isWhiteListed
+# net/minecraft/client/resources/PlayerSkin$Model
+class net/minecraft/class_8685$class_7920 net/minecraft/class_7920
+# net/minecraft/client/resources/PlayerSkin.texture
+call net/minecraft/class_8685.comp_1626()Lnet/minecraft/class_2960; WorldClient.texture
+# net/minecraft/client/resources/PlayerSkin.capeTexture
+call net/minecraft/class_8685.comp_1627()Lnet/minecraft/class_2960; WorldClient.capeTexture
+# net/minecraft/client/resources/PlayerSkin.elytraTexture
+call net/minecraft/class_8685.comp_1628()Lnet/minecraft/class_2960; WorldClient.elytraTexture
+# net/minecraft/client/resources/PlayerSkin.textureUrl
+call net/minecraft/class_8685.comp_1911()Ljava/lang/String; WorldClient.textureUrl
+# new net/minecraft/client/resources/PlayerSkin
+new net/minecraft/class_8685(Lnet/minecraft/class_2960;Ljava/lang/String;Lnet/minecraft/class_2960;Lnet/minecraft/class_2960;Lnet/minecraft/class_7920;Z)V WorldClient.newSkin
+# net/minecraft/client/resources/SkinManager.getInsecureSkin
+call net/minecraft/class_1071.method_52862(Lcom/mojang/authlib/GameProfile;)Lnet/minecraft/class_8685; WorldClient.insecureSkin
+# net/minecraft/client/resources/SkinManager.getOrLoad
+call net/minecraft/class_1071.method_52863(Lcom/mojang/authlib/GameProfile;)Ljava/util/concurrent/CompletableFuture; WorldClient.getOrLoad
+# net/minecraft/client/resources/SkinManager.getInsecureSkinInformation
+call net/minecraft/class_1071.method_4654(Lcom/mojang/authlib/GameProfile;)Ljava/util/Map; WorldClient.skinInformation
+# net/minecraft/client/resources/SkinManager.lookupInsecure
+call net/minecraft/class_1071.method_52858(Lcom/mojang/authlib/GameProfile;)Ljava/util/function/Supplier; WorldClient.lookup
+# net/minecraft/client/sounds/SoundManager.play
+call net/minecraft/class_1144.method_4873(Lnet/minecraft/class_1113;)V WorldClient.play
+
+## Registries
+# net/minecraft/core/Registry.getTag
+call net/minecraft/class_2378.method_40266(Lnet/minecraft/class_6862;)Ljava/util/Optional; WorldRegistries.getTag
+# net/minecraft/core/Registry.getOrCreateTag
+call net/minecraft/class_2378.method_40260(Lnet/minecraft/class_6862;)Lnet/minecraft/class_6885$class_6888; WorldRegistries.getOrCreateTag
+# net/minecraft/core/Registry.holders
+call net/minecraft/class_2378.method_40270()Ljava/util/stream/Stream; WorldRegistries.holders
+# net/minecraft/core/Registry.getHolder
+call net/minecraft/class_2378.method_40264(Lnet/minecraft/class_5321;)Ljava/util/Optional; WorldRegistries.getHolderByKey
+# net/minecraft/core/Registry.getHolder
+call net/minecraft/class_2378.method_55841(Lnet/minecraft/class_2960;)Ljava/util/Optional; WorldRegistries.getHolderByName
+# net/minecraft/core/Registry.getHolder
+call net/minecraft/class_2378.method_40265(I)Ljava/util/Optional; WorldRegistries.getHolderById
+# net/minecraft/core/Registry.getHolderOrThrow
+call net/minecraft/class_2378.method_40290(Lnet/minecraft/class_5321;)Lnet/minecraft/class_6880$class_6883; WorldRegistries.getHolderOrThrow
+# net/minecraft/core/Registry.get
+call net/minecraft/class_2378.method_29107(Lnet/minecraft/class_5321;)Ljava/lang/Object; WorldRegistries.getByKey
+# net/minecraft/core/Registry.getOrThrow
+call net/minecraft/class_2378.method_31140(Lnet/minecraft/class_5321;)Ljava/lang/Object; WorldRegistries.getByKeyOrThrow
+# net/minecraft/core/Registry.getTagNames
+call net/minecraft/class_2378.method_40273()Ljava/util/stream/Stream; WorldRegistries.getTagNames
+# net/minecraft/core/Registry.getTags
+call net/minecraft/class_2378.method_40272()Ljava/util/stream/Stream; WorldRegistries.getTags
+# net/minecraft/core/Registry.asLookup
+call net/minecraft/class_2378.method_46771()Lnet/minecraft/class_7225$class_7226; WorldRegistries.asLookup
+# net/minecraft/core/RegistryAccess.registry
+call net/minecraft/class_5455.method_33310(Lnet/minecraft/class_5321;)Ljava/util/Optional; WorldRegistries.registry
+# net/minecraft/core/RegistryAccess.registryOrThrow
+call net/minecraft/class_5455.method_30530(Lnet/minecraft/class_5321;)Lnet/minecraft/class_2378; WorldRegistries.registryOrThrow
+
+## Interaction results
+# net/minecraft/world/InteractionResultHolder
+class net/minecraft/class_1271 dev/universalcraft/shim/InteractionResultHolder
+# net/minecraft/world/ItemInteractionResult
+class net/minecraft/class_9062 net/minecraft/class_1269
+# net/minecraft/world/InteractionResult.SUCCESS
+field net/minecraft/class_1269.field_5812:Lnet/minecraft/class_1269; net/minecraft/class_1269.field_5812:Lnet/minecraft/class_1269$class_9860;
+# net/minecraft/world/InteractionResult.CONSUME
+field net/minecraft/class_1269.field_21466:Lnet/minecraft/class_1269; net/minecraft/class_1269.field_21466:Lnet/minecraft/class_1269$class_9860;
+# net/minecraft/world/InteractionResult.PASS
+field net/minecraft/class_1269.field_5811:Lnet/minecraft/class_1269; net/minecraft/class_1269.field_5811:Lnet/minecraft/class_1269$class_9859;
+# net/minecraft/world/InteractionResult.FAIL
+field net/minecraft/class_1269.field_5814:Lnet/minecraft/class_1269; net/minecraft/class_1269.field_5814:Lnet/minecraft/class_1269$class_9857;
+# net/minecraft/world/InteractionResult.CONSUME_PARTIAL
+get net/minecraft/class_1269.field_33562:Lnet/minecraft/class_1269; WorldResults.consumePartial
+# net/minecraft/world/InteractionResult.SUCCESS_NO_ITEM_USED
+get net/minecraft/class_1269.field_51370:Lnet/minecraft/class_1269; WorldResults.successNoItem
+# net/minecraft/world/InteractionResult.sidedSuccess
+call net/minecraft/class_1269.method_29236(Z)Lnet/minecraft/class_1269; WorldResults.sidedSuccess
+# net/minecraft/world/InteractionResult.shouldSwing
+call net/minecraft/class_1269.method_23666()Z WorldResults.shouldSwing
+# net/minecraft/world/InteractionResult.shouldAwardStats
+call net/minecraft/class_1269.method_36360()Z WorldResults.usedItem
+# net/minecraft/world/InteractionResult.values
+call net/minecraft/class_1269.values()[Lnet/minecraft/class_1269; WorldResults.values
+# net/minecraft/world/InteractionResult.valueOf
+call net/minecraft/class_1269.valueOf(Ljava/lang/String;)Lnet/minecraft/class_1269; WorldResults.valueOf
+call net/minecraft/class_1269.ordinal()I WorldResults.ordinal
+call net/minecraft/class_1269.name()Ljava/lang/String; WorldResults.name
+# net/minecraft/world/ItemInteractionResult.SUCCESS
+get net/minecraft/class_1269.field_47728:Lnet/minecraft/class_1269; WorldResults.successValue
+# net/minecraft/world/ItemInteractionResult.CONSUME
+get net/minecraft/class_1269.field_47729:Lnet/minecraft/class_1269; WorldResults.consumeValue
+# net/minecraft/world/ItemInteractionResult.CONSUME_PARTIAL
+get net/minecraft/class_1269.field_47730:Lnet/minecraft/class_1269; WorldResults.consumePartial
+# net/minecraft/world/ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+get net/minecraft/class_1269.field_47731:Lnet/minecraft/class_1269; WorldResults.tryEmptyHand
+# net/minecraft/world/ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION
+get net/minecraft/class_1269.field_47732:Lnet/minecraft/class_1269; WorldResults.skipDefault
+# net/minecraft/world/ItemInteractionResult.FAIL
+get net/minecraft/class_1269.field_47733:Lnet/minecraft/class_1269; WorldResults.failValue
+# net/minecraft/world/ItemInteractionResult.sidedSuccess
+call net/minecraft/class_1269.method_55644(Z)Lnet/minecraft/class_1269; WorldResults.sidedSuccess
+# net/minecraft/world/ItemInteractionResult.result
+call net/minecraft/class_1269.method_55645()Lnet/minecraft/class_1269; WorldResults.self
+# net/minecraft/world/item/Item.use
+adapt net/minecraft/class_1792.method_7836(Lnet/minecraft/class_1937;Lnet/minecraft/class_1657;Lnet/minecraft/class_1268;)Ldev/universalcraft/shim/InteractionResultHolder; method_7836(Lnet/minecraft/class_1937;Lnet/minecraft/class_1657;Lnet/minecraft/class_1268;)Lnet/minecraft/class_1269; up=$0,$1,$2 down=$0,$1,$2 ret=WorldResults.useRet back=WorldResults.useBack
+# net/minecraft/world/item/ItemStack.use
+adapt net/minecraft/class_1799.method_7913(Lnet/minecraft/class_1937;Lnet/minecraft/class_1657;Lnet/minecraft/class_1268;)Ldev/universalcraft/shim/InteractionResultHolder; method_7913(Lnet/minecraft/class_1937;Lnet/minecraft/class_1657;Lnet/minecraft/class_1268;)Lnet/minecraft/class_1269; up=$0,$1,$2 ret=WorldResults.stackUseRet
+
+## Entities
+# net/minecraft/world/entity/Entity.getServer
+call net/minecraft/class_1297.method_5682()Lnet/minecraft/server/MinecraftServer; WorldEntities.getServer
+call net/minecraft/class_3222.method_5682()Lnet/minecraft/server/MinecraftServer; WorldEntities.playerServer
+# net/minecraft/server/level/ServerPlayer.server
+get net/minecraft/class_3222.field_13995:Lnet/minecraft/server/MinecraftServer; WorldEntities.playerServer
+# net/minecraft/world/entity/Entity.getCommandSenderWorld
+call net/minecraft/class_1297.method_5770()Lnet/minecraft/class_1937; WorldEntities.world
+# net/minecraft/world/entity/Entity.createCommandSourceStack
+call net/minecraft/class_1297.method_5671()Lnet/minecraft/class_2168; WorldEntities.commandSource
+# net/minecraft/world/entity/Entity.hasPermissions
+call net/minecraft/class_1297.method_5687(I)Z WorldEntities.hasPermissions
+# net/minecraft/world/entity/player/Player.isModelPartShown
+call net/minecraft/class_1657.method_7348(Lnet/minecraft/class_1664;)Z WorldEntities.isModelPartShown
+# net/minecraft/world/entity/Entity.sendSystemMessage
+call net/minecraft/class_1297.method_43496(Lnet/minecraft/class_2561;)V WorldGame.sendMessage
+# net/minecraft/world/entity/Entity.setSecondsOnFire
+call net/minecraft/class_1297.method_5639(I)V WorldEntities.setOnFire
+# net/minecraft/world/entity/Entity.getBoundingBoxForCulling
+call net/minecraft/class_1297.method_5830()Lnet/minecraft/class_238; WorldEntities.cullingBox
+# net/minecraft/world/entity/Entity.hurt
+call net/minecraft/class_1297.method_5643(Lnet/minecraft/class_1282;F)Z WorldEntities.hurt
+# net/minecraft/world/entity/Entity.hurt
+adapt net/minecraft/class_1297.method_5643(Lnet/minecraft/class_1282;F)Z method_64397(Lnet/minecraft/class_3218;Lnet/minecraft/class_1282;F)Z up=WorldEntities.serverLevel($this),$0,$1 down=$1,$2
+# net/minecraft/world/entity/Entity.canBeCollidedWith
+adapt net/minecraft/class_1297.method_30948()Z method_30948(Lnet/minecraft/class_1297;)Z up=null down=
+# net/minecraft/world/entity/Entity.lerpMotion
+adapt net/minecraft/class_1297.method_5750(DDD)V method_5750(Lnet/minecraft/class_243;)V up=WorldEntities.vec($0;$1;$2) down=WorldEntities.x($0),WorldEntities.y($0),WorldEntities.z($0)
+# net/minecraft/world/entity/Entity.causeFallDamage
+adapt net/minecraft/class_1297.method_5747(FFLnet/minecraft/class_1282;)Z method_5747(DFLnet/minecraft/class_1282;)Z up=WorldEntities.toDouble($0),$1,$2 down=WorldEntities.toFloat($0),$1,$2
+# net/minecraft/world/entity/LivingEntity.calculateFallDamage
+adapt net/minecraft/class_1309.method_23329(FF)I method_23329(DF)I up=WorldEntities.toDouble($0),$1 down=WorldEntities.toFloat($0),$1
+# net/minecraft/world/entity/Entity.getTeam
+adapt net/minecraft/class_1297.method_5781()Lnet/minecraft/class_270; method_5781()Lnet/minecraft/class_268; up=
+# net/minecraft/world/entity/Entity.fallDistance
+field net/minecraft/class_1297.field_6017:F net/minecraft/class_1297.field_6017:D get=WorldEntities.toFloat put=WorldEntities.toDouble
+# net/minecraft/world/entity/LivingEntity.doHurtTarget
+adapt net/minecraft/class_1309.method_6121(Lnet/minecraft/class_1297;)Z method_6121(Lnet/minecraft/class_3218;Lnet/minecraft/class_1297;)Z up=WorldEntities.serverLevel($this),$0 down=$1
+# net/minecraft/world/entity/LivingEntity.actuallyHurt
+adapt net/minecraft/class_1309.method_6074(Lnet/minecraft/class_1282;F)V method_6074(Lnet/minecraft/class_3218;Lnet/minecraft/class_1282;F)V up=WorldEntities.serverLevel($this),$0,$1 down=$1,$2
+# net/minecraft/world/entity/LivingEntity.dropAllDeathLoot
+adapt net/minecraft/class_1309.method_16080(Lnet/minecraft/class_1282;)V method_16080(Lnet/minecraft/class_3218;Lnet/minecraft/class_1282;)V up=WorldEntities.serverLevel($this),$0 down=$1
+# net/minecraft/world/entity/LivingEntity.dropEquipment
+adapt net/minecraft/class_1309.method_16078()V method_16078(Lnet/minecraft/class_3218;)V up=WorldEntities.serverLevel($this) down=
+# net/minecraft/world/entity/LivingEntity.dropCustomDeathLoot
+adapt net/minecraft/class_1309.method_6099(Lnet/minecraft/class_3218;Lnet/minecraft/class_1282;Z)V method_6099(Lnet/minecraft/class_3218;Lnet/minecraft/class_1282;Z)V up=$0,$1,$2 down=$0,$1,$2
+# net/minecraft/world/entity/Mob.customServerAiStep
+adapt net/minecraft/class_1308.method_5958()V method_5958(Lnet/minecraft/class_3218;)V up=WorldEntities.serverLevel($this) down=
+# net/minecraft/world/entity/Entity.kill
+adapt net/minecraft/class_1297.method_5768()V method_5768(Lnet/minecraft/class_3218;)V up=WorldEntities.serverLevel($this) down=
+# net/minecraft/world/entity/Entity.spawnAtLocation
+adapt net/minecraft/class_1297.method_5775(Lnet/minecraft/class_1799;)Lnet/minecraft/class_1542; method_5775(Lnet/minecraft/class_3218;Lnet/minecraft/class_1799;)Lnet/minecraft/class_1542; up=WorldEntities.serverLevel($this),$0
+# net/minecraft/world/entity/Entity.spawnAtLocation
+adapt net/minecraft/class_1297.method_5699(Lnet/minecraft/class_1799;F)Lnet/minecraft/class_1542; method_5699(Lnet/minecraft/class_3218;Lnet/minecraft/class_1799;F)Lnet/minecraft/class_1542; up=WorldEntities.serverLevel($this),$0,$1 down=$1,$2
+# net/minecraft/world/entity/Entity.spawnAtLocation
+adapt net/minecraft/class_1297.method_5706(Lnet/minecraft/class_1935;)Lnet/minecraft/class_1542; method_5706(Lnet/minecraft/class_3218;Lnet/minecraft/class_1935;)Lnet/minecraft/class_1542; up=WorldEntities.serverLevel($this),$0
+# net/minecraft/world/entity/Entity.startRiding
+adapt net/minecraft/class_1297.method_5873(Lnet/minecraft/class_1297;Z)Z method_5873(Lnet/minecraft/class_1297;ZZ)Z up=$0,$1,1 down=$0,$1
+# net/minecraft/world/entity/EntityType.create
+adapt net/minecraft/class_1299.method_5883(Lnet/minecraft/class_1937;)Lnet/minecraft/class_1297; method_5883(Lnet/minecraft/class_1937;Lnet/minecraft/class_3730;)Lnet/minecraft/class_1297; up=$0,WorldEntities.byCode()
+# net/minecraft/world/entity/EntityType.spawn
+adapt net/minecraft/class_1299.method_5894(Lnet/minecraft/class_3218;Lnet/minecraft/class_1799;Lnet/minecraft/class_1657;Lnet/minecraft/class_2338;Lnet/minecraft/class_3730;ZZ)Lnet/minecraft/class_1297; method_5894(Lnet/minecraft/class_3218;Lnet/minecraft/class_1799;Lnet/minecraft/class_1309;Lnet/minecraft/class_2338;Lnet/minecraft/class_3730;ZZ)Lnet/minecraft/class_1297; up=$0,$1,$2,$3,$4,$5,$6
+# net/minecraft/world/entity/MobSpawnType
+class net/minecraft/class_3730 net/minecraft/class_3730
+# net/minecraft/world/entity/LivingEntity.getArmorSlots
+call net/minecraft/class_1309.method_5661()Ljava/lang/Iterable; WorldEntities.armorSlots
+# net/minecraft/world/entity/Entity.getAllSlots
+call net/minecraft/class_1297.method_5743()Ljava/lang/Iterable; WorldEntities.entitySlots
+# net/minecraft/world/entity/Entity.getArmorSlots
+call net/minecraft/class_1297.method_5661()Ljava/lang/Iterable; WorldEntities.entityArmor
+# net/minecraft/world/entity/Entity.getHandSlots
+call net/minecraft/class_1297.method_5877()Ljava/lang/Iterable; WorldEntities.entityHands
+# net/minecraft/world/entity/LivingEntity.broadcastBreakEvent
+call net/minecraft/class_1309.method_20235(Lnet/minecraft/class_1304;)V WorldEntities.broadcastBreak
+# net/minecraft/world/entity/EquipmentSlot.getFilterFlag
+call net/minecraft/class_1304.method_5926()I WorldEntities.filterFlag
+# net/minecraft/world/entity/OwnableEntity.getOwnerUUID
+call net/minecraft/class_6025.method_6139()Ljava/util/UUID; WorldEntities.ownerId
+call net/minecraft/class_1321.method_6139()Ljava/util/UUID; WorldEntities.mobOwnerId
+call net/minecraft/class_1496.method_6139()Ljava/util/UUID; WorldEntities.mobOwnerId
+# net/minecraft/world/entity/animal/horse/AbstractHorse.isSaddled
+call net/minecraft/class_1496.method_6725()Z WorldEntities.isSaddled
+# net/minecraft/world/entity/animal/Pig.isSaddled
+call net/minecraft/class_1452.method_6725()Z WorldEntities.isSaddled
+# net/minecraft/world/entity/monster/Strider.isSaddled
+call net/minecraft/class_4985.method_6725()Z WorldEntities.isSaddled
+# net/minecraft/world/entity/player/Player.getShoulderEntityLeft
+call net/minecraft/class_1657.method_7356()Lnet/minecraft/class_2487; WorldEntities.shoulderLeft
+# net/minecraft/world/entity/player/Player.getShoulderEntityRight
+call net/minecraft/class_1657.method_7308()Lnet/minecraft/class_2487; WorldEntities.shoulderRight
+# net/minecraft/world/entity/projectile/AbstractArrow.inGround
+get net/minecraft/class_1665.field_7588:Z WorldEntities.arrowInGround
+# net/minecraft/world/entity/projectile/AbstractArrow.inGround
+put net/minecraft/class_1665.field_7588:Z WorldEntities.setArrowInGround
+# net/minecraft/world/entity/projectile/AbstractArrow.getBaseDamage
+call net/minecraft/class_1665.method_7448()D WorldEntities.arrowDamage
+# net/minecraft/world/food/FoodData.getExhaustionLevel
+call net/minecraft/class_1702.method_35219()F WorldGame.exhaustion
+# net/minecraft/world/food/FoodData.setExhaustion
+call net/minecraft/class_1702.method_35218(F)V WorldGame.setExhaustion
+
+## Inventories
+# net/minecraft/world/entity/player/Inventory.items
+get net/minecraft/class_1661.field_7547:Lnet/minecraft/class_2371; WorldEntities.items
+# net/minecraft/world/entity/player/Inventory.armor
+get net/minecraft/class_1661.field_7548:Lnet/minecraft/class_2371; WorldEntities.armor
+# net/minecraft/world/entity/player/Inventory.offhand
+get net/minecraft/class_1661.field_7544:Lnet/minecraft/class_2371; WorldEntities.offhand
+# net/minecraft/world/entity/player/Inventory.selected
+get net/minecraft/class_1661.field_7545:I WorldEntities.selected
+# net/minecraft/world/entity/player/Inventory.selected
+put net/minecraft/class_1661.field_7545:I WorldEntities.setSelected
+# net/minecraft/world/entity/player/Inventory.getArmor
+call net/minecraft/class_1661.method_7372(I)Lnet/minecraft/class_1799; WorldEntities.getArmor
+# net/minecraft/world/Container.startOpen
+adapt net/minecraft/class_1263.method_5435(Lnet/minecraft/class_1657;)V method_5435(Lnet/minecraft/class_11565;)V up=$0 down=WorldEntities.opener($0)
+# net/minecraft/world/Container.stopOpen
+adapt net/minecraft/class_1263.method_5432(Lnet/minecraft/class_1657;)V method_5432(Lnet/minecraft/class_11565;)V up=$0 down=WorldEntities.opener($0)
+# net/minecraft/world/inventory/Slot.setByPlayer
+adapt net/minecraft/class_1735.method_48931(Lnet/minecraft/class_1799;)V method_48931(Lnet/minecraft/class_1799;Lnet/minecraft/class_1799;)V up=$0,WorldStacks.empty() down=$0
+
+## Effects
+# new net/minecraft/world/effect/MobEffectInstance
+new net/minecraft/class_1293(Lnet/minecraft/class_1291;)V WorldEntities.newEffect
+# new net/minecraft/world/effect/MobEffectInstance
+new net/minecraft/class_1293(Lnet/minecraft/class_1291;I)V WorldEntities.newEffect1
+# new net/minecraft/world/effect/MobEffectInstance
+new net/minecraft/class_1293(Lnet/minecraft/class_1291;II)V WorldEntities.newEffect2
+# new net/minecraft/world/effect/MobEffectInstance
+new net/minecraft/class_1293(Lnet/minecraft/class_1291;IIZZ)V WorldEntities.newEffect4
+# new net/minecraft/world/effect/MobEffectInstance
+new net/minecraft/class_1293(Lnet/minecraft/class_1291;IIZZZ)V WorldEntities.newEffect5
+# net/minecraft/world/effect/MobEffectInstance.getEffect
+call net/minecraft/class_1293.method_5579()Lnet/minecraft/class_1291; WorldEntities.instanceEffect
+# net/minecraft/world/effect/MobEffectInstance.save
+call net/minecraft/class_1293.method_5582(Lnet/minecraft/class_2487;)Lnet/minecraft/class_2487; WorldEntities.saveEffect
+# net/minecraft/world/effect/MobEffectInstance.load
+call net/minecraft/class_1293.method_5583(Lnet/minecraft/class_2487;)Lnet/minecraft/class_1293; WorldEntities.loadEffect
+# net/minecraft/world/entity/LivingEntity.hasEffect
+call net/minecraft/class_1309.method_6059(Lnet/minecraft/class_1291;)Z WorldEntities.hasEffect
+# net/minecraft/world/entity/LivingEntity.getEffect
+call net/minecraft/class_1309.method_6112(Lnet/minecraft/class_1291;)Lnet/minecraft/class_1293; WorldEntities.getEffect
+# net/minecraft/world/entity/LivingEntity.removeEffect
+call net/minecraft/class_1309.method_6016(Lnet/minecraft/class_1291;)Z WorldEntities.removeEffect
+# net/minecraft/world/entity/LivingEntity.removeEffectNoUpdate
+call net/minecraft/class_1309.method_6111(Lnet/minecraft/class_1291;)Lnet/minecraft/class_1293; WorldEntities.removeEffectNoUpdate
+# net/minecraft/world/effect/MobEffects: fields that became holders or keys
+field net/minecraft/class_1294.field_16595:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_16595:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_18980:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_18980:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_38092:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_38092:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5898:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5898:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5899:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5899:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5900:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5900:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5901:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5901:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5902:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5902:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5903:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5903:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5904:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5904:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5905:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5905:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5906:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5906:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5907:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5907:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5908:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5908:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5909:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5909:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5910:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5910:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5911:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5911:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5912:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5912:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5913:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5913:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5914:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5914:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5915:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5915:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5916:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5916:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5917:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5917:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5918:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5918:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5919:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5919:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5920:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5920:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5921:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5921:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5922:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5922:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5923:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5923:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5924:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5924:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5925:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5925:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5926:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5926:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+field net/minecraft/class_1294.field_5927:Lnet/minecraft/class_1291; net/minecraft/class_1294.field_5927:Lnet/minecraft/class_6880; get=WorldEntities.effectValue
+# net/minecraft/world/effect/MobEffect.applyEffectTick
+adapt net/minecraft/class_1291.method_5572(Lnet/minecraft/class_1309;I)V method_5572(Lnet/minecraft/class_3218;Lnet/minecraft/class_1309;I)Z up=WorldEntities.serverLevel($0),$0,$1 down=$1,$2 back=1
+# net/minecraft/world/effect/MobEffect.applyInstantenousEffect
+adapt net/minecraft/class_1291.method_5564(Lnet/minecraft/class_1297;Lnet/minecraft/class_1297;Lnet/minecraft/class_1309;ID)V method_5564(Lnet/minecraft/class_3218;Lnet/minecraft/class_1297;Lnet/minecraft/class_1297;Lnet/minecraft/class_1309;ID)V up=WorldEntities.serverLevel($2),$0,$1,$2,$3,$4 down=$1,$2,$3,$4,$5
+# net/minecraft/world/effect/MobEffect.applyEffectTick
+adapt net/minecraft/class_1291.method_5572(Lnet/minecraft/class_1309;I)Z method_5572(Lnet/minecraft/class_3218;Lnet/minecraft/class_1309;I)Z up=WorldEntities.serverLevel($0),$0,$1 down=$1,$2
+
+## Attributes
+# net/minecraft/world/entity/ai/attributes/Attributes: fields that became holders or keys
+field net/minecraft/class_5134.field_23716:Lnet/minecraft/class_1320; net/minecraft/class_5134.field_23716:Lnet/minecraft/class_6880; get=WorldEntities.attributeValue
+field net/minecraft/class_5134.field_23717:Lnet/minecraft/class_1320; net/minecraft/class_5134.field_23717:Lnet/minecraft/class_6880; get=WorldEntities.attributeValue
+field net/minecraft/class_5134.field_23718:Lnet/minecraft/class_1320; net/minecraft/class_5134.field_23718:Lnet/minecraft/class_6880; get=WorldEntities.attributeValue
+field net/minecraft/class_5134.field_23719:Lnet/minecraft/class_1320; net/minecraft/class_5134.field_23719:Lnet/minecraft/class_6880; get=WorldEntities.attributeValue
+field net/minecraft/class_5134.field_23720:Lnet/minecraft/class_1320; net/minecraft/class_5134.field_23720:Lnet/minecraft/class_6880; get=WorldEntities.attributeValue
+field net/minecraft/class_5134.field_23721:Lnet/minecraft/class_1320; net/minecraft/class_5134.field_23721:Lnet/minecraft/class_6880; get=WorldEntities.attributeValue
+field net/minecraft/class_5134.field_23722:Lnet/minecraft/class_1320; net/minecraft/class_5134.field_23722:Lnet/minecraft/class_6880; get=WorldEntities.attributeValue
+field net/minecraft/class_5134.field_23723:Lnet/minecraft/class_1320; net/minecraft/class_5134.field_23723:Lnet/minecraft/class_6880; get=WorldEntities.attributeValue
+field net/minecraft/class_5134.field_23724:Lnet/minecraft/class_1320; net/minecraft/class_5134.field_23724:Lnet/minecraft/class_6880; get=WorldEntities.attributeValue
+field net/minecraft/class_5134.field_23725:Lnet/minecraft/class_1320; net/minecraft/class_5134.field_23725:Lnet/minecraft/class_6880; get=WorldEntities.attributeValue
+field net/minecraft/class_5134.field_23726:Lnet/minecraft/class_1320; net/minecraft/class_5134.field_23726:Lnet/minecraft/class_6880; get=WorldEntities.attributeValue
+field net/minecraft/class_5134.field_23727:Lnet/minecraft/class_1320; net/minecraft/class_5134.field_23727:Lnet/minecraft/class_6880; get=WorldEntities.attributeValue
+field net/minecraft/class_5134.field_23728:Lnet/minecraft/class_1320; net/minecraft/class_5134.field_23728:Lnet/minecraft/class_6880; get=WorldEntities.attributeValue
+# net/minecraft/world/entity/LivingEntity.getAttribute
+call net/minecraft/class_1309.method_5996(Lnet/minecraft/class_1320;)Lnet/minecraft/class_1324; WorldEntities.getAttribute
+# net/minecraft/world/entity/LivingEntity.getAttributeValue
+call net/minecraft/class_1309.method_26825(Lnet/minecraft/class_1320;)D WorldEntities.getAttributeValue
+# net/minecraft/world/entity/LivingEntity.getAttributeBaseValue
+call net/minecraft/class_1309.method_26826(Lnet/minecraft/class_1320;)D WorldEntities.getAttributeBase
+# net/minecraft/world/entity/ai/attributes/AttributeInstance.getAttribute
+call net/minecraft/class_1324.method_6198()Lnet/minecraft/class_1320; WorldEntities.instanceAttribute
+# net/minecraft/world/entity/ai/attributes/AttributeInstance.getModifier
+call net/minecraft/class_1324.method_6199(Ljava/util/UUID;)Lnet/minecraft/class_1322; WorldEntities.getModifier
+# net/minecraft/world/entity/ai/attributes/AttributeInstance.removeModifier
+call net/minecraft/class_1324.method_6200(Ljava/util/UUID;)V WorldEntities.removeModifier
+# net/minecraft/world/entity/ai/attributes/AttributeInstance.removePermanentModifier
+call net/minecraft/class_1324.method_27304(Ljava/util/UUID;)Z WorldEntities.removePermanentModifier
+# net/minecraft/world/entity/ai/attributes/AttributeInstance.hasModifier
+call net/minecraft/class_1324.method_6196(Lnet/minecraft/class_1322;)Z WorldEntities.hasModifier
+# net/minecraft/world/entity/ai/attributes/AttributeInstance.getModifiers
+call net/minecraft/class_1324.method_6193(Lnet/minecraft/class_1322$class_1323;)Ljava/util/Set; WorldEntities.modifiersOf
+# net/minecraft/world/entity/ai/attributes/AttributeMap.getInstance
+call net/minecraft/class_5131.method_26842(Lnet/minecraft/class_1320;)Lnet/minecraft/class_1324; WorldEntities.mapInstance
+# net/minecraft/world/entity/ai/attributes/AttributeMap.hasAttribute
+call net/minecraft/class_5131.method_27306(Lnet/minecraft/class_1320;)Z WorldEntities.mapHas
+# net/minecraft/world/entity/ai/attributes/AttributeMap.getValue
+call net/minecraft/class_5131.method_26852(Lnet/minecraft/class_1320;)D WorldEntities.mapValue
+# net/minecraft/world/entity/ai/attributes/AttributeMap.getBaseValue
+call net/minecraft/class_5131.method_26856(Lnet/minecraft/class_1320;)D WorldEntities.mapBaseValue
+# net/minecraft/world/entity/ai/attributes/AttributeSupplier$Builder.add
+call net/minecraft/class_5132$class_5133.method_26867(Lnet/minecraft/class_1320;)Lnet/minecraft/class_5132$class_5133; WorldEntities.addDefault
+# net/minecraft/world/entity/ai/attributes/AttributeSupplier$Builder.add
+call net/minecraft/class_5132$class_5133.method_26868(Lnet/minecraft/class_1320;D)Lnet/minecraft/class_5132$class_5133; WorldEntities.add
+# new net/minecraft/world/entity/ai/attributes/AttributeModifier
+new net/minecraft/class_1322(Ljava/util/UUID;Ljava/lang/String;DLnet/minecraft/class_1322$class_1323;)V WorldEntities.newModifier
+# new net/minecraft/world/entity/ai/attributes/AttributeModifier
+new net/minecraft/class_1322(Ljava/lang/String;DLnet/minecraft/class_1322$class_1323;)V WorldEntities.newRandomModifier
+# net/minecraft/world/entity/ai/attributes/AttributeModifier.getId
+call net/minecraft/class_1322.method_6189()Ljava/util/UUID; WorldEntities.modifierUuid
+# net/minecraft/world/entity/ai/attributes/AttributeModifier.getName
+call net/minecraft/class_1322.method_6185()Ljava/lang/String; WorldEntities.modifierName
+# net/minecraft/world/entity/ai/attributes/AttributeModifier.getAmount
+call net/minecraft/class_1322.method_6186()D WorldEntities.modifierAmount
+# net/minecraft/world/entity/ai/attributes/AttributeModifier.getOperation
+call net/minecraft/class_1322.method_6182()Lnet/minecraft/class_1322$class_1323; WorldEntities.modifierOperation
+
+## Villagers
+# net/minecraft/world/entity/npc/VillagerData.getProfession
+call net/minecraft/class_3850.method_16924()Lnet/minecraft/class_3852; WorldEntities.profession
+# net/minecraft/world/entity/npc/VillagerData.getType
+call net/minecraft/class_3850.method_16919()Lnet/minecraft/class_3854; WorldEntities.villagerType
+# net/minecraft/world/entity/npc/VillagerData.getLevel
+call net/minecraft/class_3850.method_16925()I WorldEntities.villagerLevel
+# net/minecraft/world/entity/npc/VillagerData.setProfession
+call net/minecraft/class_3850.method_16921(Lnet/minecraft/class_3852;)Lnet/minecraft/class_3850; WorldEntities.withProfession
+# net/minecraft/world/entity/npc/VillagerData.setType
+call net/minecraft/class_3850.method_16922(Lnet/minecraft/class_3854;)Lnet/minecraft/class_3850; WorldEntities.withType
+# new net/minecraft/world/entity/npc/VillagerData
+new net/minecraft/class_3850(Lnet/minecraft/class_3854;Lnet/minecraft/class_3852;I)V WorldEntities.newVillagerData
+# net/minecraft/world/entity/npc/VillagerProfession: fields that became holders or keys
+field net/minecraft/class_3852.field_17051:Lnet/minecraft/class_3852; net/minecraft/class_3852.field_17051:Lnet/minecraft/class_5321; get=WorldEntities.professionValue
+field net/minecraft/class_3852.field_17052:Lnet/minecraft/class_3852; net/minecraft/class_3852.field_17052:Lnet/minecraft/class_5321; get=WorldEntities.professionValue
+field net/minecraft/class_3852.field_17053:Lnet/minecraft/class_3852; net/minecraft/class_3852.field_17053:Lnet/minecraft/class_5321; get=WorldEntities.professionValue
+field net/minecraft/class_3852.field_17054:Lnet/minecraft/class_3852; net/minecraft/class_3852.field_17054:Lnet/minecraft/class_5321; get=WorldEntities.professionValue
+field net/minecraft/class_3852.field_17055:Lnet/minecraft/class_3852; net/minecraft/class_3852.field_17055:Lnet/minecraft/class_5321; get=WorldEntities.professionValue
+field net/minecraft/class_3852.field_17056:Lnet/minecraft/class_3852; net/minecraft/class_3852.field_17056:Lnet/minecraft/class_5321; get=WorldEntities.professionValue
+field net/minecraft/class_3852.field_17057:Lnet/minecraft/class_3852; net/minecraft/class_3852.field_17057:Lnet/minecraft/class_5321; get=WorldEntities.professionValue
+field net/minecraft/class_3852.field_17058:Lnet/minecraft/class_3852; net/minecraft/class_3852.field_17058:Lnet/minecraft/class_5321; get=WorldEntities.professionValue
+field net/minecraft/class_3852.field_17059:Lnet/minecraft/class_3852; net/minecraft/class_3852.field_17059:Lnet/minecraft/class_5321; get=WorldEntities.professionValue
+field net/minecraft/class_3852.field_17060:Lnet/minecraft/class_3852; net/minecraft/class_3852.field_17060:Lnet/minecraft/class_5321; get=WorldEntities.professionValue
+field net/minecraft/class_3852.field_17061:Lnet/minecraft/class_3852; net/minecraft/class_3852.field_17061:Lnet/minecraft/class_5321; get=WorldEntities.professionValue
+field net/minecraft/class_3852.field_17062:Lnet/minecraft/class_3852; net/minecraft/class_3852.field_17062:Lnet/minecraft/class_5321; get=WorldEntities.professionValue
+field net/minecraft/class_3852.field_17063:Lnet/minecraft/class_3852; net/minecraft/class_3852.field_17063:Lnet/minecraft/class_5321; get=WorldEntities.professionValue
+field net/minecraft/class_3852.field_17064:Lnet/minecraft/class_3852; net/minecraft/class_3852.field_17064:Lnet/minecraft/class_5321; get=WorldEntities.professionValue
+field net/minecraft/class_3852.field_17065:Lnet/minecraft/class_3852; net/minecraft/class_3852.field_17065:Lnet/minecraft/class_5321; get=WorldEntities.professionValue
+# net/minecraft/world/entity/npc/VillagerType: fields that became holders or keys
+field net/minecraft/class_3854.field_17071:Lnet/minecraft/class_3854; net/minecraft/class_3854.field_17071:Lnet/minecraft/class_5321; get=WorldEntities.typeValue
+field net/minecraft/class_3854.field_17072:Lnet/minecraft/class_3854; net/minecraft/class_3854.field_17072:Lnet/minecraft/class_5321; get=WorldEntities.typeValue
+field net/minecraft/class_3854.field_17073:Lnet/minecraft/class_3854; net/minecraft/class_3854.field_17073:Lnet/minecraft/class_5321; get=WorldEntities.typeValue
+field net/minecraft/class_3854.field_17074:Lnet/minecraft/class_3854; net/minecraft/class_3854.field_17074:Lnet/minecraft/class_5321; get=WorldEntities.typeValue
+field net/minecraft/class_3854.field_17075:Lnet/minecraft/class_3854; net/minecraft/class_3854.field_17075:Lnet/minecraft/class_5321; get=WorldEntities.typeValue
+field net/minecraft/class_3854.field_17076:Lnet/minecraft/class_3854; net/minecraft/class_3854.field_17076:Lnet/minecraft/class_5321; get=WorldEntities.typeValue
+field net/minecraft/class_3854.field_17077:Lnet/minecraft/class_3854; net/minecraft/class_3854.field_17077:Lnet/minecraft/class_5321; get=WorldEntities.typeValue
+
+## Sounds and events
+# net/minecraft/sounds/SoundEvents: fields that became holders or keys
+field net/minecraft/class_3417.field_14554:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14554:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_14578:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14578:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_14581:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14581:Lnet/minecraft/class_6880; get=WorldEntities.sound
+field net/minecraft/class_3417.field_14592:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14592:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_14606:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14606:Lnet/minecraft/class_6880; get=WorldEntities.sound
+field net/minecraft/class_3417.field_14626:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14626:Lnet/minecraft/class_6880; get=WorldEntities.sound
+field net/minecraft/class_3417.field_14654:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14654:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_14656:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14656:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_14684:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14684:Lnet/minecraft/class_6880; get=WorldEntities.sound
+field net/minecraft/class_3417.field_14704:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14704:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_14717:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14717:Lnet/minecraft/class_6880; get=WorldEntities.sound
+field net/minecraft/class_3417.field_14744:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14744:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_14759:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14759:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_14761:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14761:Lnet/minecraft/class_6880; get=WorldEntities.sound
+field net/minecraft/class_3417.field_14765:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14765:Lnet/minecraft/class_6880; get=WorldEntities.sound
+field net/minecraft/class_3417.field_14806:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14806:Lnet/minecraft/class_6880; get=WorldEntities.sound
+field net/minecraft/class_3417.field_14824:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14824:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_14829:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14829:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_14838:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14838:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_14860:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14860:Lnet/minecraft/class_6880; get=WorldEntities.sound
+field net/minecraft/class_3417.field_14862:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14862:Lnet/minecraft/class_6880; get=WorldEntities.sound
+field net/minecraft/class_3417.field_14883:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14883:Lnet/minecraft/class_6880; get=WorldEntities.sound
+field net/minecraft/class_3417.field_14896:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14896:Lnet/minecraft/class_6880; get=WorldEntities.sound
+field net/minecraft/class_3417.field_14916:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14916:Lnet/minecraft/class_6880; get=WorldEntities.sound
+field net/minecraft/class_3417.field_14944:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14944:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_14966:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_14966:Lnet/minecraft/class_6880; get=WorldEntities.sound
+field net/minecraft/class_3417.field_15001:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_15001:Lnet/minecraft/class_6880; get=WorldEntities.sound
+field net/minecraft/class_3417.field_15011:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_15011:Lnet/minecraft/class_6880; get=WorldEntities.sound
+field net/minecraft/class_3417.field_15039:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_15039:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_15059:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_15059:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_15075:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_15075:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_15089:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_15089:Lnet/minecraft/class_6880; get=WorldEntities.sound
+field net/minecraft/class_3417.field_15103:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_15103:Lnet/minecraft/class_6880; get=WorldEntities.sound
+field net/minecraft/class_3417.field_15141:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_15141:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_15150:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_15150:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_15152:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_15152:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_15169:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_15169:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_15191:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_15191:Lnet/minecraft/class_6880; get=WorldEntities.sound
+field net/minecraft/class_3417.field_15239:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_15239:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_20613:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_20613:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_20614:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_20614:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_20615:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_20615:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_21866:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_21866:Lnet/minecraft/class_6880; get=WorldEntities.sound
+field net/minecraft/class_3417.field_23060:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_23060:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_23798:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_23798:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_23968:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_23968:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_35343:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_35343:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_38924:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_38924:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_40078:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_40078:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+field net/minecraft/class_3417.field_44700:Lnet/minecraft/class_3414; net/minecraft/class_3417.field_44700:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.soundReference
+# net/minecraft/world/level/gameevent/GameEvent: fields that became holders or keys
+field net/minecraft/class_5712.field_28145:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28145:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28146:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28146:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28152:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28152:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28155:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28155:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28156:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28156:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28157:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28157:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28158:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28158:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28159:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28159:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28160:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28160:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28161:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28161:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28162:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28162:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28164:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28164:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28165:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28165:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28166:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28166:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28167:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28167:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28168:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28168:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28169:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28169:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28172:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28172:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28173:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28173:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28174:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28174:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28175:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28175:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28176:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28176:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28177:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28177:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28178:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28178:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28725:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28725:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28727:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28727:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28730:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28730:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28733:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28733:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28734:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28734:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28735:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28735:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28736:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28736:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28738:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28738:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_28739:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_28739:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_37676:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_37676:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_38243:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_38243:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_38244:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_38244:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_38425:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_38425:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_39415:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_39415:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_39446:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_39446:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_39485:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_39485:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_39486:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_39486:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_42479:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_42479:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_42480:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_42480:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_43308:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_43308:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_43309:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_43309:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_43310:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_43310:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_43311:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_43311:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_43312:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_43312:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_43313:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_43313:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_43314:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_43314:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_43315:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_43315:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_43316:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_43316:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_43317:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_43317:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_43318:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_43318:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_43319:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_43319:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_43320:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_43320:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_43321:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_43321:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+field net/minecraft/class_5712.field_43322:Lnet/minecraft/class_5712; net/minecraft/class_5712.field_43322:Lnet/minecraft/class_6880$class_6883; get=WorldEntities.gameEventReference
+# net/minecraft/world/level/Level.playSound
+adapt net/minecraft/class_1937.method_43128(Lnet/minecraft/class_1657;DDDLnet/minecraft/class_3414;Lnet/minecraft/class_3419;FF)V method_43128(Lnet/minecraft/class_1297;DDDLnet/minecraft/class_3414;Lnet/minecraft/class_3419;FF)V up=$0,$1,$2,$3,$4,$5,$6,$7
+# net/minecraft/world/level/Level.playSound
+adapt net/minecraft/class_1937.method_8396(Lnet/minecraft/class_1657;Lnet/minecraft/class_2338;Lnet/minecraft/class_3414;Lnet/minecraft/class_3419;FF)V method_8396(Lnet/minecraft/class_1297;Lnet/minecraft/class_2338;Lnet/minecraft/class_3414;Lnet/minecraft/class_3419;FF)V up=$0,$1,$2,$3,$4,$5
+# net/minecraft/world/level/LevelAccessor.playSound
+adapt net/minecraft/class_1936.method_8396(Lnet/minecraft/class_1657;Lnet/minecraft/class_2338;Lnet/minecraft/class_3414;Lnet/minecraft/class_3419;FF)V method_8396(Lnet/minecraft/class_1297;Lnet/minecraft/class_2338;Lnet/minecraft/class_3414;Lnet/minecraft/class_3419;FF)V up=$0,$1,$2,$3,$4,$5
+# net/minecraft/world/level/LevelAccessor.playSound
+adapt net/minecraft/class_1936.method_45447(Lnet/minecraft/class_1657;Lnet/minecraft/class_2338;Lnet/minecraft/class_3414;Lnet/minecraft/class_3419;)V method_45447(Lnet/minecraft/class_1297;Lnet/minecraft/class_2338;Lnet/minecraft/class_3414;Lnet/minecraft/class_3419;)V up=$0,$1,$2,$3
+# net/minecraft/world/level/Level.playSound
+adapt net/minecraft/class_1937.method_43129(Lnet/minecraft/class_1657;Lnet/minecraft/class_1297;Lnet/minecraft/class_3414;Lnet/minecraft/class_3419;FF)V method_43129(Lnet/minecraft/class_1297;Lnet/minecraft/class_1297;Lnet/minecraft/class_3414;Lnet/minecraft/class_3419;FF)V up=$0,$1,$2,$3,$4,$5
+# net/minecraft/world/level/LevelAccessor.gameEvent
+adapt net/minecraft/class_1936.method_33596(Lnet/minecraft/class_1297;Lnet/minecraft/class_5712;Lnet/minecraft/class_2338;)V method_33596(Lnet/minecraft/class_1297;Lnet/minecraft/class_6880;Lnet/minecraft/class_2338;)V up=$0,WorldEntities.eventHolder($1),$2
+# net/minecraft/world/level/LevelAccessor.gameEvent
+adapt net/minecraft/class_1936.method_43275(Lnet/minecraft/class_1297;Lnet/minecraft/class_5712;Lnet/minecraft/class_243;)V method_43275(Lnet/minecraft/class_1297;Lnet/minecraft/class_6880;Lnet/minecraft/class_243;)V up=$0,WorldEntities.eventHolder($1),$2
+# net/minecraft/world/level/LevelAccessor.gameEvent
+adapt net/minecraft/class_1936.method_43276(Lnet/minecraft/class_5712;Lnet/minecraft/class_2338;Lnet/minecraft/class_5712$class_7397;)V method_43276(Lnet/minecraft/class_6880;Lnet/minecraft/class_2338;Lnet/minecraft/class_5712$class_7397;)V up=WorldEntities.eventHolder($0),$1,$2
+# net/minecraft/world/entity/Entity.gameEvent
+adapt net/minecraft/class_1297.method_32875(Lnet/minecraft/class_5712;Lnet/minecraft/class_1297;)V method_32875(Lnet/minecraft/class_6880;Lnet/minecraft/class_1297;)V up=WorldEntities.eventHolder($0),$1
+# net/minecraft/world/entity/Entity.gameEvent
+adapt net/minecraft/class_1297.method_32876(Lnet/minecraft/class_5712;)V method_32876(Lnet/minecraft/class_6880;)V up=WorldEntities.eventHolder($0)
+
+## Saving entities and block entities
+# net/minecraft/world/entity/Entity.addAdditionalSaveData
+adapt net/minecraft/class_1297.method_5652(Lnet/minecraft/class_2487;)V method_5652(Lnet/minecraft/class_11372;)V up=WorldSaves.entityOutput($0;$this) down=WorldSaves.writeTag($0)
+# net/minecraft/world/entity/Entity.readAdditionalSaveData
+adapt net/minecraft/class_1297.method_5749(Lnet/minecraft/class_2487;)V method_5749(Lnet/minecraft/class_11368;)V up=WorldSaves.entityInput($0;$this) down=WorldSaves.readTag($0)
+# net/minecraft/world/entity/Entity.saveWithoutId
+adapt net/minecraft/class_1297.method_5647(Lnet/minecraft/class_2487;)Lnet/minecraft/class_2487; method_5647(Lnet/minecraft/class_11372;)V up=WorldSaves.entityOutput($0;$this) down=WorldSaves.writeTag($0) ret=$0
+# net/minecraft/world/entity/Entity.load
+adapt net/minecraft/class_1297.method_5651(Lnet/minecraft/class_2487;)V method_5651(Lnet/minecraft/class_11368;)V up=WorldSaves.entityInput($0;$this) down=WorldSaves.readTag($0)
+# net/minecraft/world/entity/Entity.save
+adapt net/minecraft/class_1297.method_5662(Lnet/minecraft/class_2487;)Z method_5662(Lnet/minecraft/class_11372;)Z up=WorldSaves.entityOutput($0;$this) down=WorldSaves.writeTag($0)
+# net/minecraft/world/entity/Entity.saveAsPassenger
+adapt net/minecraft/class_1297.method_5786(Lnet/minecraft/class_2487;)Z method_5786(Lnet/minecraft/class_11372;)Z up=WorldSaves.entityOutput($0;$this) down=WorldSaves.writeTag($0)
+# net/minecraft/world/entity/EntityType.create
+call net/minecraft/class_1299.method_5892(Lnet/minecraft/class_2487;Lnet/minecraft/class_1937;)Ljava/util/Optional; WorldSaves.createEntity
+# net/minecraft/world/entity/EntityType.loadEntityRecursive
+call net/minecraft/class_1299.method_17842(Lnet/minecraft/class_2487;Lnet/minecraft/class_1937;Ljava/util/function/Function;)Lnet/minecraft/class_1297; WorldSaves.loadRecursive
+# net/minecraft/world/entity/EntityType.loadEntitiesRecursive
+call net/minecraft/class_1299.method_31489(Ljava/util/List;Lnet/minecraft/class_1937;)Ljava/util/stream/Stream; WorldSaves.loadAll
+# net/minecraft/world/entity/EntityType.by
+call net/minecraft/class_1299.method_17684(Lnet/minecraft/class_2487;)Ljava/util/Optional; WorldSaves.typeOf
+# net/minecraft/world/entity/Entity.defineSynchedData
+adapt net/minecraft/class_1297.method_5693()V method_5693(Lnet/minecraft/class_2945$class_9222;)V up=WorldSaves.builder() down=
+# net/minecraft/network/syncher/SynchedEntityData.define
+call net/minecraft/class_2945.method_12784(Lnet/minecraft/class_2940;Ljava/lang/Object;)V WorldSaves.define
+# net/minecraft/world/level/block/entity/BlockEntity.load
+call net/minecraft/class_2586.method_11014(Lnet/minecraft/class_2487;)V WorldSaves.loadBlock
+# net/minecraft/world/level/block/entity/BlockEntity.load
+adapt net/minecraft/class_2586.method_11014(Lnet/minecraft/class_2487;)V method_11014(Lnet/minecraft/class_11368;)V up=WorldSaves.blockInput($0;$this) down=WorldSaves.readTag($0)
+# net/minecraft/world/level/block/entity/BlockEntity.saveAdditional
+adapt net/minecraft/class_2586.method_11007(Lnet/minecraft/class_2487;)V method_11007(Lnet/minecraft/class_11372;)V up=WorldSaves.blockOutput($0;$this) down=WorldSaves.writeTag($0)
+# net/minecraft/world/level/block/entity/BlockEntity.loadAdditional
+adapt net/minecraft/class_2586.method_11014(Lnet/minecraft/class_2487;Lnet/minecraft/class_7225$class_7874;)V method_11014(Lnet/minecraft/class_11368;)V up=WorldSaves.blockInputWith($0;$1) down=WorldSaves.readTag($0),WorldSaves.lookup($0)
+# net/minecraft/world/level/block/entity/BlockEntity.saveAdditional
+adapt net/minecraft/class_2586.method_11007(Lnet/minecraft/class_2487;Lnet/minecraft/class_7225$class_7874;)V method_11007(Lnet/minecraft/class_11372;)V up=WorldSaves.blockOutputWith($0;$1) down=WorldSaves.writeTag($0),WorldSaves.registries($this)
+# net/minecraft/world/level/block/entity/BlockEntity.loadCustomOnly
+call net/minecraft/class_2586.method_58691(Lnet/minecraft/class_2487;Lnet/minecraft/class_7225$class_7874;)V WorldSaves.loadCustomOnly
+# net/minecraft/world/level/block/entity/BlockEntity.loadWithComponents
+call net/minecraft/class_2586.method_58690(Lnet/minecraft/class_2487;Lnet/minecraft/class_7225$class_7874;)V WorldSaves.loadWithComponents
+# net/minecraft/world/level/block/entity/BlockEntity.removeComponentsFromTag
+adapt net/minecraft/class_2586.method_57569(Lnet/minecraft/class_2487;)V method_57569(Lnet/minecraft/class_11372;)V up=WorldSaves.blockOutput($0;$this) down=WorldSaves.writeTag($0)
+# net/minecraft/world/level/block/entity/BlockEntity.getUpdateTag
+adapt net/minecraft/class_2586.method_16887()Lnet/minecraft/class_2487; method_16887(Lnet/minecraft/class_7225$class_7874;)Lnet/minecraft/class_2487; up=WorldSaves.registries($this) down=
+# net/minecraft/world/level/block/entity/BlockEntity.saveWithFullMetadata
+call net/minecraft/class_2586.method_38242()Lnet/minecraft/class_2487; WorldSaves.fullTag
+# net/minecraft/world/level/block/entity/BlockEntity.saveWithId
+call net/minecraft/class_2586.method_38243()Lnet/minecraft/class_2487; WorldSaves.idTag
+# net/minecraft/world/level/block/entity/BlockEntity.saveWithId
+call net/minecraft/class_2586.method_38243(Lnet/minecraft/class_7225$class_7874;)Lnet/minecraft/class_2487; WorldSaves.idTagWith
+# net/minecraft/world/level/block/entity/BlockEntity.saveWithoutMetadata
+call net/minecraft/class_2586.method_38244()Lnet/minecraft/class_2487; WorldSaves.plainTag
+# net/minecraft/world/level/block/entity/BlockEntity.loadStatic
+call net/minecraft/class_2586.method_11005(Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Lnet/minecraft/class_2487;)Lnet/minecraft/class_2586; WorldSaves.loadStatic
+# net/minecraft/world/level/block/entity/BlockEntity.saveToItem
+call net/minecraft/class_2586.method_38240(Lnet/minecraft/class_1799;)V WorldSaves.saveToItem
+# net/minecraft/world/level/block/entity/BlockEntity.saveToItem
+call net/minecraft/class_2586.method_38240(Lnet/minecraft/class_1799;Lnet/minecraft/class_7225$class_7874;)V WorldSaves.saveToItemWith
+# net/minecraft/world/level/block/entity/BlockEntity.addEntityType
+call net/minecraft/class_2586.method_38238(Lnet/minecraft/class_2487;Lnet/minecraft/class_2591;)V WorldSaves.addEntityType
+# net/minecraft/world/item/BlockItem.setBlockEntityData
+call net/minecraft/class_1747.method_38073(Lnet/minecraft/class_1799;Lnet/minecraft/class_2591;Lnet/minecraft/class_2487;)V WorldSaves.setBlockEntityData
+# net/minecraft/world/item/BlockItem.getBlockEntityData
+call net/minecraft/class_1747.method_38072(Lnet/minecraft/class_1799;)Lnet/minecraft/class_2487; WorldStacks.blockEntityTag
+# net/minecraft/world/ContainerHelper.loadAllItems
+call net/minecraft/class_1262.method_5429(Lnet/minecraft/class_2487;Lnet/minecraft/class_2371;)V WorldSaves.loadItems
+# net/minecraft/world/ContainerHelper.loadAllItems
+call net/minecraft/class_1262.method_5429(Lnet/minecraft/class_2487;Lnet/minecraft/class_2371;Lnet/minecraft/class_7225$class_7874;)V WorldSaves.loadItemsWith
+# net/minecraft/world/ContainerHelper.saveAllItems
+call net/minecraft/class_1262.method_5426(Lnet/minecraft/class_2487;Lnet/minecraft/class_2371;)Lnet/minecraft/class_2487; WorldSaves.saveItems
+# net/minecraft/world/ContainerHelper.saveAllItems
+call net/minecraft/class_1262.method_5427(Lnet/minecraft/class_2487;Lnet/minecraft/class_2371;Z)Lnet/minecraft/class_2487; WorldSaves.saveItemsAlways
+# net/minecraft/world/ContainerHelper.saveAllItems
+call net/minecraft/class_1262.method_5426(Lnet/minecraft/class_2487;Lnet/minecraft/class_2371;Lnet/minecraft/class_7225$class_7874;)Lnet/minecraft/class_2487; WorldSaves.saveItemsWith
+# net/minecraft/world/ContainerHelper.saveAllItems
+call net/minecraft/class_1262.method_5427(Lnet/minecraft/class_2487;Lnet/minecraft/class_2371;ZLnet/minecraft/class_7225$class_7874;)Lnet/minecraft/class_2487; WorldSaves.saveItemsAlwaysWith
+# net/minecraft/world/level/saveddata/SavedData$Factory
+class net/minecraft/class_18$class_8645 dev/universalcraft/shim/SavedDataFactory
+# net/minecraft/world/level/storage/DimensionDataStorage.computeIfAbsent
+call net/minecraft/class_26.method_17924(Ljava/util/function/Function;Ljava/util/function/Supplier;Ljava/lang/String;)Lnet/minecraft/class_18; WorldSaves.getOrMake
+# net/minecraft/world/level/storage/DimensionDataStorage.get
+call net/minecraft/class_26.method_20786(Ljava/util/function/Function;Ljava/lang/String;)Lnet/minecraft/class_18; WorldSaves.getData
+# net/minecraft/world/level/storage/DimensionDataStorage.set
+call net/minecraft/class_26.method_123(Ljava/lang/String;Lnet/minecraft/class_18;)V WorldSaves.setData
+# net/minecraft/world/level/storage/DimensionDataStorage.computeIfAbsent
+call net/minecraft/class_26.method_17924(Ldev/universalcraft/shim/SavedDataFactory;Ljava/lang/String;)Lnet/minecraft/class_18; WorldSaves.getOrMakeWith
+# net/minecraft/world/level/storage/DimensionDataStorage.get
+call net/minecraft/class_26.method_20786(Ldev/universalcraft/shim/SavedDataFactory;Ljava/lang/String;)Lnet/minecraft/class_18; WorldSaves.getDataWith
+
+## Item stacks
+# net/minecraft/world/item/ItemStack.getTag
+call net/minecraft/class_1799.method_7969()Lnet/minecraft/class_2487; WorldStacks.getTag
+# net/minecraft/world/item/ItemStack.hasTag
+call net/minecraft/class_1799.method_7985()Z WorldStacks.hasTag
+# net/minecraft/world/item/ItemStack.setTag
+call net/minecraft/class_1799.method_7980(Lnet/minecraft/class_2487;)V WorldStacks.setTag
+# net/minecraft/world/item/ItemStack.getOrCreateTag
+call net/minecraft/class_1799.method_7948()Lnet/minecraft/class_2487; WorldStacks.getOrCreateTag
+# net/minecraft/world/item/ItemStack.getOrCreateTagElement
+call net/minecraft/class_1799.method_7911(Ljava/lang/String;)Lnet/minecraft/class_2487; WorldStacks.getOrCreateElement
+# net/minecraft/world/item/ItemStack.getTagElement
+call net/minecraft/class_1799.method_7941(Ljava/lang/String;)Lnet/minecraft/class_2487; WorldStacks.getElement
+# net/minecraft/world/item/ItemStack.addTagElement
+call net/minecraft/class_1799.method_7959(Ljava/lang/String;Lnet/minecraft/class_2520;)V WorldStacks.addElement
+# net/minecraft/world/item/ItemStack.removeTagKey
+call net/minecraft/class_1799.method_7983(Ljava/lang/String;)V WorldStacks.removeKey
+# net/minecraft/world/item/ItemStack.of
+call net/minecraft/class_1799.method_7915(Lnet/minecraft/class_2487;)Lnet/minecraft/class_1799; WorldStacks.of
+# net/minecraft/world/item/ItemStack.save
+call net/minecraft/class_1799.method_7953(Lnet/minecraft/class_2487;)Lnet/minecraft/class_2487; WorldStacks.save
+# net/minecraft/world/item/ItemStack.save
+call net/minecraft/class_1799.method_57358(Lnet/minecraft/class_7225$class_7874;)Lnet/minecraft/class_2520; WorldStacks.saveWith
+# net/minecraft/world/item/ItemStack.save
+call net/minecraft/class_1799.method_57376(Lnet/minecraft/class_7225$class_7874;Lnet/minecraft/class_2520;)Lnet/minecraft/class_2520; WorldStacks.saveInto
+# net/minecraft/world/item/ItemStack.saveOptional
+call net/minecraft/class_1799.method_57375(Lnet/minecraft/class_7225$class_7874;)Lnet/minecraft/class_2520; WorldStacks.saveOptional
+# net/minecraft/world/item/ItemStack.parse
+call net/minecraft/class_1799.method_57360(Lnet/minecraft/class_7225$class_7874;Lnet/minecraft/class_2520;)Ljava/util/Optional; WorldStacks.parseWith
+# net/minecraft/world/item/ItemStack.parseOptional
+call net/minecraft/class_1799.method_57359(Lnet/minecraft/class_7225$class_7874;Lnet/minecraft/class_2487;)Lnet/minecraft/class_1799; WorldStacks.parseOptional
+# net/minecraft/world/item/ItemStack.hasCustomHoverName
+call net/minecraft/class_1799.method_7938()Z WorldStacks.hasCustomName
+# net/minecraft/world/item/ItemStack.setHoverName
+call net/minecraft/class_1799.method_7977(Lnet/minecraft/class_2561;)Lnet/minecraft/class_1799; WorldStacks.setName
+# net/minecraft/world/item/ItemStack.resetHoverName
+call net/minecraft/class_1799.method_7925()V WorldStacks.resetName
+# net/minecraft/world/item/ItemStack.isEdible
+call net/minecraft/class_1799.method_19267()Z WorldStacks.isEdible
+# net/minecraft/world/item/ItemStack.getBaseRepairCost
+call net/minecraft/class_1799.method_7928()I WorldStacks.baseRepairCost
+# net/minecraft/world/item/ItemStack.setRepairCost
+call net/minecraft/class_1799.method_7927(I)V WorldStacks.setRepairCost
+# net/minecraft/world/item/ItemStack.getDescriptionId
+call net/minecraft/class_1799.method_7922()Ljava/lang/String; WorldItems.stackDescriptionId
+# net/minecraft/world/item/ItemStack.getUseDuration
+call net/minecraft/class_1799.method_7935()I WorldItems.useDuration
+# net/minecraft/world/item/ItemStack.hurtAndBreak
+call net/minecraft/class_1799.method_7956(ILnet/minecraft/class_1309;Ljava/util/function/Consumer;)V WorldItems.hurtAndBreak
+# net/minecraft/world/item/ItemStack.getTooltipLines
+call net/minecraft/class_1799.method_7950(Lnet/minecraft/class_1657;Lnet/minecraft/class_1836;)Ljava/util/List; WorldItems.tooltip
+# net/minecraft/world/item/ItemStack.inventoryTick
+call net/minecraft/class_1799.method_7917(Lnet/minecraft/class_1937;Lnet/minecraft/class_1297;IZ)V WorldItems.inventoryTick
+# net/minecraft/world/item/ItemStack.onCraftedBy
+call net/minecraft/class_1799.method_7982(Lnet/minecraft/class_1937;Lnet/minecraft/class_1657;I)V WorldItems.onCraftedBy
+# net/minecraft/network/FriendlyByteBuf.readItem
+call net/minecraft/class_2540.method_10819()Lnet/minecraft/class_1799; WorldStacks.readItem
+# net/minecraft/network/FriendlyByteBuf.writeItem
+call net/minecraft/class_2540.method_10793(Lnet/minecraft/class_1799;)Lnet/minecraft/class_2540; WorldStacks.writeItem
+# net/minecraft/network/FriendlyByteBuf.readComponent
+call net/minecraft/class_2540.method_10808()Lnet/minecraft/class_2561; WorldStacks.readComponent
+# net/minecraft/network/FriendlyByteBuf.writeComponent
+call net/minecraft/class_2540.method_10805(Lnet/minecraft/class_2561;)Lnet/minecraft/class_2540; WorldStacks.writeComponent
+# net/minecraft/network/FriendlyByteBuf.writeNbt
+call net/minecraft/class_2540.method_10794(Lnet/minecraft/class_2487;)Lnet/minecraft/class_2540; WorldStacks.writeNbt
+# net/minecraft/network/FriendlyByteBuf.readNbt
+call net/minecraft/class_2540.method_30616(Lnet/minecraft/class_2505;)Lnet/minecraft/class_2487; WorldStacks.readNbtWith
+# net/minecraft/network/FriendlyByteBuf.readAnySizeNbt
+call net/minecraft/class_2540.method_30617()Lnet/minecraft/class_2487; WorldStacks.readAnySizeNbt
+# net/minecraft/network/FriendlyByteBuf.readById
+call net/minecraft/class_2540.method_42064(Lnet/minecraft/class_2359;)Ljava/lang/Object; WorldStacks.readById
+# net/minecraft/network/FriendlyByteBuf.writeId
+call net/minecraft/class_2540.method_42065(Lnet/minecraft/class_2359;Ljava/lang/Object;)V WorldStacks.writeId
+
+## Items
+# net/minecraft/world/item/Item.appendHoverText
+adapt net/minecraft/class_1792.method_7851(Lnet/minecraft/class_1799;Lnet/minecraft/class_1937;Ljava/util/List;Lnet/minecraft/class_1836;)V method_67187(Lnet/minecraft/class_1799;Lnet/minecraft/class_1792$class_9635;Lnet/minecraft/class_10712;Ljava/util/function/Consumer;Lnet/minecraft/class_1836;)V up=$0,WorldItems.context($1),WorldItems.display(),WorldItems.adder($2),$3 down=$0,WorldItems.tooltipLevel($1),WorldItems.lines($3),$4
+# net/minecraft/world/item/Item.appendHoverText
+adapt net/minecraft/class_1792.method_7851(Lnet/minecraft/class_1799;Lnet/minecraft/class_1792$class_9635;Ljava/util/List;Lnet/minecraft/class_1836;)V method_67187(Lnet/minecraft/class_1799;Lnet/minecraft/class_1792$class_9635;Lnet/minecraft/class_10712;Ljava/util/function/Consumer;Lnet/minecraft/class_1836;)V up=$0,$1,WorldItems.display(),WorldItems.adder($2),$3 down=$0,$1,WorldItems.lines($3),$4
+# net/minecraft/world/item/Item.inventoryTick
+call net/minecraft/class_1792.method_7888(Lnet/minecraft/class_1799;Lnet/minecraft/class_1937;Lnet/minecraft/class_1297;IZ)V WorldItems.noInventoryTick
+# net/minecraft/world/item/Item.inventoryTick
+adapt net/minecraft/class_1792.method_7888(Lnet/minecraft/class_1799;Lnet/minecraft/class_1937;Lnet/minecraft/class_1297;IZ)V universalcraft$inventoryTick(Lnet/minecraft/class_1799;Lnet/minecraft/class_1937;Lnet/minecraft/class_1297;IZ)V down=$0,$1,$2,$3,$4
+# net/minecraft/world/item/Item.getUseDuration
+adapt net/minecraft/class_1792.method_7881(Lnet/minecraft/class_1799;)I method_7881(Lnet/minecraft/class_1799;Lnet/minecraft/class_1309;)I up=$0,WorldItems.nobody() down=$0
+# net/minecraft/world/item/Item.releaseUsing
+adapt net/minecraft/class_1792.method_7840(Lnet/minecraft/class_1799;Lnet/minecraft/class_1937;Lnet/minecraft/class_1309;I)V method_7840(Lnet/minecraft/class_1799;Lnet/minecraft/class_1937;Lnet/minecraft/class_1309;I)Z up=$0,$1,$2,$3 down=$0,$1,$2,$3 back=0
+# net/minecraft/world/item/Item.hurtEnemy
+adapt net/minecraft/class_1792.method_7873(Lnet/minecraft/class_1799;Lnet/minecraft/class_1309;Lnet/minecraft/class_1309;)Z method_7873(Lnet/minecraft/class_1799;Lnet/minecraft/class_1309;Lnet/minecraft/class_1309;)V up=$0,$1,$2 down=$0,$1,$2 ret=0
+# net/minecraft/world/item/Item.onCraftedBy
+adapt net/minecraft/class_1792.method_7843(Lnet/minecraft/class_1799;Lnet/minecraft/class_1937;Lnet/minecraft/class_1657;)V method_54465(Lnet/minecraft/class_1799;Lnet/minecraft/class_1657;)V up=$0,$2 down=$0,WorldItems.levelOf($1),$1
+# net/minecraft/world/item/Item.onCraftedBy
+adapt net/minecraft/class_1792.method_54465(Lnet/minecraft/class_1799;Lnet/minecraft/class_1937;Lnet/minecraft/class_1657;)V method_54465(Lnet/minecraft/class_1799;Lnet/minecraft/class_1657;)V up=$0,$2 down=$0,WorldItems.levelOf($1),$1
+# net/minecraft/world/item/Item.canAttackBlock
+adapt net/minecraft/class_1792.method_7885(Lnet/minecraft/class_2680;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_1657;)Z method_7885(Lnet/minecraft/class_1799;Lnet/minecraft/class_2680;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_1309;)Z up=WorldItems.mainHand($3),$0,$1,$2,$3 down=$1,$2,$3,WorldItems.asPlayer($4)
+# net/minecraft/world/item/Item.getDescription
+call net/minecraft/class_1792.method_7848()Lnet/minecraft/class_2561; WorldItems.description
+# net/minecraft/world/item/Item.hasCraftingRemainingItem
+call net/minecraft/class_1792.method_7857()Z WorldItems.hasRemainder
+# net/minecraft/world/item/Item.getCraftingRemainingItem
+call net/minecraft/class_1792.method_7858()Lnet/minecraft/class_1792; WorldItems.remainder
+# net/minecraft/world/item/Item.getMaxStackSize
+call net/minecraft/class_1792.method_7882()I WorldItems.maxStackSize
+# net/minecraft/world/item/Item.getMaxDamage
+call net/minecraft/class_1792.method_7841()I WorldItems.maxDamage
+# net/minecraft/world/item/Item.canBeDepleted
+call net/minecraft/class_1792.method_7846()Z WorldItems.canBeDepleted
+# net/minecraft/world/item/Item.getEnchantmentValue
+call net/minecraft/class_1792.method_7837()I WorldItems.enchantmentValue
+# net/minecraft/world/item/Item.isEdible
+call net/minecraft/class_1792.method_19263()Z WorldStacks.isItemEdible
+# net/minecraft/world/item/Item.getFoodProperties
+call net/minecraft/class_1792.method_19264()Lnet/minecraft/class_4174; WorldStacks.food
+# net/minecraft/world/food/FoodProperties.getNutrition
+call net/minecraft/class_4174.method_19230()I WorldItems.nutrition
+# net/minecraft/world/food/FoodProperties.getSaturationModifier
+call net/minecraft/class_4174.method_19231()F WorldItems.saturationModifier
+# net/minecraft/world/food/FoodProperties.canAlwaysEat
+call net/minecraft/class_4174.method_19233()Z WorldItems.alwaysEdible
+# net/minecraft/world/item/ItemCooldowns.isOnCooldown
+call net/minecraft/class_1796.method_7904(Lnet/minecraft/class_1792;)Z WorldItems.isOnCooldown
+# net/minecraft/world/item/ItemCooldowns.getCooldownPercent
+call net/minecraft/class_1796.method_7905(Lnet/minecraft/class_1792;F)F WorldItems.cooldownPercent
+# net/minecraft/world/item/ItemCooldowns.addCooldown
+call net/minecraft/class_1796.method_7906(Lnet/minecraft/class_1792;I)V WorldItems.addCooldown
+# net/minecraft/world/item/ItemCooldowns.removeCooldown
+call net/minecraft/class_1796.method_7900(Lnet/minecraft/class_1792;)V WorldItems.removeCooldown
+# net/minecraft/world/item/MapItem.getMapId
+call net/minecraft/class_1806.method_8003(Lnet/minecraft/class_1799;)Ljava/lang/Integer; WorldItems.mapIdOrNull
+# net/minecraft/world/item/UseAnim
+class net/minecraft/class_1839 net/minecraft/class_1839
+
+## Blocks
+# net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase.use
+call net/minecraft/class_4970$class_4971.method_26174(Lnet/minecraft/class_1937;Lnet/minecraft/class_1657;Lnet/minecraft/class_1268;Lnet/minecraft/class_3965;)Lnet/minecraft/class_1269; WorldBlocks.use
+# net/minecraft/world/level/block/state/BlockBehaviour.use
+adapt net/minecraft/class_4970.method_9534(Lnet/minecraft/class_2680;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_1657;Lnet/minecraft/class_1268;Lnet/minecraft/class_3965;)Lnet/minecraft/class_1269; method_55765(Lnet/minecraft/class_1799;Lnet/minecraft/class_2680;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_1657;Lnet/minecraft/class_1268;Lnet/minecraft/class_3965;)Lnet/minecraft/class_1269; up=WorldBlocks.held($3;$4),$0,$1,$2,$3,$4,$5 down=$1,$2,$3,$4,$5,$6 ret=WorldBlocks.superUse
+# net/minecraft/world/level/block/state/BlockBehaviour.updateShape
+adapt net/minecraft/class_4970.method_9559(Lnet/minecraft/class_2680;Lnet/minecraft/class_2350;Lnet/minecraft/class_2680;Lnet/minecraft/class_1936;Lnet/minecraft/class_2338;Lnet/minecraft/class_2338;)Lnet/minecraft/class_2680; method_9559(Lnet/minecraft/class_2680;Lnet/minecraft/class_4538;Lnet/minecraft/class_10225;Lnet/minecraft/class_2338;Lnet/minecraft/class_2350;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Lnet/minecraft/class_5819;)Lnet/minecraft/class_2680; up=$0,$3,$3,$4,$1,$5,$2,WorldBlocks.random($3) down=$0,$4,$6,WorldBlocks.accessor($1),$3,$5
+# net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase.updateShape
+call net/minecraft/class_4970$class_4971.method_26191(Lnet/minecraft/class_2350;Lnet/minecraft/class_2680;Lnet/minecraft/class_1936;Lnet/minecraft/class_2338;Lnet/minecraft/class_2338;)Lnet/minecraft/class_2680; WorldBlocks.updateShape
+# net/minecraft/world/level/block/state/BlockBehaviour.neighborChanged
+adapt net/minecraft/class_4970.method_9612(Lnet/minecraft/class_2680;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2248;Lnet/minecraft/class_2338;Z)V method_9612(Lnet/minecraft/class_2680;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2248;Lnet/minecraft/class_9904;Z)V up=$0,$1,$2,$3,null,$5 down=$0,$1,$2,$3,WorldBlocks.source($2),$5
+# net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase.neighborChanged
+call net/minecraft/class_4970$class_4971.method_26181(Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2248;Lnet/minecraft/class_2338;Z)V WorldBlocks.stateNeighborChanged
+# net/minecraft/world/level/Level.neighborChanged
+call net/minecraft/class_1937.method_8492(Lnet/minecraft/class_2338;Lnet/minecraft/class_2248;Lnet/minecraft/class_2338;)V WorldBlocks.neighborChanged
+# net/minecraft/world/level/Level.updateNeighborsAt
+call net/minecraft/class_1937.method_8452(Lnet/minecraft/class_2338;Lnet/minecraft/class_2248;)V WorldBlocks.updateNeighborsAt
+# net/minecraft/world/level/Level.updateNeighborsAtExceptFromFacing
+call net/minecraft/class_1937.method_8508(Lnet/minecraft/class_2338;Lnet/minecraft/class_2248;Lnet/minecraft/class_2350;)V WorldBlocks.updateNeighborsExcept
+# net/minecraft/world/level/block/state/BlockBehaviour.onRemove
+call net/minecraft/class_4970.method_9536(Lnet/minecraft/class_2680;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Z)V WorldBlocks.onRemove
+# net/minecraft/world/level/block/state/BlockBehaviour.onRemove
+adapt net/minecraft/class_4970.method_9536(Lnet/minecraft/class_2680;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Z)V universalcraft$onRemove(Lnet/minecraft/class_2680;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Z)V down=$0,$1,$2,$3,$4
+# net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase.onRemove
+call net/minecraft/class_4970$class_4971.method_26197(Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Z)V WorldBlocks.stateOnRemove
+# net/minecraft/world/level/block/state/BlockBehaviour.entityInside
+adapt net/minecraft/class_4970.method_9548(Lnet/minecraft/class_2680;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_1297;)V method_9548(Lnet/minecraft/class_2680;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_1297;Lnet/minecraft/class_10774;Z)V up=$0,$1,$2,$3,WorldBlocks.effects(),1 down=$0,$1,$2,WorldBlocks.inside($3;$4)
+# net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase.entityInside
+call net/minecraft/class_4970$class_4971.method_26178(Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_1297;)V WorldBlocks.stateEntityInside
+# net/minecraft/world/level/block/state/BlockBehaviour.isPathfindable
+adapt net/minecraft/class_4970.method_9516(Lnet/minecraft/class_2680;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;Lnet/minecraft/class_10;)Z method_9516(Lnet/minecraft/class_2680;Lnet/minecraft/class_10;)Z up=$0,$3 down=$0,WorldBlocks.nowhere(),WorldBlocks.origin(),$1
+# net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase.isPathfindable
+call net/minecraft/class_4970$class_4971.method_26171(Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;Lnet/minecraft/class_10;)Z WorldBlocks.isPathfindable
+# net/minecraft/world/level/block/state/BlockBehaviour.getAnalogOutputSignal
+adapt net/minecraft/class_4970.method_9572(Lnet/minecraft/class_2680;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;)I method_9572(Lnet/minecraft/class_2680;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2350;)I up=$0,$1,$2,WorldBlocks.noSide() down=$0,$1,$2
+# net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase.getAnalogOutputSignal
+call net/minecraft/class_4970$class_4971.method_26176(Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;)I WorldBlocks.analogSignal
+# net/minecraft/world/level/block/state/BlockBehaviour.getOcclusionShape
+adapt net/minecraft/class_4970.method_9571(Lnet/minecraft/class_2680;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Lnet/minecraft/class_265; method_9571(Lnet/minecraft/class_2680;)Lnet/minecraft/class_265; up=$0 down=$0,WorldBlocks.nowhere(),WorldBlocks.origin()
+# net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase.getOcclusionShape
+call net/minecraft/class_4970$class_4971.method_26201(Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Lnet/minecraft/class_265; WorldBlocks.occlusionShape
+# net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase.getFaceOcclusionShape
+call net/minecraft/class_4970$class_4971.method_26173(Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;Lnet/minecraft/class_2350;)Lnet/minecraft/class_265; WorldBlocks.faceOcclusionShape
+# net/minecraft/world/level/block/state/BlockBehaviour.getLightBlock
+adapt net/minecraft/class_4970.method_9505(Lnet/minecraft/class_2680;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)I method_9505(Lnet/minecraft/class_2680;)I up=$0 down=$0,WorldBlocks.nowhere(),WorldBlocks.origin()
+# net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase.getLightBlock
+call net/minecraft/class_4970$class_4971.method_26193(Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)I WorldBlocks.getLightBlock
+# net/minecraft/world/level/block/Block.propagatesSkylightDown
+adapt net/minecraft/class_2248.method_9579(Lnet/minecraft/class_2680;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Z method_9579(Lnet/minecraft/class_2680;)Z up=$0 down=$0,WorldBlocks.nowhere(),WorldBlocks.origin()
+# net/minecraft/world/level/block/state/BlockBehaviour.propagatesSkylightDown
+adapt net/minecraft/class_4970.method_9579(Lnet/minecraft/class_2680;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Z method_9579(Lnet/minecraft/class_2680;)Z up=$0 down=$0,WorldBlocks.nowhere(),WorldBlocks.origin()
+# net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase.propagatesSkylightDown
+call net/minecraft/class_4970$class_4971.method_26167(Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Z WorldBlocks.propagatesSkylight
+# net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase.isSolidRender
+call net/minecraft/class_4970$class_4971.method_26216(Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Z WorldBlocks.isSolidRender
+# net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase.getOffset
+call net/minecraft/class_4970$class_4971.method_26226(Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;)Lnet/minecraft/class_243; WorldBlocks.offset
+# net/minecraft/world/level/block/Block.fallOn
+adapt net/minecraft/class_2248.method_9554(Lnet/minecraft/class_1937;Lnet/minecraft/class_2680;Lnet/minecraft/class_2338;Lnet/minecraft/class_1297;F)V method_9554(Lnet/minecraft/class_1937;Lnet/minecraft/class_2680;Lnet/minecraft/class_2338;Lnet/minecraft/class_1297;D)V up=$0,$1,$2,$3,WorldEntities.toDouble($4) down=$0,$1,$2,$3,WorldEntities.toFloat($4)
+# net/minecraft/world/level/block/Block.getCloneItemStack
+adapt net/minecraft/class_2248.method_9574(Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;)Lnet/minecraft/class_1799; method_9574(Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Z)Lnet/minecraft/class_1799; up=WorldBlocks.reader($0),$1,$2,0 down=$0,$1,$2
+# net/minecraft/world/level/block/Block.getCloneItemStack
+call net/minecraft/class_2248.method_9574(Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;)Lnet/minecraft/class_1799; WorldBlocks.cloneStack
+# net/minecraft/world/level/block/Block.getCloneItemStack
+call net/minecraft/class_2248.method_9574(Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;)Lnet/minecraft/class_1799; WorldBlocks.cloneStackIn
+# net/minecraft/world/level/block/Block.getCloneItemStack
+adapt net/minecraft/class_2248.method_9574(Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;)Lnet/minecraft/class_1799; method_9574(Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Z)Lnet/minecraft/class_1799; up=$0,$1,$2,0 down=$0,$1,$2
+# net/minecraft/world/level/block/Block.playerWillDestroy
+adapt net/minecraft/class_2248.method_9576(Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Lnet/minecraft/class_1657;)V method_9576(Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Lnet/minecraft/class_1657;)Lnet/minecraft/class_2680; up=$0,$1,$2,$3 down=$0,$1,$2,$3 back=$2
+# net/minecraft/world/level/block/BonemealableBlock.isValidBonemealTarget
+adapt net/minecraft/class_2256.method_9651(Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Z)Z method_9651(Lnet/minecraft/class_4538;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;)Z up=$0,$1,$2 down=$0,$1,$2,0
+# net/minecraft/world/level/block/LiquidBlockContainer.canPlaceLiquid
+adapt net/minecraft/class_2402.method_10310(Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Lnet/minecraft/class_3611;)Z method_10310(Lnet/minecraft/class_1309;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Lnet/minecraft/class_3611;)Z up=null,$0,$1,$2,$3 down=$1,$2,$3,$4
+# net/minecraft/world/level/block/LiquidBlockContainer.canPlaceLiquid
+adapt net/minecraft/class_2402.method_10310(Lnet/minecraft/class_1657;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Lnet/minecraft/class_3611;)Z method_10310(Lnet/minecraft/class_1309;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Lnet/minecraft/class_3611;)Z up=$0,$1,$2,$3,$4 down=WorldItems.asPlayer($0),$1,$2,$3,$4
+# net/minecraft/world/level/block/BucketPickup.pickupBlock
+adapt net/minecraft/class_2263.method_9700(Lnet/minecraft/class_1936;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;)Lnet/minecraft/class_1799; method_9700(Lnet/minecraft/class_1309;Lnet/minecraft/class_1936;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;)Lnet/minecraft/class_1799; up=null,$0,$1,$2 down=$1,$2,$3
+# net/minecraft/world/level/block/BucketPickup.pickupBlock
+adapt net/minecraft/class_2263.method_9700(Lnet/minecraft/class_1657;Lnet/minecraft/class_1936;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;)Lnet/minecraft/class_1799; method_9700(Lnet/minecraft/class_1309;Lnet/minecraft/class_1936;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;)Lnet/minecraft/class_1799; up=$0,$1,$2,$3 down=WorldItems.asPlayer($0),$1,$2,$3
+# net/minecraft/world/level/block/state/StateHolder.getValues
+adapt net/minecraft/class_2688.method_11656()Lcom/google/common/collect/ImmutableMap; method_11656()Ljava/util/Map; up= ret=WorldBlocks.valuesOf
+# net/minecraft/world/level/block/state/properties/DirectionProperty
+class net/minecraft/class_2753 net/minecraft/class_2754
+# net/minecraft/world/level/block/state/properties/DirectionProperty.create
+call net/minecraft/class_2754.method_11844(Ljava/lang/String;Ljava/util/function/Predicate;)Lnet/minecraft/class_2754; WorldBlocks.directions
+# net/minecraft/world/level/block/state/properties/DirectionProperty.create
+call net/minecraft/class_2754.method_35305(Ljava/lang/String;)Lnet/minecraft/class_2754; WorldBlocks.allDirections
+# net/minecraft/world/level/block/state/properties/DirectionProperty.create
+call net/minecraft/class_2754.method_11845(Ljava/lang/String;[Lnet/minecraft/class_2350;)Lnet/minecraft/class_2754; WorldBlocks.theseDirections
+# net/minecraft/world/level/block/state/properties/DirectionProperty.create
+call net/minecraft/class_2754.method_11843(Ljava/lang/String;Ljava/util/Collection;)Lnet/minecraft/class_2754; WorldBlocks.listedDirections
+# net/minecraft/world/level/block/state/properties/Property.getPossibleValues
+adapt net/minecraft/class_2769.method_11898()Ljava/util/Collection; method_11898()Ljava/util/List; up=
+
+## Levels
+# net/minecraft/world/level/Level.getGameRules
+call net/minecraft/class_1937.method_8450()Lnet/minecraft/class_1928; WorldBlocks.gameRules
+# net/minecraft/world/level/Level.getProfiler
+call net/minecraft/class_1937.method_16107()Lnet/minecraft/class_3695; WorldBlocks.levelProfiler
+# net/minecraft/world/level/BlockGetter.getMaxLightLevel
+call net/minecraft/class_1922.method_8315()I WorldBlocks.maxLight
+# net/minecraft/world/level/Level.getSharedSpawnPos
+call net/minecraft/class_1937.method_43126()Lnet/minecraft/class_2338; WorldBlocks.spawn
+# net/minecraft/world/level/Level.getSharedSpawnAngle
+call net/minecraft/class_1937.method_43127()F WorldBlocks.spawnAngle
+# net/minecraft/world/level/material/FluidState.randomTick
+adapt net/minecraft/class_3610.method_15757(Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_5819;)V method_15757(Lnet/minecraft/class_3218;Lnet/minecraft/class_2338;Lnet/minecraft/class_5819;)V up=WorldBlocks.server($0),$1,$2
+# net/minecraft/server/level/ServerLevel.sendParticles
+adapt net/minecraft/class_3218.method_14199(Lnet/minecraft/class_2394;DDDIDDDD)I method_65096(Lnet/minecraft/class_2394;DDDIDDDD)I up=$0,$1,$2,$3,$4,$5,$6,$7,$8
+# net/minecraft/network/protocol/game/ClientboundSetDefaultSpawnPositionPacket.getPos
+call net/minecraft/class_2759.method_11870()Lnet/minecraft/class_2338; WorldGame.spawnPos
+# net/minecraft/network/protocol/game/ClientboundSetDefaultSpawnPositionPacket.getAngle
+call net/minecraft/class_2759.method_30732()F WorldGame.spawnAngle
+
+## Other
+# net/minecraft/util/thread/BlockableEventLoop.tell
+call net/minecraft/class_1255.method_18858(Ljava/lang/Runnable;)V WorldGame.tell
+# net/minecraft/Util.backgroundExecutor
+call net/minecraft/class_156.method_18349()Ljava/util/concurrent/ExecutorService; WorldGame.background
+# net/minecraft/Util.ioPool
+call net/minecraft/class_156.method_27958()Ljava/util/concurrent/ExecutorService; WorldGame.io
+# net/minecraft/SharedConstants.isAllowedChatCharacter
+call net/minecraft/class_155.method_643(C)Z WorldGame.isAllowedChar
+# net/minecraft/SharedConstants.filterText
+call net/minecraft/class_155.method_644(Ljava/lang/String;)Ljava/lang/String; WorldGame.filterText
+
+## Recipes and ingredients
+# net/minecraft/world/item/crafting/Ingredient.of
+call net/minecraft/class_1856.method_8106(Lnet/minecraft/class_6862;)Lnet/minecraft/class_1856; WorldMore.ofTag
+# net/minecraft/world/item/crafting/Ingredient.of
+call net/minecraft/class_1856.method_8101([Lnet/minecraft/class_1799;)Lnet/minecraft/class_1856; WorldMore.ofStacks
+# net/minecraft/world/item/crafting/Ingredient.getItems
+call net/minecraft/class_1856.method_8105()[Lnet/minecraft/class_1799; WorldMore.getItems
+# net/minecraft/world/item/crafting/Recipe.getIngredients
+call net/minecraft/class_1860.method_8117()Lnet/minecraft/class_2371; WorldMore.ingredients
+# net/minecraft/world/item/crafting/Recipe.getResultItem
+call net/minecraft/class_1860.method_8110(Lnet/minecraft/class_5455;)Lnet/minecraft/class_1799; WorldMore.resultItemOld
+# net/minecraft/world/item/crafting/Recipe.getResultItem
+call net/minecraft/class_1860.method_8110(Lnet/minecraft/class_7225$class_7874;)Lnet/minecraft/class_1799; WorldMore.resultItem
+# net/minecraft/world/level/Level.getRecipeManager
+call net/minecraft/class_1937.method_8433()Lnet/minecraft/class_1863; WorldMore.recipes
+# new net/minecraft/world/item/crafting/RecipeHolder
+new net/minecraft/class_8786(Lnet/minecraft/class_2960;Lnet/minecraft/class_1860;)V WorldMore.newHolder
+# net/minecraft/world/item/crafting/RecipeHolder.id
+call net/minecraft/class_8786.comp_1932()Lnet/minecraft/class_2960; WorldMore.holderId
+# net/minecraft/world/item/crafting/RecipeManager.byKey
+call net/minecraft/class_1863.method_8130(Lnet/minecraft/class_2960;)Ljava/util/Optional; WorldMore.byKey
+# net/minecraft/world/item/crafting/RecipeManager.getAllRecipesFor
+call net/minecraft/class_1863.method_30027(Lnet/minecraft/class_3956;)Ljava/util/List; WorldMore.allFor
+# net/minecraft/world/item/crafting/RecipeManager.getRecipesFor
+call net/minecraft/class_1863.method_17877(Lnet/minecraft/class_3956;Lnet/minecraft/class_9695;Lnet/minecraft/class_1937;)Ljava/util/List; WorldMore.matching
+# net/minecraft/world/entity/player/Player.awardRecipes and ServerPlayer's: the recipes themselves, now their holders
+<1.20.2 call net/minecraft/class_1657.method_7254(Ljava/util/Collection;)I WorldMore.awardRecipes
+<1.20.2 call net/minecraft/class_3222.method_7254(Ljava/util/Collection;)I WorldMore.awardRecipes
+# net/minecraft/world/item/crafting/RecipeManager.byKey
+<1.20.2 call net/minecraft/class_1863.method_8130(Lnet/minecraft/class_2960;)Ljava/util/Optional; WorldMore.bareByKey
+# net/minecraft/world/item/crafting/RecipeManager.getAllRecipesFor
+<1.20.2 call net/minecraft/class_1863.method_30027(Lnet/minecraft/class_3956;)Ljava/util/List; WorldMore.bareAllFor
+# net/minecraft/advancements/critereon/ItemPredicate$Builder.of
+adapt net/minecraft/class_2073$class_2074.method_8977([Lnet/minecraft/class_1935;)Lnet/minecraft/class_2073$class_2074; method_8977(Lnet/minecraft/class_7871;[Lnet/minecraft/class_1935;)Lnet/minecraft/class_2073$class_2074; up=WorldMore.itemHolders(),$0
+# net/minecraft/advancements/critereon/ItemPredicate$Builder.of
+adapt net/minecraft/class_2073$class_2074.method_8975(Lnet/minecraft/class_6862;)Lnet/minecraft/class_2073$class_2074; method_8975(Lnet/minecraft/class_7871;Lnet/minecraft/class_6862;)Lnet/minecraft/class_2073$class_2074; up=WorldMore.itemHolders(),$0
+
+## Enchantments and potions
+# net/minecraft/world/item/enchantment/Enchantments: fields that became holders or keys
+field net/minecraft/class_1893.field_23071:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_23071:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_38223:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_38223:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9095:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9095:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9096:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9096:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9097:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9097:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9098:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9098:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9099:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9099:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9100:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9100:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9101:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9101:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9103:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9103:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9104:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9104:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9105:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9105:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9106:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9106:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9107:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9107:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9108:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9108:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9109:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9109:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9110:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9110:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9111:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9111:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9112:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9112:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9113:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9113:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9114:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9114:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9115:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9115:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9116:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9116:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9117:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9117:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9118:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9118:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9119:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9119:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9120:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9120:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9121:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9121:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9122:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9122:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9123:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9123:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9124:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9124:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9125:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9125:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9126:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9126:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9127:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9127:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9128:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9128:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9129:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9129:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9130:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9130:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9131:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9131:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+field net/minecraft/class_1893.field_9132:Lnet/minecraft/class_1887; net/minecraft/class_1893.field_9132:Lnet/minecraft/class_5321; get=WorldMore.enchantment
+# net/minecraft/world/item/ItemStack.enchant
+call net/minecraft/class_1799.method_7978(Lnet/minecraft/class_1887;I)V WorldMore.enchant
+# net/minecraft/world/item/enchantment/EnchantmentHelper.getItemEnchantmentLevel
+call net/minecraft/class_1890.method_8225(Lnet/minecraft/class_1887;Lnet/minecraft/class_1799;)I WorldMore.stackLevel
+# net/minecraft/world/item/enchantment/EnchantmentHelper.getEnchantmentLevel
+call net/minecraft/class_1890.method_8203(Lnet/minecraft/class_1887;Lnet/minecraft/class_1309;)I WorldMore.wornLevel
+# net/minecraft/world/item/enchantment/EnchantmentHelper.getEnchantments
+call net/minecraft/class_1890.method_8222(Lnet/minecraft/class_1799;)Ljava/util/Map; WorldMore.getEnchantments
+# net/minecraft/world/item/enchantment/EnchantmentHelper.setEnchantments
+call net/minecraft/class_1890.method_8214(Ljava/util/Map;Lnet/minecraft/class_1799;)V WorldMore.setEnchantments
+# net/minecraft/world/item/enchantment/Enchantment.isCurse
+call net/minecraft/class_1887.method_8195()Z WorldMore.isCurse
+# net/minecraft/world/item/alchemy/Potions.EMPTY
+get net/minecraft/class_1847.field_8984:Lnet/minecraft/class_1842; WorldMore.noPotion
+# net/minecraft/world/item/alchemy/Potions: fields that became holders or keys
+field net/minecraft/class_1847.field_8963:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8963:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8964:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8964:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8965:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8965:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8966:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8966:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8967:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8967:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8968:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8968:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8969:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8969:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8970:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8970:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8971:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8971:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8972:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8972:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8973:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8973:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8974:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8974:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8975:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8975:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8976:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8976:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8977:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8977:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8978:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8978:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8979:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8979:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8980:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8980:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8981:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8981:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8982:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8982:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8983:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8983:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8985:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8985:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8986:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8986:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8987:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8987:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8988:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8988:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8989:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8989:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8990:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8990:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8991:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8991:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8992:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8992:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8993:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8993:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8994:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8994:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8995:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8995:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8996:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8996:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8997:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8997:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8998:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8998:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_8999:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_8999:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_9000:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_9000:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_9001:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_9001:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_9002:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_9002:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_9003:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_9003:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_9004:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_9004:Lnet/minecraft/class_6880; get=WorldMore.potion
+field net/minecraft/class_1847.field_9005:Lnet/minecraft/class_1842; net/minecraft/class_1847.field_9005:Lnet/minecraft/class_6880; get=WorldMore.potion
+# net/minecraft/world/item/alchemy/PotionUtils.getPotion
+call net/minecraft/class_1844.method_8063(Lnet/minecraft/class_1799;)Lnet/minecraft/class_1842; WorldMore.getPotion
+# net/minecraft/world/item/alchemy/PotionUtils.setPotion
+call net/minecraft/class_1844.method_8061(Lnet/minecraft/class_1799;Lnet/minecraft/class_1842;)Lnet/minecraft/class_1799; WorldMore.setPotion
+# net/minecraft/world/item/alchemy/PotionUtils.getMobEffects
+call net/minecraft/class_1844.method_8067(Lnet/minecraft/class_1799;)Ljava/util/List; WorldMore.potionEffects
+# net/minecraft/world/item/alchemy/PotionUtils.getCustomEffects
+call net/minecraft/class_1844.method_8068(Lnet/minecraft/class_1799;)Ljava/util/List; WorldMore.customEffects
+# net/minecraft/world/item/alchemy/PotionUtils.setCustomEffects
+call net/minecraft/class_1844.method_8056(Lnet/minecraft/class_1799;Ljava/util/Collection;)Lnet/minecraft/class_1799; WorldMore.setCustomEffects
+# net/minecraft/world/item/alchemy/PotionUtils.getColor
+call net/minecraft/class_1844.method_8064(Lnet/minecraft/class_1799;)I WorldMore.stackColor
+# net/minecraft/world/item/alchemy/PotionUtils.getColor
+call net/minecraft/class_1844.method_8062(Lnet/minecraft/class_1842;)I WorldMore.potionColor
+# net/minecraft/world/item/alchemy/PotionUtils.getColor
+call net/minecraft/class_1844.method_8055(Ljava/util/Collection;)I WorldMore.effectsColor
+# net/minecraft/world/item/ItemStack.getAttributeModifiers
+call net/minecraft/class_1799.method_7926(Lnet/minecraft/class_1304;)Lcom/google/common/collect/Multimap; WorldMore.stackModifiers
+
+## Helpers that Forge and NeoForge add to the game's classes
+call net/minecraft/class_3489.create(Lnet/minecraft/class_2960;)Lnet/minecraft/class_6862; WorldMore.itemTag
+call net/minecraft/class_3481.create(Lnet/minecraft/class_2960;)Lnet/minecraft/class_6862; WorldMore.blockTag
+call net/minecraft/class_3486.create(Lnet/minecraft/class_2960;)Lnet/minecraft/class_6862; WorldMore.fluidTag
+call net/minecraft/class_1761.builder()Lnet/minecraft/class_1761$class_7913; WorldMore.newTab
+call net/minecraft/class_1799.getCraftingRemainingItem()Lnet/minecraft/class_1799; WorldMore.stackRemainder
+call net/minecraft/class_1799.hasCraftingRemainingItem()Z WorldMore.stackHasRemainder
+
+## Blocks whose constructor arguments changed places
+# net/minecraft/world/level/block/DoorBlock.<init>
+adapt net/minecraft/class_2323.<init>(Lnet/minecraft/class_4970$class_2251;Lnet/minecraft/class_8177;)V <init>(Lnet/minecraft/class_8177;Lnet/minecraft/class_4970$class_2251;)V up=$1,$0
+# net/minecraft/world/level/block/TrapDoorBlock.<init>
+adapt net/minecraft/class_2533.<init>(Lnet/minecraft/class_4970$class_2251;Lnet/minecraft/class_8177;)V <init>(Lnet/minecraft/class_8177;Lnet/minecraft/class_4970$class_2251;)V up=$1,$0
+# net/minecraft/world/level/block/FenceGateBlock.<init>
+adapt net/minecraft/class_2349.<init>(Lnet/minecraft/class_4970$class_2251;Lnet/minecraft/class_4719;)V <init>(Lnet/minecraft/class_4719;Lnet/minecraft/class_4970$class_2251;)V up=$1,$0
+# net/minecraft/world/level/block/ButtonBlock.<init>
+adapt net/minecraft/class_2269.<init>(Lnet/minecraft/class_4970$class_2251;Lnet/minecraft/class_8177;IZ)V <init>(Lnet/minecraft/class_8177;ILnet/minecraft/class_4970$class_2251;)V up=$1,$2,$0
+# net/minecraft/world/level/block/StandingSignBlock.<init>
+adapt net/minecraft/class_2508.<init>(Lnet/minecraft/class_4970$class_2251;Lnet/minecraft/class_4719;)V <init>(Lnet/minecraft/class_4719;Lnet/minecraft/class_4970$class_2251;)V up=$1,$0
+# net/minecraft/world/level/block/WallSignBlock.<init>
+adapt net/minecraft/class_2551.<init>(Lnet/minecraft/class_4970$class_2251;Lnet/minecraft/class_4719;)V <init>(Lnet/minecraft/class_4719;Lnet/minecraft/class_4970$class_2251;)V up=$1,$0
+# net/minecraft/world/level/block/CeilingHangingSignBlock.<init>
+adapt net/minecraft/class_7713.<init>(Lnet/minecraft/class_4970$class_2251;Lnet/minecraft/class_4719;)V <init>(Lnet/minecraft/class_4719;Lnet/minecraft/class_4970$class_2251;)V up=$1,$0
+# net/minecraft/world/level/block/WallHangingSignBlock.<init>
+adapt net/minecraft/class_7715.<init>(Lnet/minecraft/class_4970$class_2251;Lnet/minecraft/class_4719;)V <init>(Lnet/minecraft/class_4719;Lnet/minecraft/class_4970$class_2251;)V up=$1,$0
+# net/minecraft/world/item/StandingAndWallBlockItem.<init>
+adapt net/minecraft/class_1827.<init>(Lnet/minecraft/class_2248;Lnet/minecraft/class_2248;Lnet/minecraft/class_1792$class_1793;Lnet/minecraft/class_2350;)V <init>(Lnet/minecraft/class_2248;Lnet/minecraft/class_2248;Lnet/minecraft/class_2350;Lnet/minecraft/class_1792$class_1793;)V up=$0,$1,$3,$2
+# net/minecraft/world/item/SignItem.<init>
+adapt net/minecraft/class_1822.<init>(Lnet/minecraft/class_1792$class_1793;Lnet/minecraft/class_2248;Lnet/minecraft/class_2248;)V <init>(Lnet/minecraft/class_2248;Lnet/minecraft/class_2248;Lnet/minecraft/class_1792$class_1793;)V up=$1,$2,$0
+
+## Single methods
+# net/minecraft/core/Direction.getNormal
+adapt net/minecraft/class_2350.method_10163()Lnet/minecraft/class_2382; method_62675()Lnet/minecraft/class_2382; up=
+# net/minecraft/core/Direction.fromDelta
+call net/minecraft/class_2350.method_50026(III)Lnet/minecraft/class_2350; WorldMore.fromDelta
+# net/minecraft/world/level/LevelAccessor.scheduleTick
+adapt net/minecraft/class_1936.method_39279(Lnet/minecraft/class_2338;Lnet/minecraft/class_2248;I)V method_64310(Lnet/minecraft/class_2338;Lnet/minecraft/class_2248;I)V up=$0,$1,$2
+# net/minecraft/world/level/LevelAccessor.scheduleTick
+adapt net/minecraft/class_1936.method_39280(Lnet/minecraft/class_2338;Lnet/minecraft/class_2248;ILnet/minecraft/class_1953;)V method_64311(Lnet/minecraft/class_2338;Lnet/minecraft/class_2248;ILnet/minecraft/class_1953;)V up=$0,$1,$2,$3
+# net/minecraft/world/level/LevelAccessor.scheduleTick
+adapt net/minecraft/class_1936.method_39281(Lnet/minecraft/class_2338;Lnet/minecraft/class_3611;I)V method_64312(Lnet/minecraft/class_2338;Lnet/minecraft/class_3611;I)V up=$0,$1,$2
+# net/minecraft/world/level/LevelAccessor.scheduleTick
+adapt net/minecraft/class_1936.method_39282(Lnet/minecraft/class_2338;Lnet/minecraft/class_3611;ILnet/minecraft/class_1953;)V method_64313(Lnet/minecraft/class_2338;Lnet/minecraft/class_3611;ILnet/minecraft/class_1953;)V up=$0,$1,$2,$3
+# net/minecraft/world/entity/LivingEntity.getRandom
+adapt net/minecraft/class_1309.method_6051()Lnet/minecraft/class_5819; method_59922()Lnet/minecraft/class_5819; up=
+# net/minecraft/world/level/LevelAccessor.levelEvent
+adapt net/minecraft/class_1936.method_8444(Lnet/minecraft/class_1657;ILnet/minecraft/class_2338;I)V method_8444(Lnet/minecraft/class_1297;ILnet/minecraft/class_2338;I)V up=$0,$1,$2,$3
+# net/minecraft/world/level/Level.mayInteract
+adapt net/minecraft/class_1937.method_8505(Lnet/minecraft/class_1657;Lnet/minecraft/class_2338;)Z method_8505(Lnet/minecraft/class_1297;Lnet/minecraft/class_2338;)Z up=$0,$1
+# net/minecraft/world/level/biome/Biome.getPrecipitationAt
+adapt net/minecraft/class_1959.method_48162(Lnet/minecraft/class_2338;)Lnet/minecraft/class_1959$class_1963; method_48162(Lnet/minecraft/class_2338;I)Lnet/minecraft/class_1959$class_1963; up=$0,WorldMore.oldSeaLevel()
+# net/minecraft/util/StringUtil.formatTickDuration
+adapt net/minecraft/class_3544.method_15439(I)Ljava/lang/String; method_15439(IF)Ljava/lang/String; up=$0,WorldMore.ticksPerSecond()
+# net/minecraft/world/effect/MobEffectUtil.formatDuration
+adapt net/minecraft/class_1292.method_5577(Lnet/minecraft/class_1293;F)Lnet/minecraft/class_2561; method_5577(Lnet/minecraft/class_1293;FF)Lnet/minecraft/class_2561; up=$0,$1,WorldMore.ticksPerSecond()
+# net/minecraft/world/entity/WalkAnimationState.update
+adapt net/minecraft/class_8080.method_48568(FF)V method_48568(FFF)V up=$0,$1,WorldMore.one()
+# net/minecraft/world/entity/ai/sensing/Sensor.isEntityAttackable
+adapt net/minecraft/class_4148.method_36982(Lnet/minecraft/class_1309;Lnet/minecraft/class_1309;)Z method_36982(Lnet/minecraft/class_3218;Lnet/minecraft/class_1309;Lnet/minecraft/class_1309;)Z up=WorldEntities.serverLevel($0),$0,$1
+# net/minecraft/world/entity/ai/targeting/TargetingConditions.test
+adapt net/minecraft/class_4051.method_18419(Lnet/minecraft/class_1309;Lnet/minecraft/class_1309;)Z method_18419(Lnet/minecraft/class_3218;Lnet/minecraft/class_1309;Lnet/minecraft/class_1309;)Z up=WorldEntities.serverLevel($1),$0,$1
+# net/minecraft/world/entity/monster/Creeper.isPowered
+adapt net/minecraft/class_1548.method_6872()Z method_61492()Z up=
+# net/minecraft/world/entity/animal/TropicalFish.getVariant
+adapt net/minecraft/class_1474.method_47862()Lnet/minecraft/class_1474$class_1475; method_66681()Lnet/minecraft/class_1474$class_1475; up=
+# net/minecraft/world/entity/vehicle/Boat.getRowingTime
+adapt net/minecraft/class_1690.method_7551(IF)F method_64485(IF)F up=$0,$1
+# net/minecraft/world/level/block/Block.getDescriptionId
+adapt net/minecraft/class_2248.method_9539()Ljava/lang/String; method_63499()Ljava/lang/String; up=
+# net/minecraft/core/BlockSource.getLevel
+adapt net/minecraft/class_2342.method_10207()Lnet/minecraft/class_3218; comp_1967()Lnet/minecraft/class_3218; up=
+# net/minecraft/core/BlockSource.getPos
+adapt net/minecraft/class_2342.method_10122()Lnet/minecraft/class_2338; comp_1968()Lnet/minecraft/class_2338; up=
+# net/minecraft/core/BlockSource.getBlockState
+adapt net/minecraft/class_2342.method_10120()Lnet/minecraft/class_2680; comp_1969()Lnet/minecraft/class_2680; up=
+# net/minecraft/core/BlockSource.getEntity
+adapt net/minecraft/class_2342.method_10121()Lnet/minecraft/class_2586; comp_1970()Lnet/minecraft/class_2601; up=
+# net/minecraft/world/item/armortrim/ArmorTrim.material
+adapt net/minecraft/class_8053.method_48431()Lnet/minecraft/class_6880; comp_3179()Lnet/minecraft/class_6880; up=
+# net/minecraft/world/item/armortrim/ArmorTrim.pattern
+adapt net/minecraft/class_8053.method_48424()Lnet/minecraft/class_6880; comp_3180()Lnet/minecraft/class_6880; up=
+# net/minecraft/world/InteractionResult.consumesAction
+adapt net/minecraft/class_1269.method_23665()Z method_23665()Z up=
+# net/minecraft/world/ItemInteractionResult.consumesAction
+adapt net/minecraft/class_1269.method_55643()Z method_23665()Z up=
+# net/minecraft/core/component/DataComponentMap.getOrDefault
+adapt net/minecraft/class_9323.method_57830(Lnet/minecraft/class_9331;Ljava/lang/Object;)Ljava/lang/Object; method_58695(Lnet/minecraft/class_9331;Ljava/lang/Object;)Ljava/lang/Object; up=$0,$1
+# net/minecraft/server/level/ServerLevel.getEntity
+adapt net/minecraft/class_3218.method_14190(Ljava/util/UUID;)Lnet/minecraft/class_1297; method_66347(Ljava/util/UUID;)Lnet/minecraft/class_1297; up=$0
+# new net/minecraft/core/particles/DustParticleOptions
+new net/minecraft/class_2390(Lorg/joml/Vector3f;F)V WorldMore.newDust
+# net/minecraft/world/inventory/InventoryMenu.BLOCK_ATLAS
+get net/minecraft/class_1723.field_21668:Lnet/minecraft/class_2960; T25Safe.blockAtlas
+# net/minecraft/world/entity/LivingEntity.getSlotForHand
+call net/minecraft/class_1309.method_56079(Lnet/minecraft/class_1268;)Lnet/minecraft/class_1304; WorldMore.slotFor
+# net/minecraft/world/level/block/Block.shouldRenderFace
+call net/minecraft/class_2248.method_9607(Lnet/minecraft/class_2680;Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;Lnet/minecraft/class_2350;Lnet/minecraft/class_2338;)Z WorldMore.shouldRenderFace
+# net/minecraft/network/chat/Style.DEFAULT_FONT
+get net/minecraft/class_2583.field_24359:Lnet/minecraft/class_2960; WorldMore.defaultFont
+# net/minecraft/server/level/ServerPlayer.teleportTo
+call net/minecraft/class_3222.method_14251(Lnet/minecraft/class_3218;DDDFF)V WorldMore.teleportTo
+# net/minecraft/world/Clearable.tryClear
+call net/minecraft/class_3829.method_16825(Ljava/lang/Object;)V WorldMore.tryClear
+# net/minecraft/world/level/chunk/LevelChunk.setBlockState
+call net/minecraft/class_2818.method_12010(Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Z)Lnet/minecraft/class_2680; WorldMore.setChunkBlock
+# new net/minecraft/world/phys/AABB
+new net/minecraft/class_238(Lnet/minecraft/class_2338;Lnet/minecraft/class_2338;)V WorldMore.boxOf
+# net/minecraft/commands/SharedSuggestionProvider.hasPermission
+call net/minecraft/class_2172.method_9259(I)Z WorldMore.suggestionPermission
+# net/minecraft/world/level/Explosion.getSeenPercent
+call net/minecraft/class_1927.method_17752(Lnet/minecraft/class_243;Lnet/minecraft/class_1297;)F WorldMore.seenPercent
+# net/minecraft/world/entity/raid/Raid.getLeaderBannerInstance
+call net/minecraft/class_3765.method_16515(Lnet/minecraft/class_7871;)Lnet/minecraft/class_1799; WorldMore.omenBanner
+# net/minecraft/world/entity/raid/Raid.getLeaderBannerInstance
+call net/minecraft/class_3765.method_16515()Lnet/minecraft/class_1799; WorldMore.omenBannerNow
+# new net/minecraft/world/level/GameRules
+new net/minecraft/class_1928()V WorldMore.allRules
+# net/minecraft/sounds/SoundEvent.getLocation
+call net/minecraft/class_3414.method_14833()Lnet/minecraft/class_2960; WorldMore.soundId
+# net/minecraft/world/item/DyeColor.getTextureDiffuseColors
+call net/minecraft/class_1767.method_7787()[F WorldMore.textureColors
+# net/minecraft/network/protocol/game/ClientboundForgetLevelChunkPacket.getX
+call net/minecraft/class_2666.method_11487()I WorldMore.chunkX
+# net/minecraft/network/protocol/game/ClientboundForgetLevelChunkPacket.getZ
+call net/minecraft/class_2666.method_11485()I WorldMore.chunkZ
+# net/minecraft/util/StringUtil.isAllowedChatCharacter
+call net/minecraft/class_3544.method_57175(C)Z WorldGame.isAllowedChar
+# net/minecraft/world/entity/Entity.isInWaterOrBubble
+adapt net/minecraft/class_1297.method_5816()Z method_5799()Z up=

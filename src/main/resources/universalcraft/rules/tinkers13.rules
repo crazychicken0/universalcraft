@@ -1,0 +1,6 @@
+# tinkers13: FinishedRecipe (net/minecraft/data/recipes, removed in 1.20.2), which Tinkers' Construct's in-game
+# generate_melting_recipes command writes recipes through; shim T13FinishedRecipe (26.4 has its own copy).
+class net/minecraft/class_2444 dev/universalcraft/shim/T13FinishedRecipe
+# Forge's FakePlayer is Fabric API's: both mark the players that machines and automation act as, so a converted mod's
+# 'instanceof FakePlayer' sees the fake players of Fabric mods and of converted Forge mods alike.
+class net/minecraftforge/common/util/FakePlayer net/fabricmc/fabric/api/entity/FakePlayer

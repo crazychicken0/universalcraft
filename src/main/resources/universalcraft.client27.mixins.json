@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.client27.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["Client27MobEffectMixin"],
+  "client": ["Client27GuiEffectsMixin", "Client27InventoryEffectsMixin", "Client27LogoutMixin", "Client27FovMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

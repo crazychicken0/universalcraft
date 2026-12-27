@@ -1,0 +1,8 @@
+# tinkers9's 26.4-only rules (Mojang names). LootPoolSingletonContainer is gone (tinkers6-26 stands in for it with
+# T6SingletonContainer); its Builder and EntryConstructor, and simpleBuilder, get stand-ins too.
+class net/minecraft/world/level/storage/loot/entries/LootPoolSingletonContainer$Builder dev/universalcraft/shim/T9SingletonBuilder
+class net/minecraft/world/level/storage/loot/entries/LootPoolSingletonContainer$EntryConstructor dev/universalcraft/shim/T9EntryConstructor
+call dev/universalcraft/shim/T6SingletonContainer.simpleBuilder(Ldev/universalcraft/shim/T9EntryConstructor;)Ldev/universalcraft/shim/T9SingletonBuilder; T9Loot26.simpleBuilder
+# ResourceManager.listResources/listResourceStacks take a Selector instead of a Predicate<Identifier>.
+call net/minecraft/server/packs/resources/ResourceManager.listResources(Ljava/lang/String;Ljava/util/function/Predicate;)Ljava/util/Map; T9Loot26.listResources
+call net/minecraft/server/packs/resources/ResourceManager.listResourceStacks(Ljava/lang/String;Ljava/util/function/Predicate;)Ljava/util/Map; T9Loot26.listResourceStacks

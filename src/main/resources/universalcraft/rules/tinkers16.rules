@@ -1,0 +1,8 @@
+# tinkers16: 1.20.1 members that later versions lack. Shims: T16Living. Forge's enchantment, elytra and arrow hooks
+# are mixins (dev.universalcraft.forge.mixin16, T16Hooks).
+# LivingEntity.getLastHandItem(EquipmentSlot) (Forge access transformer): the game's lastEquipmentItems
+call net/minecraft/class_1309.method_30126(Lnet/minecraft/class_1304;)Lnet/minecraft/class_1799; T16Living.lastHandItem
+# EnchantmentHelper.getDamageProtection(Iterable armor, DamageSource): per entity now (the armor list knows it)
+call net/minecraft/class_1890.method_8219(Ljava/lang/Iterable;Lnet/minecraft/class_1282;)I T16Living.damageProtection
+# ArrowItem.createArrow(Level, ItemStack ammo, LivingEntity shooter) gained the weapon (nullable; old callers had none)
+adapt net/minecraft/class_1744.method_7702(Lnet/minecraft/class_1937;Lnet/minecraft/class_1799;Lnet/minecraft/class_1309;)Lnet/minecraft/class_1665; method_7702(Lnet/minecraft/class_1937;Lnet/minecraft/class_1799;Lnet/minecraft/class_1309;Lnet/minecraft/class_1799;)Lnet/minecraft/class_1665; up=$0,$1,$2,null down=$0,$1,$2

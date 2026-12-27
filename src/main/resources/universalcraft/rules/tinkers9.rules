@@ -1,0 +1,13 @@
+# tinkers9's rules. Forge's looting: LootContext.getLootingModifier posts LootingLevelEvent (T9Loot, T9Looting).
+call net/minecraft/class_47.getLootingModifier()I T9Loot.lootingModifier
+# Forge's BlockBehaviour.Properties.lootFrom(Supplier<Block>): the block drops the supplied block's loot table.
+call net/minecraft/class_4970$class_2251.lootFrom(Ljava/util/function/Supplier;)Lnet/minecraft/class_4970$class_2251; T9Loot.lootFrom
+# StatePropertiesPredicate (class_4559) became a record read and written by a codec; ANY is the empty one.
+get net/minecraft/class_4559.field_20736:Lnet/minecraft/class_4559; T9Loot.anyState
+call net/minecraft/class_4559.method_22519(Lcom/google/gson/JsonElement;)Lnet/minecraft/class_4559; T9Loot.stateFromJson
+call net/minecraft/class_4559.method_22513()Lcom/google/gson/JsonElement; T9Loot.stateToJson
+call net/minecraft/class_4559$class_4560.method_22528()Lnet/minecraft/class_4559; T9Loot.buildState
+# AbstractArrow.setKnockback(k): T8Combat.setArrowKnockback, its call rule's shim, calls a mod's override of it.
+called net/minecraft/class_1665.method_7449(I)V
+# PreparableReloadListener.reload took a barrier, the manager and two profilers until 1.21.2 (T9ReloadListener).
+<1.21.2 implement net/minecraft/class_3302 dev/universalcraft/shim/T9ReloadListener

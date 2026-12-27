@@ -1,0 +1,246 @@
+package dev.universalcraft.core;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * World generation data of older versions in today's format (world26). Two changes are known:
+ * <ul>
+ * <li>1.20.5 wrote int and float providers inline: {"type": "uniform", "value": {"min_inclusive": 1, ...}} became
+ *     {"type": "uniform", "min_inclusive": 1, ...}.</li>
+ * <li>26.3 made configured features the features: data/NS/worldgen/configured_feature/ moved to worldgen/feature/, and
+ *     the game's own feature types read their settings inline instead of under "config". Types of mods stay as they
+ *     were: their old type is converted into a codec that reads "config" (shim W26Feature). Block states in data are
+ *     written {"id": ..., "properties": {...}} instead of {"Name": ..., "Properties": {...}}, and the block state provider types lost
+ *     their suffix (simple_state_provider is simple).</li>
+ * </ul>
+ */
+public final class WorldgenData {
+    private static final Pattern WORLDGEN = Pattern.compile("data/([^/]+)/worldgen/(.+)\\.json");
+    private static final Set<String> PROVIDERS = Set.of("uniform", "biased_to_bottom", "very_biased_to_bottom", "clamped",
+            "clamped_normal", "trapezoid");
+    /** 26.3 renamed the block state provider types. */
+    private static final Map<String, String> PROVIDER_TYPES = Map.of("simple_state_provider", "simple", "weighted_state_provider", "weighted",
+            "noise_threshold_provider", "noise_threshold", "noise_provider", "noise", "dual_noise_provider", "dual_noise",
+            "rotated_block_provider", "rotated", "randomized_int_state_provider", "randomized_int",
+            "rule_based_state_provider", "rule_based");
+    /**
+     * biomes26: what the old trees kept below their trunk unless force_dirt was set, the blocks of #minecraft:dirt
+     * other than grass and mycelium (TrunkPlacer.isDirt). 26.1 left only dirt, coarse dirt and rooted dirt in the tag;
+     * these are the others it had.
+     */
+    private static final String[] OLD_DIRT = {"minecraft:podzol", "minecraft:moss_block", "minecraft:pale_moss_block", "minecraft:mud",
+            "minecraft:muddy_mangrove_roots"};
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+
+    private WorldgenData() { }
+
+    /** Converts the world generation files among these in place. */
+    static void convert(Map<String, byte[]> files, String source, String target) {
+        if (source == null) return;
+        for (String name : new ArrayList<>(files.keySet())) {
+            Matcher m = WORLDGEN.matcher(name);
+            if (!m.matches()) continue;
+            JsonElement json;
+            try {
+                json = JsonParser.parseString(new String(files.get(name), StandardCharsets.UTF_8));
+            } catch (RuntimeException e) {
+                continue; // not ours to judge; the game reports it as it would have
+            }
+            String now = path(name, source, target);
+            JsonElement out = convert(now, json, source, target);
+            if (now.equals(name) && out.equals(json)) continue;
+            files.remove(name);
+            files.put(now, GSON.toJson(out).getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
+    /** Where a data file goes on the target. */
+    public static String path(String name, String source, String target) {
+        Matcher m = WORLDGEN.matcher(name);
+        if (!m.matches() || !since(source, target, "26.3") || !m.group(2).startsWith("configured_feature/")) return name;
+        return "data/" + m.group(1) + "/worldgen/feature/" + m.group(2).substring("configured_feature/".length()) + ".json";
+    }
+
+    /** One world generation file (by its path on the target) in the target's format. */
+    public static JsonElement convert(String path, JsonElement json, String source, String target) {
+        JsonElement out = json.deepCopy();
+        if (since(source, target, "1.20.5")) out = providers(out);
+        if (since(source, target, "26.1")) out = trees(out);
+        if (since(source, target, "26.3")) {
+            out = states(out);
+            out = providerTypes(out);
+            out = spawns(out);
+            if (path.contains("/worldgen/feature/") || path.contains("/worldgen/placed_feature/")) out = inline(out);
+        }
+        return out;
+    }
+
+    /** 26.3: a spawn entry's "minCount" and "maxCount" became the int provider "count" (tinkers23). */
+    private static JsonElement spawns(JsonElement e) {
+        if (e.isJsonArray()) {
+            JsonArray out = new JsonArray();
+            e.getAsJsonArray().forEach(x -> out.add(spawns(x)));
+            return out;
+        }
+        if (!e.isJsonObject()) return e;
+        JsonObject out = new JsonObject();
+        e.getAsJsonObject().entrySet().forEach(x -> out.add(x.getKey(), spawns(x.getValue())));
+        if (out.has("type") && out.has("weight") && out.has("minCount") && out.has("maxCount")) {
+            int min = out.remove("minCount").getAsInt(), max = out.remove("maxCount").getAsInt();
+            if (min == max) out.addProperty("count", min);
+            else {
+                JsonObject count = new JsonObject();
+                count.addProperty("type", "minecraft:uniform");
+                count.addProperty("min_inclusive", min);
+                count.addProperty("max_inclusive", max);
+                out.add("count", count);
+            }
+        }
+        return out;
+    }
+
+    private static boolean since(String source, String target, String version) {
+        return Converter.compare(source, version) < 0 && Converter.compare(target, version) >= 0;
+    }
+
+    private static boolean vanilla(String type) {
+        return !type.contains(":") || type.startsWith("minecraft:");
+    }
+
+    private static String type(JsonObject o) {
+        return o.has("type") && o.get("type").isJsonPrimitive() ? o.get("type").getAsString() : null;
+    }
+
+    /** {"type": "uniform", "value": {...}} to {"type": "uniform", ...}. */
+    private static JsonElement providers(JsonElement e) {
+        return walk(e, o -> {
+            String type = type(o);
+            if (type == null || o.size() != 2 || !o.has("value") || !o.get("value").isJsonObject()) return o;
+            if (!vanilla(type) || !PROVIDERS.contains(type.substring(type.indexOf(':') + 1))) return o;
+            JsonObject flat = new JsonObject();
+            flat.add("type", o.get("type"));
+            o.getAsJsonObject("value").entrySet().forEach(v -> flat.add(v.getKey(), v.getValue()));
+            return flat;
+        });
+    }
+
+    /** {"type": "simple_state_provider", ...} to {"type": "minecraft:simple", ...}. */
+    private static JsonElement providerTypes(JsonElement e) {
+        return walk(e, o -> {
+            String type = type(o);
+            String now = type == null || !vanilla(type) ? null : PROVIDER_TYPES.get(type.substring(type.indexOf(':') + 1));
+            if (now == null) return o;
+            JsonObject renamed = new JsonObject();
+            o.entrySet().forEach(v -> renamed.add(v.getKey(), v.getKey().equals("type") ? new com.google.gson.JsonPrimitive("minecraft:" + now) : v.getValue()));
+            return renamed;
+        });
+    }
+
+    /** {"Name": ..., "Properties": {...}} to {"id": ..., "properties": {...}}. */
+    private static JsonElement states(JsonElement e) {
+        return walk(e, o -> {
+            if (!o.has("Name") || !o.get("Name").isJsonPrimitive() || o.size() > 2 || o.size() == 2 && !o.has("Properties")) return o;
+            JsonObject state = new JsonObject();
+            state.add("id", o.get("Name"));
+            if (o.has("Properties")) state.add("properties", o.get("Properties"));
+            return state;
+        });
+    }
+
+    /** A configured feature of a game type, {"type": ..., "config": {...}}, to {"type": ..., ...}. */
+    private static JsonElement inline(JsonElement e) {
+        return walk(e, o -> {
+            String type = type(o);
+            if (type == null || o.size() != 2 || !o.has("config") || !o.get("config").isJsonObject() || !vanilla(type)) return o;
+            JsonObject flat = new JsonObject();
+            flat.add("type", o.get("type"));
+            o.getAsJsonObject("config").entrySet().forEach(v -> flat.add(v.getKey(), v.getValue()));
+            return flat;
+        });
+    }
+
+    /**
+     * biomes26: 26.1 replaced a tree's dirt_provider and force_dirt with below_trunk_provider. The old trunk placers
+     * set the dirt provider's block below the trunk always with force_dirt, otherwise only where the block was not
+     * already dirt (TrunkPlacer.setDirtAt): a rule-based provider that answers nothing there.
+     */
+    private static JsonElement trees(JsonElement e) {
+        return walk(e, o -> {
+            String type = type(o);
+            if (type == null || !vanilla(type) || !type.substring(type.indexOf(':') + 1).equals("tree")) return o;
+            if (o.has("config") && o.get("config").isJsonObject()) {
+                JsonObject out = o.deepCopy();
+                out.add("config", belowTrunk(o.getAsJsonObject("config")));
+                return out;
+            }
+            return belowTrunk(o);
+        });
+    }
+
+    private static JsonObject belowTrunk(JsonObject tree) {
+        if (!tree.has("dirt_provider") || tree.has("below_trunk_provider")) return tree;
+        JsonElement dirt = tree.get("dirt_provider");
+        JsonElement force = tree.get("force_dirt");
+        boolean always = force != null && force.isJsonPrimitive() && force.getAsBoolean();
+        JsonObject out = new JsonObject();
+        for (Map.Entry<String, JsonElement> x : tree.entrySet()) {
+            if (!x.getKey().equals("dirt_provider") && !x.getKey().equals("force_dirt")) out.add(x.getKey(), x.getValue());
+        }
+        if (always) {
+            out.add("below_trunk_provider", dirt);
+            return out;
+        }
+        JsonArray blocks = new JsonArray();
+        for (String b : OLD_DIRT) blocks.add(b);
+        JsonObject tag = new JsonObject();
+        tag.addProperty("type", "minecraft:matching_block_tag");
+        tag.addProperty("tag", "minecraft:dirt");
+        JsonObject others = new JsonObject();
+        others.addProperty("type", "minecraft:matching_blocks");
+        others.add("blocks", blocks);
+        JsonArray either = new JsonArray();
+        either.add(tag);
+        either.add(others);
+        JsonObject any = new JsonObject();
+        any.addProperty("type", "minecraft:any_of");
+        any.add("predicates", either);
+        JsonObject not = new JsonObject();
+        not.addProperty("type", "minecraft:not");
+        not.add("predicate", any);
+        JsonObject rule = new JsonObject();
+        rule.add("if_true", not);
+        rule.add("then", dirt);
+        JsonArray rules = new JsonArray();
+        rules.add(rule);
+        JsonObject provider = new JsonObject();
+        provider.addProperty("type", "minecraft:rule_based_state_provider");
+        provider.add("rules", rules);
+        out.add("below_trunk_provider", provider);
+        return out;
+    }
+
+    /** Applies the change to every object, innermost first. */
+    private static JsonElement walk(JsonElement e, java.util.function.UnaryOperator<JsonObject> change) {
+        if (e.isJsonArray()) {
+            JsonArray out = new JsonArray();
+            for (JsonElement x : e.getAsJsonArray()) out.add(walk(x, change));
+            return out;
+        }
+        if (!e.isJsonObject()) return e;
+        JsonObject out = new JsonObject();
+        for (Map.Entry<String, JsonElement> x : e.getAsJsonObject().entrySet()) out.add(x.getKey(), walk(x.getValue(), change));
+        return change.apply(out);
+    }
+}

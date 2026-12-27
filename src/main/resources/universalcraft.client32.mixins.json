@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.client.c32.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["C32ItemMixin", "C32TooltipMixin"],
+  "client": ["C32BreakResetMixin", "C32ReequipMixin", "C32HandTransformMixin", "C32ArmPoseMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

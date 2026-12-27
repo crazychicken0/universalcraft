@@ -1,0 +1,4 @@
+# tinkers4's rules that only 26.4 needs, with Mojang's names.
+# SoundType became BlockSoundSet, a registry filled from data; OldSoundType stands in (see there).
+class net/minecraft/world/level/block/SoundType dev/universalcraft/shim/OldSoundType
+call net/minecraft/world/level/block/state/BlockBehaviour$Properties.sound(Ldev/universalcraft/shim/OldSoundType;)Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties; OldSoundType.sound

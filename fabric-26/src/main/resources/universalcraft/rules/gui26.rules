@@ -1,0 +1,100 @@
+# GUI on 26.4, written with 26.4's names (GuiGraphics is GuiGraphicsExtractor, ResourceLocation is Identifier).
+# Shims: fabric-26 GuiDraw and GuiScreens. Screens and widgets no longer draw in render(graphics, mouseX, mouseY,
+# partialTick) but record into the extractor in extractRenderState(extractor), which carries mouse and partial tick.
+# Old overrides are called from the new methods with those values; old calls go to the new methods.
+
+# GuiGraphics methods of 1.21.6 to 1.21.11 that only changed their name
+name net/minecraft/client/gui/GuiGraphicsExtractor.renderItem(Lnet/minecraft/world/item/ItemStack;II)V item
+name net/minecraft/client/gui/GuiGraphicsExtractor.renderItem(Lnet/minecraft/world/item/ItemStack;III)V item
+name net/minecraft/client/gui/GuiGraphicsExtractor.renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;III)V item
+name net/minecraft/client/gui/GuiGraphicsExtractor.renderFakeItem(Lnet/minecraft/world/item/ItemStack;II)V fakeItem
+name net/minecraft/client/gui/GuiGraphicsExtractor.renderFakeItem(Lnet/minecraft/world/item/ItemStack;III)V fakeItem
+name net/minecraft/client/gui/GuiGraphicsExtractor.renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V itemDecorations
+name net/minecraft/client/gui/GuiGraphicsExtractor.renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V itemDecorations
+name net/minecraft/client/gui/GuiGraphicsExtractor.drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;III)V text
+name net/minecraft/client/gui/GuiGraphicsExtractor.drawString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;IIIZ)V text
+name net/minecraft/client/gui/GuiGraphicsExtractor.drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V text
+name net/minecraft/client/gui/GuiGraphicsExtractor.drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIIZ)V text
+name net/minecraft/client/gui/GuiGraphicsExtractor.drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;III)V text
+name net/minecraft/client/gui/GuiGraphicsExtractor.drawString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;IIIZ)V text
+name net/minecraft/client/gui/GuiGraphicsExtractor.drawCenteredString(Lnet/minecraft/client/gui/Font;Ljava/lang/String;III)V centeredText
+name net/minecraft/client/gui/GuiGraphicsExtractor.drawCenteredString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V centeredText
+name net/minecraft/client/gui/GuiGraphicsExtractor.drawCenteredString(Lnet/minecraft/client/gui/Font;Lnet/minecraft/util/FormattedCharSequence;III)V centeredText
+name net/minecraft/client/gui/GuiGraphicsExtractor.drawStringWithBackdrop(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;IIII)V textWithBackdrop
+name net/minecraft/client/gui/GuiGraphicsExtractor.hLine(IIII)V horizontalLine
+name net/minecraft/client/gui/GuiGraphicsExtractor.vLine(IIII)V verticalLine
+name net/minecraft/client/gui/GuiGraphicsExtractor.submitOutline(IIIII)V outline
+name net/minecraft/client/gui/GuiGraphicsExtractor.renderDeferredElements()V extractDeferredElements
+# ... and those that changed more
+call net/minecraft/client/gui/GuiGraphicsExtractor.drawWordWrap(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/FormattedText;IIII)V GuiDraw.wordWrapVoid
+call net/minecraft/client/gui/GuiGraphicsExtractor.drawWordWrap(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/FormattedText;IIIIZ)V GuiDraw.wordWrapVoidShadow
+call net/minecraft/client/gui/GuiGraphicsExtractor.textHighlight(IIII)V GuiDraw.textHighlight
+call net/minecraft/client/gui/GuiGraphicsExtractor.renderTooltip(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;)V GuiDraw.tooltipParts
+
+# Screen and Renderable: render(graphics, mouseX, mouseY, partialTick) is extractRenderState(extractor)
+adapt net/minecraft/client/gui/screens/Screen.render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V up=$0 down=$0,GuiScreens.mouseX($0),GuiScreens.mouseY($0),GuiScreens.partialTick($0)
+adapt net/minecraft/client/gui/components/Renderable.render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V up=$0 down=$0,GuiScreens.mouseX($0),GuiScreens.mouseY($0),GuiScreens.partialTick($0)
+# the background: renderBackground(graphics) of 1.20.1 (its calls stay no-ops, see gui.rules) and of 1.20.2 to 1.21.11
+adapt net/minecraft/client/gui/screens/Screen.renderBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V up=$0 down=$0
+adapt net/minecraft/client/gui/screens/Screen.renderBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V extractBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V up=$0 down=$0,GuiScreens.mouseX($0),GuiScreens.mouseY($0),GuiScreens.partialTick($0)
+# widgets: renderWidget is extractWidgetRenderState; for buttons, whose drawing moved into extractContents, that
+adapt net/minecraft/client/gui/components/AbstractWidget.renderWidget(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V up=$0 down=$0,GuiScreens.mouseX($0),GuiScreens.mouseY($0),GuiScreens.partialTick($0)
+adapt net/minecraft/client/gui/components/AbstractButton.renderWidget(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V extractContents(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V up=$0 down=$0,GuiScreens.mouseX($0),GuiScreens.mouseY($0),GuiScreens.partialTick($0)
+
+# container screens: renderBg is called after the background by GuiContainerMixin; renderLabels is extractLabels;
+# renderTooltip(graphics, mouseX, mouseY) keeps working under a new name (GuiContainerMixin gives it an empty base:
+# slot widgets show the hovered slot's tooltip themselves now)
+adapt net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.renderBg(Lnet/minecraft/client/gui/GuiGraphicsExtractor;FII)V universalcraft$renderBg(Lnet/minecraft/client/gui/GuiGraphicsExtractor;FII)V up=$0,$1,$2,$3 down=$0,$1,$2,$3
+adapt net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.renderLabels(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V extractLabels(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V up=$0 down=$0,GuiScreens.mouseX($0),GuiScreens.mouseY($0)
+adapt net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.renderTooltip(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V universalcraft$renderTooltip(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V up=$0,$1,$2 down=$0,$1,$2
+
+# list entries: render (until 1.21.8) and renderContent (1.21.9 to 1.21.11) are extractContent(extractor, hovered)
+adapt net/minecraft/client/gui/components/AbstractSelectionList$Entry.render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIIIIZF)V extractContent(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Z)V down=$0,GuiScreens.entryIndex($this),GuiScreens.entryTop($this),GuiScreens.entryLeft($this),GuiScreens.entryWidth($this),GuiScreens.entryHeight($this),GuiScreens.mouseX($0),GuiScreens.mouseY($0),$1,GuiScreens.partialTick($0)
+adapt net/minecraft/client/gui/components/AbstractSelectionList$Entry.renderContent(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIZF)V extractContent(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Z)V up=$0,$3 down=$0,GuiScreens.mouseX($0),GuiScreens.mouseY($0),$1,GuiScreens.partialTick($0)
+
+# HUD: Fabric API's HudRenderCallback is gone in 26.4; GuiHudCallback runs its listeners from a HUD element.
+# HudElement (1.21.6 to 1.21.11) drew in render(graphics, deltaTracker), now extractRenderState(extractor).
+class net/fabricmc/fabric/api/client/rendering/v1/HudRenderCallback dev/universalcraft/shim/GuiHudCallback
+adapt net/fabricmc/fabric/api/client/rendering/v1/hud/HudElement.render(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V down=$0,GuiScreens.deltaTracker($0)
+
+# the open screen moved to Minecraft.gui; Font.wordWrapHeight takes FormattedText
+get net/minecraft/client/Minecraft.screen:Lnet/minecraft/client/gui/screens/Screen; GuiScreens.screen
+call net/minecraft/client/Minecraft.setScreen(Lnet/minecraft/client/gui/screens/Screen;)V GuiScreens.setScreen
+call net/minecraft/client/gui/Font.wordWrapHeight(Ljava/lang/String;I)I GuiScreens.wordWrapHeight
+# ---- container screens (26.4: slots are SlotWidgets; ClickType is ContainerInput) ----
+class net/minecraft/world/inventory/ClickType net/minecraft/world/inventory/ContainerInput
+adapt net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V slotClicked(Lnet/minecraft/client/gui/components/inventory/SlotWidget;IILnet/minecraft/world/inventory/ContainerInput;)V up=GuiScreens.slotWidget($this;$0),$1,$2,$3 down=GuiScreens.slotOf($0),$1,$2,$3
+call net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.isHovering(Lnet/minecraft/world/inventory/Slot;DD)Z GuiScreens.isHovering
+# hasClickedOutside(mouseX, mouseY, leftPos, topPos, button): the screen knows its position; the button is taken as the left one
+adapt net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.hasClickedOutside(DDIII)Z hasClickedOutside(DD)Z up=$0,$1 down=$0,$1,GuiScreens.leftPos($this),GuiScreens.topPos($this),0
+adapt net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.hasClickedOutside(DDII)Z hasClickedOutside(DD)Z up=$0,$1 down=$0,$1,GuiScreens.leftPos($this),GuiScreens.topPos($this)
+call net/minecraft/client/gui/screens/MenuScreens.register(Lnet/minecraft/world/inventory/MenuType;Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;)V GuiScreens.registerMenuScreen
+
+# ---- screens: the game is no longer passed in; narration knows its trigger ----
+call net/minecraft/client/gui/screens/Screen.init(Lnet/minecraft/client/Minecraft;II)V GuiScreens.init
+adapt net/minecraft/client/gui/screens/Screen.resize(Lnet/minecraft/client/Minecraft;II)V resize(II)V up=$1,$2 down=GuiScreens.game($this),$0,$1
+adapt net/minecraft/client/gui/narration/NarratableEntry.narrationPriority()Lnet/minecraft/client/gui/narration/NarratableEntry$NarrationPriority; narrationPriority(Lnet/minecraft/client/gui/narration/NarrationTrigger;)Lnet/minecraft/client/gui/narration/NarratableEntry$NarrationPriority; up=GuiScreens.anyTrigger down=
+
+# ---- 1.21.6-1.21.10 GUI draws that named a RenderPipeline (26.4 takes GuiPipeline; GuiDraw finds the matching one) ----
+get net/minecraft/client/renderer/pipeline/RenderPipelines.GUI:Lcom/mojang/blaze3d/pipeline/RenderPipeline; GuiDraw.pipeGui
+get net/minecraft/client/renderer/pipeline/RenderPipelines.GUI_TEXTURED:Lcom/mojang/blaze3d/pipeline/RenderPipeline; GuiDraw.pipeGuiTextured
+get net/minecraft/client/renderer/pipeline/RenderPipelines.GUI_TEXT_HIGHLIGHT:Lcom/mojang/blaze3d/pipeline/RenderPipeline; GuiDraw.pipeGuiTextHighlight
+get net/minecraft/client/renderer/pipeline/RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA:Lcom/mojang/blaze3d/pipeline/RenderPipeline; GuiDraw.pipeGuiTexturedPremultiplied
+get net/minecraft/client/renderer/pipeline/RenderPipelines.GUI_OPAQUE_TEXTURED_BACKGROUND:Lcom/mojang/blaze3d/pipeline/RenderPipeline; GuiDraw.pipeGuiOpaqueBackground
+get net/minecraft/client/renderer/pipeline/RenderPipelines.GUI_NAUSEA_OVERLAY:Lcom/mojang/blaze3d/pipeline/RenderPipeline; GuiDraw.pipeGuiNausea
+get net/minecraft/client/renderer/pipeline/RenderPipelines.GUI_INVERT:Lcom/mojang/blaze3d/pipeline/RenderPipeline; GuiDraw.pipeGuiInvert
+get net/minecraft/client/renderer/pipeline/RenderPipelines.VIGNETTE:Lcom/mojang/blaze3d/pipeline/RenderPipeline; GuiDraw.pipeVignette
+get net/minecraft/client/renderer/pipeline/RenderPipelines.CROSSHAIR:Lcom/mojang/blaze3d/pipeline/RenderPipeline; GuiDraw.pipeCrosshair
+get net/minecraft/client/renderer/pipeline/RenderPipelines.MOJANG_LOGO:Lcom/mojang/blaze3d/pipeline/RenderPipeline; GuiDraw.pipeMojangLogo
+call net/minecraft/client/gui/GuiGraphicsExtractor.blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIII)V GuiDraw.pBlit
+call net/minecraft/client/gui/GuiGraphicsExtractor.blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIII)V GuiDraw.pBlitColor
+call net/minecraft/client/gui/GuiGraphicsExtractor.blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIII)V GuiDraw.pBlitRegion
+call net/minecraft/client/gui/GuiGraphicsExtractor.blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIIII)V GuiDraw.pBlitRegionColor
+call net/minecraft/client/gui/GuiGraphicsExtractor.blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V GuiDraw.pSprite
+call net/minecraft/client/gui/GuiGraphicsExtractor.blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V GuiDraw.pSpriteColor
+call net/minecraft/client/gui/GuiGraphicsExtractor.blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIF)V GuiDraw.pSpriteAlpha
+call net/minecraft/client/gui/GuiGraphicsExtractor.blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIIIII)V GuiDraw.pSpritePart
+call net/minecraft/client/gui/GuiGraphicsExtractor.blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIIIIII)V GuiDraw.pSpritePartColor
+call net/minecraft/client/gui/GuiGraphicsExtractor.blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;IIII)V GuiDraw.pAtlasSprite
+call net/minecraft/client/gui/GuiGraphicsExtractor.blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;IIIII)V GuiDraw.pAtlasSpriteColor
+call net/minecraft/client/gui/GuiGraphicsExtractor.fill(Lcom/mojang/blaze3d/pipeline/RenderPipeline;IIIII)V GuiDraw.pFill

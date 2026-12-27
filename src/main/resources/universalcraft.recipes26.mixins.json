@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.world.mixinr26",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["R26ItemMixin", "R26ItemStackMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

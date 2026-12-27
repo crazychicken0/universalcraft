@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.backend.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["U1AllayGriefMixin", "U1BambooGrowMixin", "U1BerryGrowMixin", "U1BlockInvoker", "U1CactusGrowMixin", "U1CaneGrowMixin", "U1ChorusGrowMixin", "U1CocoaGrowMixin", "U1CropGrowMixin", "U1CropTrampleGriefMixin", "U1EatBlockGriefMixin", "U1EnderPlaceGriefMixin", "U1EnderPlaceMixin", "U1EnderTakeGriefMixin", "U1EntityHandle", "U1EvokerGriefMixin", "U1ExplosionGriefMixin", "U1FarmlandGriefMixin", "U1FireballGriefMixin", "U1FoxGriefMixin", "U1GameModeMixin", "U1HarvestGriefMixin", "U1ItemUseMixin", "U1LargeFireballGriefMixin", "U1LevelHandle", "U1MobGriefMixin", "U1MoveGoalAccessor", "U1NetherWartGrowMixin", "U1PiglinGriefMixin", "U1PitcherGriefMixin", "U1PlantAccessor", "U1PlantHeadGrowMixin", "U1PlayerHandle", "U1PosHandle", "U1ProjectileGriefMixin", "U1RabbitGriefMixin", "U1RavagerGriefMixin", "U1RegionHandle", "U1RemoveBlockGriefMixin", "U1SetBlockMixin", "U1SilverfishMergeGriefMixin", "U1SilverfishWakeGriefMixin", "U1SnowGolemGriefMixin", "U1StateHandle", "U1StemGrowMixin", "U1StrollGoalAccessor", "U1TurtleEggGriefMixin", "U1WitherGriefMixin", "U1WitherRoseGriefMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

@@ -1,0 +1,69 @@
+member protected dev.universalcraft.api.UEvent(dev.universalcraft.api.ULevel)
+member public abstract boolean dev.universalcraft.api.UHost.mobGriefingRule(dev.universalcraft.api.ULevel)
+member public abstract dev.universalcraft.api.UBlockBreakEvent dev.universalcraft.api.UHost.breakBlock(dev.universalcraft.api.ULevel,dev.universalcraft.api.UPos,dev.universalcraft.api.UPlayer,boolean)
+member public boolean dev.universalcraft.api.Decision.apply(boolean)
+member public boolean dev.universalcraft.api.UBlockBreakEvent.cancelled()
+member public boolean dev.universalcraft.api.UBlockPlaceEvent.cancelled()
+member public boolean dev.universalcraft.api.UCropGrowPreEvent.grows()
+member public boolean dev.universalcraft.api.UCropGrowPreEvent.vanilla()
+member public boolean dev.universalcraft.api.UMobGriefingEvent.allowed()
+member public boolean dev.universalcraft.api.UMobGriefingEvent.rule()
+member public dev.universalcraft.api.Decision dev.universalcraft.api.UCropGrowPreEvent.decision()
+member public dev.universalcraft.api.Decision dev.universalcraft.api.UMobGriefingEvent.decision()
+member public dev.universalcraft.api.UBlockBreakEvent(dev.universalcraft.api.ULevel,dev.universalcraft.api.UPos,dev.universalcraft.api.UBlockState,dev.universalcraft.api.UPlayer)
+member public dev.universalcraft.api.UBlockPlaceEvent(dev.universalcraft.api.ULevel,java.util.List,dev.universalcraft.api.UBlockState,dev.universalcraft.api.UEntity)
+member public dev.universalcraft.api.UBlockState dev.universalcraft.api.UBlockBreakEvent.state()
+member public dev.universalcraft.api.UBlockState dev.universalcraft.api.UBlockPlaceEvent.against()
+member public dev.universalcraft.api.UBlockState dev.universalcraft.api.UCropGrowPostEvent.originalState()
+member public dev.universalcraft.api.UBlockState dev.universalcraft.api.UCropGrowPostEvent.state()
+member public dev.universalcraft.api.UBlockState dev.universalcraft.api.UCropGrowPreEvent.state()
+member public dev.universalcraft.api.UBlockState dev.universalcraft.api.UPlacedBlock.placed()
+member public dev.universalcraft.api.UBlockState dev.universalcraft.api.UPlacedBlock.replaced()
+member public dev.universalcraft.api.UCropGrowPostEvent(dev.universalcraft.api.ULevel,dev.universalcraft.api.UPos,dev.universalcraft.api.UBlockState,dev.universalcraft.api.UBlockState)
+member public dev.universalcraft.api.UCropGrowPreEvent(dev.universalcraft.api.ULevel,dev.universalcraft.api.UPos,dev.universalcraft.api.UBlockState,boolean)
+member public dev.universalcraft.api.UEntity dev.universalcraft.api.UBlockPlaceEvent.entity()
+member public dev.universalcraft.api.UEntity dev.universalcraft.api.UMobGriefingEvent.entity()
+member public dev.universalcraft.api.ULevel dev.universalcraft.api.UEvent.level()
+member public dev.universalcraft.api.UMobGriefingEvent(dev.universalcraft.api.ULevel,dev.universalcraft.api.UEntity,boolean)
+member public dev.universalcraft.api.UPlacedBlock(dev.universalcraft.api.UPos,dev.universalcraft.api.UBlockState,dev.universalcraft.api.UBlockState,int)
+member public dev.universalcraft.api.UPlayer dev.universalcraft.api.UBlockBreakEvent.player()
+member public dev.universalcraft.api.UPos dev.universalcraft.api.UBlockBreakEvent.pos()
+member public dev.universalcraft.api.UPos dev.universalcraft.api.UCropGrowPostEvent.pos()
+member public dev.universalcraft.api.UPos dev.universalcraft.api.UCropGrowPreEvent.pos()
+member public dev.universalcraft.api.UPos dev.universalcraft.api.UPlacedBlock.pos()
+member public final boolean dev.universalcraft.api.UPlacedBlock.equals(java.lang.Object)
+member public final int dev.universalcraft.api.UPlacedBlock.hashCode()
+member public final java.lang.String dev.universalcraft.api.UPlacedBlock.toString()
+member public int dev.universalcraft.api.UBlockBreakEvent.experience()
+member public int dev.universalcraft.api.UPlacedBlock.flags()
+member public java.util.List dev.universalcraft.api.UBlockPlaceEvent.blocks()
+member public static boolean dev.universalcraft.api.UEvents.heard(java.lang.Class)
+member public static dev.universalcraft.api.Decision dev.universalcraft.api.Decision.valueOf(java.lang.String)
+member public static dev.universalcraft.api.Decision[] dev.universalcraft.api.Decision.values()
+member public static dev.universalcraft.api.UEvent dev.universalcraft.api.UEvents.post(dev.universalcraft.api.UEvent)
+member public static dev.universalcraft.api.UHost dev.universalcraft.api.UEvents.host()
+member public static final dev.universalcraft.api.Decision dev.universalcraft.api.Decision.ALLOW
+member public static final dev.universalcraft.api.Decision dev.universalcraft.api.Decision.DEFAULT
+member public static final dev.universalcraft.api.Decision dev.universalcraft.api.Decision.DENY
+member public static void dev.universalcraft.api.UEvents.host(dev.universalcraft.api.UHost)
+member public static void dev.universalcraft.api.UEvents.listen(java.lang.Class,java.util.function.BooleanSupplier,java.util.function.Consumer)
+member public void dev.universalcraft.api.UBlockBreakEvent.setCancelled(boolean)
+member public void dev.universalcraft.api.UBlockBreakEvent.setExperience(int)
+member public void dev.universalcraft.api.UBlockPlaceEvent.setCancelled(boolean)
+member public void dev.universalcraft.api.UCropGrowPreEvent.setDecision(dev.universalcraft.api.Decision)
+member public void dev.universalcraft.api.UMobGriefingEvent.setDecision(dev.universalcraft.api.Decision)
+type dev.universalcraft.api.Decision extends java.lang.Enum implements []
+type dev.universalcraft.api.UBlockBreakEvent extends dev.universalcraft.api.UEvent implements []
+type dev.universalcraft.api.UBlockPlaceEvent extends dev.universalcraft.api.UEvent implements []
+type dev.universalcraft.api.UBlockState extends - implements []
+type dev.universalcraft.api.UCropGrowPostEvent extends dev.universalcraft.api.UEvent implements []
+type dev.universalcraft.api.UCropGrowPreEvent extends dev.universalcraft.api.UEvent implements []
+type dev.universalcraft.api.UEntity extends - implements []
+type dev.universalcraft.api.UEvent extends java.lang.Object implements []
+type dev.universalcraft.api.UEvents extends java.lang.Object implements []
+type dev.universalcraft.api.UHost extends - implements []
+type dev.universalcraft.api.ULevel extends - implements []
+type dev.universalcraft.api.UMobGriefingEvent extends dev.universalcraft.api.UEvent implements []
+type dev.universalcraft.api.UPlacedBlock extends java.lang.Record implements []
+type dev.universalcraft.api.UPlayer extends - implements [dev.universalcraft.api.UEntity]
+type dev.universalcraft.api.UPos extends - implements []

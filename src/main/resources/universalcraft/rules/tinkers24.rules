@@ -1,0 +1,30 @@
+# tinkers24: what Tinkers' Construct's own loaders need.
+# Enum constants the game renamed (T24Enums): mods read them from data by name.
+<1.20.5 call java/lang/Enum.name()Ljava/lang/String; T24Enums.name
+<1.20.5 call net/minecraft/class_1322$class_1323.valueOf(Ljava/lang/String;)Lnet/minecraft/class_1322$class_1323; T24Enums.operationValueOf
+# DataFixerUpper's DataResult members gone since 1.20.5 (T24Dfu).
+<1.20.5 call com/mojang/serialization/DataResult.getOrThrow(ZLjava/util/function/Consumer;)Ljava/lang/Object; T24Dfu.getOrThrow
+<1.20.5 call com/mojang/serialization/DataResult.error(Ljava/lang/String;)Lcom/mojang/serialization/DataResult; T24Dfu.error
+<1.20.5 call com/mojang/serialization/DataResult.error(Ljava/lang/String;Ljava/lang/Object;)Lcom/mojang/serialization/DataResult; T24Dfu.errorPartial
+# Entities (T24Mobs). Spawning lost its NBT argument in 1.20.5; death loot and spawn equipment gained the level.
+adapt net/minecraft/class_1308.method_5943(Lnet/minecraft/class_5425;Lnet/minecraft/class_1266;Lnet/minecraft/class_3730;Lnet/minecraft/class_1315;Lnet/minecraft/class_2487;)Lnet/minecraft/class_1315; method_5943(Lnet/minecraft/class_5425;Lnet/minecraft/class_1266;Lnet/minecraft/class_3730;Lnet/minecraft/class_1315;)Lnet/minecraft/class_1315; up=$0,$1,$2,$3 down=$0,$1,$2,$3,null
+<1.20.5 adapt net/minecraft/class_1309.method_6099(Lnet/minecraft/class_1282;IZ)V method_6099(Lnet/minecraft/class_3218;Lnet/minecraft/class_1282;Z)V up=T24Mobs.level($this),$0,$2 down=$1,T24Mobs.looting($1;$0),$2
+adapt net/minecraft/class_1308.method_5984(Lnet/minecraft/class_5819;Lnet/minecraft/class_1266;)V method_5984(Lnet/minecraft/class_5425;Lnet/minecraft/class_5819;Lnet/minecraft/class_1266;)V up=T24Mobs.level($this),$0,$1 down=$1,$2
+adapt net/minecraft/class_1308.method_30758(Lnet/minecraft/class_5819;FLnet/minecraft/class_1304;)V method_30758(Lnet/minecraft/class_5425;Lnet/minecraft/class_5819;Lnet/minecraft/class_1304;Lnet/minecraft/class_1266;)V up=T24Mobs.level($this),$0,$2,T24Mobs.difficulty($this)
+get net/minecraft/class_1308.field_6186:[F T24Mobs.armorDropChances
+get net/minecraft/class_1308.field_6187:[F T24Mobs.handDropChances
+call net/minecraft/class_1308.method_5929(Lnet/minecraft/class_1304;)F T24Mobs.getEquipmentDropChance
+<1.20.5 call net/minecraft/class_1309.method_32326(Lnet/minecraft/class_1799;)Lnet/minecraft/class_1304; T24Mobs.slotFor
+call net/minecraft/class_1548.method_7008()Z T24Mobs.canDropMobsSkull
+call net/minecraft/class_1548.method_7002()V T24Mobs.increaseDroppedSkulls
+get net/minecraft/class_1530.field_7099:Lnet/minecraft/class_2350; T24Mobs.direction
+call net/minecraft/class_1297.method_5717(Lnet/minecraft/class_2338;)V T24Mobs.handleInsidePortal
+call net/minecraft/class_1297.method_5852()V T24Mobs.checkInsideBlocks
+call net/minecraft/class_2643.method_30276(Lnet/minecraft/class_1297;)Z T24Mobs.canEntityTeleport
+# Random ticks and maps.
+adapt net/minecraft/class_5547.method_33621(Lnet/minecraft/class_2680;Lnet/minecraft/class_3218;Lnet/minecraft/class_2338;Lnet/minecraft/class_5819;)V method_54764(Lnet/minecraft/class_2680;Lnet/minecraft/class_3218;Lnet/minecraft/class_2338;Lnet/minecraft/class_5819;)V up=$0,$1,$2,$3 down=$0,$1,$2,$3
+call net/minecraft/class_5547.method_33623(Lnet/minecraft/class_2680;Lnet/minecraft/class_3218;Lnet/minecraft/class_2338;Lnet/minecraft/class_5819;)V T24Mobs.applyChangeOverTime
+call net/minecraft/class_3558.method_20049(Lnet/minecraft/class_1922;Lnet/minecraft/class_2680;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;Lnet/minecraft/class_2338;Lnet/minecraft/class_2350;I)I T24Blocks.lightBlockInto
+call net/minecraft/class_22.method_100(ILnet/minecraft/class_1657;)Lnet/minecraft/class_2596; T24Blocks.mapUpdatePacket
+# The equipment slots older mods know.
+<1.20.5 call net/minecraft/class_1304.values()[Lnet/minecraft/class_1304; T24Enums.equipmentSlots

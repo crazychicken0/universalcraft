@@ -1,0 +1,5 @@
+# screens33: Item.getEnchantmentValue and isValidRepairItem (data components now). A mod's override gets a bridge to
+# the hook every item has (S33ItemMixin); its super call reaches the components' answer.
+adapt net/minecraft/class_1792.method_7837()I universalcraft$enchantmentValue()I up= down=
+adapt net/minecraft/class_1792.method_7878(Lnet/minecraft/class_1799;Lnet/minecraft/class_1799;)Z universalcraft$isValidRepairItem(Lnet/minecraft/class_1799;Lnet/minecraft/class_1799;)Z up=$0,$1 down=$0,$1
+call net/minecraft/class_1792.method_7878(Lnet/minecraft/class_1799;Lnet/minecraft/class_1799;)Z S33Items.validRepair

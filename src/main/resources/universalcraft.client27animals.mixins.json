@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.client27.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["C27AnimalFoodMixin", "C27ParrotFoodMixin", "C27VillagerItemsMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

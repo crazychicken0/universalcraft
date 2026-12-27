@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.forge.mixin20",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["T20BrewingMixin", "T20BrewingStandMixin", "T20PotionSlotMixin", "T20IngredientSlotMixin",
+    "T20TagEntryAccess", "T20TagLoaderMixin", "T20FireworkMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

@@ -1,0 +1,5 @@
+# Area client31, 26.4 only, Mojang names. Shims: the fabric-26 GuiBuffers and GuiBufferSource (area gui4).
+
+## GuiGraphics.bufferSource, the field mods read through @Shadow or @Accessor (YACL, TRender, ImmediatelyFast): the
+## same buffers GuiGraphics.bufferSource() answers, which draw what is written as a picture in the GUI.
+get net/minecraft/client/gui/GuiGraphicsExtractor.bufferSource:Ldev/universalcraft/shim/RenderBufferSource; GuiBuffers.bufferSource

@@ -1,0 +1,14 @@
+# tinkers12's 26.4-only rules (Mojang names). Trades are data there: the old VillagerTrades keeps only its ItemListing,
+# which Forge's trade events turn into trade set pools (shim/T12VillagerTrades, forge/Tinkers12Trades26).
+class net/minecraft/world/entity/npc/villager/VillagerTrades dev/universalcraft/shim/T12VillagerTrades
+class net/minecraft/world/entity/npc/villager/VillagerTrades$ItemListing dev/universalcraft/shim/T12VillagerTrades$ItemListing
+# Command arguments are no longer Brigadier argument types themselves; these give the wrapped ArgumentType.
+call net/minecraft/commands/arguments/EntityArgument.entity()Lnet/minecraft/commands/arguments/EntityArgument; T12Commands.entity
+call net/minecraft/commands/arguments/EntityArgument.entities()Lnet/minecraft/commands/arguments/EntityArgument; T12Commands.entities
+call net/minecraft/commands/arguments/EntityArgument.player()Lnet/minecraft/commands/arguments/EntityArgument; T12Commands.player
+call net/minecraft/commands/arguments/EntityArgument.players()Lnet/minecraft/commands/arguments/EntityArgument; T12Commands.players
+call net/minecraft/commands/arguments/IdentifierArgument.id()Lnet/minecraft/commands/arguments/IdentifierArgument; T12Commands.id
+# Game rules: the old key is the rule now (GameRule), read with GameRules.get.
+class net/minecraft/world/level/GameRules$Key net/minecraft/world/level/gamerules/GameRule
+call net/minecraft/world/level/gamerules/GameRules.getBoolean(Lnet/minecraft/world/level/gamerules/GameRule;)Z T12GameRules.getBoolean
+call net/minecraft/world/level/gamerules/GameRules.getInt(Lnet/minecraft/world/level/gamerules/GameRule;)I T12GameRules.getInt

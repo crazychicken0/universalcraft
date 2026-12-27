@@ -1,0 +1,7 @@
+# client32: Mantle's guide book structure level (TemplateLevel, FakeLevelData) and client Forge hooks.
+<1.20.2 extend net/minecraft/class_1937 dev/universalcraft/shim/C32Level
+<1.20.2 implement net/minecraft/class_5269 dev/universalcraft/shim/C32LevelData
+<1.20.2 implement net/minecraft/class_632$class_633 dev/universalcraft/shim/C32AdvancementListener
+class net/minecraft/class_1799$class_5422 dev/universalcraft/shim/C32TooltipPart
+new net/minecraft/class_1863()V C32Shims.recipeManager
+new net/minecraft/class_1923(Lnet/minecraft/class_2338;)V C32Shims.chunkPos

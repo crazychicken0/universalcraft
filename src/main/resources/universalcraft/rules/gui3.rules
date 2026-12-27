@@ -1,0 +1,36 @@
+# Screens, third wave: immediate-mode GUI drawing and the blend function. Shims: GuiImmediate (Tesselator,
+# BufferBuilder, BufferUploader, shaders), GuiBlend. Classes: Tesselator class_289, BufferBuilder class_287,
+# BufferBuilder$RenderedBuffer class_287$class_7433, BufferUploader class_286, GameRenderer class_757,
+# ShaderInstance (now GlProgram) class_5944, VertexFormat$Mode VertexFormat$class_5596.
+
+# Tesselator.getBuilder() / begin / vertices / end / BufferUploader.drawWithShader: collected and recorded as GUI quads
+class net/minecraft/class_287$class_7433 dev/universalcraft/shim/GuiRenderedBuffer
+call net/minecraft/class_289.method_1349()Lnet/minecraft/class_287; GuiImmediate.builder
+call net/minecraft/class_289.method_1350()V GuiImmediate.tesselatorEnd
+new net/minecraft/class_287(I)V GuiImmediate.newBuilder
+call net/minecraft/class_287.method_1328(Lcom/mojang/blaze3d/vertex/VertexFormat$class_5596;Lcom/mojang/blaze3d/vertex/VertexFormat;)V GuiImmediate.begin
+call net/minecraft/class_287.method_1326()Ldev/universalcraft/shim/GuiRenderedBuffer; GuiImmediate.end
+call net/minecraft/class_287.method_43575()Ldev/universalcraft/shim/GuiRenderedBuffer; GuiImmediate.endOrDiscardIfEmpty
+call net/minecraft/class_287.method_22893()Z GuiImmediate.building
+call net/minecraft/class_287.method_23477()V GuiImmediate.discard
+call net/minecraft/class_287.method_1343()V GuiImmediate.discard
+call net/minecraft/class_286.method_43433(Ldev/universalcraft/shim/GuiRenderedBuffer;)V GuiImmediate.drawWithShader
+call net/minecraft/class_286.method_43437(Ldev/universalcraft/shim/GuiRenderedBuffer;)V GuiImmediate.draw
+
+# RenderSystem.setShader(GameRenderer::getPositionTexShader): which GUI shader the draws above use
+call com/mojang/blaze3d/systems/RenderSystem.setShader(Ljava/util/function/Supplier;)V GuiImmediate.setShader
+call net/minecraft/class_757.method_34539()Lnet/minecraft/class_5944; GuiImmediate.positionShader
+call net/minecraft/class_757.method_34540()Lnet/minecraft/class_5944; GuiImmediate.positionColorShader
+call net/minecraft/class_757.method_34542()Lnet/minecraft/class_5944; GuiImmediate.positionTexShader
+call net/minecraft/class_757.method_34543()Lnet/minecraft/class_5944; GuiImmediate.positionTexColorShader
+call net/minecraft/class_757.method_34541()Lnet/minecraft/class_5944; GuiImmediate.positionColorTexShader
+
+# the blend function: GlStateManager.SourceFactor and DestFactor became top-level enums with the same constants
+class com/mojang/blaze3d/platform/GlStateManager$class_4535 com/mojang/blaze3d/platform/SourceFactor
+class com/mojang/blaze3d/platform/GlStateManager$class_4534 com/mojang/blaze3d/platform/DestFactor
+call com/mojang/blaze3d/systems/RenderSystem.blendFuncSeparate(Lcom/mojang/blaze3d/platform/SourceFactor;Lcom/mojang/blaze3d/platform/DestFactor;Lcom/mojang/blaze3d/platform/SourceFactor;Lcom/mojang/blaze3d/platform/DestFactor;)V GuiBlend.blendFuncSeparate
+call com/mojang/blaze3d/systems/RenderSystem.blendFunc(Lcom/mojang/blaze3d/platform/SourceFactor;Lcom/mojang/blaze3d/platform/DestFactor;)V GuiBlend.blendFunc
+call com/mojang/blaze3d/systems/RenderSystem.blendFuncSeparate(IIII)V GuiBlend.blendFuncSeparateGl
+call com/mojang/blaze3d/systems/RenderSystem.blendFunc(II)V GuiBlend.blendFuncGl
+# replaces gui.rules' rule (GuiScreens.blendState): the default function is now remembered
+call com/mojang/blaze3d/systems/RenderSystem.defaultBlendFunc()V GuiBlend.defaultBlendFunc

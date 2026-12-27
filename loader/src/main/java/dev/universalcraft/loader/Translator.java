@@ -1,0 +1,253 @@
+package dev.universalcraft.loader;
+
+import net.fabricmc.api.EnvType;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.*;
+import java.util.stream.Stream;
+import java.util.zip.ZipFile;
+
+/**
+ * Runtime translation (M3): raw Forge / NeoForge / Legacy Forge jars in mods/ are converted at startup by the
+ * UniversalCraft CLI (today's engine, unchanged) in a child JVM, and the result is cached on disk under
+ * {@code <sha256 of the mod>-<UC version>-mc<game version>.jar}, with the converter's verdict beside it. The UC version
+ * is the loader version plus a hash of the CLI jar, so any change to the engine gives new keys. Mods are translated
+ * against each other, so when any of them lacks a result, or the set of mods changes, all are converted again.
+ *
+ * On a real client start every mod is converted, problems or not, and a window asks what to do with those that have
+ * problems ({@link Popup}). Servers, dry runs and tests never show a window: there {@code -Duc.loadAnyway=true} decides.
+ * {@code -Duc.popupAnswer=load|without|quit} (with {@code load-remember} and {@code without-remember}) makes a dry run
+ * behave as a client start with that answer.
+ *
+ * System properties: uc.cli (default: uc-cli.jar in the client folder, else next to the loader), uc.cache (default
+ * <game directory>/.universalcraft/cache), uc.gameCache (game files for the engine, default <uc.cache>/game).
+ */
+final class Translator {
+    private static void log(String s) { Main.log("translate: " + s); }
+    private static void error(String s) { Main.error("translate: " + s); }
+
+    /** One raw mod and what became of it: its verdict, and the converted jar when one was written. */
+    private static final class Raw {
+        final Path file;
+        final String sha;
+        final ModJar info;
+        String key;
+        Verdict verdict;
+        Path jar;
+
+        Raw(Path file, String sha) {
+            this.file = file;
+            this.sha = sha;
+            this.info = ModJar.read(file);
+        }
+
+        String name() { return file.getFileName().toString(); }
+    }
+
+    static void run(Path gameDir, String version, ClientFiles files, EnvType env) throws IOException, InterruptedException {
+        List<Path> paths = new ArrayList<>(), all = new ArrayList<>();
+        Path mods = gameDir.resolve("mods");
+        if (!Files.isDirectory(mods)) return;
+        try (Stream<Path> s = Files.list(mods)) {
+            for (Path p : s.filter(p -> p.toString().endsWith(".jar")).sorted().toList()) {
+                all.add(p);
+                try (ZipFile z = new ZipFile(p.toFile())) {
+                    if (z.getEntry("fabric.mod.json") == null
+                            && (ModJar.entry(z, "META-INF/mods.toml") != null || ModJar.entry(z, "META-INF/neoforge.mods.toml") != null || z.getEntry("mcmod.info") != null)) {
+                        paths.add(p);
+                    }
+                } catch (IOException e) {
+                    error(p.getFileName() + " is not a readable jar, NOT loaded: " + e.getMessage());
+                }
+            }
+        }
+        if (paths.isEmpty()) return;
+        Path self;
+        try { self = Paths.get(Main.class.getProtectionDomain().getCodeSource().getLocation().toURI()); } catch (Exception e) { throw new IOException(e); }
+        String set = System.getProperty("uc.cli");
+        Path cli = set != null ? Paths.get(set) : files.cli() != null ? files.cli() : self.resolveSibling("uc-cli.jar");
+        if (!Files.isRegularFile(cli)) {
+            error("missing converter " + cli + ": these mods are NOT converted or loaded: " + paths.stream().map(p -> p.getFileName().toString()).toList());
+            return;
+        }
+        Path cache = Files.createDirectories(gameDir.resolve(System.getProperty("uc.cache", ".universalcraft/cache")).toAbsolutePath());
+        Path game = Files.createDirectories(Paths.get(System.getProperty("uc.gameCache", cache.resolve("game").toString())));
+        String uc = "uc" + Main.VERSION + "-" + sha256(cli).substring(0, 12);
+
+        String answer = System.getProperty("uc.popupAnswer");
+        boolean ask = env == EnvType.CLIENT && (!Main.dryRun() || answer != null);
+        boolean anyway = Boolean.getBoolean("uc.loadAnyway");
+        boolean force = ask || anyway;
+
+        List<Raw> raw = new ArrayList<>();
+        StringBuilder shas = new StringBuilder(uc).append(version);
+        for (Path p : paths) raw.add(new Raw(p, sha256(p)));
+        for (Path p : all) shas.append(sha256(p));
+        String setHash = hash(shas.toString());
+
+        boolean hit = true;
+        for (Raw r : raw) {
+            r.key = r.sha + "-" + uc + "-mc" + version;
+            hit &= read(r, cache, setHash, force);
+        }
+        if (!hit) convert(raw, cache, cli, game, version, files, force, setHash);
+        else for (Raw r : raw) log("cache HIT " + r.name() + (r.jar == null ? " (not convertible)" : " -> " + r.jar.getFileName()));
+
+        List<Popup.Mod> verdicts = new ArrayList<>();
+        for (Raw r : raw) verdicts.add(new Popup.Mod(r.name(), r.info.ids(), r.verdict));
+        boolean troubled = raw.stream().anyMatch(r -> r.verdict.troubled());
+        Popup.Choice choice = anyway ? Popup.Choice.LOAD_ANYWAY : Popup.Choice.WITHOUT;
+        if (ask && troubled) choice = ask(gameDir, verdicts, all, raw, setHash, answer);
+        if (choice == Popup.Choice.QUIT) {
+            log("the user chose to quit");
+            System.out.flush();
+            System.exit(0);
+        }
+        Set<String> wanted = Popup.loaded(verdicts, choice);
+
+        StringBuilder sb = new StringBuilder(System.getProperty("fabric.addMods", ""));
+        for (Raw r : raw) {
+            Verdict v = r.verdict;
+            if (!wanted.contains(r.name()) || r.jar == null) {
+                error(r.name() + " is NOT loaded: " + (v.troubled() ? v.problems + " problem(s)" + (v.missing.isEmpty() ? "" : ", missing " + v.missing)
+                        : "it needs a mod that is left out") + (v.report.isEmpty() ? "" : ". Full report: " + v.report));
+                continue;
+            }
+            if (v.troubled()) {
+                log("WARNING: loading " + r.name() + " ANYWAY, it has " + v.problems + " known problem(s). Full report: " + v.report);
+                System.setProperty("uc.skipBroken", "true");
+            }
+            if (sb.length() > 0) sb.append(File.pathSeparator);
+            sb.append(r.jar);
+        }
+        if (sb.length() > 0) System.setProperty("fabric.addMods", sb.toString());
+    }
+
+    /** Takes the cached result of one mod; false when it has to be converted (again). */
+    private static boolean read(Raw r, Path cache, String setHash, boolean force) throws IOException {
+        Path file = cache.resolve(r.key + ".verdict");
+        if (!Files.isRegularFile(file)) return false;
+        Verdict v = Verdict.parse(Files.readAllLines(file, StandardCharsets.UTF_8));
+        if (!v.set.equals(setHash)) return false;
+        r.verdict = v;
+        r.jar = null;
+        if (!v.canLoad || v.problems > 0 && !force) return true;
+        Path jar = cache.resolve(r.key + (v.problems > 0 ? "-anyway.jar" : ".jar"));
+        if (!Files.isRegularFile(jar)) return false;
+        r.jar = jar;
+        return true;
+    }
+
+    private static void convert(List<Raw> raw, Path cache, Path cli, Path game, String version, ClientFiles files, boolean force, String setHash)
+            throws IOException, InterruptedException {
+        Path out = Files.createDirectories(cache.resolve("tmp-" + System.nanoTime()));
+        List<String> cmd = new ArrayList<>(List.of(Paths.get(System.getProperty("java.home"), "bin", "java").toString(),
+                "-Xmx1200M", "-XX:+UseSerialGC", "-Djava.awt.headless=true", "-jar", cli.toString(), "--cache", game.toString(), "--target", version, "--out", out.toString()));
+        if (force) cmd.add("--force");
+        for (Path w : files.fabricApi()) { cmd.add("--with"); cmd.add(w.toAbsolutePath().toString()); }
+        for (Raw r : raw) cmd.add(r.file.toAbsolutePath().toString());
+        Path report = cache.resolve("convert-" + System.currentTimeMillis() + ".txt");
+        log("converting " + raw.size() + " mod(s) in a child JVM for " + version + " (report " + report.getFileName() + ")");
+        long t0 = System.nanoTime();
+        int code = new ProcessBuilder(cmd).redirectErrorStream(true).redirectOutput(report.toFile()).start().waitFor();
+        log("converter finished in " + (System.nanoTime() - t0) / 1_000_000 + " ms, exit " + code);
+        for (Raw r : raw) {
+            r.jar = null;
+            Path verdict = out.resolve("uc-" + r.name() + ".verdict");
+            if (!Files.isRegularFile(verdict)) {
+                // Without a verdict (no network, crash, out of memory) the next launch tries again.
+                error("could not convert " + r.name() + " (converter exit " + code + "). Full report: " + report);
+                r.verdict = Verdict.parse(List.of("failed", "problems\t1", "canLoad\tfalse", "report\t" + report));
+                continue;
+            }
+            List<String> lines = new ArrayList<>(Files.readAllLines(verdict, StandardCharsets.UTF_8));
+            lines.add("set\t" + setHash);
+            lines.add("report\t" + report);
+            r.verdict = Verdict.parse(lines);
+            Path conv = out.resolve("uc-" + r.name());
+            if (Files.isRegularFile(conv)) {
+                Path dst = cache.resolve(r.key + (r.verdict.problems > 0 ? "-anyway.jar" : ".jar"));
+                Files.move(conv, dst, StandardCopyOption.REPLACE_EXISTING);
+                r.jar = dst;
+                log("converted " + r.name() + " (" + r.verdict.problems + " problem(s)) -> cached " + dst.getFileName());
+            } else {
+                log(r.name() + ": " + r.verdict.problems + " problem(s), no jar written");
+            }
+            Files.write(cache.resolve(r.key + ".verdict"), lines, StandardCharsets.UTF_8);
+        }
+        try (Stream<Path> s = Files.walk(out)) { s.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete()); }
+    }
+
+    /** The remembered answer, else the window's. Without a window: start without the mods that have problems. */
+    private static Popup.Choice ask(Path gameDir, List<Popup.Mod> verdicts, List<Path> all, List<Raw> raw, String setHash, String answer)
+            throws IOException, InterruptedException {
+        Path dir = Files.createDirectories(gameDir.resolve(".universalcraft"));
+        Popup.Model model = Popup.model(verdicts, all.stream().map(ModJar::read).toList());
+        Path text = dir.resolve("popup-model.txt");
+        Files.write(text, model.lines(), StandardCharsets.UTF_8);
+
+        StringBuilder found = new StringBuilder(setHash);
+        for (Raw r : raw) {
+            Verdict v = r.verdict;
+            found.append(v.problems).append(v.canLoad).append(v.missing).append(v.ranges.values()).append(v.leftOut).append(v.optional);
+        }
+        String key = hash(found.toString());
+        Path memory = dir.resolve("popup-answer.txt");
+        Popup.Choice before = Files.isRegularFile(memory) ? Popup.remembered(Files.readString(memory), key) : null;
+        if (before != null) {
+            log("remembered answer for these mods: " + before);
+            return before;
+        }
+        int exit = answer != null ? switch (answer) {
+            case "load" -> 10;
+            case "load-remember" -> 20;
+            case "without" -> 11;
+            case "without-remember" -> 21;
+            default -> 12;
+        } : window(text, dir);
+        Popup.Choice choice = Popup.choice(exit);
+        if (choice == null) {
+            error("no window could be shown (exit " + exit + "): starting without the mods that have problems. See " + text);
+            return Popup.Choice.WITHOUT;
+        }
+        log("answer to the start-up window: " + choice);
+        if (Popup.remember(exit)) Files.writeString(memory, key + "\t" + choice.name() + "\n");
+        return choice;
+    }
+
+    private static int window(Path text, Path dir) throws IOException, InterruptedException {
+        Path bin = Paths.get(System.getProperty("java.home"), "bin");
+        Path java = Files.isRegularFile(bin.resolve("javaw.exe")) ? bin.resolve("javaw.exe") : bin.resolve("java");
+        Path self;
+        try { self = Paths.get(Main.class.getProtectionDomain().getCodeSource().getLocation().toURI()); } catch (Exception e) { throw new IOException(e); }
+        log("asking in a window what to do with the mods that have problems");
+        System.out.flush();
+        return new ProcessBuilder(java.toString(), "-Xmx256M", "-cp", self.toString(), PopupWindow.class.getName(), text.toString())
+                .redirectErrorStream(true).redirectOutput(dir.resolve("popup-window.txt").toFile()).start().waitFor();
+    }
+
+    private static String hash(String s) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static String sha256(Path p) throws IOException {
+        try (InputStream in = Files.newInputStream(p)) {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[65536];
+            for (int n; (n = in.read(buf)) > 0; ) md.update(buf, 0, n);
+            return HexFormat.of().formatHex(md.digest());
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+}

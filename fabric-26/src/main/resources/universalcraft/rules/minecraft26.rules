@@ -1,0 +1,26 @@
+# Written for 26.4 with Mojang's names. Classes renamed by the automatic detection already carry their new names here.
+# These moved, but another class resembles the old one more, so the detection leaves them alone.
+class net/minecraft/world/level/BlockAndTintGetter net/minecraft/client/renderer/block/BlockAndTintGetter
+class net/minecraft/world/entity/monster/Slime net/minecraft/world/entity/monster/cubemob/Slime
+class com/mojang/blaze3d/systems/CommandEncoder com/mojang/renderpearl/api/commands/CommandEncoder
+# Renamed as well as moved, confirmed by comparing members.
+class com/mojang/blaze3d/vertex/VertexFormat$Mode com/mojang/renderpearl/api/pipeline/PrimitiveTopology
+class com/mojang/blaze3d/vertex/VertexFormat$IndexType com/mojang/renderpearl/api/pipeline/IndexType
+class com/mojang/blaze3d/platform/SourceFactor com/mojang/renderpearl/api/pipeline/BlendFactor
+class com/mojang/blaze3d/platform/DestFactor com/mojang/renderpearl/api/pipeline/BlendFactor
+class net/minecraft/client/resources/model/Material net/minecraft/client/resources/model/sprite/SpriteId
+
+# Small helpers 26.4 removed or changed (shims in fabric-26 Compat26).
+call net/minecraft/util/Mth.clamp(III)I Compat26.clampInt
+call net/minecraft/util/Mth.clamp(FFF)F Compat26.clampFloat
+call net/minecraft/util/Mth.clamp(DDD)D Compat26.clampDouble
+call net/minecraft/util/Mth.clamp(JJJ)J Compat26.clampLong
+call net/minecraft/util/Mth.sin(F)F Compat26.sinFloat
+call net/minecraft/util/Mth.cos(F)F Compat26.cosFloat
+call net/minecraft/world/item/ItemStack.is(Lnet/minecraft/world/item/Item;)Z Compat26.stackIsItem
+call net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase.is(Lnet/minecraft/world/level/block/Block;)Z Compat26.stateIsBlock
+call net/minecraft/world/entity/EntityType.is(Lnet/minecraft/tags/TagKey;)Z Compat26.entityTypeIsTag
+call net/minecraft/commands/CommandSourceStack.hasPermission(I)Z Compat26.hasPermission
+call net/minecraft/world/entity/player/Player.displayClientMessage(Lnet/minecraft/network/chat/Component;Z)V Compat26.displayClientMessage
+call net/minecraft/nbt/CompoundTag.remove(Ljava/lang/String;)V Compat26.removeKey
+adapt net/minecraft/world/inventory/Slot.<init>(Lnet/minecraft/world/Container;III)V <init>(Lnet/minecraft/world/Container;IIILnet/minecraft/world/inventory/Slot$Section;)V up=$0,$1,$2,$3,Compat26.containerSection()

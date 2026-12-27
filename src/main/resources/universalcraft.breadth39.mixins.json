@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.b39.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["B39RegistryMixin", "B39ItemPropertiesAccess", "B39BlockPropertiesAccess", "B39BlockMixin", "B39ItemMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

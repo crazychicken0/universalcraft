@@ -1,0 +1,7 @@
+.gradle/
+build/
+run/
+.work/
+logs/
+.claude/
+aqtinstall.log

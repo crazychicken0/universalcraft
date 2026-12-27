@@ -1,0 +1,34 @@
+# The client side of Forge 1.20.1 mods on 26.4, with Mojang's names (area client26). Shims: the fabric-26 copies of
+# dev/universalcraft/shim/Client*, and dev/universalcraft/models/ClientModels26.
+
+## The item and block renderers and model shapers of before 26.1. 26.4 resolves items and blocks into render states
+## instead; the shims answer models as old baked models and draw them.
+class net/minecraft/client/renderer/entity/ItemRenderer dev/universalcraft/shim/ClientItemRenderer
+class net/minecraft/client/renderer/ItemModelShaper dev/universalcraft/shim/ClientItemModelShaper
+class net/minecraft/client/renderer/block/BlockRenderDispatcher dev/universalcraft/shim/ClientBlockRenderDispatcher
+class net/minecraft/client/renderer/block/BlockModelShaper dev/universalcraft/shim/ClientBlockModelShaper
+call net/minecraft/client/Minecraft.getItemRenderer()Ldev/universalcraft/shim/ClientItemRenderer; ClientRenderers.itemRenderer
+call net/minecraft/client/renderer/entity/EntityRendererProvider$Context.getItemRenderer()Ldev/universalcraft/shim/ClientItemRenderer; ClientRenderers.contextItemRenderer
+call net/minecraft/client/Minecraft.getBlockRenderer()Ldev/universalcraft/shim/ClientBlockRenderDispatcher; ClientRenderers.blockRenderer
+call net/minecraft/client/resources/model/ModelManager.getBlockModelShaper()Ldev/universalcraft/shim/ClientBlockModelShaper; ClientRenderers.blockModelShaper
+
+## Colours: ItemColor and ItemColors (see client26.rules), and BlockColor, which became a list of tint sources per block.
+class net/minecraft/client/color/item/ItemColor dev/universalcraft/shim/ClientItemColor
+class net/minecraft/client/color/item/ItemColors dev/universalcraft/shim/ClientItemColors
+call net/minecraft/client/Minecraft.getItemColors()Ldev/universalcraft/shim/ClientItemColors; ClientColors.itemColors
+class net/minecraft/client/color/block/BlockColor dev/universalcraft/shim/ClientBlockColor
+call net/minecraft/client/color/block/BlockColors.register(Ldev/universalcraft/shim/ClientBlockColor;[Lnet/minecraft/world/level/block/Block;)V ClientColors26.registerBlock
+call net/minecraft/client/color/block/BlockColors.getColor(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;I)I ClientColors26.blockColor
+
+## The model manager's atlas set (a Mantle debug command lists the atlas names); 26.4 has the atlas manager.
+class net/minecraft/client/resources/model/AtlasSet dev/universalcraft/shim/ClientAtlasSet
+get net/minecraft/client/resources/model/ModelManager.atlases:Ldev/universalcraft/shim/ClientAtlasSet; ClientAtlasSet.of
+
+## A fishing line drawn as before 26.1 (Tinkers' fishing hook renderer): the line strip, the camera, the swing.
+call net/minecraft/client/renderer/rendertype/RenderType.lineStrip()Lnet/minecraft/client/renderer/rendertype/RenderType; ClientFishing26.lineStrip
+call net/minecraft/client/renderer/entity/FishingHookRenderer.stringVertex(FFFLcom/mojang/blaze3d/vertex/VertexConsumer;Lcom/mojang/blaze3d/vertex/PoseStack$Pose;FF)V ClientFishing26.stringVertex
+call net/minecraft/client/renderer/rendertype/RenderType.entityCutout(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType; ClientFishing26.entityCutout
+call net/minecraft/client/renderer/entity/EntityRenderDispatcher.cameraOrientation()Lorg/joml/Quaternionf; ClientFishing26.cameraOrientation
+call net/minecraft/client/Camera.getNearPlane()Lnet/minecraft/client/Camera$NearPlane; ClientFishing26.getNearPlane
+call net/minecraft/world/entity/player/Player.getAttackAnim(F)F ClientFishing26.getAttackAnim
+call net/minecraft/world/entity/LivingEntity.getAttackAnim(F)F ClientFishing26.getAttackAnim

@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.forge.mixin16",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["T16AmmoMixin", "T16ArrowItemMixin", "T16EnchantMixin", "T16EnchantPredicateMixin", "T16GlideMixin", "T16ItemMixin", "T16LivingAccess", "T16MinecartMixin", "T16RailMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

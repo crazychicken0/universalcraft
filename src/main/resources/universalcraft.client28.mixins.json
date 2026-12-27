@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.client28.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": ["Client28StateMixin", "Client28StateEntityMixin", "Client28LivingRenderMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

@@ -1,0 +1,801 @@
+package dev.universalcraft.core;
+
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.AnnotationNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.FieldNode;
+import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Points mixins at where their targets went. A target is only followed when a rule says so or when exactly one
+ * candidate fits; every change is reported. Whatever stays unresolved is left as it was for {@link MixinVerifier} to
+ * report.
+ */
+final class MixinRetarget {
+    private final MixinGames games;
+    private final Rules rules;
+    private final Universe now;
+    private final boolean neoforge;
+    private final Report report;
+    /** Renamed shadow members, "mixin.member" to new name; applied to the whole jar at the end. */
+    private final Map<String, String> renamed = new HashMap<>();
+    /** Shadow members that rules will translate, "mixin.member" to the target class. */
+    private final Map<String, String> exposed = new HashMap<>();
+
+    MixinRetarget(MixinGames games, Rules rules, Universe now, boolean neoforge, Report report) {
+        this.games = games;
+        this.rules = rules;
+        this.now = now;
+        this.neoforge = neoforge;
+        this.report = report;
+    }
+
+    /** All passes over the classes of one jar, whose mixin classes are {@code listed}. */
+    void apply(Map<String, byte[]> files, Set<String> listed) {
+        for (String m : listed) files.computeIfPresent(m + ".class", (n, b) -> Mixins.edit(b, this::mixin));
+        if (renamed.isEmpty() && exposed.isEmpty() && reads.isEmpty() && invokes.isEmpty()) return;
+        files.replaceAll((n, b) -> n.endsWith(".class") && !n.startsWith("META-INF/") ? Mixins.edit(b, this::finish) : b);
+    }
+
+    private void note(String where, String from, String to, String why) {
+        report.warnings.add("retargeted " + where + ": " + from + " -> " + to + " (" + why + ")");
+    }
+
+    private boolean mixin(ClassNode c) {
+        // Before the filter: the class a mixin was written for may be gone altogether.
+        List<String> all = Mixins.targets(c);
+        if (all.size() == 1 && games.existed(all.get(0)) && moveMixin(c, all.get(0))) return true;
+        List<String> targets = all.stream().filter(t -> games.exists(t) && games.existed(t)).toList();
+        if (targets.isEmpty()) return false;
+        boolean changed = false;
+        for (FieldNode f : List.copyOf(c.fields)) changed |= shadowField(c, f, targets);
+        for (MethodNode m : List.copyOf(c.methods)) {
+            for (AnnotationNode a : List.copyOf(Verifier.annotations(m))) {
+                if (a.desc.equals(Mixins.MIXIN + "Shadow;")) changed |= shadowMethod(c, m, a, targets);
+                else if (a.desc.equals(Mixins.MIXIN + "Overwrite;")) changed |= renameMethod(c, m, targets, "overwrite ");
+                else if (Mixins.accessor(a)) changed |= accessor(c, m, a, targets);
+                else if (Mixins.injector(a)) changed |= injector(c, m, a, targets);
+            }
+        }
+        return changed;
+    }
+
+    // ---- members used by the mixin ----
+
+    private static final String FIELD_WHY = "the only new field of its type, used in the same places";
+
+    private boolean shadowField(ClassNode c, FieldNode f, List<String> targets) {
+        AnnotationNode a = Verifier.find(Verifier.annotations(f), Mixins.MIXIN + "Shadow;");
+        if (a == null || targets.size() != 1 || Verifier.value(a, "aliases") != null) return false;
+        String t = targets.get(0), key = f.name + ":" + f.desc;
+        if (MixinVerifier.field(games.now(t), List.of(f.name), f.desc) != null) return false;
+        FieldNode to = field(t, f.name, f.desc);
+        if (to != null) {
+            note("shadow field " + c.name + "." + f.name, f.name, to.name + label(to.name), FIELD_WHY);
+            renamed.put(c.name + "." + key, to.name);
+            f.name = to.name;
+            return true;
+        }
+        if (!rules.covers(t, key, now) || writes(c, f) && !rules.coversWrite(t, key, now)) return false;
+        exposed.put(c.name + "." + key, t);
+        return c.fields.remove(f);
+    }
+
+    /** Whether the mixin writes its shadow field {@code f} (a write a "get" rule cannot translate). */
+    private static boolean writes(ClassNode c, FieldNode f) {
+        for (MethodNode m : c.methods) {
+            for (AbstractInsnNode i : m.instructions) {
+                if (i instanceof FieldInsnNode x && (x.getOpcode() == Opcodes.PUTFIELD || x.getOpcode() == Opcodes.PUTSTATIC)
+                        && x.owner.equals(c.name) && x.name.equals(f.name) && x.desc.equals(f.desc)) return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean shadowMethod(ClassNode c, MethodNode m, AnnotationNode a, List<String> targets) {
+        if (targets.size() != 1 || Verifier.value(a, "aliases") != null || Verifier.value(a, "prefix") != null
+                || m.name.startsWith("shadow$")) return false;
+        String t = targets.get(0), key = m.name + m.desc;
+        if (MixinGames.method(games.now(t), m.name, m.desc) != null) return false;
+        if (rules.covers(t, key, now)) {
+            exposed.put(c.name + "." + key, t);
+            return c.methods.remove(m);
+        }
+        return renameMethod(c, m, targets, "shadow method ");
+    }
+
+    private boolean renameMethod(ClassNode c, MethodNode m, List<String> targets, String what) {
+        if (targets.size() != 1 || MixinGames.method(games.now(targets.get(0)), m.name, m.desc) != null) return false;
+        Match to = successor(targets.get(0), MixinGames.method(games.before(targets.get(0)), m.name, m.desc));
+        if (to == null || !to.method.desc.equals(m.desc) || staticDiffers(to.method, m)) return false;
+        note(what + c.name + "." + m.name, m.name, to.method.name + label(to.method.name), to.why);
+        renamed.put(c.name + "." + m.name + m.desc, to.method.name);
+        m.name = to.method.name;
+        return true;
+    }
+
+    private boolean accessor(ClassNode c, MethodNode m, AnnotationNode a, List<String> targets) {
+        String name = Mixins.accessed(m, a, targets);
+        if (name == null || name.equals("<init>")) return false;
+        String desc = Mixins.accessedDesc(m, a, name);
+        Set<String> found = new LinkedHashSet<>();
+        String why = FIELD_WHY;
+        for (String t : targets) {
+            if (a.desc.endsWith("/Invoker;")) {
+                if (MixinGames.method(games.now(t), name, desc) != null) return false;
+                if (invoke(c, m, targets, name, desc)) return true;
+                Match to = successor(t, MixinGames.method(games.before(t), name, desc));
+                if (to == null || !to.method.desc.equals(desc)) return false;
+                found.add(to.method.name);
+                why = to.why;
+            } else {
+                if (MixinVerifier.field(games.now(t), List.of(name), desc) != null) return false;
+                FieldNode to = field(t, name, desc);
+                if (to == null) return read(c, m, targets, name, desc);
+                found.add(to.name);
+            }
+        }
+        if (found.size() != 1) return false;
+        String to = found.iterator().next();
+        Mixins.set(a, "value", to);
+        note("accessor " + c.name + "." + m.name, name, to + label(to), why);
+        return true;
+    }
+
+    /**
+     * A getter accessor of an instance field that is gone but that a "get" rule translates: the accessor is removed and
+     * its calls become reads of the field (after a cast to the target), which the rule then turns into its shim.
+     */
+    private boolean read(ClassNode c, MethodNode m, List<String> targets, String name, String desc) {
+        if (targets.size() != 1 || (m.access & Opcodes.ACC_STATIC) != 0 || Type.getArgumentTypes(m.desc).length != 0
+                || Type.getReturnType(m.desc) == Type.VOID_TYPE) return false;
+        String t = targets.get(0);
+        FieldNode old = MixinVerifier.field(games.before(t), List.of(name), desc);
+        if (old == null || (old.access & Opcodes.ACC_STATIC) != 0 || !rules.covers(t, name + ":" + desc, now)) return false;
+        reads.put(c.name + "." + m.name + m.desc, new String[] {t, name, desc});
+        note("accessor " + c.name + "." + m.name, name, t + "." + name, "read through a get rule");
+        return c.methods.remove(m);
+    }
+
+    /**
+     * client27: an invoker of an instance method that is gone but that a "call" rule answers: the invoker is removed and
+     * its calls become calls of the method (after a cast to the target), which the rule then turns into its shim.
+     */
+    private boolean invoke(ClassNode c, MethodNode m, List<String> targets, String name, String desc) {
+        if (targets.size() != 1 || (m.access & Opcodes.ACC_STATIC) != 0 || Type.getArgumentTypes(m.desc).length > 1
+                || Type.getArgumentTypes(m.desc).length == 1 && Type.getArgumentTypes(m.desc)[0].getSize() != 1
+                || !m.desc.equals(desc)) return false;
+        String t = targets.get(0);
+        MethodNode old = MixinGames.method(games.before(t), name, desc);
+        if (old == null || (old.access & Opcodes.ACC_STATIC) != 0 || !rules.covers(t, name + desc, now)) return false;
+        invokes.put(c.name + "." + m.name + m.desc, new String[] {t, name, desc});
+        note("invoker " + c.name + "." + m.name, name, t + "." + name, "called through a call rule");
+        return c.methods.remove(m);
+    }
+
+    /** Invoker accessors whose calls become calls a rule translates, "mixin.method desc" to {target, method, desc}. */
+    private final Map<String, String[]> invokes = new HashMap<>();
+
+    /** Getter accessors whose calls become field reads, "mixin.method desc" to {target, field, desc}. */
+    private final Map<String, String[]> reads = new HashMap<>();
+
+    /** Follows renamed and rule-translated shadows into every class that uses them, such as a mixin's inner classes. */
+    private boolean finish(ClassNode c) {
+        boolean changed = false;
+        for (MethodNode m : c.methods) {
+            for (AbstractInsnNode i : m.instructions.toArray()) {
+                if (i instanceof MethodInsnNode x && reads.containsKey(x.owner + "." + x.name + x.desc)) {
+                    String[] r = reads.get(x.owner + "." + x.name + x.desc);
+                    m.instructions.insertBefore(x, new TypeInsnNode(Opcodes.CHECKCAST, r[0]));
+                    m.instructions.set(x, new FieldInsnNode(Opcodes.GETFIELD, r[0], r[1], r[2]));
+                    changed = true;
+                } else if (i instanceof MethodInsnNode x && invokes.containsKey(x.owner + "." + x.name + x.desc)) {
+                    String[] r = invokes.get(x.owner + "." + x.name + x.desc);
+                    boolean argument = Type.getArgumentTypes(x.desc).length == 1;
+                    if (argument) m.instructions.insertBefore(x, new InsnNode(Opcodes.SWAP));
+                    m.instructions.insertBefore(x, new TypeInsnNode(Opcodes.CHECKCAST, r[0]));
+                    if (argument) m.instructions.insertBefore(x, new InsnNode(Opcodes.SWAP));
+                    m.instructions.set(x, new MethodInsnNode(Opcodes.INVOKEVIRTUAL, r[0], r[1], r[2], false));
+                    changed = true;
+                } else if (i instanceof MethodInsnNode x) {
+                    String key = x.owner + "." + x.name + x.desc, name = renamed.get(key), owner = exposed.get(key);
+                    if (name != null) x.name = name;
+                    if (owner != null) {
+                        x.owner = owner;
+                        x.itf = now.get(owner) != null && now.get(owner).isInterface();
+                        if (x.getOpcode() == Opcodes.INVOKESPECIAL) x.setOpcode(Opcodes.INVOKEVIRTUAL);
+                    }
+                    changed |= name != null || owner != null;
+                } else if (i instanceof FieldInsnNode x) {
+                    String key = x.owner + "." + x.name + ":" + x.desc, name = renamed.get(key), owner = exposed.get(key);
+                    if (name != null) x.name = name;
+                    if (owner != null) x.owner = owner;
+                    changed |= name != null || owner != null;
+                }
+            }
+        }
+        return changed;
+    }
+
+    private String label(String member) {
+        String n = games.named(member);
+        return n.equals(member) ? "" : " [" + n + "]";
+    }
+
+    private static boolean staticDiffers(MethodNode a, MethodNode b) {
+        return ((a.access ^ b.access) & Opcodes.ACC_STATIC) != 0;
+    }
+
+    // ---- where members went ----
+
+    /** The new field that took over, if exactly one field of this type went and one came, and the same code uses both. */
+    private FieldNode field(String type, String name, String desc) {
+        ClassNode was = games.before(type), is = games.now(type);
+        FieldNode old = MixinVerifier.field(was, List.of(name), desc);
+        if (old == null) return null;
+        List<FieldNode> gone = without(was, is, desc), come = without(is, was, desc);
+        if (gone.size() != 1 || come.size() != 1) return null;
+        FieldNode to = come.get(0);
+        if (((old.access ^ to.access) & Opcodes.ACC_STATIC) != 0) return null;
+        Set<String> a = users(was, name, desc), b = users(is, to.name, desc);
+        Set<String> both = new HashSet<>(a);
+        both.retainAll(b);
+        a.addAll(b);
+        // One shared user is not enough: nearly every field is set in the constructor.
+        return both.size() >= 2 && both.size() * 2 >= a.size() ? to : null;
+    }
+
+    private static List<FieldNode> without(ClassNode c, ClassNode other, String desc) {
+        return c.fields.stream().filter(f -> f.desc.equals(desc) && MixinVerifier.field(other, List.of(f.name), desc) == null).toList();
+    }
+
+    private Set<String> users(ClassNode c, String name, String desc) {
+        Set<String> out = new HashSet<>();
+        for (MethodNode m : c.methods) {
+            for (AbstractInsnNode i : m.instructions) {
+                if (i instanceof FieldInsnNode f && f.owner.equals(c.name) && f.name.equals(name) && f.desc.equals(desc)) out.add(games.named(m.name));
+            }
+        }
+        return out;
+    }
+
+    private record Match(MethodNode method, String why, List<String> down) { }
+
+    /** The method that continues {@code old} in the target version, or null without a convincing one. */
+    private Match successor(String type, MethodNode old) {
+        if (old == null) return null;
+        ClassNode was = games.before(type), is = games.now(type);
+        Rules.Adapted rule = rules.adapted(type, old.name + old.desc, now);
+        if (rule != null) {
+            MethodNode m = MixinGames.method(is, rule.name(), rule.desc());
+            if (m != null) return new Match(m, "translation rule", rule.down());
+        }
+        boolean init = old.name.equals("<init>");
+        Set<String> before = MixinGames.keys(was);
+        List<MethodNode> fresh = is.methods.stream().filter(m -> !before.contains(m.name + m.desc) && !m.name.equals("<clinit>")
+                && m.name.equals("<init>") == init && !staticDiffers(m, old)
+                && ((m.access ^ old.access) & Opcodes.ACC_BRIDGE) == 0).toList();
+        if (!init) {
+            List<MethodNode> same = fresh.stream().filter(m -> m.name.equals(old.name)).toList();
+            if (same.size() == 1) return new Match(same.get(0), "same method, new parameters", null);
+        }
+        String named = games.named(old.name);
+        double enough = games.evidence(old) < 4 ? 2 : 0.7;
+        if (named.startsWith("lambda$")) {
+            String prefix = named.substring(0, named.lastIndexOf('$') + 1);
+            List<MethodNode> same = fresh.stream().filter(m -> games.named(m.name).startsWith(prefix)).toList();
+            if (!same.isEmpty()) fresh = same;
+        } else {
+            // If several overloads went, the name alone does not tell which became which.
+            long gone = was.methods.stream().filter(m -> games.named(m.name).equals(named) && MixinGames.method(is, m.name, m.desc) == null).count();
+            List<MethodNode> same = fresh.stream().filter(m -> games.named(m.name).equals(named)).toList();
+            if (same.size() == 1 && gone == 1 && (games.likeness(old, same.get(0)) >= 0.35 || games.evidence(old) < 4)) {
+                return new Match(same.get(0), init ? "the only constructor that changed" : "Mojang kept the name", null);
+            }
+            if (!same.isEmpty()) {
+                fresh = same;
+                if (enough < 1) enough = 0.6;
+            }
+        }
+        List<MethodNode> ranked = fresh.stream().sorted(Comparator.comparingDouble((MethodNode m) -> -games.likeness(old, m))).toList();
+        if (ranked.isEmpty()) return null;
+        double best = games.likeness(old, ranked.get(0)), next = ranked.size() < 2 ? 0 : games.likeness(old, ranked.get(1));
+        if (best < enough || best - next < 0.15) return null;
+        return new Match(ranked.get(0), Math.round(best * 100) + "% the same code", null);
+    }
+
+    /**
+     * NeoForge gives some game methods extra parameters, and numbers lambdas differently because it recompiles the
+     * game. Finds the original method behind such a selector. Its arguments may be fewer than the handler expects.
+     */
+    private MethodNode unpatched(ClassNode was, MixinSelector s) {
+        if (!neoforge || s.name() == null || was == null) return null;
+        List<MethodNode> all;
+        if (s.name().startsWith("lambda$") && s.name().lastIndexOf('$') > 7) {
+            String prefix = s.name().substring(0, s.name().lastIndexOf('$') + 1);
+            all = was.methods.stream().filter(m -> games.named(m.name).startsWith(prefix) && (s.desc() == null || s.desc().equals(m.desc))).toList();
+        } else {
+            if (s.desc() == null || s.isField()) return null;
+            List<Type> wanted = List.of(Type.getArgumentTypes(s.desc()));
+            all = was.methods.stream().filter(m -> games.named(m.name).equals(games.named(s.name()))
+                    && Type.getReturnType(m.desc).equals(Type.getReturnType(s.desc()))
+                    && within(List.of(Type.getArgumentTypes(m.desc)), wanted)).toList();
+        }
+        return all.size() == 1 ? all.get(0) : null;
+    }
+
+    /** Whether {@code few} is {@code many} with some entries left out. */
+    static boolean within(List<Type> few, List<Type> many) {
+        int i = 0;
+        for (Type t : many) if (i < few.size() && few.get(i).equals(t)) i++;
+        return i == few.size() && few.size() < many.size();
+    }
+
+    // ---- injectors ----
+
+    /** One method an injector hooked, and the one it should hook now. {@code args} is what its handler was written for. */
+    private record Pair(String type, MethodNode old, MethodNode to, Type[] args, String why, List<String> down) {
+        boolean resized() {
+            return !Arrays.equals(args, Type.getArgumentTypes(to.desc));
+        }
+    }
+
+    private boolean injector(ClassNode c, MethodNode m, AnnotationNode a, List<String> targets) {
+        List<Pair> pairs = new ArrayList<>();
+        Map<String, Set<String>> selectors = new LinkedHashMap<>();
+        Set<String> notes = new LinkedHashSet<>();
+        for (Object o : Verifier.list(Verifier.value(a, "method"))) {
+            String raw = (String) o;
+            if (MixinSelector.dynamic(raw)) return false;
+            MixinSelector s = MixinSelector.parse(raw);
+            Set<String> out = selectors.computeIfAbsent(raw, k -> new LinkedHashSet<>());
+            for (String t : targets) {
+                if (s.owner() != null && !s.owner().equals(t)) continue;
+                List<MethodNode> old = MixinGames.select(games.before(t), s), is = MixinGames.select(games.now(t), s);
+                if (!is.isEmpty()) {
+                    out.add(raw);
+                    for (MethodNode n : is) {
+                        MethodNode was = old.stream().filter(x -> x.name.equals(n.name) && x.desc.equals(n.desc)).findFirst()
+                                .orElse(old.size() == 1 && is.size() == 1 ? old.get(0) : null);
+                        if (was != null) pairs.add(new Pair(t, was, n, Type.getArgumentTypes(was.desc), "", null));
+                    }
+                    continue;
+                }
+                MethodNode original = old.isEmpty() ? unpatched(games.before(t), s) : null;
+                for (MethodNode was : original != null ? List.of(original) : old) {
+                    MethodNode same = MixinGames.method(games.now(t), was.name, was.desc);
+                    Match to = same != null ? new Match(same, "the game's own form of a method NeoForge changed", null) : successor(t, was);
+                    if (to == null) continue;
+                    boolean wider = original != null && s.desc() != null;
+                    pairs.add(new Pair(t, was, to.method, Type.getArgumentTypes(wider ? s.desc() : was.desc), to.why, wider ? null : to.down));
+                    out.add(to.method.name + to.method.desc);
+                    notes.add(raw + " -> " + to.method.name + to.method.desc + label(to.method.name) + " (" + to.why + ")");
+                }
+            }
+        }
+        if (pairs.isEmpty()) return false;
+        List<Runnable> points = points(m, a, pairs, notes);
+        boolean turnStatic = false;
+        if (points == null) {
+            Pair into = extracted(m, a, pairs);
+            if (into == null) return false;
+            pairs = List.of(into);
+            selectors.replaceAll((k, v) -> new LinkedHashSet<>(Set.of(into.to.name + into.to.desc)));
+            notes.add(into.old.name + " -> " + into.to.name + into.to.desc + label(into.to.name) + " (" + into.why + ")");
+            points = List.of();
+            turnStatic = staticDiffers(into.to, into.old) && (m.access & Opcodes.ACC_STATIC) == 0;
+        }
+        boolean resized = pairs.stream().anyMatch(Pair::resized);
+        if (notes.isEmpty() && !resized) return false;
+        for (Pair p : pairs) if (!returnsFit(m, p, turnStatic)) return false;
+        if (pairs.stream().anyMatch(p -> deferred(p.old.desc, p.to.desc)) || notes.stream().anyMatch(MixinRetarget::deferredPoint)) {
+            // Skipping the call still works; anything else would run at a time when nothing is being drawn.
+            if (!Boolean.TRUE.equals(Verifier.value(a, "cancellable"))) {
+                report.warnings.add("not retargeted mixin " + c.name + "." + m.name
+                        + ": its target now queues what it used to draw at once, so the hook would run at the wrong time");
+                return false;
+            }
+        }
+        if (resized && !resize(c, m, a, pairs, notes)) return false;
+
+        points.forEach(Runnable::run);
+        if (turnStatic) makeStatic(m);
+        List<Object> list = new ArrayList<>();
+        selectors.forEach((raw, to) -> {
+            if (to.isEmpty()) list.add(raw);
+            for (String s : to) if (!list.contains(s)) list.add(s);
+        });
+        Mixins.set(a, "method", list);
+        for (Pair p : pairs) if (p.old != p.to) games.successors.put(p.type + "." + p.to.name + p.to.desc, p.old);
+        if (!notes.isEmpty()) report.warnings.add("retargeted mixin " + c.name + "." + m.name + ": " + String.join("; ", notes));
+        return true;
+    }
+
+    /** Since 1.21.9 many renderers hand work to a SubmitNodeCollector instead of drawing to a MultiBufferSource. */
+    static boolean deferred(String was, String is) {
+        return was.contains("Lnet/minecraft/class_4597") && !is.contains("Lnet/minecraft/class_4597") && is.contains("Lnet/minecraft/class_11659;");
+    }
+
+    private static boolean deferredPoint(String note) {
+        String[] sides = note.split(" -> ");
+        return note.startsWith("at ") && sides.length == 2 && deferred(sides[0], sides[1]);
+    }
+
+    /** Fits the handler to its targets' new arguments. One handler serves them all, so they have to agree on them. */
+    private boolean resize(ClassNode c, MethodNode m, AnnotationNode a, List<Pair> pairs, Set<String> notes) {
+        MixinHandlers.Plan plan = null;
+        Mixins.Shape shape = null;
+        Type[] args = null;
+        boolean inject = Mixins.simple(a).equals("Inject");
+        if (inject && Mixins.callback(Type.getArgumentTypes(m.desc)) == 0) return true; // takes no arguments
+        if (Mixins.simple(a).equals("WrapMethod")) return false; // its Operation expects the old arguments back
+        for (Pair p : pairs) {
+            shape = MixinVerifier.shape(m, a, hook(a, p.old));
+            if (shape.first() < 0) return false;
+            int first = shape.first();
+            Type[] to = Type.getArgumentTypes(p.to.desc);
+            MixinHandlers.Plan mine = MixinHandlers.plan(p.args, to, shape.captured(), p.down, i -> MixinHandlers.uses(m, first + i));
+            if (mine == null || plan != null && !(plan.equals(mine) && Arrays.equals(args, to))) return false;
+            plan = mine;
+            args = to;
+        }
+        if (plan.unchanged() && !(inject && args.length != shape.captured())) return true;
+        if (MixinHandlers.forward(c, m, shape, plan, args, inject, rules) == null) return false;
+        notes.add("handler adjusted to " + Arrays.stream(args).map(Type::getDescriptor).reduce("", String::concat));
+        return true;
+    }
+
+    /** The instruction that decides how a handler's parameters split up. */
+    private static AbstractInsnNode hook(AnnotationNode a, MethodNode target) {
+        for (AnnotationNode at : Mixins.points(a)) {
+            MixinPoints.Found f = MixinPoints.find(target, at);
+            if (f != null && f.count() > 0) return f.chosen().get(0);
+        }
+        return null;
+    }
+
+    private static boolean returnsFit(MethodNode m, Pair p, boolean turnStatic) {
+        boolean instanceOnly = (m.access & Opcodes.ACC_STATIC) == 0 && !turnStatic;
+        return Type.getReturnType(p.old.desc).equals(Type.getReturnType(p.to.desc))
+                && !(instanceOnly && (p.to.access & Opcodes.ACC_STATIC) != 0);
+    }
+
+    // ---- whole mixins that moved to another class ("hook" rules) ----
+
+    /** "owner.name(desc)ret" or "owner.name:desc", as "hook" rules write members. */
+    private static String plain(MixinSelector s) {
+        return s.owner() + "." + s.name() + (s.isField() ? ":" : "") + s.desc();
+    }
+
+    /** "J:5" for a {@code @Constant(longValue = 5)}, as "hook" rules write constants; null for other kinds. */
+    private static String constant(AnnotationNode at) {
+        if (!at.desc.endsWith("/Constant;")) return null;
+        for (String[] k : new String[][] {{"intValue", "I"}, {"floatValue", "F"}, {"longValue", "J"}, {"doubleValue", "D"}}) {
+            Object v = Verifier.value(at, k[0]);
+            if (v != null) return k[1] + ":" + v;
+        }
+        return null;
+    }
+
+    /** One injector of a mixin that moves: what to write into its annotations, and whether its handler turns static. */
+    private record Move(MethodNode handler, AnnotationNode injector, AnnotationNode at, List<MethodNode> to, String now, Type[] params,
+                        boolean toStatic) { }
+
+    /**
+     * Moves a mixin to the class that now holds everything it hooked. Only when every member of the mixin that concerns
+     * its target is an injector with one hook that a rule moved to that same class, and no handler needs the old one.
+     */
+    private boolean moveMixin(ClassNode c, String type) {
+        if (c.fields.stream().anyMatch(f -> Verifier.find(Verifier.annotations(f), Mixins.MIXIN + "Shadow;") != null)) return false;
+        String to = null;
+        List<Move> moves = new ArrayList<>();
+        for (MethodNode m : c.methods) {
+            for (AnnotationNode a : Verifier.annotations(m)) {
+                if (a.desc.equals(Mixins.MIXIN + "Shadow;") || a.desc.equals(Mixins.MIXIN + "Overwrite;") || Mixins.accessor(a)) return false;
+                if (!Mixins.injector(a)) continue;
+                List<AnnotationNode> points = Mixins.points(a);
+                List<?> selectors = Verifier.list(Verifier.value(a, "method"));
+                if (points.size() != 1 || selectors.size() != 1 || MixinSelector.dynamic((String) selectors.get(0))) return false;
+                AnnotationNode at = points.get(0);
+                MixinSelector from = MixinSelector.parse((String) selectors.get(0));
+                String constant = constant(at), target = MixinPoints.target(at);
+                // "@n" in a rule: the hook of that occurrence, and only that one.
+                int ordinal = Verifier.value(at, "ordinal") instanceof Integer i ? i : -1;
+                Rules.Hook hook = rules.hook(type + "." + from.name(), w -> ordinal(w) == ordinal && (constant != null ? withoutOrdinal(w).equals(constant)
+                        : target != null && w.indexOf('.') > 0 && matches(MixinSelector.parse(target), withoutOrdinal(w))));
+                if (hook == null || to != null && !to.equals(hook.owner()) || !games.exists(hook.owner())) return false;
+                to = hook.owner();
+                // What is still where it was stays.
+                for (MethodNode n : games.exists(type) ? MixinGames.select(games.now(type), from) : List.<MethodNode>of()) {
+                    MixinPoints.Found f = MixinPoints.find(n, at);
+                    if (f != null && f.count() > 0) return false;
+                }
+                Move move = plan(m, a, at, hook);
+                if (move == null) return false;
+                moves.add(move);
+            }
+        }
+        if (moves.isEmpty()) return false;
+        String into = to;
+        for (Move move : moves) move(c, type, into, move);
+        AnnotationNode mixin = Mixins.mixin(c);
+        for (int i = mixin.values.size() - 2; i >= 0; i -= 2) {
+            if (mixin.values.get(i).equals("targets")) {
+                mixin.values.remove(i + 1);
+                mixin.values.remove(i);
+            }
+        }
+        Mixins.set(mixin, "value", new ArrayList<>(List.of(Type.getObjectType(into))));
+        return true;
+    }
+
+    private static int ordinal(String what) {
+        int at = what.lastIndexOf('@');
+        return at < 0 ? -1 : Integer.parseInt(what.substring(at + 1));
+    }
+
+    private static String withoutOrdinal(String what) {
+        int at = what.lastIndexOf('@');
+        return at < 0 ? what : what.substring(0, at);
+    }
+
+    private static boolean matches(MixinSelector at, String member) {
+        int dot = member.indexOf('.'), paren = member.indexOf('('), colon = member.indexOf(':');
+        int end = paren >= 0 ? paren : colon;
+        return at.matches(member.substring(0, dot), member.substring(dot + 1, end), member.substring(paren >= 0 ? paren : colon + 1));
+    }
+
+    private Move plan(MethodNode m, AnnotationNode a, AnnotationNode at, Rules.Hook hook) {
+        ClassNode owner = games.now(hook.owner());
+        String kind = Mixins.simple(a);
+        boolean constant = constant(at) != null;
+        List<MethodNode> to = new ArrayList<>();
+        AbstractInsnNode found = null;
+        for (String name : hook.methods()) {
+            for (MethodNode n : owner.methods) {
+                if (!n.name.equals(name)) continue;
+                for (AbstractInsnNode i : n.instructions) {
+                    boolean hit = constant ? i instanceof org.objectweb.asm.tree.LdcInsnNode l && constant(l.cst).equals(withoutOrdinal(hook.now()))
+                            : ref(i) != null && plain(ref(i)).equals(withoutOrdinal(hook.now()));
+                    if (!hit) continue;
+                    found = i;
+                    to.add(n);
+                    break;
+                }
+            }
+        }
+        if (to.isEmpty()) return null;
+        boolean isStatic = (to.get(0).access & Opcodes.ACC_STATIC) != 0, was = (m.access & Opcodes.ACC_STATIC) != 0;
+        for (MethodNode n : to) if ((n.access & Opcodes.ACC_STATIC) != 0 != isStatic) return null;
+        if (was && !isStatic) return null;
+        Type[] params = Type.getArgumentTypes(m.desc);
+        // The handler may take only what the hooked instruction consumes; the old method's arguments are gone.
+        List<Type> operands = constant ? List.of(Type.getReturnType(m.desc)) : MixinVerifier.operands(found);
+        if (operands == null || !constant && !kind.equals("Redirect") || params.length != operands.size()) return null;
+        boolean toStatic = isStatic && !was;
+        if (toStatic && uses(m, 0)) return null;
+        // A receiver of another type only if the handler does not look at it.
+        for (int i = 0, slot = was ? 0 : 1; i < params.length; slot += params[i].getSize(), i++) {
+            if (!params[i].equals(operands.get(i))) {
+                if (uses(m, slot)) return null;
+                params[i] = operands.get(i);
+            }
+        }
+        return new Move(m, a, at, to, hook.now(), params, toStatic);
+    }
+
+    /** Turns a handler that never uses its object into a static one. */
+    private static void makeStatic(MethodNode m) {
+        for (AbstractInsnNode i : m.instructions) {
+            if (i instanceof org.objectweb.asm.tree.VarInsnNode v) v.var--;
+            else if (i instanceof org.objectweb.asm.tree.IincInsnNode inc) inc.var--;
+        }
+        m.access |= Opcodes.ACC_STATIC;
+        m.maxLocals = Math.max(0, m.maxLocals - 1);
+        m.localVariables = null;
+    }
+
+    private static String constant(Object value) {
+        return (value instanceof Integer ? "I" : value instanceof Float ? "F" : value instanceof Long ? "J"
+                : value instanceof Double ? "D" : "?") + ":" + value;
+    }
+
+    private static boolean uses(MethodNode m, int slot) {
+        for (AbstractInsnNode i : m.instructions) {
+            if (i instanceof org.objectweb.asm.tree.VarInsnNode v && v.var == slot
+                    || i instanceof org.objectweb.asm.tree.IincInsnNode inc && inc.var == slot) return true;
+        }
+        return false;
+    }
+
+    private void move(ClassNode c, String from, String into, Move move) {
+        MethodNode m = move.handler;
+        if (move.toStatic) makeStatic(m);
+        m.desc = Type.getMethodDescriptor(Type.getReturnType(m.desc), move.params);
+        m.signature = null;
+        m.localVariables = null;
+        List<Object> selectors = new ArrayList<>();
+        for (MethodNode n : move.to) selectors.add(n.name + n.desc);
+        Mixins.set(move.injector, "method", selectors);
+        if (constant(move.at) == null) {
+            String now = withoutOrdinal(move.now);
+            int dot = now.indexOf('.');
+            Mixins.set(move.at, "target", "L" + now.substring(0, dot) + ";" + now.substring(dot + 1));
+        }
+        if (ordinal(move.now) >= 0) Mixins.set(move.at, "ordinal", ordinal(move.now));
+        report.warnings.add("retargeted mixin " + c.name + "." + m.name + ": " + from + " -> " + into + "." + selectors
+                + " (the game does this there now)");
+    }
+
+    // ---- injection points ----
+
+    /** Edits that bring every {@code @At} back to life, or null if one of them cannot be. */
+    private List<Runnable> points(MethodNode m, AnnotationNode a, List<Pair> pairs, Set<String> notes) {
+        List<Runnable> out = new ArrayList<>();
+        Set<String> found = new LinkedHashSet<>();
+        for (AnnotationNode at : Mixins.points(a)) {
+            Set<MixinSelector> to = new LinkedHashSet<>();
+            boolean lost = false, kept = false;
+            for (Pair p : pairs) {
+                MixinPoints.Found was = MixinPoints.find(p.old, at), is = MixinPoints.find(p.to, at);
+                if (was == null || is == null || was.count() == 0) continue;
+                if (is.count() > 0) {
+                    kept = true;
+                    continue;
+                }
+                lost = true;
+                MixinSelector s = is.all().isEmpty() ? replacement(m, a, at, p, was) : null;
+                if (s == null) return null;
+                to.add(s);
+            }
+            if (!lost) continue;
+            if (kept || to.size() != 1) return null;
+            MixinSelector s = to.iterator().next();
+            found.add("at " + MixinPoints.target(at) + " -> " + s + (s.name() == null ? "" : label(s.name())));
+            out.add(() -> Mixins.set(at, "target", s.toString()));
+        }
+        notes.addAll(found);
+        return out;
+    }
+
+    /** The instruction that now stands where {@code was} stood. */
+    private MixinSelector replacement(MethodNode m, AnnotationNode a, AnnotationNode at, Pair p, MixinPoints.Found was) {
+        String target = MixinPoints.target(at);
+        if (target == null) return null;
+        AbstractInsnNode old = was.chosen().get(0);
+        if (old instanceof TypeInsnNode t && MixinPoints.kind(at).equals("NEW")) {
+            if (MixinSelector.parse(target).desc() == null || !Mixins.simple(a).equals("Inject")) return null;
+            MixinSelector plain = MixinSelector.of(t.desc, null, null);
+            MixinPoints.Found is = MixinPoints.find(p.to, at, plain);
+            return is.count() > 0 && is.all().size() == MixinPoints.find(p.old, at, plain).all().size() ? plain : null;
+        }
+        Map<MixinSelector, AbstractInsnNode> found = new HashMap<>();
+        for (AbstractInsnNode i : p.to.instructions) {
+            if (i.getClass() == old.getClass() && ref(i) != null && continues(old, i, p)) found.put(ref(i), i);
+        }
+        if (found.size() != 1) return null;
+        MixinSelector s = found.keySet().iterator().next();
+        MixinPoints.Found again = MixinPoints.find(p.to, at, s);
+        if (again == null || again.count() == 0 || again.ordinal() >= 0 && again.all().size() != was.all().size()) return null;
+        return fits(m, a, old, found.get(s)) ? s : null;
+    }
+
+    private static MixinSelector ref(AbstractInsnNode i) {
+        return i instanceof MethodInsnNode c ? MixinSelector.of(c.owner, c.name, c.desc)
+                : i instanceof FieldInsnNode f ? MixinSelector.of(f.owner, f.name, f.desc) : null;
+    }
+
+    private boolean continues(AbstractInsnNode was, AbstractInsnNode is, Pair p) {
+        MixinSelector a = ref(was), b = ref(is);
+        if (was instanceof FieldInsnNode && was.getOpcode() != is.getOpcode()) return false;
+        // Only something the old code did not already do can be a replacement.
+        for (AbstractInsnNode i : p.old.instructions) if (b.equals(ref(i))) return false;
+        Rules.Hook instead = rules.hook("*", w -> w.equals(plain(a)));
+        if (instead != null) return instead.now().equals(plain(b));
+        if (was instanceof MethodInsnNode) {
+            Rules.Adapted r = rules.adapted(a.owner(), a.name() + a.desc(), now);
+            if (r != null) return r.name().equals(b.name()) && r.desc().equals(b.desc());
+        }
+        if (a.name().equals("<init>") || b.name().equals("<init>")) return a.name().equals(b.name()) && a.owner().equals(b.owner());
+        boolean moved = a.desc().equals(b.desc()) && related(a.owner(), b.owner());
+        if (a.name().equals(b.name())) return a.name().matches("(method|field|comp)_\\d+") || a.owner().equals(b.owner()) || moved;
+        return games.named(a.name()).equals(games.named(b.name())) && (a.owner().equals(b.owner()) || moved);
+    }
+
+    private boolean related(String a, String b) {
+        return now.ancestors(a).contains(b) || now.ancestors(b).contains(a);
+    }
+
+    /** Whether a handler written for the old instruction can stand at the new one. */
+    private boolean fits(MethodNode m, AnnotationNode a, AbstractInsnNode old, AbstractInsnNode is) {
+        String kind = Mixins.simple(a);
+        if (kind.equals("Inject") || kind.equals("ModifyVariable")) return true;
+        MixinSelector x = ref(old), y = ref(is);
+        Type before = old instanceof MethodInsnNode ? Type.getReturnType(x.desc()) : Type.getType(x.desc());
+        Type after = is instanceof MethodInsnNode ? Type.getReturnType(y.desc()) : Type.getType(y.desc());
+        if (kind.equals("ModifyExpressionValue")) return before.equals(after);
+        if (old instanceof MethodInsnNode && kind.equals("ModifyArg") && MixinVerifier.shape(m, a, old).first() == 1) {
+            Type t = Type.getArgumentTypes(m.desc)[0];
+            Type[] args = Type.getArgumentTypes(y.desc()), had = Type.getArgumentTypes(x.desc());
+            if (Verifier.value(a, "index") instanceof Integer i && i >= 0) return had.length == args.length && i < args.length && args[i].equals(t);
+            return Arrays.stream(args).filter(t::equals).count() == 1;
+        }
+        List<Type> takes = MixinVerifier.operands(old), gives = MixinVerifier.operands(is);
+        if (!before.equals(after) || takes == null || gives == null) return false;
+        if (takes.equals(gives)) return true;
+        // Called on a subclass now: the handler may keep its wider receiver type if it says so.
+        boolean receiver = takes.size() == gives.size() && !takes.isEmpty() && takes.subList(1, takes.size()).equals(gives.subList(1, gives.size()))
+                && old.getOpcode() != Opcodes.INVOKESTATIC && is.getOpcode() != Opcodes.INVOKESTATIC;
+        if (!receiver || !now.ancestors(gives.get(0).getInternalName()).contains(takes.get(0).getInternalName())) return false;
+        coerce(m);
+        return true;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void coerce(MethodNode m) {
+        if (Mixins.coerced(m, 0)) return;
+        int n = Type.getArgumentCount(m.desc);
+        if (m.invisibleParameterAnnotations == null) m.invisibleParameterAnnotations = new List[n];
+        m.invisibleAnnotableParameterCount = n;
+        if (m.invisibleParameterAnnotations[0] == null) m.invisibleParameterAnnotations[0] = new ArrayList<>();
+        m.invisibleParameterAnnotations[0].add(new AnnotationNode(Mixins.MIXIN + "injection/Coerce;"));
+    }
+
+    /**
+     * The target's body was split up: the hooked instruction now sits in one new method that the target calls. Only for
+     * hooks whose meaning does not depend on which of the two methods they run in.
+     */
+    private Pair extracted(MethodNode m, AnnotationNode a, List<Pair> pairs) {
+        if (pairs.size() != 1 || Boolean.TRUE.equals(Verifier.value(a, "cancellable")) || Mixins.points(a).size() != 1
+                || !Mixins.definitions(m).isEmpty() || Verifier.value(a, "locals") != null || Mixins.simple(a).equals("ModifyVariable")) return null;
+        for (int i = 0; i < Type.getArgumentCount(m.desc); i++) if (Mixins.sugar(m, i)) return null;
+        Pair p = pairs.get(0);
+        AnnotationNode at = Mixins.points(a).get(0);
+        MixinPoints.Found was = MixinPoints.find(p.old, at);
+        // A constant is as definite as a member: it is followed to where all its uses went.
+        if (was == null || was.count() == 0 || MixinPoints.target(at) == null && !MixinPoints.kind(at).equals("CONSTANT")) return null;
+        Set<String> before = MixinGames.keys(games.before(p.type));
+        List<MethodNode> with = games.now(p.type).methods.stream().filter(n -> {
+            MixinPoints.Found f = MixinPoints.find(n, at);
+            return f != null && f.all().size() == was.all().size() && !before.contains(n.name + n.desc);
+        }).toList();
+        if (with.size() != 1) return null;
+        MethodNode to = with.get(0);
+        int calls = 0;
+        for (AbstractInsnNode i : p.to.instructions) {
+            if (i instanceof MethodInsnNode x && x.owner.equals(p.type) && x.name.equals(to.name) && x.desc.equals(to.desc)) calls++;
+        }
+        // Code that moved into a static method is fine for a handler that never looks at the object.
+        boolean intoStatic = (to.access & Opcodes.ACC_STATIC) != 0 && (p.old.access & Opcodes.ACC_STATIC) == 0
+                && (m.access & Opcodes.ACC_STATIC) == 0 && !uses(m, 0);
+        if (calls != 1 || staticDiffers(to, p.old) && !intoStatic) return null;
+        MethodNode view = p.old;
+        Type is = Type.getReturnType(to.desc);
+        if (!is.equals(Type.getReturnType(view.desc))) {
+            // An @Inject's callback depends on the method's return type, everything else only on the instruction.
+            if (Mixins.simple(a).equals("Inject")) return null;
+            view = new MethodNode(p.old.access, p.old.name, Type.getMethodDescriptor(is, Type.getArgumentTypes(p.old.desc)), null, null);
+            p.old.instructions.accept(view);
+            view.maxLocals = p.old.maxLocals;
+            view.maxStack = p.old.maxStack;
+        }
+        return new Pair(p.type, view, to, p.args, "that code moved into a method of its own", null);
+    }
+}

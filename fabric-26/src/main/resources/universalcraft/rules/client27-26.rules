@@ -1,0 +1,137 @@
+# The client side of Forge 1.20.1 mods on 26.4, second part, with Mojang's names (area client27). Shims: the fabric-26
+# copies of dev/universalcraft/shim/Client*.
+
+## MobEffectTextureManager (see client27.rules).
+class net/minecraft/client/resources/MobEffectTextureManager dev/universalcraft/shim/ClientEffectTextures
+call net/minecraft/client/Minecraft.getMobEffectTextures()Ldev/universalcraft/shim/ClientEffectTextures; ClientEffectTextures.of
+
+## Particles (see client27.rules). The old sprite and colour fields carry SingleQuadParticle's names on 26.4.
+class net/minecraft/client/particle/ParticleEngine$SpriteParticleRegistration dev/universalcraft/shim/ClientSpriteRegistration
+class net/minecraft/client/particle/TextureSheetParticle dev/universalcraft/shim/ClientOldSheetParticle
+get net/minecraft/client/particle/ParticleRenderType.TERRAIN_SHEET:Lnet/minecraft/client/particle/ParticleRenderType; ClientParticles.terrainSheet
+get net/minecraft/client/particle/ParticleRenderType.PARTICLE_SHEET_OPAQUE:Lnet/minecraft/client/particle/ParticleRenderType; ClientParticles.sheetOpaque
+get net/minecraft/client/particle/ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT:Lnet/minecraft/client/particle/ParticleRenderType; ClientParticles.sheetTranslucent
+get net/minecraft/client/particle/ParticleRenderType.PARTICLE_SHEET_LIT:Lnet/minecraft/client/particle/ParticleRenderType; ClientParticles.sheetLit
+class net/minecraft/core/particles/ParticleOptions$Deserializer dev/universalcraft/shim/ClientOldParticleDeserializer
+call net/minecraft/client/particle/Particle.setColor(FFF)V ClientParticles.setColor
+
+## ModelLayers.PLAYER_OUTER_ARMOR (see client27.rules).
+get net/minecraft/client/model/geom/ModelLayers.PLAYER_OUTER_ARMOR:Lnet/minecraft/client/model/geom/ModelLayerLocation; ClientArmorLayers.playerOuterArmor
+
+## Client round 27: render types. 26.4 has a pipeline and RenderSetup instead of shards and states (C27Shard, C27Render).
+class net/minecraft/client/renderer/RenderStateShard dev/universalcraft/shim/C27Shard
+class net/minecraft/client/renderer/RenderStateShard$TransparencyStateShard dev/universalcraft/shim/C27Shard$TransparencyStateShard
+class net/minecraft/client/renderer/RenderStateShard$ShaderStateShard dev/universalcraft/shim/C27Shard$ShaderStateShard
+class net/minecraft/client/renderer/RenderStateShard$EmptyTextureStateShard dev/universalcraft/shim/C27Shard$EmptyTextureStateShard
+class net/minecraft/client/renderer/RenderStateShard$TextureStateShard dev/universalcraft/shim/C27Shard$TextureStateShard
+class net/minecraft/client/renderer/RenderStateShard$TexturingStateShard dev/universalcraft/shim/C27Shard$TexturingStateShard
+class net/minecraft/client/renderer/RenderStateShard$BooleanStateShard dev/universalcraft/shim/C27Shard$BooleanStateShard
+class net/minecraft/client/renderer/RenderStateShard$LightmapStateShard dev/universalcraft/shim/C27Shard$LightmapStateShard
+class net/minecraft/client/renderer/RenderStateShard$OverlayStateShard dev/universalcraft/shim/C27Shard$OverlayStateShard
+class net/minecraft/client/renderer/RenderStateShard$CullStateShard dev/universalcraft/shim/C27Shard$CullStateShard
+class net/minecraft/client/renderer/RenderStateShard$DepthTestStateShard dev/universalcraft/shim/C27Shard$DepthTestStateShard
+class net/minecraft/client/renderer/RenderStateShard$WriteMaskStateShard dev/universalcraft/shim/C27Shard$WriteMaskStateShard
+class net/minecraft/client/renderer/RenderStateShard$LayeringStateShard dev/universalcraft/shim/C27Shard$LayeringStateShard
+class net/minecraft/client/renderer/RenderStateShard$OutputStateShard dev/universalcraft/shim/C27Shard$OutputStateShard
+class net/minecraft/client/renderer/RenderStateShard$ColorLogicStateShard dev/universalcraft/shim/C27Shard$ColorLogicStateShard
+class net/minecraft/client/renderer/RenderStateShard$LineStateShard dev/universalcraft/shim/C27Shard$LineStateShard
+class net/minecraft/client/renderer/RenderType$CompositeState dev/universalcraft/shim/C27Shard$CompositeState
+class net/minecraft/client/renderer/RenderType$CompositeState$CompositeStateBuilder dev/universalcraft/shim/C27Shard$CompositeStateBuilder
+class net/minecraft/client/renderer/RenderType$CompositeRenderType net/minecraft/client/renderer/rendertype/RenderType
+extend net/minecraft/client/renderer/rendertype/RenderType dev/universalcraft/shim/C27RenderTypeBase
+call net/minecraft/client/renderer/rendertype/RenderType.create(Ljava/lang/String;Lcom/mojang/blaze3d/vertex/VertexFormat;Lcom/mojang/renderpearl/api/pipeline/PrimitiveTopology;IZZLdev/universalcraft/shim/C27Shard$CompositeState;)Lnet/minecraft/client/renderer/rendertype/RenderType; C27Render.create
+get net/minecraft/client/renderer/rendertype/RenderType.name:Ljava/lang/String; C27Render.name
+get net/minecraft/client/renderer/rendertype/RenderType.state:Ldev/universalcraft/shim/C27Shard$CompositeState; C27Render.state
+get net/minecraft/client/renderer/rendertype/RenderType.LINES:Lnet/minecraft/client/renderer/rendertype/RenderType; Client29Level.lines
+call net/minecraft/client/renderer/rendertype/RenderType.translucent()Lnet/minecraft/client/renderer/rendertype/RenderType; C27Render.translucent
+call net/minecraft/client/renderer/rendertype/RenderType.solid()Lnet/minecraft/client/renderer/rendertype/RenderType; C27Render.solid
+call net/minecraft/client/renderer/rendertype/RenderType.cutout()Lnet/minecraft/client/renderer/rendertype/RenderType; C27Render.cutout
+call net/minecraft/client/renderer/rendertype/RenderType.cutoutMipped()Lnet/minecraft/client/renderer/rendertype/RenderType; C27Render.cutout
+call net/minecraft/client/renderer/rendertype/RenderType.entitySolid(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType; C27Render.entitySolid
+call net/minecraft/client/renderer/rendertype/RenderType.entityCutoutNoCull(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType; C27Render.entityCutoutNoCull
+call net/minecraft/client/renderer/rendertype/RenderType.entityTranslucent(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType; C27Render.entityTranslucent
+call net/minecraft/client/renderer/rendertype/RenderType.entityTranslucentCull(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType; C27Render.entityTranslucentCull
+call net/minecraft/client/renderer/rendertype/RenderType.entityTranslucentEmissive(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType; C27Render.entityTranslucentEmissive
+call net/minecraft/client/renderer/rendertype/RenderType.text(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType; C27Render.text
+call net/minecraft/client/renderer/rendertype/RenderType.eyes(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType; C27Render.eyes
+call net/minecraft/client/renderer/rendertype/RenderType.entityCutoutNoCull(Lnet/minecraft/resources/Identifier;Z)Lnet/minecraft/client/renderer/rendertype/RenderType; C27Render.entityCutoutNoCullOutline
+call net/minecraft/client/renderer/rendertype/RenderType.entityTranslucent(Lnet/minecraft/resources/Identifier;Z)Lnet/minecraft/client/renderer/rendertype/RenderType; C27Render.entityTranslucentOutline
+## The custom vertex formats old render types build (Mantle: blocks with an overlay).
+new com/mojang/blaze3d/vertex/VertexFormat(Lcom/google/common/collect/ImmutableMap;)V C27Render.format
+get com/mojang/blaze3d/vertex/DefaultVertexFormat.ELEMENT_POSITION:Lcom/mojang/blaze3d/vertex/VertexFormatElement; C27Render.elementPosition
+get com/mojang/blaze3d/vertex/DefaultVertexFormat.ELEMENT_COLOR:Lcom/mojang/blaze3d/vertex/VertexFormatElement; C27Render.elementColor
+get com/mojang/blaze3d/vertex/DefaultVertexFormat.ELEMENT_NORMAL:Lcom/mojang/blaze3d/vertex/VertexFormatElement; C27Render.elementNormal
+get com/mojang/blaze3d/vertex/DefaultVertexFormat.ELEMENT_UV0:Lcom/mojang/blaze3d/vertex/VertexFormatElement; C27Render.elementUv0
+get com/mojang/blaze3d/vertex/DefaultVertexFormat.ELEMENT_PADDING:Lcom/mojang/blaze3d/vertex/VertexFormatElement; C27Render.elementPadding
+get com/mojang/blaze3d/vertex/DefaultVertexFormat.ELEMENT_UV2:Lcom/mojang/blaze3d/vertex/VertexFormatElement; C27Render.elementUv2
+get com/mojang/blaze3d/vertex/DefaultVertexFormat.ELEMENT_UV1:Lcom/mojang/blaze3d/vertex/VertexFormatElement; C27Render.elementUv1
+## Light.
+call net/minecraft/client/renderer/LightTexture.pack(II)I C27Render.lightPack
+call net/minecraft/client/renderer/LightTexture.block(I)I C27Render.lightBlock
+call net/minecraft/client/renderer/LightTexture.sky(I)I C27Render.lightSky
+call net/minecraft/client/renderer/LightTexture.getBrightness(Lnet/minecraft/world/level/dimension/DimensionType;I)F C27Render.brightness
+call net/minecraft/client/renderer/LevelRenderer.getLightColor(Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;)I C27Render.lightColor
+## World rendering.
+call net/minecraft/client/renderer/LevelRenderer.renderShape(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/phys/shapes/VoxelShape;DDDFFFF)V C27Render.renderShape
+get net/minecraft/client/renderer/LevelRenderer.destroyingBlocks:Lit/unimi/dsi/fastutil/ints/Int2ObjectMap; C27Render.destroyingBlocks
+call net/minecraft/client/renderer/RenderBuffers.crumblingBufferSource()Ldev/universalcraft/shim/RenderBufferSource; Client29Level.bufferSource
+call net/minecraft/client/model/object/equipment/ElytraModel.setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V C27Render.setupElytra
+call net/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer.renderPlayerArm(Lcom/mojang/blaze3d/vertex/PoseStack;Ldev/universalcraft/shim/RenderBuffers;IFFLnet/minecraft/world/entity/HumanoidArm;)V C27Render.renderPlayerArm
+## Movement input: forwardImpulse and leftImpulse are one vector now.
+get net/minecraft/client/player/ClientInput.forwardImpulse:F C27Render.forwardImpulse
+put net/minecraft/client/player/ClientInput.forwardImpulse:F C27Render.setForwardImpulse
+get net/minecraft/client/player/ClientInput.leftImpulse:F C27Render.leftImpulse
+put net/minecraft/client/player/ClientInput.leftImpulse:F C27Render.setLeftImpulse
+## Start-up.
+class net/minecraft/client/renderer/blockentity/SignRenderer net/minecraft/client/renderer/blockentity/StandingSignRenderer
+call net/minecraft/client/renderer/Sheets.addWoodType(Lnet/minecraft/world/level/block/state/properties/WoodType;)V C27Render.addWoodType
+call net/minecraft/client/renderer/ItemBlockRenderTypes.setRenderLayer(Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/client/renderer/rendertype/RenderType;)V C27Render.setRenderLayer
+call net/minecraft/client/renderer/item/ItemProperties.register(Lnet/minecraft/world/item/Item;Lnet/minecraft/resources/Identifier;Lnet/minecraft/client/renderer/item/properties/numeric/RangeSelectItemModelProperty;)V C27ItemProperties.register
+call net/minecraft/client/renderer/item/ItemProperties.registerGeneric(Lnet/minecraft/resources/Identifier;Lnet/minecraft/client/renderer/item/properties/numeric/RangeSelectItemModelProperty;)V C27ItemProperties.registerGeneric
+class net/minecraft/client/renderer/texture/atlas/SpriteSourceType dev/universalcraft/shim/C27SpriteSourceType
+call net/minecraft/client/renderer/texture/atlas/SpriteSources.register(Ljava/lang/String;Lcom/mojang/serialization/Codec;)Ldev/universalcraft/shim/C27SpriteSourceType; C27Render.registerSpriteSource
+call net/minecraft/util/ExtraCodecs.validate(Lcom/mojang/serialization/Codec;Ljava/util/function/Function;)Lcom/mojang/serialization/Codec; C27Render.validate
+
+## Farmer's Delight.
+# PlacementFilter is an interface since 26.1.
+extend net/minecraft/world/level/levelgen/placement/PlacementFilter dev/universalcraft/shim/C27PlacementFilter
+get net/minecraft/world/level/block/ComposterBlock.COMPOSTABLES:Lit/unimi/dsi/fastutil/objects/Object2FloatMap; C27Compost.compostables
+# FarmlandBlock(Properties): since 26.1 the block it turns back into is given too.
+extend net/minecraft/world/level/block/FarmlandBlock dev/universalcraft/shim/C27Farmland
+# RandomPatchConfiguration, removed in 26.1.
+class net/minecraft/world/level/levelgen/feature/configurations/RandomPatchConfiguration dev/universalcraft/shim/C27PatchConfig
+# Villager.FOOD_POINTS is an item component now.
+get net/minecraft/world/entity/npc/villager/Villager.FOOD_POINTS:Ljava/util/Map; C27VillagerFood.points
+put net/minecraft/world/entity/npc/villager/Villager.FOOD_POINTS:Ljava/util/Map; C27VillagerFood.set
+# SimpleCraftingRecipeSerializer, PlacementModifierType and BowlFoodItem, gone since.
+class net/minecraft/world/item/crafting/SimpleCraftingRecipeSerializer dev/universalcraft/shim/C27SimpleSerializer
+class net/minecraft/world/item/crafting/SimpleCraftingRecipeSerializer$Factory dev/universalcraft/shim/C27RecipeFactory
+class net/minecraft/world/level/levelgen/placement/PlacementModifierType dev/universalcraft/shim/C27PlacementType
+class net/minecraft/world/item/BowlFoodItem dev/universalcraft/shim/C27BowlFoodItem
+# LootDataResolver (loot tables are reloadable registries now) and StemGrownBlock, both gone.
+class net/minecraft/world/level/storage/loot/LootDataResolver dev/universalcraft/shim/C27LootResolver
+call net/minecraft/world/level/storage/loot/LootContext.getResolver()Ldev/universalcraft/shim/C27LootResolver; C27Loot.resolver
+class net/minecraft/world/level/block/StemGrownBlock dev/universalcraft/shim/C27StemGrown
+# Calls mods' blocks and items make in play (found by resolving Farmer's Delight's references against 26.4).
+call net/minecraft/core/BlockPos.getCenter()Lnet/minecraft/world/phys/Vec3; C27Calls.center
+call net/minecraft/world/item/crafting/RecipeManager$CachedCheck.getRecipeFor(Lnet/minecraft/world/Container;Lnet/minecraft/world/level/Level;)Ljava/util/Optional; C27Calls.cachedRecipe
+call net/minecraft/world/item/ItemStack.canPerformAction(Lnet/minecraftforge/common/ToolAction;)Z C27Calls.canPerformAction
+call net/minecraft/world/item/enchantment/EnchantmentHelper.hasFrostWalker(Lnet/minecraft/world/entity/LivingEntity;)Z C27Calls.hasFrostWalker
+call net/minecraft/world/level/block/state/BlockState.getSoundType()Ldev/universalcraft/shim/OldSoundType; C27Calls.soundType
+get net/minecraft/world/level/block/state/BlockBehaviour.soundType:Ldev/universalcraft/shim/OldSoundType; C27Calls.soundTypeOf
+new net/minecraft/core/particles/ItemParticleOption(Lnet/minecraft/core/particles/ParticleType;Lnet/minecraft/world/item/ItemStack;)V C27Calls.itemParticle
+call net/minecraft/world/level/block/entity/ContainerOpenersCounter.incrementOpeners(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V C27Calls.incrementOpeners
+call net/minecraft/world/level/block/entity/ContainerOpenersCounter.decrementOpeners(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V C27Calls.decrementOpeners
+call net/minecraft/world/level/block/entity/BaseContainerBlockEntity.setCustomName(Lnet/minecraft/network/chat/Component;)V C27Calls.setCustomName
+call net/minecraft/world/level/block/entity/RandomizableContainerBlockEntity.tryLoadLootTable(Lnet/minecraft/nbt/CompoundTag;)Z C27Calls.tryLoadLootTable
+call net/minecraft/world/level/block/entity/RandomizableContainerBlockEntity.trySaveLootTable(Lnet/minecraft/nbt/CompoundTag;)Z C27Calls.trySaveLootTable
+new net/minecraft/world/entity/ai/goal/TemptGoal(Lnet/minecraft/world/entity/PathfinderMob;DLnet/minecraft/world/item/crafting/Ingredient;Z)V C27Calls.temptGoal
+call net/minecraft/world/entity/monster/piglin/PiglinAi.angerNearbyPiglins(Lnet/minecraft/world/entity/player/Player;Z)V C27Calls.angerNearbyPiglins
+call net/minecraft/world/entity/player/Player.isHurt()Z C27Calls.isHurt
+call net/minecraft/world/food/FoodData.eat(Lnet/minecraft/world/item/Item;Lnet/minecraft/world/item/ItemStack;)V C27Calls.eat
+call net/minecraft/world/item/ItemUtils.startUsingInstantly(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Ldev/universalcraft/shim/InteractionResultHolder; C27Calls.startUsingInstantly
+call net/minecraft/world/level/block/state/BlockState.isFertile(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Z C27Calls.isFertile
+call net/minecraft/world/level/block/state/BlockState.canBeHydrated(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/material/FluidState;Lnet/minecraft/core/BlockPos;)Z C27Calls.canBeHydrated
+get net/minecraft/tags/BlockTags.MUSHROOM_GROW_BLOCK:Lnet/minecraft/tags/TagKey; C27Calls.mushroomGrowBlock
+# 26.4 passes a HolderGetter.Provider here; without this a mod's getUpdateTag() override is never called and its super call fails.
+adapt net/minecraft/world/level/block/entity/BlockEntity.getUpdateTag()Lnet/minecraft/nbt/CompoundTag; getUpdateTag(Lnet/minecraft/core/HolderGetter$Provider;)Lnet/minecraft/nbt/CompoundTag; up=WorldSaves.registries($this) down=

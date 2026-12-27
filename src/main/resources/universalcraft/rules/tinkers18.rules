@@ -1,0 +1,50 @@
+# tinkers18: food effects, glass, cauldron maps, effect attributes, stacked contents, data serializers, sweep
+# attacks, saplings. Shims: T18* (26.4 has its own copies of T18Cauldron, T18DataSerializer, T18TreeGrower,
+# T18SaplingBlock). Hooks: dev.universalcraft.forge.mixin18.
+# FoodProperties: effects and fast are kept beside the record (T18Food); the game applies them when the food is eaten.
+call net/minecraft/class_4174$class_4175.effect(Ljava/util/function/Supplier;F)Lnet/minecraft/class_4174$class_4175; T18Food.effect
+call net/minecraft/class_4174$class_4175.method_19239(Lnet/minecraft/class_1293;F)Lnet/minecraft/class_4174$class_4175; T18Food.effectNow
+call net/minecraft/class_4174$class_4175.method_19241()Lnet/minecraft/class_4174$class_4175; T18Food.fast
+call net/minecraft/class_4174.method_19235()Ljava/util/List; T18Food.effects
+call net/minecraft/class_1792.getFoodProperties(Lnet/minecraft/class_1799;Lnet/minecraft/class_1309;)Lnet/minecraft/class_4174; T18Food.ofStack
+get net/minecraft/class_1792.field_18672:Lnet/minecraft/class_4174; T18Food.ofItem
+# GlassBlock and AbstractGlassBlock are gone: TransparentBlock does their work.
+class net/minecraft/class_2368 dev/universalcraft/shim/T18GlassBlock
+class net/minecraft/class_4262 dev/universalcraft/shim/T18GlassBlock
+instanceof dev/universalcraft/shim/T18GlassBlock T18GlassBlock.isGlass
+# CauldronInteraction.EMPTY / WATER were the maps themselves
+get net/minecraft/class_5620.field_27775:Ljava/util/Map; T18Cauldron.empty
+get net/minecraft/class_5620.field_27776:Ljava/util/Map; T18Cauldron.water
+# MobEffect.addAttributeModifier(Attribute, String uuid, double, Operation). Old overrides are only the mod's own.
+call net/minecraft/class_1291.method_5566(Lnet/minecraft/class_1320;Ljava/lang/String;DLnet/minecraft/class_1322$class_1323;)Lnet/minecraft/class_1291; T18Effects.addModifier
+called net/minecraft/class_1291.method_5566(Lnet/minecraft/class_1320;Ljava/lang/String;DLnet/minecraft/class_1322$class_1323;)Lnet/minecraft/class_1291;
+# Crafting containers report their stacks to StackedItemContents now
+<1.21.2 class net/minecraft/class_1662 net/minecraft/class_9875
+name net/minecraft/class_9875.method_7404(Lnet/minecraft/class_1799;)V method_61535
+# FriendlyByteBuf.Writer / Reader are StreamEncoder / StreamDecoder
+<1.20.5 class net/minecraft/class_2540$class_7462 net/minecraft/class_9142
+<1.20.5 class net/minecraft/class_2540$class_7461 net/minecraft/class_9141
+name net/minecraft/class_9142.accept(Ljava/lang/Object;Ljava/lang/Object;)V encode
+name net/minecraft/class_9141.apply(Ljava/lang/Object;)Ljava/lang/Object; decode
+# EntityDataSerializer's read/write became codec()
+<1.20.5 implement net/minecraft/class_2941 dev/universalcraft/shim/T18DataSerializer
+call net/minecraft/class_2941.method_43242(Lnet/minecraft/class_9142;Lnet/minecraft/class_9141;)Lnet/minecraft/class_2941; T18DataSerializers.simple
+# Player.walkDist / walkDistO (sweep attack checks use their difference) and Forge's reach and PartEntity
+get net/minecraft/class_1297.field_5973:F T18Combat.walkDist
+get net/minecraft/class_1297.field_6039:F T18Combat.walkDistO
+call net/minecraft/class_1657.getEntityReach()D T18Combat.entityReach
+class net/minecraftforge/entity/PartEntity net/minecraft/class_1508
+call net/minecraft/class_1508.getParent()Lnet/minecraft/class_1297; T18Combat.partParent
+# Amethyst cluster sizes became floats
+adapt net/minecraft/class_5542.<init>(IILnet/minecraft/class_4970$class_2251;)V <init>(FFLnet/minecraft/class_4970$class_2251;)V up=T18Blocks.toFloat($0),T18Blocks.toFloat($1),$2
+# Saplings: AbstractTreeGrower is gone (TreeGrower is final)
+<1.20.3 class net/minecraft/class_2647 dev/universalcraft/shim/T18TreeGrower
+<1.20.3 extend net/minecraft/class_2473 dev/universalcraft/shim/T18SaplingBlock
+# ItemDisplayContext.create (Forge's extensible enum): the context it falls back to. Only rendering differs.
+call net/minecraft/class_811.create(Ljava/lang/String;Lnet/minecraft/class_2960;Lnet/minecraft/class_811;)Lnet/minecraft/class_811; T18Displays.create
+# TagLoader (Tinkers' material and modifier tags) takes an ElementLookup; loadAndBuild was load then build
+adapt net/minecraft/class_3503.<init>(Ljava/util/function/Function;Ljava/lang/String;)V <init>(Lnet/minecraft/class_3503$class_10272;Ljava/lang/String;)V up=T18Misc.tagLookup($0),$1
+call net/minecraft/class_3503.method_33176(Lnet/minecraft/class_3300;)Ljava/util/Map; T18Misc.loadAndBuild
+call net/minecraft/class_1887.method_8184()Ljava/lang/String; T18Misc.enchantmentId
+call net/minecraft/class_1792.method_24358()Z T18Misc.fireResistant
+call net/minecraft/class_1767.method_7787()[F T18Misc.dyeColors

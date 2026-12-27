@@ -1,0 +1,4 @@
+# fluids2: Forge 1.20.1's entity-in-fluid API (see dev/universalcraft/forge/fluids2 and dev/universalcraft/shim/Fluids2Calls).
+# Names are intermediary. FluidType's entity and path properties are in net/minecraftforge/fluids/FluidType itself.
+# Entity.getFluidTypeHeight: the height Forge's patched fluid update measured per fluid type, kept per entity.
+call net/minecraft/class_1297.getFluidTypeHeight(Lnet/minecraftforge/fluids/FluidType;)D Fluids2Calls.getFluidTypeHeight

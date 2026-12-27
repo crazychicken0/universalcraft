@@ -1,0 +1,11 @@
+# Client side of Forge 1.20.1 mods, fourth part (area client29). Shims: dev/universalcraft/shim/Client29*, ClientAtlasSet;
+# Forge's RenderHighlightEvent in net/minecraftforge/client/event, posted by dev/universalcraft/client29.
+
+## AtlasSet (class_4724), gone since 1.21.9: the model manager's atlases, now in the AtlasManager.
+class net/minecraft/class_4724 dev/universalcraft/shim/ClientAtlasSet
+get net/minecraft/class_1092.field_21775:Ldev/universalcraft/shim/ClientAtlasSet; ClientAtlasSet.of
+
+## LevelRenderer.renderHitOutline with the entity and block state (before 1.21.9), and the decal generator's old
+## constructor with the pose as two matrices.
+call net/minecraft/class_761.method_22712(Lnet/minecraft/class_4587;Lnet/minecraft/class_4588;Lnet/minecraft/class_1297;DDDLnet/minecraft/class_2338;Lnet/minecraft/class_2680;)V Client29Level.renderHitOutline
+new net/minecraft/class_4583(Lnet/minecraft/class_4588;Lorg/joml/Matrix4f;Lorg/joml/Matrix3f;F)V Client29Level.newDecal

@@ -1,0 +1,16 @@
+# tinkers21: Forge's item and dropped-item hooks. Shims: T21Items. Hooks: dev.universalcraft.forge.mixin21.
+# Entity.isInvulnerableTo overrides; other calls keep members26's translation.
+adapt net/minecraft/class_1297.method_5679(Lnet/minecraft/class_1282;)Z universalcraft$isInvulnerableTo(Lnet/minecraft/class_1282;)Z up=$0 down=$0
+adapt net/minecraft/class_1792.method_24357(Lnet/minecraft/class_1282;)Z universalcraft$canBeHurtBy(Lnet/minecraft/class_1282;)Z up=$0 down=$0
+call net/minecraft/class_1792.method_24357(Lnet/minecraft/class_1282;)Z T21Items.canBeHurtBy
+get net/minecraft/class_1542.lifespan:I T21Items.lifespan
+put net/minecraft/class_1542.lifespan:I T21Items.setLifespan
+# Single members.
+call net/minecraft/class_2960.method_12830(Ljava/lang/String;C)[Ljava/lang/String; T21Forge.decompose
+call net/minecraft/class_1657.method_7284(Z)V T21Forge.disableShield
+get net/minecraft/class_39.field_844:Lnet/minecraft/class_2960; T21Forge.emptyLootTable
+put net/minecraft/class_4970.field_23156:Lnet/minecraft/class_2960; T21Forge.setDrops
+call net/minecraft/class_1322$class_1323.method_6191()I T21Forge.operationValue
+call net/minecraft/class_6880.containsTag(Lnet/minecraft/class_6862;)Z T21Forge.containsTag
+call net/minecraft/class_1280.method_5496(FFF)F T21Forge.damageAfterAbsorb
+call net/minecraft/class_1657.method_40126(I)V T21Forge.startAutoSpinAttack

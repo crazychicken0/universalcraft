@@ -1,0 +1,9 @@
+# Game methods that the old game called only on instances of the classes listed after them (see core/Uncalled).
+# OWNER name(desc)ret CALLER...
+#
+# Screen.handleComponentClicked(Style), gone in 26.1: 1.20.1 to 1.21.11 called it only from the mouseClicked of
+# ChatScreen, DeathScreen (1.20.1) and BookViewScreen, on themselves; NeoForge only from its mod list and mismatch
+# screens, on themselves (Forge's mod list screen is listed too, unchecked, to be safe). A mod screen extending none
+# of these had its override called only by the mod (whose calls through Screen reach it by GuiClicks, gui3-26.rules).
+net/minecraft/client/gui/screens/Screen handleComponentClicked(Lnet/minecraft/network/chat/Style;)Z net/minecraft/client/gui/screens/ChatScreen net/minecraft/client/gui/screens/DeathScreen net/minecraft/client/gui/screens/inventory/BookViewScreen net/neoforged/neoforge/client/gui/ModListScreen net/neoforged/neoforge/client/gui/ModMismatchDisconnectedScreen net/minecraftforge/client/gui/ModListScreen
+net/minecraft/class_437 method_25430(Lnet/minecraft/class_2583;)Z net/minecraft/class_408 net/minecraft/class_418 net/minecraft/class_3872 net/neoforged/neoforge/client/gui/ModListScreen net/neoforged/neoforge/client/gui/ModMismatchDisconnectedScreen net/minecraftforge/client/gui/ModListScreen

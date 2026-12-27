@@ -1,0 +1,4 @@
+# tinkers7's rules for 26.4 only, with Mojang's names (see tinkers7.rules). knockback gained a damage source and damage;
+# Player.sweepAttack() (the sweep particle) is gone, and the rename detection takes the new private doSweepAttack for it.
+call net/minecraft/world/entity/LivingEntity.knockback(DDD)V T7Entities.knockback
+call net/minecraft/world/entity/player/Player.doSweepAttack()V T7Entities.sweepAttack

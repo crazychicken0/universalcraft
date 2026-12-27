@@ -1,0 +1,6 @@
+# breadth39: where the game does what mods' mixins hooked. See "hook" in Rules.
+
+# 1.21.10's updateLightTexture has one Math.max left of the three: the old third one, gamma less the darkness.
+hook net/minecraft/class_765.method_3313 java/lang/Math.max(FF)F@2 net/minecraft/class_765.method_3313 java/lang/Math.max(FF)F@0
+# ClientboundCustomPayloadPacket's payload limit is read where its codecs are made now.
+hook net/minecraft/class_2658.<init> I:1048576 net/minecraft/class_2658.method_56460,method_56461 I:1048576

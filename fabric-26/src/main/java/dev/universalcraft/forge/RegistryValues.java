@@ -1,0 +1,33 @@
+package dev.universalcraft.forge;
+
+import dev.universalcraft.shim.OldRecipeSerializer;
+import dev.universalcraft.shim.T15Serializers;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+
+/**
+ * tinkers15, the copy for 26.4 (see the 1.21.10 copy): recipe serializers of mods made before 1.20.2 are
+ * {@link OldRecipeSerializer}s, which the game's registry cannot hold, so it holds their RecipeSerializer records
+ * ({@link T15Serializers}) and mods get their own objects back. Entries of other registries pass as they are.
+ */
+public final class RegistryValues {
+    private RegistryValues() { }
+
+    @SuppressWarnings("rawtypes")
+    public static Object toGame(Registry<?> registry, Object value) {
+        // mantle27: old argument type infos are held as the serializable argument type made for them
+        if (value instanceof dev.universalcraft.shim.M27ArgumentTypeInfo<?, ?> info) return dev.universalcraft.shim.M27Arguments.typeOf(info);
+        if (value instanceof dev.universalcraft.shim.C27PlacementType<?> type) return dev.universalcraft.shim.C27PlacementType.toGame(type); // client27
+        return value instanceof OldRecipeSerializer old && registry.key().equals(Registries.RECIPE_SERIALIZER) ? T15Serializers.toGame(old) : value;
+    }
+
+    @SuppressWarnings("rawtypes")
+    public static Object toMod(Registry<?> registry, Object value) {
+        if (value instanceof net.minecraft.commands.arguments.SerializableArgument.Type<?> type) { // mantle27
+            Object info = dev.universalcraft.shim.M27Arguments.infoOf(type);
+            if (info != null) return info;
+        }
+        return value instanceof RecipeSerializer game && T15Serializers.isOld(game) ? T15Serializers.toOld(game) : value;
+    }
+}

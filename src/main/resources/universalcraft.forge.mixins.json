@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.forge.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["BlockItemMixin", "BlockPropertiesMixin", "ItemPropertiesMixin", "MinecraftServerMixin", "BlockEntityCapsMixin", "FluidTypeMixin", "ItemCapsMixin", "ItemStackCapsMixin",
+    "ForgeServerTickMixin", "ForgeLevelTickMixin", "ForgePlayerTickMixin",
+    "ForgeToolItemMixin", "ForgeToolStackMixin", "ForgeToolBlockMixin", "ForgeToolStateMixin", "ForgeShearsUseMixin", "ForgeShearsWireMixin", "ForgeFishingRodMixin", "ForgeSweepMixin",
+    "ForgeBreakSpeedMixin", "ForgeLivingEventsMixin", "ForgePlayerListEventsMixin", "ForgePlayerCloneMixin", "OldRecipeIdMixin"],
+  "client": ["client.ForgeClientTickMixin", "client.ForgeClientLevelTickMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

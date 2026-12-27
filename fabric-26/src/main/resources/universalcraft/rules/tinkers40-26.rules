@@ -1,0 +1,10 @@
+# tinkers40 (26.4): what a mod's armour model read from the model, which the render state holds now
+get net/minecraft/client/model/HumanoidModel.crouching:Z T40Client26.crouching
+get net/minecraft/client/model/HumanoidModel.young:Z T40Client26.young
+call net/minecraft/client/model/EntityModel.copyPropertiesTo(Lnet/minecraft/client/model/EntityModel;)V T40Client26.copyProperties
+# the hand in first person: another class, and the player is told that an item was used
+get net/minecraft/client/renderer/GameRenderer.itemInHandRenderer:Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer; T40Client26.handsRenderer
+call net/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer.itemUsed(Lnet/minecraft/world/InteractionHand;)V T40Client26.itemUsed
+# armour trims: 26.4 has no trim atlas. The lookup finds no sprite, which mods take as "no trim" (and it is logged).
+call net/minecraft/world/item/equipment/trim/TrimMaterial.assetName()Ljava/lang/String; T40Trim.assetName
+get net/minecraft/client/renderer/Sheets.ARMOR_TRIMS_SHEET:Lnet/minecraft/resources/Identifier; T40Trim.atlas

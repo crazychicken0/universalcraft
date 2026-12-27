@@ -1,0 +1,27 @@
+# tinkers14: advancements before 1.20.2 (Mantle's RemoveRecipesCommand). Shims: T14Advancements.
+# ServerAdvancementManager.getAllAdvancements listed Advancements; it lists AdvancementHolders now (same descriptor)
+<1.20.2 call net/minecraft/class_2989.method_12893()Ljava/util/Collection; T14Advancements.all
+# Advancement.getId: the id is on the holder now
+call net/minecraft/class_161.method_688()Lnet/minecraft/class_2960; T14Advancements.id
+# Advancement$Builder.serializeToJson: written with the game's codec now
+call net/minecraft/class_161$class_162.method_698()Lcom/google/gson/JsonObject; T14Advancements.serializeToJson
+
+# ShapedRecipe before 1.20.2 (Mantle's retextured and fallback recipes, Tinkers' material recipes). Shims: T14ShapedRecipe
+# (26.4 has its own copy), T14ShapedJson. Classes extending it get the old constructors and old matches / assemble.
+<1.20.2 extend net/minecraft/class_1869 dev/universalcraft/shim/T14ShapedRecipe
+# The static JSON helpers: keyFromJson, patternFromJson, shrink, dissolvePattern, itemStackFromJson
+call net/minecraft/class_1869.method_8157(Lcom/google/gson/JsonObject;)Ljava/util/Map; T14ShapedJson.keyFromJson
+call net/minecraft/class_1869.method_8145(Lcom/google/gson/JsonArray;)[Ljava/lang/String; T14ShapedJson.patternFromJson
+call net/minecraft/class_1869.method_8146([Ljava/lang/String;)[Ljava/lang/String; T14ShapedJson.shrink
+call net/minecraft/class_1869.method_8148([Ljava/lang/String;Ljava/util/Map;II)Lnet/minecraft/class_2371; T14ShapedJson.dissolvePattern
+call net/minecraft/class_1869.method_35228(Lcom/google/gson/JsonObject;)Lnet/minecraft/class_1799; T14ShapedJson.itemStackFromJson
+# The protected field result
+get net/minecraft/class_1869.field_9053:Lnet/minecraft/class_1799; T14ShapedJson.result
+# Forge's ShapedRecipe.getRecipeWidth / getRecipeHeight, on any shaped recipe
+call net/minecraft/class_1869.getRecipeWidth()I T14ShapedJson.recipeWidth
+call net/minecraft/class_1869.getRecipeHeight()I T14ShapedJson.recipeHeight
+# CraftingBookCategory.CODEC was a StringRepresentable.EnumCodec
+get net/minecraft/class_7710.field_40252:Lnet/minecraft/class_3542$class_7292; T14ShapedJson.bookCategoryCodec
+# Advancement.getRewards, AdvancementRewards.getRecipes
+call net/minecraft/class_161.method_691()Lnet/minecraft/class_170; T14Advancements.rewards
+call net/minecraft/class_170.method_34898()[Lnet/minecraft/class_2960; T14Advancements.rewardRecipes

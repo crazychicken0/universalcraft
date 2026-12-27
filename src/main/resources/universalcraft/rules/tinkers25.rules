@@ -1,0 +1,13 @@
+# tinkers25: Forge's additions to FriendlyByteBuf
+call net/minecraft/class_2540.writeFluidStack(Lnet/minecraftforge/fluids/FluidStack;)V T25Bufs.writeFluidStack
+call net/minecraft/class_2540.readFluidStack()Lnet/minecraftforge/fluids/FluidStack; T25Bufs.readFluidStack
+call net/minecraft/class_2540.writeRegistryIdUnsafe(Lnet/minecraftforge/registries/IForgeRegistry;Ljava/lang/Object;)V T25Bufs.writeRegistryIdUnsafe
+call net/minecraft/class_2540.writeRegistryIdUnsafe(Lnet/minecraftforge/registries/IForgeRegistry;Lnet/minecraft/class_2960;)V T25Bufs.writeRegistryIdByName
+call net/minecraft/class_2540.readRegistryIdUnsafe(Lnet/minecraftforge/registries/IForgeRegistry;)Ljava/lang/Object; T25Bufs.readRegistryIdUnsafe
+call net/minecraft/class_2540.writeItemStack(Lnet/minecraft/class_1799;Z)Lnet/minecraft/class_2540; T25Bufs.writeItemStack
+# 1.20.1's codec and collection helpers on the buffer
+call net/minecraft/class_2540.method_29171(Lcom/mojang/serialization/DynamicOps;Lcom/mojang/serialization/Codec;)Ljava/lang/Object; T25Bufs.readWithCodec
+call net/minecraft/class_2540.method_29172(Lcom/mojang/serialization/DynamicOps;Lcom/mojang/serialization/Codec;Ljava/lang/Object;)V T25Bufs.writeWithCodec
+call net/minecraft/class_2540.method_34062(Ljava/util/Collection;Lnet/minecraft/class_9141;)V T25Bufs.writeCollection
+call net/minecraft/class_2540.method_34062(Ljava/util/Collection;Lnet/minecraft/class_2540$class_7462;)V T25Bufs.writeCollection
+call net/minecraft/class_2540.method_34062(Ljava/util/Collection;Lnet/minecraft/class_9142;)V T25Bufs.writeCollection

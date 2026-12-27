@@ -1,0 +1,4 @@
+# Start-up of Forge mods on 26.4 (area client26start). Shims: dev/universalcraft/shim/Client26Start.
+
+# Forge made RecipeBookType extensible; 26.4 has no more books to add. A mod's own recipes use the crafting book's type.
+call net/minecraft/world/inventory/RecipeBookType.create(Ljava/lang/String;)Lnet/minecraft/world/inventory/RecipeBookType; Client26Start.recipeBookType

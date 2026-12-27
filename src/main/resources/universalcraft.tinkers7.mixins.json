@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.forge.mixin7",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["T7RegistryKeyMixin", "T7EntityTypeMixin", "T7EntityTypeBuilderMixin", "T7ServerEntityMixin", "T7OpenMenuMixin", "T7MobEffectMixin", "T7MobEffectInstanceMixin", "T7MilkCureMixin", "T7FuelItemMixin", "T7ExplosionStartMixin", "T7ExplosionDetonateMixin", "T7GameModeMixin", "T7InteractEntityMixin", "T7ProjectileMixin", "T7ProjectileImpactMixin", "T7CraftedMixin", "T7BowMixin"],
+  "client": ["client.T7ClientSpawnMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

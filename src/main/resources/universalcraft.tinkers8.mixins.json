@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.forge.mixin8",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["T8LootTableMixin", "T8LootContextMixin", "T8LootPoolMixin", "T8ReloadRegistriesMixin", "T8FurnaceMixin", "T8FurnaceMenuMixin", "T8ArrowMixin", "T8KnockbackMixin", "T8ShieldMixin", "T8ShieldAccess"],
+  "injectors": { "defaultRequire": 1 }
+}

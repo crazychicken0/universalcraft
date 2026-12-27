@@ -1,0 +1,58 @@
+# gui3.rules on 26.4, in 26.4's names (the 1.21.10 rules name classes and members 1.21.10 no longer had, so they
+# cannot be carried over). Shims: GuiImmediate, GuiTesselator, GuiBlend of fabric-26.
+
+# Tesselator is gone: GuiTesselator has its 1.20.1 members (getInstance, getBuilder, end)
+class com/mojang/blaze3d/vertex/Tesselator dev/universalcraft/shim/GuiTesselator
+class com/mojang/blaze3d/vertex/BufferBuilder$RenderedBuffer dev/universalcraft/shim/GuiRenderedBuffer
+new com/mojang/blaze3d/vertex/BufferBuilder(I)V GuiImmediate.newBuilder
+call com/mojang/blaze3d/vertex/BufferBuilder.begin(Lcom/mojang/renderpearl/api/pipeline/PrimitiveTopology;Lcom/mojang/blaze3d/vertex/VertexFormat;)V GuiImmediate.begin
+call com/mojang/blaze3d/vertex/BufferBuilder.end()Ldev/universalcraft/shim/GuiRenderedBuffer; GuiImmediate.end
+call com/mojang/blaze3d/vertex/BufferBuilder.endOrDiscardIfEmpty()Ldev/universalcraft/shim/GuiRenderedBuffer; GuiImmediate.endOrDiscardIfEmpty
+call com/mojang/blaze3d/vertex/BufferBuilder.building()Z GuiImmediate.building
+call com/mojang/blaze3d/vertex/BufferBuilder.discard()V GuiImmediate.discard
+call com/mojang/blaze3d/vertex/BufferBuilder.clear()V GuiImmediate.discard
+call com/mojang/blaze3d/vertex/BufferUploader.drawWithShader(Ldev/universalcraft/shim/GuiRenderedBuffer;)V GuiImmediate.drawWithShader
+call com/mojang/blaze3d/vertex/BufferUploader.draw(Ldev/universalcraft/shim/GuiRenderedBuffer;)V GuiImmediate.draw
+
+call com/mojang/blaze3d/systems/RenderSystem.setShader(Ljava/util/function/Supplier;)V GuiImmediate.setShader
+call net/minecraft/client/renderer/GameRenderer.getPositionShader()Lcom/mojang/renderpearl/backend/opengl/GlProgram; GuiImmediate.positionShader
+call net/minecraft/client/renderer/GameRenderer.getPositionColorShader()Lcom/mojang/renderpearl/backend/opengl/GlProgram; GuiImmediate.positionColorShader
+call net/minecraft/client/renderer/GameRenderer.getPositionTexShader()Lcom/mojang/renderpearl/backend/opengl/GlProgram; GuiImmediate.positionTexShader
+call net/minecraft/client/renderer/GameRenderer.getPositionTexColorShader()Lcom/mojang/renderpearl/backend/opengl/GlProgram; GuiImmediate.positionTexColorShader
+call net/minecraft/client/renderer/GameRenderer.getPositionColorTexShader()Lcom/mojang/renderpearl/backend/opengl/GlProgram; GuiImmediate.positionColorTexShader
+
+# SourceFactor and DestFactor are one BlendFactor, with the same constants
+class com/mojang/blaze3d/platform/GlStateManager$SourceFactor com/mojang/renderpearl/api/pipeline/BlendFactor
+class com/mojang/blaze3d/platform/GlStateManager$DestFactor com/mojang/renderpearl/api/pipeline/BlendFactor
+call com/mojang/blaze3d/systems/RenderSystem.blendFuncSeparate(Lcom/mojang/renderpearl/api/pipeline/BlendFactor;Lcom/mojang/renderpearl/api/pipeline/BlendFactor;Lcom/mojang/renderpearl/api/pipeline/BlendFactor;Lcom/mojang/renderpearl/api/pipeline/BlendFactor;)V GuiBlend.blendFuncSeparate
+call com/mojang/blaze3d/systems/RenderSystem.blendFunc(Lcom/mojang/renderpearl/api/pipeline/BlendFactor;Lcom/mojang/renderpearl/api/pipeline/BlendFactor;)V GuiBlend.blendFunc
+call com/mojang/blaze3d/systems/RenderSystem.blendFuncSeparate(IIII)V GuiBlend.blendFuncSeparateGl
+call com/mojang/blaze3d/systems/RenderSystem.blendFunc(II)V GuiBlend.blendFuncGl
+call com/mojang/blaze3d/systems/RenderSystem.defaultBlendFunc()V GuiBlend.defaultBlendFunc
+
+# Buttons: until 1.21.11 a mod could extend Button or AbstractButton and leave the drawing (sprite and label) to the
+# game. On 26.4 Button is abstract and AbstractButton.extractContents too: the shims hold the game's default drawing.
+<26.1 extend net/minecraft/client/gui/components/Button dev/universalcraft/shim/GuiOldButton
+<26.1 extend net/minecraft/client/gui/components/AbstractButton dev/universalcraft/shim/GuiOldAbstractButton
+
+# List entries of 1.20.1 to 1.21.8 drew in render(graphics, index, top, left, width, height, mouseX, mouseY, hovered,
+# partialTick); taking them to 26.4 through 1.21.10 names that method renderContent with the same arguments, which
+# gui26.rules (keyed on render) does not see.
+adapt net/minecraft/client/gui/components/AbstractSelectionList$Entry.renderContent(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIIIIIZF)V extractContent(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Z)V down=$0,GuiScreens.entryIndex($this),GuiScreens.entryTop($this),GuiScreens.entryLeft($this),GuiScreens.entryWidth($this),GuiScreens.entryHeight($this),GuiScreens.mouseX($0),GuiScreens.mouseY($0),$1,GuiScreens.partialTick($0)
+# CycleButton's builder until 1.21.11: the initial value was set later, by withInitialValue (GuiCycle)
+<26.1 call net/minecraft/client/gui/components/CycleButton.builder(Ljava/util/function/Function;)Lnet/minecraft/client/gui/components/CycleButton$Builder; GuiCycle.builder
+<26.1 call net/minecraft/client/gui/components/CycleButton.booleanBuilder(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;)Lnet/minecraft/client/gui/components/CycleButton$Builder; GuiCycle.booleanBuilder
+<26.1 call net/minecraft/client/gui/components/CycleButton$Builder.withInitialValue(Ljava/lang/Object;)Lnet/minecraft/client/gui/components/CycleButton$Builder; GuiCycle.withInitialValue
+<26.1 call net/minecraft/client/gui/components/CycleButton$Builder.withValues(Ljava/util/Collection;)Lnet/minecraft/client/gui/components/CycleButton$Builder; GuiCycle.withValues
+<26.1 call net/minecraft/client/gui/components/CycleButton$Builder.withValues([Ljava/lang/Object;)Lnet/minecraft/client/gui/components/CycleButton$Builder; GuiCycle.withValuesArray
+<26.1 call net/minecraft/client/gui/components/CycleButton$Builder.withValues(Ljava/util/List;Ljava/util/List;)Lnet/minecraft/client/gui/components/CycleButton$Builder; GuiCycle.withValuesLists
+<26.1 call net/minecraft/client/gui/components/CycleButton$Builder.withValues(Ljava/util/function/BooleanSupplier;Ljava/util/List;Ljava/util/List;)Lnet/minecraft/client/gui/components/CycleButton$Builder; GuiCycle.withValuesSelected
+<26.1 call net/minecraft/client/gui/components/CycleButton$Builder.withTooltip(Lnet/minecraft/client/OptionInstance$TooltipSupplier;)Lnet/minecraft/client/gui/components/CycleButton$Builder; GuiCycle.withTooltip
+
+# Screen.handleComponentClicked(style) until 1.21.11; a screen's own override still decides (GuiClicks)
+<26.1 call net/minecraft/client/gui/screens/Screen.handleComponentClicked(Lnet/minecraft/network/chat/Style;)Z GuiClicks.handleComponentClicked
+# UI sounds: forUI(sound, pitch) at volume 0.25, and plain SoundEvents, until 1.21.11 (GuiSounds)
+call net/minecraft/client/resources/sounds/SimpleSoundInstance.forUI(Lnet/minecraft/core/Holder;F)Lnet/minecraft/client/resources/sounds/SimpleSoundInstance; GuiSounds.forUIHolder
+call net/minecraft/client/resources/sounds/SimpleSoundInstance.forUI(Lnet/minecraft/sounds/SoundEvent;F)Lnet/minecraft/client/resources/sounds/SimpleSoundInstance; GuiSounds.forUISound
+call net/minecraft/client/resources/sounds/SimpleSoundInstance.forUI(Lnet/minecraft/sounds/SoundEvent;FF)Lnet/minecraft/client/resources/sounds/SimpleSoundInstance; GuiSounds.forUISoundVolume
+get net/minecraft/sounds/SoundEvents.UI_BUTTON_CLICK:Lnet/minecraft/core/Holder$Reference; GuiSounds.buttonClick

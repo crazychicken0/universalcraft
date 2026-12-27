@@ -1,0 +1,15 @@
+# world26 (rules with intermediary names; ported to 26.4 by the build).
+# The fireball constructors of 1.20.4 and older took the acceleration as three numbers; now a Vec3.
+adapt net/minecraft/class_3855.<init>(Lnet/minecraft/class_1299;Lnet/minecraft/class_1309;DDDLnet/minecraft/class_1937;)V <init>(Lnet/minecraft/class_1299;Lnet/minecraft/class_1309;Lnet/minecraft/class_243;Lnet/minecraft/class_1937;)V up=$0,$1,W26Shims.vec($2;$3;$4),$5
+adapt net/minecraft/class_3855.<init>(Lnet/minecraft/class_1299;DDDDDDLnet/minecraft/class_1937;)V <init>(Lnet/minecraft/class_1299;DDDLnet/minecraft/class_243;Lnet/minecraft/class_1937;)V up=$0,$1,$2,$3,W26Shims.vec($4;$5;$6),$7
+# Entity.doEnchantDamageEffects(attacker, target): EnchantmentHelper.doPostAttackEffects with the hit's damage source since 1.21.
+call net/minecraft/class_1297.method_5723(Lnet/minecraft/class_1309;Lnet/minecraft/class_1297;)V W26Shims.enchantDamageEffects
+# ResourceLocation.Serializer (Gson) and Dummy (the marker of the constructor that skips validation), gone since 1.21.
+# The access widener opens the class and its two-string constructor for mods that extend it.
+class net/minecraft/class_2960$class_2961 dev/universalcraft/shim/W26IdSerializer
+class net/minecraft/class_2960$class_7658 dev/universalcraft/shim/W26IdDummy
+adapt net/minecraft/class_2960.<init>(Ljava/lang/String;Ljava/lang/String;Ldev/universalcraft/shim/W26IdDummy;)V <init>(Ljava/lang/String;Ljava/lang/String;)V up=$0,$1
+# The constructors of ResourceLocation that mods' own subclasses call as super(...): the one-string one parses, the
+# two-string one checks; both threw on a bad id. Plain "new" calls have their rules in world.rules.
+adapt net/minecraft/class_2960.<init>(Ljava/lang/String;)V <init>(Ljava/lang/String;Ljava/lang/String;)V up=W26Shims.idNamespace($0),W26Shims.idPath($0)
+<1.21 adapt net/minecraft/class_2960.<init>(Ljava/lang/String;Ljava/lang/String;)V <init>(Ljava/lang/String;Ljava/lang/String;)V up=W26Shims.checkedNamespace($0;$1),W26Shims.checkedPath($0;$1)

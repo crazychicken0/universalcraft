@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.forge.mixin4",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["OldSoundPropertiesMixin", "OldSoundBlockMixin", "OldSoundStateMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

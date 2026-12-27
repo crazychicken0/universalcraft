@@ -1,0 +1,36 @@
+# tinkers7: Tinkers' Construct leftovers that are not client code. Shims: T7Registries, T7Potions, T7Entities.
+# BuiltInRegistries.POTION was a DefaultedRegistry (default "minecraft:empty"); ENCHANTMENT is gone (data since 1.21).
+field net/minecraft/class_7923.field_41179:Lnet/minecraft/class_7922; net/minecraft/class_7923.field_41179:Lnet/minecraft/class_2378; get=T7Registries.potions
+get net/minecraft/class_7923.field_41176:Lnet/minecraft/class_2378; T7Registries.enchantments
+# PotionUtils.getPotion(CompoundTag), getCustomEffects(CompoundTag); Potion.getName(String)
+call net/minecraft/class_1844.method_8057(Lnet/minecraft/class_2487;)Lnet/minecraft/class_1842; T7Potions.potionOf
+call net/minecraft/class_1844.method_8066(Lnet/minecraft/class_2487;)Ljava/util/List; T7Potions.customEffectsOf
+call net/minecraft/class_1842.method_8051(Ljava/lang/String;)Ljava/lang/String; T7Potions.potionName
+# LivingEntity.broadcastBreakEvent(InteractionHand)
+call net/minecraft/class_1309.method_20236(Lnet/minecraft/class_1268;)V T7Entities.broadcastBreakHand
+# Forge's entity spawn packet with extra data and custom client factories (ForgeSpawnData), NetworkHooks.openScreen and
+# IForgeMenuType (ForgeMenus). Entity.getAddEntityPacket() is given the ServerEntity since 1.20.2; overrides keep working.
+call net/minecraft/class_1299$class_1300.setCustomClientFactory(Ljava/util/function/BiFunction;)Lnet/minecraft/class_1299$class_1300; T7Network.setCustomClientFactory
+adapt net/minecraft/class_1297.method_18002()Lnet/minecraft/class_2596; method_18002(Lnet/minecraft/class_3231;)Lnet/minecraft/class_2596; down=
+# ClientboundAddEntityPacket.getXa, getYa, getZa
+call net/minecraft/class_2604.method_11170()D T7Network.velocityX
+call net/minecraft/class_2604.method_11172()D T7Network.velocityY
+call net/minecraft/class_2604.method_11173()D T7Network.velocityZ
+# Forge's curative items (ForgeCurativeItems, T7Effects). Effects' getCurativeItems overrides become the hook.
+call net/minecraft/class_1293.getCurativeItems()Ljava/util/List; T7Effects.curativeItems
+call net/minecraft/class_1293.setCurativeItems(Ljava/util/List;)V T7Effects.setCurativeItems
+call net/minecraft/class_1293.isCurativeItem(Lnet/minecraft/class_1799;)Z T7Effects.isCurativeItem
+call net/minecraft/class_1293.addCurativeItem(Lnet/minecraft/class_1799;)V T7Effects.addCurativeItem
+call net/minecraft/class_1309.curePotionEffects(Lnet/minecraft/class_1799;)Z T7Effects.curePotionEffects
+call net/minecraft/class_1291.getCurativeItems()Ljava/util/List; T7Effects.effectCurativeItems
+adapt net/minecraft/class_1291.getCurativeItems()Ljava/util/List; universalcraft$getCurativeItems()Ljava/util/List; up= down=
+# Potions.EMPTY_ID
+get net/minecraft/class_1847.field_42473:Lnet/minecraft/class_5321; T7Potions.emptyId
+<1.21.2 extend net/minecraft/class_1927 dev/universalcraft/shim/OldExplosion
+new net/minecraft/class_2664(DDDFLjava/util/List;Lnet/minecraft/class_243;)V T7ExplodePacket.explodePacket
+call net/minecraft/class_1900.method_8237(Lnet/minecraft/class_1309;D)D T7Explosions.knockbackAfterDampener
+call net/minecraft/class_1297.method_5659()Z T7Explosions.ignoresExplosions
+adapt net/minecraft/class_1297.method_5659()Z method_5659(Lnet/minecraft/class_1927;)Z down=
+call net/minecraft/class_1937.method_8437(Lnet/minecraft/class_1297;DDDFLnet/minecraft/class_1937$class_7867;)Lnet/minecraft/class_1927; T7Explosions.levelExplode
+call net/minecraft/class_2680.getExplosionResistance(Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;Lnet/minecraft/class_1927;)F T7Explosions.blockResistance
+call net/minecraft/class_3610.getExplosionResistance(Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;Lnet/minecraft/class_1927;)F T7Explosions.fluidResistance

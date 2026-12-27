@@ -1,0 +1,18 @@
+# Client side of Forge 1.20.1 mods, third part (area client28). Shims: dev/universalcraft/shim/ClientOld*, Forge's client
+# events in net/minecraftforge/client/event, mixins in dev/universalcraft/client28/mixin.
+
+## RenderLayer (class_3887) before 1.21.2: the old render with the entity, which every render state now records.
+<1.21.2 extend net/minecraft/class_3887 dev/universalcraft/shim/ClientOldRenderLayer
+
+## MobRenderer (class_927) before 1.21.2, only with the game's magma cube model (LavaSlimeModel, class_576): it draws
+## from the slime's render state, which the shim extracts, and its old form only took slimes (LavaSlimeModel<T extends
+## Slime>). The old slime model took any entity, so it is left out. With any other model the class keeps MobRenderer
+## and the verifier reports it.
+<1.21.2 extend net/minecraft/class_927 dev/universalcraft/shim/ClientOldCubeMobRenderer if=net/minecraft/class_576
+
+## Small pieces of the old model and layer code (ClientOldModels): CustomHeadLayer.translateToHead(PoseStack, boolean)
+## and HumanoidArmorLayer.ARMOR_LOCATION_CACHE, gone since 1.21.2; HumanoidModel.setAllVisible, gone in 26.1 (this rule
+## only fires where it is missing).
+call net/minecraft/class_976.method_32798(Lnet/minecraft/class_4587;Z)V ClientOldModels.translateToHead
+get net/minecraft/class_970.field_4829:Ljava/util/Map; ClientOldModels.armorLocationCache
+call net/minecraft/class_572.method_2805(Z)V ClientOldModels.setAllVisible

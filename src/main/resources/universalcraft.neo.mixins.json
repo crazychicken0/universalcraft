@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.neo.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["MinecraftServerMixin", "ServerLevelMixin"],
+  "client": ["client.BlockEntityRendererMixin", "client.ClientLevelMixin", "client.MinecraftMixin", "client.ReloadableResourceManagerMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

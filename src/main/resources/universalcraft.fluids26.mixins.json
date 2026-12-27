@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.forge.fluids26",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["FluidsLiquidBlockAccess", "FluidsBucketItemAccess", "FluidsFlowingAccess", "FluidsSourceMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

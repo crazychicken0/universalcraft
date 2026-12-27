@@ -1,0 +1,25 @@
+# Rules for porting Fabric 1.21.10 mods to Legacy Fabric 1.12.2 (dev.universalcraft.core.Port112).
+# Names: yarn 1.21.10 on the left, yarn 1.12.2 or UniversalCraft's 1.12.2 runtime (dev/universalcraft/legacy/...)
+# on the right. Descriptors in call/new rules are spelled after the class rules.
+#   class OLD NEW                       every use of OLD becomes NEW
+#   call OWNER.name(desc)ret Shim.m     becomes a static call; an instance receiver comes first
+#   new OWNER(desc) Shim.m              `new OWNER(...)` becomes Shim.m(...) returning OWNER
+
+# ---- Java 21 classes Java 8 lacks ----
+class java/lang/MatchException dev/universalcraft/legacy/rt/MatchException
+
+# ---- SLF4J: not shipped with 1.12.2; log4j 2.8 has the same interface shape ----
+class org/slf4j/Logger org/apache/logging/log4j/Logger
+class org/slf4j/LoggerFactory org/apache/logging/log4j/LogManager
+
+# ---- registries: 1.12.2 has only Block.REGISTRY / Item.REGISTRY with numeric ids ----
+class net/minecraft/registry/Registry dev/universalcraft/legacy/mc/Registry112
+class net/minecraft/registry/DefaultedRegistry dev/universalcraft/legacy/mc/Registry112
+class net/minecraft/registry/Registries dev/universalcraft/legacy/mc/Registries112
+class net/minecraft/registry/RegistryKeys dev/universalcraft/legacy/mc/RegistryKeys112
+class net/minecraft/registry/RegistryKey dev/universalcraft/legacy/mc/Key112
+call net/minecraft/util/Identifier.of(Ljava/lang/String;Ljava/lang/String;)Lnet/minecraft/util/Identifier; dev/universalcraft/legacy/mc/Ids112.of
+
+# ---- blocks: 1.12.2 builds a Block from a Material and setters, not from Settings ----
+class net/minecraft/block/AbstractBlock$Settings dev/universalcraft/legacy/mc/BlockSettings112
+new net/minecraft/block/Block(Ldev/universalcraft/legacy/mc/BlockSettings112;)V dev/universalcraft/legacy/mc/Blocks112.create

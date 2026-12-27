@@ -1,0 +1,8 @@
+# biomes26 (rules with intermediary names; ported to 26.4 by the build).
+# Biome.getTemperature(BlockPos) of 1.21.1 and older: since 1.21.2 the climate methods take the sea level, which the
+# old ones had built in as 63 (the height above which it gets colder, 80, is that plus 17 in both). The method is
+# private; the mod's access widener opens it, as Forge's access transformers (Tinkers' among them) did.
+adapt net/minecraft/class_1959.method_21740(Lnet/minecraft/class_2338;)F method_21740(Lnet/minecraft/class_2338;I)F up=$0,WorldMore.oldSeaLevel()
+# Entity.doEnchantDamageEffects (call rule in world26.rules): mods' overrides are still called, by the game where it
+# runs a hit's post-attack effects (B26EnchantmentHelperMixin) and by the mods' own calls (W26Shims, B26Enchant).
+called net/minecraft/class_1297.method_5723(Lnet/minecraft/class_1309;Lnet/minecraft/class_1297;)V

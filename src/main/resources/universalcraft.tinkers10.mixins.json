@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.forge.mixin10",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["T10EntityMixin", "T10LivingMixin", "T10PlayerMixin", "T10ServerPlayerMixin", "T10VisibilityMixin", "T10TrackingMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

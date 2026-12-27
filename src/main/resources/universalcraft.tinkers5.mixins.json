@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.forge.mixin5",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["ForgeEndermanTeleportMixin", "ForgeShulkerTeleportMixin", "ForgeEnderPearlMixin", "ForgeChorusTeleportMixin",
+    "ForgeTeleportCommandMixin", "ForgeSpreadPlayersMixin", "ForgeRemainderItemMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

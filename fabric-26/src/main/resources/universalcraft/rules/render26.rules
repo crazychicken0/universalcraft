@@ -1,0 +1,22 @@
+# World-side rendering on 26.4, with Mojang's names. Shims: the fabric-26 copies of Render*.
+
+## MultiBufferSource is gone: old renderers draw into RenderCapture
+class net/minecraft/client/renderer/MultiBufferSource dev/universalcraft/shim/RenderBuffers
+
+## PoseStack.mulPose(Quaternionfc) became rotate
+call com/mojang/blaze3d/vertex/PoseStack.mulPose(Lorg/joml/Quaternionfc;)V RenderVertices.mulPoseReadOnly
+
+## VertexConsumer.addVertex(Matrix4f, ...) takes Matrix4fc
+call com/mojang/blaze3d/vertex/VertexConsumer.addVertex(Lorg/joml/Matrix4f;FFF)Lcom/mojang/blaze3d/vertex/VertexConsumer; RenderVertices.addVertexMatrix
+
+## VertexConsumer.putBulkData became putBakedQuad(Pose, BakedQuad, QuadInstance). Those of before 1.21 are in render.rules.
+call com/mojang/blaze3d/vertex/VertexConsumer.putBulkData(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lnet/minecraft/client/resources/model/geometry/BakedQuad;FFFFII)V RenderVertices.putBulkDataAlpha
+call com/mojang/blaze3d/vertex/VertexConsumer.putBulkData(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lnet/minecraft/client/resources/model/geometry/BakedQuad;[FFFFF[IIZ)V RenderVertices.putBulkDataShadedAlpha
+
+## BakedQuad as a record (1.21.5 to 1.21.11): it keeps positions and its material now. Those of before 1.21.5 are in render.rules.
+call net/minecraft/client/resources/model/geometry/BakedQuad.vertices()[I RenderModels.quadVertices
+call net/minecraft/client/resources/model/geometry/BakedQuad.tintIndex()I RenderModels.quadTintIndex
+call net/minecraft/client/resources/model/geometry/BakedQuad.sprite()Lnet/minecraft/client/renderer/texture/TextureAtlasSprite; RenderModels.quadSprite
+call net/minecraft/client/resources/model/geometry/BakedQuad.shade()Z RenderModels.quadShade
+call net/minecraft/client/resources/model/geometry/BakedQuad.lightEmission()I RenderModels.quadLightEmission
+call net/minecraft/client/resources/model/geometry/BakedQuad.isTinted()Z RenderModels.quadTinted

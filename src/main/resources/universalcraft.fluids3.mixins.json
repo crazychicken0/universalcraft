@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.forge.fluids3",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["Fluids3FlowingAccess", "Fluids3SpreadAccess"],
+  "injectors": { "defaultRequire": 1 }
+}

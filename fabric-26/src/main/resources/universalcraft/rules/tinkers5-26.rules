@@ -1,0 +1,32 @@
+# tinkers5's rules for 26.4, with Mojang's names (those of tinkers5.rules are intermediary). See there.
+get net/minecraft/world/item/crafting/Ingredient.EMPTY:Lnet/minecraft/world/item/crafting/Ingredient; OldIngredients.empty
+class net/minecraft/world/item/crafting/Ingredient$Value dev/universalcraft/shim/OldIngredientValue
+class net/minecraft/world/item/crafting/Ingredient$ItemValue dev/universalcraft/shim/OldItemValue
+class net/minecraft/world/item/crafting/Ingredient$TagValue dev/universalcraft/shim/OldTagValue
+# Forge's getItems reaches 26.4 as items(), beside the game's items() that returns a stream.
+name net/minecraft/world/item/crafting/Ingredient.items()[Lnet/minecraft/world/item/ItemStack; getItems
+call net/minecraft/world/item/crafting/Ingredient.getItems()[Lnet/minecraft/world/item/ItemStack; OldIngredients.getItems
+call net/minecraft/world/item/crafting/Ingredient.toJson()Lcom/google/gson/JsonElement; OldIngredients.toJson
+call net/minecraft/world/item/crafting/Ingredient.getStackingIds()Lit/unimi/dsi/fastutil/ints/IntList; OldIngredients.stackingIds
+call net/minecraft/world/item/crafting/Ingredient.isSimple()Z OldIngredients.isSimple
+call net/minecraft/world/item/crafting/Ingredient.isVanilla()Z OldIngredients.isVanilla
+call net/minecraft/world/item/crafting/Ingredient.checkInvalidation()Z OldIngredients.checkInvalidation
+call net/minecraft/world/item/crafting/Ingredient.fromValues(Ljava/util/stream/Stream;)Lnet/minecraft/world/item/crafting/Ingredient; OldIngredients.fromValues
+call net/minecraft/world/item/crafting/Ingredient.valueFromJson(Lcom/google/gson/JsonObject;)Ldev/universalcraft/shim/OldIngredientValue; OldIngredients.valueFromJson
+call net/minecraft/world/item/crafting/Ingredient.invalidateAll()V OldIngredients.invalidateAll
+# Forge's crafting remainder hooks (see tinkers5.rules).
+call net/minecraft/world/item/ItemStack.getCraftingRemainingItem()Lnet/minecraft/world/item/ItemStack; OldRemainders.stack
+call net/minecraft/world/item/ItemStack.hasCraftingRemainingItem()Z OldRemainders.stackHas
+call net/minecraft/world/item/Item.hasCraftingRemainingItem()Z OldRemainders.itemHas
+call net/minecraft/world/entity/EntityType$Builder.setShouldReceiveVelocityUpdates(Z)Lnet/minecraft/world/entity/EntityType$Builder; OldEntityBuilders.velocityUpdates
+# Methods 26.4 changed in shape: drop and swing take a Prediction or SwingAnimation, isViewBlocking's test a box.
+call net/minecraft/world/entity/player/Player.drop(Lnet/minecraft/world/item/ItemStack;Z)Lnet/minecraft/world/entity/item/ItemEntity; Old26Calls.drop
+call net/minecraft/server/level/ServerPlayer.drop(Lnet/minecraft/world/item/ItemStack;Z)Lnet/minecraft/world/entity/item/ItemEntity; Old26Calls.drop
+call net/minecraft/server/level/ServerPlayer.drop(Lnet/minecraft/world/item/ItemStack;ZZ)Lnet/minecraft/world/entity/item/ItemEntity; Old26Calls.serverDrop
+call net/minecraft/world/entity/player/Player.swing(Lnet/minecraft/world/InteractionHand;)V Old26Calls.swing
+call net/minecraft/server/level/ServerPlayer.swing(Lnet/minecraft/world/InteractionHand;)V Old26Calls.swing
+call net/minecraft/world/entity/player/Player.swing(Lnet/minecraft/world/InteractionHand;Z)V Old26Calls.swingTo
+call net/minecraft/server/level/ServerPlayer.swing(Lnet/minecraft/world/InteractionHand;Z)V Old26Calls.swingTo
+call net/minecraft/world/level/block/state/BlockBehaviour$Properties.isViewBlocking(Lnet/minecraft/world/level/block/state/BlockBehaviour$StatePredicate;)Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties; Old26Calls.isViewBlocking
+call net/minecraft/world/entity/LivingEntity.swing(Lnet/minecraft/world/InteractionHand;)V Old26Calls.swing
+call net/minecraft/world/entity/LivingEntity.swing(Lnet/minecraft/world/InteractionHand;Z)V Old26Calls.swingTo

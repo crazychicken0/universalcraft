@@ -1,0 +1,74 @@
+package dev.universalcraft.core;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
+import org.junit.jupiter.api.Test;
+
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** world26: world generation data of 1.20.1 for 1.21.10 and 26.4 (WorldgenData). */
+class WorldgenDataTest {
+    private static final String GEODE = """
+            {"type": "minecraft:geode", "config": {
+              "blocks": {"filling_provider": {"type": "minecraft:simple_state_provider", "state": {"Name": "minecraft:air"}},
+                         "inner_placements": [{"Name": "minecraft:amethyst_cluster", "Properties": {"facing": "up"}}]},
+              "outer_wall_distance": {"type": "minecraft:uniform", "value": {"min_inclusive": 6, "max_inclusive": 9}},
+              "point_offset": {"type": "minecraft:constant", "value": 2}}}""";
+    private static final String TREE = """
+            {"type": "tconstruct:slime_tree", "config": {"trunk_provider": {"type": "minecraft:simple_state_provider",
+              "state": {"Name": "minecraft:oak_log", "Properties": {"axis": "y"}}}, "base_height": 4}}""";
+
+    private static JsonElement json(String s) {
+        return JsonParser.parseString(s);
+    }
+
+    @Test
+    void for1_21_10OnlyTheProvidersAreWrittenInline() {
+        JsonElement out = WorldgenData.convert("data/t/worldgen/configured_feature/g.json", json(GEODE), "1.20.1", "1.21.10");
+        assertEquals(json("{\"type\": \"minecraft:uniform\", \"min_inclusive\": 6, \"max_inclusive\": 9}"),
+                out.getAsJsonObject().getAsJsonObject("config").get("outer_wall_distance"));
+        assertEquals(json("{\"type\": \"minecraft:constant\", \"value\": 2}"), out.getAsJsonObject().getAsJsonObject("config").get("point_offset"));
+        assertTrue(out.toString().contains("\"Name\""));
+        assertEquals("data/t/worldgen/configured_feature/g.json", WorldgenData.path("data/t/worldgen/configured_feature/g.json", "1.20.1", "1.21.10"));
+        // A mod made for 1.21 already has today's format.
+        assertEquals(json(GEODE), WorldgenData.convert("data/t/worldgen/configured_feature/g.json", json(GEODE), "1.21", "1.21.10"));
+    }
+
+    @Test
+    void for26_4GameFeaturesAreInlineAndStatesUseId() {
+        String path = WorldgenData.path("data/t/worldgen/configured_feature/g.json", "1.20.1", "26.4");
+        assertEquals("data/t/worldgen/feature/g.json", path);
+        JsonElement out = WorldgenData.convert(path, json(GEODE), "1.20.1", "26.4");
+        assertEquals(json("""
+                {"type": "minecraft:geode",
+                 "blocks": {"filling_provider": {"type": "minecraft:simple", "state": {"id": "minecraft:air"}},
+                            "inner_placements": [{"id": "minecraft:amethyst_cluster", "properties": {"facing": "up"}}]},
+                 "outer_wall_distance": {"type": "minecraft:uniform", "min_inclusive": 6, "max_inclusive": 9},
+                 "point_offset": {"type": "minecraft:constant", "value": 2}}"""), out);
+    }
+
+    @Test
+    void for26_4AModsFeatureKeepsItsConfig() {
+        JsonElement out = WorldgenData.convert("data/t/worldgen/feature/tree.json", json(TREE), "1.20.1", "26.4");
+        assertEquals(json("""
+                {"type": "tconstruct:slime_tree", "config": {"trunk_provider": {"type": "minecraft:simple",
+                  "state": {"id": "minecraft:oak_log", "properties": {"axis": "y"}}}, "base_height": 4}}"""), out);
+    }
+
+    @Test
+    void filesAreMovedAndOthersLeftAlone() {
+        Map<String, byte[]> files = new LinkedHashMap<>();
+        files.put("data/t/worldgen/configured_feature/g.json", GEODE.getBytes(StandardCharsets.UTF_8));
+        files.put("data/t/recipe/r.json", "{\"Name\": \"x\"}".getBytes(StandardCharsets.UTF_8));
+        WorldgenData.convert(files, "1.20.1", "26.4");
+        assertFalse(files.containsKey("data/t/worldgen/configured_feature/g.json"));
+        assertTrue(files.containsKey("data/t/worldgen/feature/g.json"));
+        assertEquals("{\"Name\": \"x\"}", new String(files.get("data/t/recipe/r.json"), StandardCharsets.UTF_8));
+    }
+}

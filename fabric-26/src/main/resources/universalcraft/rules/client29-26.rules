@@ -1,0 +1,28 @@
+# The client side of Forge 1.20.1 mods on 26.4, with Mojang's names (area client29). Shims: the fabric-26 copies of
+# dev/universalcraft/shim/Client29Level and Client29CaptureSource.
+
+## World drawing during Forge's RenderHighlightEvent (posted by Client29Highlights): the level renderer's buffers, the
+## lines type, the old hit outline, the camera's position (renamed) and the decal generator's old constructor.
+## bufferSource() only for Forge mods, which call it from the world drawing events (Tinkers: RenderHighlightEvent);
+## outside them it throws, so for other mods, which call it anywhere, it stays reported.
+<1.21.9:forge call net/minecraft/client/renderer/RenderBuffers.bufferSource()Ldev/universalcraft/shim/RenderBufferSource; Client29Level.bufferSource
+call net/minecraft/client/renderer/rendertype/RenderType.lines()Lnet/minecraft/client/renderer/rendertype/RenderType; Client29Level.lines
+call net/minecraft/client/renderer/LevelRenderer.renderHitOutline(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;DDDLnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V Client29Level.renderHitOutline
+name net/minecraft/client/Camera.getPosition()Lnet/minecraft/world/phys/Vec3; position
+new com/mojang/blaze3d/vertex/SheetedDecalTextureGenerator(Lcom/mojang/blaze3d/vertex/VertexConsumer;Lorg/joml/Matrix4f;Lorg/joml/Matrix3f;F)V Client29Level.newDecal
+
+## Command suggestions: SharedSuggestionProvider became SuggestionContext (same static helpers, its instance methods
+## renamed, which stay reported), and the named suggestion providers are gone.
+class net/minecraft/commands/SharedSuggestionProvider net/minecraft/commands/suggestions/SuggestionContext
+class net/minecraft/commands/SharedSuggestionProvider$TextCoordinates net/minecraft/commands/suggestions/SuggestionContext$TextCoordinates
+class net/minecraft/commands/SharedSuggestionProvider$ElementSuggestionType net/minecraft/commands/suggestions/SuggestionContext$ElementSuggestionType
+call net/minecraft/commands/synchronization/SuggestionProviders.register(Lnet/minecraft/resources/Identifier;Lcom/mojang/brigadier/suggestion/SuggestionProvider;)Lcom/mojang/brigadier/suggestion/SuggestionProvider; Client29Level.registerSuggestions
+
+## Render types that moved to RenderTypes or lost "NoCull" from their name, and Sheets.cutoutBlockSheet.
+call net/minecraft/client/renderer/rendertype/RenderType.armorCutoutNoCull(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType; Client29Level.armorCutoutNoCull
+call net/minecraft/client/renderer/rendertype/RenderType.entityCutoutNoCullZOffset(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType; Client29Level.entityCutoutNoCullZOffset
+call net/minecraft/client/renderer/Sheets.cutoutBlockSheet()Lnet/minecraft/client/renderer/rendertype/RenderType; Client29Level.cutoutBlockSheet
+
+## SharedSuggestionProvider's instance methods that SuggestionContext renamed or reordered.
+call net/minecraft/commands/suggestions/SuggestionContext.registryAccess()Lnet/minecraft/core/RegistryAccess; Client29Level.suggestionRegistries
+call net/minecraft/commands/suggestions/SuggestionContext.suggestRegistryElements(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/commands/suggestions/SuggestionContext$ElementSuggestionType;Lcom/mojang/brigadier/suggestion/SuggestionsBuilder;Lcom/mojang/brigadier/context/CommandContext;)Ljava/util/concurrent/CompletableFuture; Client29Level.suggestRegistryElements

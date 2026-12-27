@@ -1,0 +1,24 @@
+accessWidener v2 official
+# Sealed since 26.x; the NeoForge layer's DeferredHolder implements it.
+extendable class net/minecraft/core/Holder
+# tinkers8: ApplyBonusCount's formulas, which Forge mods' loot functions read and write (shim T8Loot).
+accessible class net/minecraft/world/level/storage/loot/functions/ApplyBonusCount$Formula
+accessible class net/minecraft/world/level/storage/loot/functions/ApplyBonusCount$FormulaType
+accessible field net/minecraft/world/level/storage/loot/functions/ApplyBonusCount FORMULAS Ljava/util/Map;
+# tinkers11: the game's spawn placements, which Forge's SpawnPlacementRegisterEvent merges into (Tinkers11Events).
+accessible class net/minecraft/world/entity/SpawnPlacements$Data
+
+# world26: mods of 1.20.4 and older extend ResourceLocation (Tinkers' MaterialId, ModifierId...) and call the constructor
+# that skips validation (rule in world26.rules); since 1.21 the class is final and that constructor private.
+extendable class net/minecraft/resources/Identifier
+accessible method net/minecraft/resources/Identifier <init> (Ljava/lang/String;Ljava/lang/String;)V
+
+# client27: mods' own enchantment classes (shim C27Enchantment); the game's Enchantment is a final record.
+extendable class net/minecraft/world/item/enchantment/Enchantment
+
+# client27: canSurvive became protected; mods ask it of the game's plants.
+accessible method net/minecraft/world/level/block/CropBlock canSurvive (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Z
+accessible method net/minecraft/world/level/block/DoublePlantBlock canSurvive (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Z
+accessible method net/minecraft/world/level/block/FarmlandBlock canSurvive (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Z
+accessible method net/minecraft/world/level/block/VegetationBlock canSurvive (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;)Z
+accessible field net/minecraft/world/level/block/entity/BaseContainerBlockEntity name Lnet/minecraft/network/chat/Component;

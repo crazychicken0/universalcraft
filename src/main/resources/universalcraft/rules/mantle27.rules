@@ -1,0 +1,8 @@
+# mantle27 (1.21.10; on 26.4 the shim does not port and mantle27-26.rules maps the class instead)
+# Forge's ArgumentTypeInfos.registerByClass: the game's own by-class map, which the command packet reads.
+call net/minecraft/class_2316.registerByClass(Ljava/lang/Class;Lnet/minecraft/class_2314;)Lnet/minecraft/class_2314; M27Commands.registerByClass
+# Forge's ItemStack.getShareTag / readShareTag: the item's override if it has one, else the stack's tag (M27Stacks)
+call net/minecraft/class_1799.getShareTag()Lnet/minecraft/class_2487; M27Stacks.shareTag
+call net/minecraft/class_1799.readShareTag(Lnet/minecraft/class_2487;)V M27Stacks.readShareTag
+called net/minecraft/class_1792.getShareTag(Lnet/minecraft/class_1799;)Lnet/minecraft/class_2487;
+called net/minecraft/class_1792.readShareTag(Lnet/minecraft/class_1799;Lnet/minecraft/class_2487;)V

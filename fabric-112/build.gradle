@@ -1,0 +1,62 @@
+// UniversalCraft for Legacy Fabric 1.12.2 (Java 8). Its own code is written against yarn 1.12.2 names, compiled with
+// --release 8 against a yarn-named 1.12.2 server jar that the build makes, then renamed to Legacy Fabric intermediary.
+// It is the runtime that mods converted by dev.universalcraft.core.Port112 depend on.
+plugins { id 'java' }
+
+version = rootProject.version
+group = rootProject.group
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+def cli = rootProject.tasks.named('cliJar')
+def games = providers.gradleProperty('games').orElse(rootProject.file('.gradle/games').path)
+
+def namedGame = tasks.register('namedGame', JavaExec) {
+    def out = layout.buildDirectory.file('game/minecraft-1.12.2-yarn.jar')
+    inputs.files cli
+    outputs.file out
+    classpath = files(cli)
+    mainClass = 'dev.universalcraft.core.Legacy112'
+    maxHeapSize = '1G'
+    argumentProviders.add({ ['named', games.get(), out.get().asFile.path] } as CommandLineArgumentProvider)
+}
+
+dependencies {
+    compileOnly files(namedGame.map { it.outputs.files.singleFile }) { builtBy namedGame }
+    compileOnly 'net.fabricmc:fabric-loader:0.20.1'
+    compileOnly 'org.apache.logging.log4j:log4j-api:2.8.1'
+    compileOnly 'com.google.guava:guava:21.0' // the version 1.12.2 ships
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xlint:-options'
+}
+
+base { archivesName = 'universalcraft-mc1.12.2' }
+
+processResources {
+    def v = project.version
+    inputs.property 'version', v
+    filesMatching('fabric.mod.json') { expand version: v }
+}
+
+// The jar under yarn names: what Port112 checks converted mods against.
+jar { archiveClassifier = 'named' }
+
+def runtimeJar = tasks.register('runtimeJar', JavaExec) {
+    def input = jar.archiveFile
+    def out = layout.buildDirectory.file("libs/universalcraft-mc1.12.2-${project.version}.jar")
+    inputs.file input
+    inputs.files cli
+    outputs.file out
+    classpath = files(cli)
+    mainClass = 'dev.universalcraft.core.Legacy112'
+    maxHeapSize = '1G'
+    argumentProviders.add({ ['back', games.get(), input.get().asFile.path, out.get().asFile.path] } as CommandLineArgumentProvider)
+}
+assemble.dependsOn runtimeJar

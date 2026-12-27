@@ -1,0 +1,13 @@
+# Client side of Forge 1.20.1 mods (area client26). Shims: dev/universalcraft/shim/Client*, Forge's client events in
+# net/minecraftforge/client/event, mixins in dev/universalcraft/client/mixin.
+
+## ItemColor and ItemColors are gone since 1.21.4: item tints come from item model definitions now. Old colours are
+## kept by ClientColors and put on the item's tint layers (ClientTintsMixin).
+class net/minecraft/class_326 dev/universalcraft/shim/ClientItemColor
+class net/minecraft/class_325 dev/universalcraft/shim/ClientItemColors
+call net/minecraft/class_310.getItemColors()Ldev/universalcraft/shim/ClientItemColors; ClientColors.itemColors
+
+# Entity renderers of before 1.21.2 that extended the game's arrow and slime renderers (ArrowRenderer class_876,
+# SlimeRenderer class_945): the shims ask the old questions with the entity the render state was extracted from.
+<1.21.2 extend net/minecraft/class_876 dev/universalcraft/shim/ClientOldArrowRenderer
+<1.21.2 extend net/minecraft/class_945 dev/universalcraft/shim/ClientOldSlimeRenderer

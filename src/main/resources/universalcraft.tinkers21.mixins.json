@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.forge.mixin21",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["T21EntityMixin", "T21ItemMixin", "T21ItemStackMixin", "T21ItemEntityMixin", "T21BlockDropsAccess"],
+  "injectors": { "defaultRequire": 1 }
+}

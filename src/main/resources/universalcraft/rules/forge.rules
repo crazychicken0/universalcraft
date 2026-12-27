@@ -1,0 +1,8 @@
+# Registry.get(id) became getValue in 1.21.2.
+adapt net/minecraft/class_2378.method_10223(Lnet/minecraft/class_2960;)Ljava/lang/Object; method_63535(Lnet/minecraft/class_2960;)Ljava/lang/Object; up=$0 down=$0
+
+# Methods Forge added to 1.20.1 under Mojang's names, which the game has since gained or has under another name.
+call net/minecraft/class_2960.fromNamespaceAndPath(Ljava/lang/String;Ljava/lang/String;)Lnet/minecraft/class_2960; ForgeShims.id
+call net/minecraft/class_2960.withDefaultNamespace(Ljava/lang/String;)Lnet/minecraft/class_2960; ForgeShims.gameId
+call net/minecraft/class_2960.parse(Ljava/lang/String;)Lnet/minecraft/class_2960; ForgeShims.parseId
+call net/minecraft/class_6880.get()Ljava/lang/Object; ForgeShims.value

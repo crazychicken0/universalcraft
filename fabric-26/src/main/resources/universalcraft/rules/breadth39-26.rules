@@ -1,0 +1,73 @@
+# breadth39: where 26.4 does what mods' mixins hooked. See "hook" in Rules.
+
+# Mth.clamp is gone; the game calls Math.clamp where it called it.
+hook * net/minecraft/util/Mth.clamp(DDD)D * java/lang/Math.clamp(DDD)D
+hook * net/minecraft/util/Mth.clamp(FFF)F * java/lang/Math.clamp(FFF)F
+hook * net/minecraft/util/Mth.clamp(JJJ)J * java/lang/Math.clamp(JJJ)J
+
+# The difficulty button of the options screen is made by the world options screen now.
+hook net/minecraft/client/gui/screens/options/OptionsScreen.createOnlineButton net/minecraft/client/multiplayer/ClientLevel$ClientLevelData.isHardcore()Z net/minecraft/client/gui/screens/WorldOptionsScreen$DifficultyButtons.updateDifficultyButtonsState,isDifficultyLocked net/minecraft/world/level/storage/LevelData.isHardcore()Z
+
+# The size limit of NBT in a packet, which readNbt set itself, is NbtAccounter's default quota now.
+hook net/minecraft/network/FriendlyByteBuf.readNbt J:2097152 net/minecraft/nbt/NbtAccounter.defaultQuota J:2097152
+
+# The light map's brightness is worked out by the render state extractor now; of the three Math.max of the old
+# updateLightTexture, the third (gamma less the darkness) is the one call there is.
+hook net/minecraft/client/renderer/LightTexture.updateLightTexture java/lang/Math.max(FF)F@2 net/minecraft/client/renderer/LightmapRenderStateExtractor.extract java/lang/Math.max(FF)F@0
+
+# An option's listener is a ValueUpdateListener instead of a Consumer.
+get net/minecraft/client/OptionInstance.onValueUpdate:Ljava/util/function/Consumer; Breadth39Options.getListener
+put net/minecraft/client/OptionInstance.onValueUpdate:Ljava/util/function/Consumer; Breadth39Options.setListener
+
+# Game rules (breadth39). The rules renamed since 1.20.1; getBoolean/getInt are in tinkers12-26.rules. The two "disable..."
+# rules mean the opposite now and are left unresolved, so a mod that reads them is reported. A mod's own rules: B39GameRules.
+field net/minecraft/world/level/gamerules/GameRules.RULE_DOFIRETICK:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_MOBGRIEFING:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.MOB_GRIEFING:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_KEEPINVENTORY:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.KEEP_INVENTORY:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_DOMOBSPAWNING:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.SPAWN_MOBS:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_DOMOBLOOT:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.MOB_DROPS:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_DOBLOCKDROPS:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.BLOCK_DROPS:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_DOENTITYDROPS:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.ENTITY_DROPS:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_COMMANDBLOCKOUTPUT:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.COMMAND_BLOCK_OUTPUT:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_NATURAL_REGENERATION:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.NATURAL_HEALTH_REGENERATION:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_DAYLIGHT:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.ADVANCE_TIME:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_LOGADMINCOMMANDS:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.LOG_ADMIN_COMMANDS:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_SHOWDEATHMESSAGES:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.SHOW_DEATH_MESSAGES:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_RANDOMTICKING:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.RANDOM_TICK_SPEED:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_SENDCOMMANDFEEDBACK:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.SEND_COMMAND_FEEDBACK:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_REDUCEDDEBUGINFO:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.REDUCED_DEBUG_INFO:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_SPECTATORSGENERATECHUNKS:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.SPECTATORS_GENERATE_CHUNKS:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_SPAWN_RADIUS:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.RESPAWN_RADIUS:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_MAX_ENTITY_CRAMMING:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.MAX_ENTITY_CRAMMING:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_WEATHER_CYCLE:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.ADVANCE_WEATHER:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_LIMITED_CRAFTING:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.LIMITED_CRAFTING:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_MAX_COMMAND_CHAIN_LENGTH:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.MAX_COMMAND_SEQUENCE_LENGTH:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_COMMAND_MODIFICATION_BLOCK_LIMIT:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.MAX_BLOCK_MODIFICATIONS:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_ANNOUNCE_ADVANCEMENTS:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.SHOW_ADVANCEMENT_MESSAGES:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_DOINSOMNIA:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.SPAWN_PHANTOMS:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_DO_IMMEDIATE_RESPAWN:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.IMMEDIATE_RESPAWN:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_DROWNING_DAMAGE:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.DROWNING_DAMAGE:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_FALL_DAMAGE:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.FALL_DAMAGE:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_FIRE_DAMAGE:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.FIRE_DAMAGE:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_FREEZE_DAMAGE:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.FREEZE_DAMAGE:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_DO_PATROL_SPAWNING:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.SPAWN_PATROLS:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_DO_TRADER_SPAWNING:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.SPAWN_WANDERING_TRADERS:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_DO_WARDEN_SPAWNING:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.SPAWN_WARDENS:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_FORGIVE_DEAD_PLAYERS:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.FORGIVE_DEAD_PLAYERS:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_UNIVERSAL_ANGER:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.UNIVERSAL_ANGER:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_PLAYERS_SLEEPING_PERCENTAGE:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.PLAYERS_SLEEPING_PERCENTAGE:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_BLOCK_EXPLOSION_DROP_DECAY:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.BLOCK_EXPLOSION_DROP_DECAY:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_MOB_EXPLOSION_DROP_DECAY:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.MOB_EXPLOSION_DROP_DECAY:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_TNT_EXPLOSION_DROP_DECAY:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.TNT_EXPLOSION_DROP_DECAY:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_SNOW_ACCUMULATION_HEIGHT:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.MAX_SNOW_ACCUMULATION_HEIGHT:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_WATER_SOURCE_CONVERSION:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.WATER_SOURCE_CONVERSION:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_LAVA_SOURCE_CONVERSION:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.LAVA_SOURCE_CONVERSION:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_GLOBAL_SOUND_EVENTS:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.GLOBAL_SOUND_EVENTS:Lnet/minecraft/world/level/gamerules/GameRule;
+field net/minecraft/world/level/gamerules/GameRules.RULE_DO_VINES_SPREAD:Lnet/minecraft/world/level/gamerules/GameRule; net/minecraft/world/level/gamerules/GameRules.SPREAD_VINES:Lnet/minecraft/world/level/gamerules/GameRule;
+class net/minecraft/world/level/GameRules$Category net/minecraft/world/level/gamerules/GameRuleCategory
+class net/minecraft/world/level/GameRules$Type dev/universalcraft/shim/B39GameRules$Type
+class net/minecraft/world/level/GameRules$BooleanValue dev/universalcraft/shim/B39GameRules$BooleanValue
+class net/minecraft/world/level/GameRules$IntegerValue dev/universalcraft/shim/B39GameRules$IntegerValue
+call net/minecraft/world/level/gamerules/GameRules.register(Ljava/lang/String;Lnet/minecraft/world/level/gamerules/GameRuleCategory;Ldev/universalcraft/shim/B39GameRules$Type;)Lnet/minecraft/world/level/gamerules/GameRule; B39GameRules.register
+# The payload limit is read where the packet's codecs are made now.
+hook net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket.<init> I:1048576 net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket.lambda$static$0,lambda$static$2 I:1048576

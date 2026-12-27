@@ -1,0 +1,12 @@
+# tinkers15's 26.4-only rules (Mojang names). RecipeSerializer is a final record on 26.4, so in mods made before 1.20.2
+# it becomes the interface it was (OldRecipeSerializer); T15Serializers turns one into the other where mod and game
+# meet: Recipe.getSerializer here, the Forge layer's registries in RegistryValues.
+<1.20.2:forge class net/minecraft/world/item/crafting/RecipeSerializer dev/universalcraft/shim/OldRecipeSerializer
+# ShapedRecipe.Serializer is gone; subclasses extend the old serializer (tinkers15.rules does the same on 1.21.10).
+class net/minecraft/world/item/crafting/ShapedRecipe$Serializer dev/universalcraft/shim/T15ShapedSerializer
+# Recipe.getSerializer: the game is given the record, mods their old serializer.
+adapt net/minecraft/world/item/crafting/Recipe.getSerializer()Ldev/universalcraft/shim/OldRecipeSerializer; getSerializer()Lnet/minecraft/world/item/crafting/RecipeSerializer; up= down= ret=T15Serializers.toOld back=T15Serializers.toGame
+# SpawnEggItem.byId gives the item's holder on 26.4; mods expect the egg, or null
+call net/minecraft/world/item/SpawnEggItem.byId(Lnet/minecraft/world/entity/EntityType;)Lnet/minecraft/world/item/SpawnEggItem; T15Eggs.eggFor
+# Recipe.getResultItem(RegistryAccess): tinkers3's shim for it does not port to 26.4
+call net/minecraft/world/item/crafting/Recipe.getResultItem(Lnet/minecraft/core/RegistryAccess;)Lnet/minecraft/world/item/ItemStack; T15Recipes26.resultItem

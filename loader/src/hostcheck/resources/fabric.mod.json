@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "universalcraft_host",
+  "version": "0.2.0",
+  "name": "UniversalCraft host checks",
+  "description": "Checks that the game runs on the UniversalCraft host, and logs one summary.",
+  "environment": "*",
+  "mixins": ["universalcraft-runtime.mixins.json"],
+  "depends": { "minecraft": "*" }
+}

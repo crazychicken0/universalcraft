@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.forge.hooks26",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["H26AnvilMixin", "H26BlockEntityMixin", "H26BlockMixin", "H26ChunkMixin", "H26EnchantingMixin", "H26EnderManMixin", "H26FireAccessor", "H26FireMixin",
+    "H26EntityMixin", "H26GrindstoneMixin", "H26ItemMixin", "H26LevelMixin", "H26LivingMixin", "H26PickEntityMixin", "H26PiglinMixin",
+    "H26PistonMixin", "H26PistonMovingMixin", "H26PowderSnowMixin", "H26RepairRecipeMixin", "H26StackMixin", "H26StateMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

@@ -1,0 +1,33 @@
+# tinkers16's 26.4-only rules (Mojang names). Shim: T16Swing (fabric-26 only; accessors in mixin16).
+# LivingEntity's swing fields and getCurrentSwingDuration became the SwingState in 26.1.
+get net/minecraft/world/entity/LivingEntity.swinging:Z T16Swing.swinging
+put net/minecraft/world/entity/LivingEntity.swinging:Z T16Swing.setSwinging
+get net/minecraft/world/entity/LivingEntity.swingTime:I T16Swing.swingTime
+put net/minecraft/world/entity/LivingEntity.swingTime:I T16Swing.setSwingTime
+get net/minecraft/world/entity/LivingEntity.swingingArm:Lnet/minecraft/world/InteractionHand; T16Swing.swingingArm
+put net/minecraft/world/entity/LivingEntity.swingingArm:Lnet/minecraft/world/InteractionHand; T16Swing.setSwingingArm
+call net/minecraft/world/entity/LivingEntity.getCurrentSwingDuration()I T16Swing.swingDuration
+# SoundEvents of the cat, chicken, cow and pig became per-variant sound sets in 26.1; the classic sets registered the
+# old ids again, so each old field reads the sound event registered under its old id (T16Sounds).
+get net/minecraft/sounds/SoundEvents.CAT_AMBIENT:Lnet/minecraft/sounds/SoundEvent; T16Sounds.catAmbient
+get net/minecraft/sounds/SoundEvents.CAT_BEG_FOR_FOOD:Lnet/minecraft/sounds/SoundEvent; T16Sounds.catBegForFood
+get net/minecraft/sounds/SoundEvents.CAT_DEATH:Lnet/minecraft/sounds/SoundEvent; T16Sounds.catDeath
+get net/minecraft/sounds/SoundEvents.CAT_EAT:Lnet/minecraft/sounds/SoundEvent; T16Sounds.catEat
+get net/minecraft/sounds/SoundEvents.CAT_HISS:Lnet/minecraft/sounds/SoundEvent; T16Sounds.catHiss
+get net/minecraft/sounds/SoundEvents.CAT_HURT:Lnet/minecraft/sounds/SoundEvent; T16Sounds.catHurt
+get net/minecraft/sounds/SoundEvents.CAT_PURR:Lnet/minecraft/sounds/SoundEvent; T16Sounds.catPurr
+get net/minecraft/sounds/SoundEvents.CAT_PURREOW:Lnet/minecraft/sounds/SoundEvent; T16Sounds.catPurreow
+get net/minecraft/sounds/SoundEvents.CAT_STRAY_AMBIENT:Lnet/minecraft/sounds/SoundEvent; T16Sounds.catStrayAmbient
+get net/minecraft/sounds/SoundEvents.CHICKEN_AMBIENT:Lnet/minecraft/sounds/SoundEvent; T16Sounds.chickenAmbient
+get net/minecraft/sounds/SoundEvents.CHICKEN_DEATH:Lnet/minecraft/sounds/SoundEvent; T16Sounds.chickenDeath
+get net/minecraft/sounds/SoundEvents.CHICKEN_HURT:Lnet/minecraft/sounds/SoundEvent; T16Sounds.chickenHurt
+get net/minecraft/sounds/SoundEvents.CHICKEN_STEP:Lnet/minecraft/sounds/SoundEvent; T16Sounds.chickenStep
+get net/minecraft/sounds/SoundEvents.COW_AMBIENT:Lnet/minecraft/sounds/SoundEvent; T16Sounds.cowAmbient
+get net/minecraft/sounds/SoundEvents.COW_DEATH:Lnet/minecraft/sounds/SoundEvent; T16Sounds.cowDeath
+get net/minecraft/sounds/SoundEvents.COW_HURT:Lnet/minecraft/sounds/SoundEvent; T16Sounds.cowHurt
+get net/minecraft/sounds/SoundEvents.COW_STEP:Lnet/minecraft/sounds/SoundEvent; T16Sounds.cowStep
+get net/minecraft/sounds/SoundEvents.PIG_AMBIENT:Lnet/minecraft/sounds/SoundEvent; T16Sounds.pigAmbient
+get net/minecraft/sounds/SoundEvents.PIG_DEATH:Lnet/minecraft/sounds/SoundEvent; T16Sounds.pigDeath
+get net/minecraft/sounds/SoundEvents.PIG_HURT:Lnet/minecraft/sounds/SoundEvent; T16Sounds.pigHurt
+# SoundEvents.BUBBLE_POP (ui.hud.bubble_pop) is HUD_BUBBLE_POP
+field net/minecraft/sounds/SoundEvents.BUBBLE_POP:Lnet/minecraft/sounds/SoundEvent; net/minecraft/sounds/SoundEvents.HUD_BUBBLE_POP:Lnet/minecraft/sounds/SoundEvent;

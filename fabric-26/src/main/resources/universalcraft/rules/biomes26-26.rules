@@ -1,0 +1,15 @@
+# biomes26's 26.4-only rules (Mojang names).
+# 26.3 made the configured tree the feature: TreeFeature holds what TreeConfiguration held (trunk and foliage placers,
+# providers, decorators), and the game hands it where it handed the configuration, as to root placers. Anything else
+# of the old class a mod uses is reported missing on TreeFeature.
+class net/minecraft/world/level/levelgen/feature/configurations/TreeConfiguration net/minecraft/world/level/levelgen/feature/TreeFeature
+# Mods' mangrove root placers (Tinkers' ExtraRootVariantPlacer): the old constructor and placeRoot (B26MangroveRootPlacer),
+# and the old fields of a root placer's codec, the provider not a Holder.
+<26.1 extend net/minecraft/world/level/levelgen/feature/rootplacers/MangroveRootPlacer dev/universalcraft/shim/B26MangroveRootPlacer
+<26.1 call net/minecraft/world/level/levelgen/feature/rootplacers/RootPlacer.rootPlacerParts(Lcom/mojang/serialization/codecs/RecordCodecBuilder$Instance;)Lcom/mojang/datafixers/Products$P3; B26MangroveRootPlacer.oldRootPlacerParts
+# RegistryCodecs.homogeneousList with an element codec became holderSet in 26.1 (the one-argument form is renamed by the
+# build's own detection).
+name net/minecraft/core/registries/codec/RegistryCodecs.homogeneousList(Lnet/minecraft/resources/ResourceKey;Lcom/mojang/serialization/Codec;)Lcom/mojang/serialization/Codec; holderSet
+name net/minecraft/core/registries/codec/RegistryCodecs.homogeneousList(Lnet/minecraft/resources/ResourceKey;Lcom/mojang/serialization/Codec;Z)Lcom/mojang/serialization/Codec; holderSet
+# 26.4 kept only RegistryFileCodec.create(key, codec, allowInline); the old two-argument form allowed inline values.
+call net/minecraft/core/registries/codec/RegistryFileCodec.create(Lnet/minecraft/resources/ResourceKey;Lcom/mojang/serialization/Codec;)Lnet/minecraft/core/registries/codec/RegistryFileCodec; B26Codecs.create

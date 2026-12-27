@@ -1,0 +1,13 @@
+{
+  "formatVersion": 1,
+  "uid": "dev.universalcraft.loader",
+  "name": "UniversalCraft",
+  "version": "${version}",
+  "type": "release",
+  "requires": [ { "uid": "net.minecraft", "equals": "${minecraft}" } ],
+  "mainClass": "dev.universalcraft.loader.Main",
+  "libraries": [
+    { "name": "dev.universalcraft:universalcraft-loader-mc${minecraft}:${version}", "MMC-hint": "local" },
+${libraries}
+  ]
+}

@@ -1,0 +1,118 @@
+package dev.universalcraft.models;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import dev.universalcraft.forge.ForgeMods;
+import net.fabricmc.fabric.api.client.model.loading.v1.ExtraModelKey;
+import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
+import net.fabricmc.fabric.api.client.model.loading.v1.PreparableModelLoadingPlugin;
+import net.fabricmc.fabric.api.client.model.loading.v1.UnbakedExtraModel;
+import net.fabricmc.fabric.api.client.model.loading.v1.wrapper.WrapperUnbakedModel;
+import net.minecraft.client.renderer.item.CuboidItemModelWrapper;
+import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.ResolvableModel;
+import net.minecraft.client.resources.model.UnbakedModel;
+import net.minecraft.client.resources.model.geometry.UnbakedGeometry;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraftforge.client.event.ModelEvent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.Reader;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+
+/**
+ * Forge's model loading on Fabric's. At each resource reload, before models are read: every model file is kept as JSON
+ * and mods are asked for their extra models (ModelEvent.RegisterAdditional). While models load, a file with a "loader"
+ * one of Forge's loaders reads takes {@link ModelsGeometry26} as geometry. After baking, block models with such parts
+ * draw them with model data ({@link ModelsBlockModel26}), and items whose model has a Forge loader are drawn by it
+ * ({@link ModelsItemModel26}).
+ */
+public final class ModelsLoadingPlugin implements PreparableModelLoadingPlugin<ModelsLoadingPlugin.Data> {
+    private static final Logger LOG = LoggerFactory.getLogger("UniversalCraft");
+    private static final FileToIdConverter MODELS = FileToIdConverter.json("models");
+
+    record Data(Map<Identifier, JsonObject> files, Set<Identifier> additional) {
+    }
+
+    static CompletableFuture<Data> load(PreparableReloadListener.SharedState state, Executor executor) {
+        return CompletableFuture.supplyAsync(() -> {
+            Map<Identifier, JsonObject> files = new HashMap<>();
+            for (Map.Entry<Identifier, Resource> e : MODELS.listMatchingResources(state.resourceManager()).entrySet()) {
+                try (Reader r = e.getValue().openAsReader()) {
+                    JsonElement json = JsonParser.parseReader(r);
+                    if (json.isJsonObject()) files.put(MODELS.fileToId(e.getKey()), json.getAsJsonObject());
+                } catch (Exception ex) {
+                    LOG.debug("Could not read model file {}: {}", e.getKey(), ex.toString());
+                }
+            }
+            Set<Identifier> additional = new LinkedHashSet<>();
+            ForgeMods.post(mod -> new ModelEvent.RegisterAdditional(additional));
+            return new Data(files, additional);
+        }, executor);
+    }
+
+    @Override
+    public void initialize(Data data, ModelLoadingPlugin.Context context) {
+        ModelsLegacyModels.reload(data.files(), data.additional());
+        // Fluids that came after client start: this runs before the reload bakes fluid models.
+        if (dev.universalcraft.render.RenderClientBootstrap.fluids()) dev.universalcraft.render.RenderFluids.registerHandlers();
+        context.modifyModelOnLoad().register((model, ctx) -> {
+            if (model == null || !ModelsLegacyModels.usesForgeLoader(ctx.id())) return model;
+            return new Unbaked(model, ctx.id());
+        });
+        context.modifyBlockModelAfterBake().register((model, ctx) -> model == null ? null : ModelsBlockModel26.wrap(model));
+        context.modifyItemModelAfterBake().register((model, ctx) -> {
+            if (!(ctx.sourceModel() instanceof CuboidItemModelWrapper.Unbaked u) || !ModelsLegacyModels.usesForgeLoader(u.model())) return model;
+            return new ModelsItemModel26(u.model(), model, ctx.transformation());
+        });
+        // Models mods asked for by name, baked so that ModelManager.getModel finds them.
+        for (Identifier id : data.additional()) {
+            context.addModel(ExtraModelKey.create(id::toString), new Extra(id));
+        }
+    }
+
+    /** A model file read by a Forge loader: its own geometry; everything else as 26.4 read the file. */
+    private static final class Unbaked extends WrapperUnbakedModel {
+        private final ModelsGeometry26 geometry;
+
+        Unbaked(UnbakedModel wrapped, Identifier id) {
+            super(wrapped);
+            geometry = new ModelsGeometry26(id);
+        }
+
+        @Override
+        public UnbakedGeometry geometry() {
+            return geometry;
+        }
+    }
+
+    /** An extra model of a mod, baked the old way. */
+    private record Extra(Identifier id) implements UnbakedExtraModel<Object> {
+        @Override
+        public void resolveDependencies(ResolvableModel.Resolver resolver) {
+        }
+
+        @Override
+        public Object bake(ModelBaker baker) {
+            try {
+                ModelsBaker26 legacy = new ModelsBaker26(baker, id::toString);
+                var model = legacy.bake(id, dev.universalcraft.shim.ModelsModelStates.of(null));
+                ModelsLegacyModels.baked(id, model);
+                return model;
+            } catch (RuntimeException | LinkageError e) {
+                LOG.error("Could not bake extra model {}", id, e);
+                return null;
+            }
+        }
+    }
+}

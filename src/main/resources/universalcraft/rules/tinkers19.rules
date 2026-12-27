@@ -1,0 +1,14 @@
+# tinkers19: Forge's empty-slot icon (Slot.setBackground / getNoItemIcon). Shims: T19*. Hooks: dev.universalcraft.forge.mixin19.
+# The pair is kept on the slot (T19SlotMixin). Overrides (Mantle's WrapperSlot) become the hooks, callers reach them virtually, and up= sends super calls to the hook itself.
+call net/minecraft/class_1735.setBackground(Lnet/minecraft/class_2960;Lnet/minecraft/class_2960;)Lnet/minecraft/class_1735; T19Slots.setBackground
+call net/minecraft/class_1735.method_7679()Lcom/mojang/datafixers/util/Pair; T19Slots.getNoItemIcon
+adapt net/minecraft/class_1735.setBackground(Lnet/minecraft/class_2960;Lnet/minecraft/class_2960;)Lnet/minecraft/class_1735; universalcraft$setBackground(Lnet/minecraft/class_2960;Lnet/minecraft/class_2960;)Lnet/minecraft/class_1735; up=$0,$1 down=$0,$1
+adapt net/minecraft/class_1735.method_7679()Lcom/mojang/datafixers/util/Pair; universalcraft$getNoItemIcon()Lcom/mojang/datafixers/util/Pair; up= down=
+# Enchantments are data now: the slots are asked of the enchantment (Config$Common, EnchantmentModule).
+get net/minecraft/class_1887.field_9086:[Lnet/minecraft/class_1304; T19Misc.enchantmentSlots
+put net/minecraft/class_1887.field_9086:[Lnet/minecraft/class_1304; T19Misc.setEnchantmentSlots
+# Item.BASE_ATTACK_DAMAGE_UUID / BASE_ATTACK_SPEED_UUID: vanilla's ids; WorldEntities.modifierUuid / newModifier map them to the game's names.
+get net/minecraft/class_1792.field_8006:Ljava/util/UUID; T19Misc.baseAttackDamage
+get net/minecraft/class_1792.field_8001:Ljava/util/UUID; T19Misc.baseAttackSpeed
+# ArmorItem.ARMOR_MODIFIER_UUID_PER_TYPE (OldArmorItem stands in for ArmorItem)
+get dev/universalcraft/shim/OldArmorItem.field_7876:Ljava/util/EnumMap; T19Misc.armorModifierIds

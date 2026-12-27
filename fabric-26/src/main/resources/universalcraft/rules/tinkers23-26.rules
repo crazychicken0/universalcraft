@@ -1,0 +1,13 @@
+# tinkers23 (26.4 only).
+class net/minecraft/world/item/Equipable dev/universalcraft/shim/T23Equipable
+# Forge mods before 1.20.5 subclass ItemPredicate, now a final record, to add their own kinds (T23ItemPredicate).
+<1.20.5:forge class net/minecraft/advancements/predicates/ItemPredicate dev/universalcraft/shim/T23ItemPredicate
+# FungusBlock(Properties, feature key, support block): the soil it grows on is now a tag given to the constructor.
+adapt net/minecraft/world/level/block/NetherFungusBlock.<init>(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/level/block/Block;)V <init>(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/tags/TagKey;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V up=$1,$2,T23Blocks.fungusSoil,$0
+# Command argument types 26.4 removed (T23Arguments).
+class net/minecraft/commands/arguments/ResourceOrTagKeyArgument$Result dev/universalcraft/shim/T23Arguments$Result
+call net/minecraft/commands/arguments/ResourceKeyArgument.key(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/commands/arguments/ResourceKeyArgument; T23Arguments.resourceKey
+call net/minecraft/commands/arguments/ResourceOrTagKeyArgument.resourceOrTagKey(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/commands/arguments/ResourceOrTagKeyArgument; T23Arguments.resourceOrTagKey
+call net/minecraft/commands/arguments/ResourceOrTagKeyArgument.getResourceOrTagKey(Lcom/mojang/brigadier/context/CommandContext;Ljava/lang/String;Lnet/minecraft/resources/ResourceKey;Lcom/mojang/brigadier/exceptions/DynamicCommandExceptionType;)Ldev/universalcraft/shim/T23Arguments$Result; T23Arguments.getResourceOrTagKey
+call net/minecraft/commands/arguments/NbtTagArgument.nbtTag()Lnet/minecraft/commands/arguments/NbtTagArgument; T23Arguments.nbtTag
+call net/minecraftforge/server/command/ModIdArgument.modIdArgument()Lnet/minecraftforge/server/command/ModIdArgument; T23Arguments.modId

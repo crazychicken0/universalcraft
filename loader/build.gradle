@@ -1,0 +1,163 @@
+// The UniversalCraft loader for Minecraft 26.4: it owns the launch and the class loader, converts Forge and NeoForge
+// mods at start, and carries UniversalCraft's mod jar, Fabric API and the converter inside it. Builds:
+//   build/libs/universalcraft-loader-mc26.4-<version>.jar   the loader
+//   build/libs/UniversalCraft-installer.jar                  for the official Minecraft launcher
+//   build/libs/UniversalCraft-26.4-prism.zip                 for Prism Launcher, Add Instance > Import
+//   build/libs/universalcraft-host-check-<version>.jar       a test aid for dedicated servers, not released
+plugins { id 'java' }
+
+evaluationDependsOn(':fabric-26')
+
+version = rootProject.loader_release
+group = 'dev.universalcraft'
+def mc = rootProject.minecraft_26
+def released = rootProject.loader_released
+def loaderName = "universalcraft-loader-mc${mc}"
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+}
+
+// What the launcher downloads from maven.fabricmc.net and puts beside the loader on the class path.
+def fabricMaven = 'https://maven.fabricmc.net/'
+def runtimeLibs = ["net.fabricmc:fabric-loader:${rootProject.loader_26}", 'net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7'] +
+        ['asm', 'asm-analysis', 'asm-commons', 'asm-tree', 'asm-util'].collect { "org.ow2.asm:${it}:9.10.1" }
+// Gson is one of Minecraft's own libraries, so the loader does not ship it; the installer runs without the game.
+def gson = 'com.google.code.gson:gson:2.13.2'
+
+sourceSets {
+    installer
+    hostcheck
+}
+
+configurations {
+    bundledMods { transitive = false }
+}
+
+dependencies {
+    runtimeLibs.each {
+        compileOnly(it) { transitive = false }
+        hostcheckCompileOnly(it) { transitive = false }
+    }
+    compileOnly gson
+    installerImplementation gson
+    bundledMods "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_26}"
+    testImplementation sourceSets.installer.output
+    testImplementation gson
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+// The installer is run by whatever Java the player has.
+tasks.named('compileInstallerJava') { options.release = 17 }
+
+test { useJUnitPlatform() }
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    destinationDirectory = layout.buildDirectory.dir('libs')
+}
+
+processResources {
+    def v = project.version
+    inputs.property 'version', v
+    filesMatching('dev/universalcraft/loader/version.txt') { expand version: v }
+}
+
+def licences = copySpec {
+    into 'META-INF/licenses'
+    from(rootProject.file('LICENSE')) { rename { 'UniversalCraft-LGPL-2.1.txt' } }
+    from(rootProject.file('licenses'))
+    from(rootProject.file('THIRD-PARTY.md'))
+}
+
+// The files the loader carries, with their hashes (see Payload).
+def payload = tasks.register('payload') {
+    def mod = project(':fabric-26').tasks.named('jar', Jar).flatMap { it.archiveFile }
+    def cli = project(':fabric-26').tasks.named('cliJar', Jar).flatMap { it.archiveFile }
+    def bundled = configurations.bundledMods
+    def out = layout.buildDirectory.dir('payload')
+    def version = mc
+    inputs.file mod
+    inputs.file cli
+    inputs.files bundled
+    inputs.property 'minecraft', version
+    outputs.dir out
+    doLast {
+        def root = new File(out.get().asFile, 'universalcraft-payload')
+        root.deleteDir()
+        def mods = new File(root, "${version}/mods")
+        mods.mkdirs()
+        def put = { File from, File to -> java.nio.file.Files.copy(from.toPath(), to.toPath()) }
+        put(mod.get().asFile, new File(mods, mod.get().asFile.name))
+        bundled.files.each { put(it, new File(mods, it.name)) }
+        put(cli.get().asFile, new File(root, "${version}/uc-cli.jar"))
+        def lines = []
+        root.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+            def sha = java.security.MessageDigest.getInstance('SHA-256').digest(f.bytes).encodeHex().toString()
+            lines << sha + '\t' + root.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+        }
+        new File(root, 'index.txt').setText(lines.sort { it.split('\t')[1] }.join('\n') + '\n', 'UTF-8')
+    }
+}
+
+jar {
+    archiveBaseName = loaderName
+    from(payload)
+    with licences
+    manifest { attributes 'Implementation-Title': 'UniversalCraft loader', 'Implementation-Version': project.version }
+}
+
+def hostcheckJar = tasks.register('hostcheckJar', Jar) {
+    archiveBaseName = 'universalcraft-host-check'
+    from sourceSets.hostcheck.output
+    with licences
+}
+
+def installerInfo = tasks.register('installerInfo') {
+    def out = layout.buildDirectory.dir('installer-info')
+    def values = [loader: project.version.toString(), minecraft: mc, released: released]
+    def libs = runtimeLibs.collect { "${it} ${fabricMaven}".toString() }
+    inputs.properties values
+    inputs.property 'libraries', libs
+    outputs.dir out
+    doLast {
+        def dir = new File(out.get().asFile, 'universalcraft-installer')
+        dir.mkdirs()
+        new File(dir, 'info.properties').setText(values.collect { k, v -> "${k}=${v}" }.join('\n') + '\n', 'UTF-8')
+        new File(dir, 'libraries.txt').setText(libs.join('\n') + '\n', 'UTF-8')
+    }
+}
+
+def installerJar = tasks.register('installerJar', Jar) {
+    archiveFileName = 'UniversalCraft-installer.jar'
+    from sourceSets.installer.output
+    from({ configurations.installerRuntimeClasspath.collect { zipTree(it) } }) { exclude 'module-info.class', 'META-INF/**' }
+    from(installerInfo)
+    from(tasks.named('jar')) {
+        into 'universalcraft-installer'
+        rename { 'loader.jar' }
+    }
+    with licences
+    manifest { attributes 'Main-Class': 'dev.universalcraft.installer.InstallerMain' }
+}
+
+def prismZip = tasks.register('prismZip', Zip) {
+    archiveFileName = "UniversalCraft-${mc}-prism.zip"
+    def libraries = runtimeLibs.collect { "    { \"name\": \"${it}\", \"url\": \"${fabricMaven}\" }" }.join(',\n')
+    def values = [version: project.version.toString(), minecraft: mc, libraries: libraries]
+    inputs.properties values
+    from('src/prism') { expand values }
+    from(tasks.named('jar')) { into 'libraries' }
+    from(rootProject.file('LICENSE'))
+    from(rootProject.file('THIRD-PARTY.md'))
+}
+
+assemble.dependsOn hostcheckJar, installerJar, prismZip

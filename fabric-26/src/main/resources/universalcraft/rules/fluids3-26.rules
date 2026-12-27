@@ -1,0 +1,23 @@
+# fluids3's rules that only 26.4 needs, with Mojang's names.
+# A mod's own two-object flowing fluid made for an older game (Architectury's ArchitecturyFlowingFluid, Fabric mods'
+# fluids) extends the two-object base dev/universalcraft/shim/Fluids3Flowing, which ForgeFlowingFluid also extends:
+# FlowingFluid's no-argument constructor, FALLING on its states, getSource()/getFlowing(n) from the pair, isSame.
+<1.21.11 extend net/minecraft/world/level/material/FlowingFluid dev/universalcraft/shim/Fluids3Flowing
+# The mod's getSource()/getFlowing() returning fluids are what Fluids3Flowing's getSource()/getFlowing(n) and the call
+# rules for them (Fluids26.sourceFluid, flowingFluid) answer with (found by reflection, see Fluids3Flowing).
+called net/minecraft/world/level/material/FlowingFluid.getSource()Lnet/minecraft/world/level/material/Fluid;
+called net/minecraft/world/level/material/FlowingFluid.getFlowing()Lnet/minecraft/world/level/material/Fluid;
+# 26.4's water and lava are one object each: their flowing states are states of WATER and LAVA (see Fluids3Game26).
+get net/minecraft/world/level/material/Fluids.FLOWING_WATER:Lnet/minecraft/world/level/material/FlowingFluid; Fluids3Game26.flowingWater
+get net/minecraft/world/level/material/Fluids.FLOWING_LAVA:Lnet/minecraft/world/level/material/FlowingFluid; Fluids3Game26.flowingLava
+# LiquidBlockContainer.canPlaceLiquid: world.rules carries 1.20.1's (no entity) and 1.20.5's (a player) to 1.21.10's
+# (a living entity, a fluid), which 26.4 changed again (a fluid state); one rule's result is not translated by another,
+# so these go from the old ones to 26.4's directly. They replace world.rules' for those mods.
+<1.21.11 adapt net/minecraft/world/level/block/LiquidBlockContainer.canPlaceLiquid(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/Fluid;)Z canPlaceLiquid(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;)Z up=null,$0,$1,$2,Fluids26.stateOf($3) down=$1,$2,$3,Fluids26.typeOf($4)
+<1.21.11 adapt net/minecraft/world/level/block/LiquidBlockContainer.canPlaceLiquid(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/Fluid;)Z canPlaceLiquid(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;)Z up=$0,$1,$2,$3,Fluids26.stateOf($4) down=WorldItems.asPlayer($0),$1,$2,$3,Fluids26.typeOf($4)
+# PathType: 26.4 renamed these; the order and the malus of each are unchanged (FIRE 16, the others 8 or -1).
+name net/minecraft/world/level/pathfinder/PathType.DANGER_FIRE:Lnet/minecraft/world/level/pathfinder/PathType; FIRE_IN_NEIGHBOR
+name net/minecraft/world/level/pathfinder/PathType.DAMAGE_FIRE:Lnet/minecraft/world/level/pathfinder/PathType; FIRE
+name net/minecraft/world/level/pathfinder/PathType.DANGER_OTHER:Lnet/minecraft/world/level/pathfinder/PathType; DAMAGING_IN_NEIGHBOR
+name net/minecraft/world/level/pathfinder/PathType.DAMAGE_OTHER:Lnet/minecraft/world/level/pathfinder/PathType; DAMAGING
+name net/minecraft/world/level/pathfinder/PathType.STICKY_HONEY:Lnet/minecraft/world/level/pathfinder/PathType; STICKY

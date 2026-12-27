@@ -1,0 +1,59 @@
+# World-side client rendering: buffers, vertices, pose stacks, block entity renderers. Shims: Render*.
+
+## MultiBufferSource.getBuffer: unobfuscated until 1.21.9, then numbered
+name net/minecraft/class_4597.getBuffer(Lnet/minecraft/class_1921;)Lnet/minecraft/class_4588; method_73477
+name net/minecraft/class_4597$class_4598.getBuffer(Lnet/minecraft/class_1921;)Lnet/minecraft/class_4588; method_73477
+
+## VertexConsumer before 1.21
+# vertex(DDD), now addVertex(FFF)
+call net/minecraft/class_4588.method_22912(DDD)Lnet/minecraft/class_4588; RenderVertices.vertex
+# endVertex
+call net/minecraft/class_4588.method_1344()V RenderVertices.endVertex
+# uv2(I), now setLight
+call net/minecraft/class_4588.method_22916(I)Lnet/minecraft/class_4588; RenderVertices.light
+# overlayCoords(II), now setUv1
+call net/minecraft/class_4588.method_22917(II)Lnet/minecraft/class_4588; RenderVertices.overlayCoords
+# normal(Matrix3f, FFF)
+call net/minecraft/class_4588.method_23763(Lorg/joml/Matrix3f;FFF)Lnet/minecraft/class_4588; RenderVertices.normal
+# vertex(x, y, z, r, g, b, a, u, v, overlay, light, nx, ny, nz)
+call net/minecraft/class_4588.method_23919(FFFFFFFFFIIFFF)V RenderVertices.vertexFull
+# putBulkData without alpha
+call net/minecraft/class_4588.method_22919(Lnet/minecraft/class_4587$class_4665;Lnet/minecraft/class_777;FFFII)V RenderVertices.putBulkData
+call net/minecraft/class_4588.method_22920(Lnet/minecraft/class_4587$class_4665;Lnet/minecraft/class_777;[FFFF[IIZ)V RenderVertices.putBulkDataShaded
+
+## PoseStack: read-only joml types
+call net/minecraft/class_4587.method_22907(Lorg/joml/Quaternionf;)V RenderVertices.mulPose
+call net/minecraft/class_4587.method_49278(Lorg/joml/Quaternionf;FFF)V RenderVertices.rotateAround
+call net/minecraft/class_4587.method_34425(Lorg/joml/Matrix4f;)V RenderVertices.mulPoseMatrix
+call net/minecraft/class_4587.method_22911()Z RenderVertices.clear
+
+## BlockEntityRenderer: render states since 1.21.9. The old render method is called when the state is submitted.
+<1.21.9 implement net/minecraft/class_827 dev/universalcraft/shim/RenderOldBlockEntity5
+<1.21.5 implement net/minecraft/class_827 dev/universalcraft/shim/RenderOldBlockEntity
+
+## EntityRenderer: render states since 1.21.2. The old render method is called when the state is submitted.
+<1.21.2 extend net/minecraft/class_897 dev/universalcraft/shim/RenderOldEntity
+
+## Sprites, materials, atlases (1.21 sprite coordinates; 1.21.9 atlas manager)
+call net/minecraft/class_1058.method_4580(D)F RenderModels.spriteU
+call net/minecraft/class_1058.method_4570(D)F RenderModels.spriteV
+call net/minecraft/class_4730.method_24148()Lnet/minecraft/class_1058; RenderModels.materialSprite
+call net/minecraft/class_4730.method_24145(Lnet/minecraft/class_4597;Ljava/util/function/Function;)Lnet/minecraft/class_4588; RenderModels.materialBuffer
+call net/minecraft/class_1092.method_24153(Lnet/minecraft/class_2960;)Lnet/minecraft/class_1059; RenderModels.atlas
+
+## Models and item glint
+call net/minecraft/class_3879.method_2828(Lnet/minecraft/class_4587;Lnet/minecraft/class_4588;IIFFFF)V RenderModels.renderModel
+call net/minecraft/class_918.method_27952(Lnet/minecraft/class_4597;Lnet/minecraft/class_1921;ZZ)Lnet/minecraft/class_4588; RenderModels.armorFoilBuffer
+
+## BakedQuad, a record since 1.21.5
+call net/minecraft/class_777.method_3357()[I RenderModels.quadVertices
+call net/minecraft/class_777.method_3359()I RenderModels.quadTintIndex
+call net/minecraft/class_777.method_3358()Lnet/minecraft/class_2350; RenderModels.quadDirection
+call net/minecraft/class_777.method_35788()Lnet/minecraft/class_1058; RenderModels.quadSprite
+call net/minecraft/class_777.method_24874()Z RenderModels.quadShade
+get net/minecraft/class_777.field_4175:[I RenderModels.quadVertices
+get net/minecraft/class_777.field_4174:I RenderModels.quadTintIndex
+get net/minecraft/class_777.field_4173:Lnet/minecraft/class_2350; RenderModels.quadDirection
+get net/minecraft/class_777.field_4176:Lnet/minecraft/class_1058; RenderModels.quadSprite
+get net/minecraft/class_777.field_22441:Z RenderModels.quadShade
+new net/minecraft/class_777([IILnet/minecraft/class_2350;Lnet/minecraft/class_1058;Z)V RenderModels.newQuad

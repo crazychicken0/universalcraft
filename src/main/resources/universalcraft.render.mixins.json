@@ -1,0 +1,8 @@
+﻿{
+  "required": true,
+  "package": "dev.universalcraft.render.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["BlockEntityModelDataMixin", "ForgeBlockEntityModelDataMixin", "LevelModelDataMixin", "BlockGetterAuxLightMixin", "BlockStateLightMixin"],
+  "client": ["client.BlockStateModelMixin", "client.BlockModelPartMixin", "client.ClientLevelModelDataMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

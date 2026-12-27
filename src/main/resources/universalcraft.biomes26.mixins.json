@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.world.mixinb26",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["B26EnchantmentHelperMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

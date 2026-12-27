@@ -1,0 +1,8 @@
+# Farmer's Delight round 41 (26.4).
+# BowlFoodItem is gone: the game's stews and soups are food that leaves a bowl now.
+instanceof dev/universalcraft/shim/C27BowlFoodItem D41Items.isBowlFood
+# item instanceof HoeItem: the class is gone in 26.4.
+instanceof net/minecraft/class_1794 D41Items.isHoe
+# HierarchicalModel, gone: a model of the game is an EntityModel (Tinkers' armour on slimes casts its parent to it to copy the pose).
+class net/minecraft/client/model/HierarchicalModel net/minecraft/client/model/EntityModel
+call net/minecraft/client/model/HierarchicalModel.copyPropertiesTo(Lnet/minecraft/client/model/EntityModel;)V T40Client26.copyProperties

@@ -1,0 +1,16 @@
+# fluids26's rules that only 26.4 needs, with Mojang's names. 26.4 made each of its flowing fluids one object (SOURCE
+# and LEVEL on its states, no FALLING) and moved fluids' buckets, sounds and the rest into Fluid.Properties. Forge's
+# two-object fluids stay two objects (net/minecraftforge/fluids/ForgeFlowingFluid on 26.4; FluidSameMixin gives every
+# fluid Forge's isSame). See dev/universalcraft/shim/Fluids26 and fluids26's DESIGN.md.
+call net/minecraft/world/level/material/Fluid.is(Lnet/minecraft/tags/TagKey;)Z Fluids26.isTagged
+adapt net/minecraft/world/level/material/Fluid.getBucket()Lnet/minecraft/world/item/Item; getBucket()Lnet/minecraft/resources/ResourceKey; up= down= ret=Fluids26.bucketItem back=Fluids26.bucketKey
+call net/minecraft/world/level/material/FlowingFluid.getSource(Z)Lnet/minecraft/world/level/material/FluidState; Fluids26.sourceState
+call net/minecraft/world/level/material/FlowingFluid.getFlowing(IZ)Lnet/minecraft/world/level/material/FluidState; Fluids26.flowingState
+call net/minecraft/world/level/material/FlowingFluid.getSource()Lnet/minecraft/world/level/material/Fluid; Fluids26.sourceFluid
+call net/minecraft/world/level/material/FlowingFluid.getFlowing()Lnet/minecraft/world/level/material/Fluid; Fluids26.flowingFluid
+get net/minecraft/world/level/material/FlowingFluid.FALLING:Lnet/minecraft/world/level/block/state/properties/BooleanProperty; Fluids26.falling
+# The fluid that may replace another, and the fluid a block may hold, are fluid states on 26.4.
+adapt net/minecraft/world/level/material/Fluid.canBeReplacedWith(Lnet/minecraft/world/level/material/FluidState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/core/Direction;)Z canBeReplacedWith(Lnet/minecraft/world/level/material/FluidState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/material/FluidState;Lnet/minecraft/core/Direction;)Z up=$0,$1,$2,Fluids26.stateOf($3),$4 down=$0,$1,$2,Fluids26.typeOf($3),$4
+adapt net/minecraft/world/level/block/LiquidBlockContainer.canPlaceLiquid(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/Fluid;)Z canPlaceLiquid(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;)Z up=$0,$1,$2,$3,Fluids26.stateOf($4) down=$0,$1,$2,$3,Fluids26.typeOf($4)
+# A mod's own plain Fluid: 26.4's Fluid takes properties and asks isFalling (see Fluids26Fluid).
+<1.21.11 extend net/minecraft/world/level/material/Fluid dev/universalcraft/shim/Fluids26Fluid

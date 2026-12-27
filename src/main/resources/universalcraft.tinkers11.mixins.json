@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.forge.mixin11",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["T11SpawnPlacementsAccess", "T11SpawnMobMixin", "T11SpawnZombieMixin", "T11SpawnFrogMixin", "T11SpawnSkeletonHorseMixin", "T11SpawnSkeletonMixin", "T11SpawnVillagerMixin", "T11SpawnChickenMixin", "T11SpawnZombieVillagerMixin", "T11SpawnCatMixin", "T11SpawnWitchMixin", "T11SpawnRaiderMixin", "T11SpawnPhantomMixin", "T11SpawnPatrollingMonsterMixin", "T11SpawnElderGuardianMixin", "T11SpawnDrownedMixin", "T11SpawnVexMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

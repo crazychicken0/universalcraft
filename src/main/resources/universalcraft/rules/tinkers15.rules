@@ -1,0 +1,17 @@
+# tinkers15: ShapedRecipe.Serializer before 1.20.2 (Mantle's ShapedFallbackRecipe.Serializer). Shims: T15ShapedSerializer,
+# T15ShapedFormat (both have the 1.20.1 format; 26.4 has its own copy of the serializer). Super calls reach the old
+# reading, and the game reads the subclass's recipes through its old fromJson.
+<1.20.2 extend net/minecraft/class_1869$class_1870 dev/universalcraft/shim/T15ShapedSerializer
+# ShapelessRecipe before 1.20.2 (Tinkers' ShapelessMaterialsRecipe): the old constructor and old matches / assemble,
+# and the protected field result. Shims: T15ShapelessRecipe (26.4 has its own copy), T15Shapeless.
+<1.20.2 extend net/minecraft/class_1867 dev/universalcraft/shim/T15ShapelessRecipe
+get net/minecraft/class_1867.field_9050:Lnet/minecraft/class_1799; T15Shapeless.result
+# SpawnEggItem.getType(CompoundTag): the type an old item tag names (shim T15Eggs, own copy on 26.4)
+call net/minecraft/class_1826.method_8015(Lnet/minecraft/class_2487;)Lnet/minecraft/class_1299; T15Eggs.typeFromTag
+# Item.getRarity(ItemStack): an old item's override is renamed to the hook the layer adds to Item, which ItemStack.getRarity
+# asks for such items (dev.universalcraft.world.mixin15); calls, super calls included, get 1.20.1's default.
+adapt net/minecraft/class_1792.method_7862(Lnet/minecraft/class_1799;)Lnet/minecraft/class_1814; universalcraft$getRarity(Lnet/minecraft/class_1799;)Lnet/minecraft/class_1814; down=$0
+call net/minecraft/class_1792.method_7862(Lnet/minecraft/class_1799;)Lnet/minecraft/class_1814; T15Items.defaultRarity
+# Block.appendHoverText: an old block's override becomes the hook the item tooltip of its block item asks; the game's added nothing.
+adapt net/minecraft/class_2248.method_9568(Lnet/minecraft/class_1799;Lnet/minecraft/class_1922;Ljava/util/List;Lnet/minecraft/class_1836;)V universalcraft$appendHoverText(Lnet/minecraft/class_1799;Lnet/minecraft/class_1922;Ljava/util/List;Lnet/minecraft/class_1836;)V down=$0,$1,$2,$3
+call net/minecraft/class_2248.method_9568(Lnet/minecraft/class_1799;Lnet/minecraft/class_1922;Ljava/util/List;Lnet/minecraft/class_1836;)V T15Items.noBlockHoverText

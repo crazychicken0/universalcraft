@@ -1,0 +1,17 @@
+# tinkers23: what Tinkers' Construct needs to start on a server.
+# Equipable (class_5151, gone since 1.21.2): shim T23Equipable, hooks in mixin23.
+class net/minecraft/class_5151 dev/universalcraft/shim/T23Equipable
+# Since 1.20.5 these types answer a MapCodec; old mods (mostly as lambdas) answer a Codec, which was a record codec.
+adapt net/minecraft/class_3816.codec()Lcom/mojang/serialization/Codec; codec()Lcom/mojang/serialization/MapCodec; down= back=ClientParticleTypes.mapCodec
+adapt net/minecraft/class_3827.codec()Lcom/mojang/serialization/Codec; codec()Lcom/mojang/serialization/MapCodec; down= back=ClientParticleTypes.mapCodec
+adapt net/minecraft/class_3828.codec()Lcom/mojang/serialization/Codec; codec()Lcom/mojang/serialization/MapCodec; down= back=ClientParticleTypes.mapCodec
+adapt net/minecraft/class_4996.codec()Lcom/mojang/serialization/Codec; codec()Lcom/mojang/serialization/MapCodec; down= back=ClientParticleTypes.mapCodec
+adapt net/minecraft/class_5864.codec()Lcom/mojang/serialization/Codec; codec()Lcom/mojang/serialization/MapCodec; down= back=ClientParticleTypes.mapCodec
+adapt net/minecraft/class_6018.codec()Lcom/mojang/serialization/Codec; codec()Lcom/mojang/serialization/MapCodec; down= back=ClientParticleTypes.mapCodec
+adapt net/minecraft/class_6123.codec()Lcom/mojang/serialization/Codec; codec()Lcom/mojang/serialization/MapCodec; down= back=ClientParticleTypes.mapCodec
+adapt net/minecraft/class_6647.codec()Lcom/mojang/serialization/Codec; codec()Lcom/mojang/serialization/MapCodec; down= back=ClientParticleTypes.mapCodec
+adapt net/minecraft/class_6875.codec()Lcom/mojang/serialization/Codec; codec()Lcom/mojang/serialization/MapCodec; down= back=ClientParticleTypes.mapCodec
+adapt net/minecraft/class_7151.codec()Lcom/mojang/serialization/Codec; codec()Lcom/mojang/serialization/MapCodec; down= back=ClientParticleTypes.mapCodec
+adapt net/minecraft/class_8249.codec()Lcom/mojang/serialization/Codec; codec()Lcom/mojang/serialization/MapCodec; down= back=ClientParticleTypes.mapCodec
+# durability(0 or less): an item that does not wear out (the game refuses a damage component on a stack of more than one).
+<1.20.5 call net/minecraft/class_1792$class_1793.method_7895(I)Lnet/minecraft/class_1792$class_1793; OldItemParts.durability

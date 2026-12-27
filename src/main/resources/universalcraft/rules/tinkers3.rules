@@ -1,0 +1,39 @@
+# Recipes as mods made before 1.20.2 wrote them (Tinkers' Construct and Mantle need these). Shims: RecipeBridge.
+# Recipe took a Container and had an id; RecipeSerializer read JSON with the recipe's id. Mod classes that implemented
+# them now implement interfaces that give the game what it asks today by calling the old methods.
+<1.20.2 implement net/minecraft/class_1860 dev/universalcraft/shim/OldRecipe
+<1.20.2 implement net/minecraft/class_1865 dev/universalcraft/shim/OldRecipeSerializer
+
+# Recipe.matches / assemble / getRemainingItems / canCraftInDimensions / getId with containers, on any recipe
+call net/minecraft/class_1860.method_8115(Lnet/minecraft/class_1263;Lnet/minecraft/class_1937;)Z RecipeBridge.matches
+call net/minecraft/class_1860.method_8116(Lnet/minecraft/class_1263;Lnet/minecraft/class_5455;)Lnet/minecraft/class_1799; RecipeBridge.assemble
+call net/minecraft/class_1860.method_8111(Lnet/minecraft/class_1263;)Lnet/minecraft/class_2371; RecipeBridge.remaining
+call net/minecraft/class_1860.method_8113(II)Z RecipeBridge.fits
+call net/minecraft/class_1860.method_8114()Lnet/minecraft/class_2960; RecipeBridge.id
+# Recipe.getResultItem / getIngredients: an old recipe answers itself, others as world.rules does (these replace its
+# rules for the same members, being read later; unversioned so that they can be left out where they do not port)
+call net/minecraft/class_1860.method_8110(Lnet/minecraft/class_5455;)Lnet/minecraft/class_1799; RecipeBridge.resultItem
+call net/minecraft/class_1860.method_8117()Lnet/minecraft/class_2371; RecipeBridge.ingredients
+
+# RecipeManager.getRecipeFor / getRecipesFor (containers) / byType (Forge made it public) / getRecipeIds
+call net/minecraft/class_1863.method_8132(Lnet/minecraft/class_3956;Lnet/minecraft/class_1263;Lnet/minecraft/class_1937;)Ljava/util/Optional; RecipeBridge.recipeFor
+call net/minecraft/class_1863.method_17877(Lnet/minecraft/class_3956;Lnet/minecraft/class_1263;Lnet/minecraft/class_1937;)Ljava/util/List; RecipeBridge.allMatching
+call net/minecraft/class_1863.method_17717(Lnet/minecraft/class_3956;)Ljava/util/Map; RecipeBridge.byType
+call net/minecraft/class_1863.method_8127()Ljava/util/stream/Stream; RecipeBridge.ids
+
+# RecipeSerializer.fromJson / fromNetwork / toNetwork, on any serializer
+call net/minecraft/class_1865.method_8121(Lnet/minecraft/class_2960;Lcom/google/gson/JsonObject;)Lnet/minecraft/class_1860; RecipeBridge.fromJson
+call net/minecraft/class_1865.method_8122(Lnet/minecraft/class_2960;Lnet/minecraft/class_2540;)Lnet/minecraft/class_1860; RecipeBridge.fromNetwork
+call net/minecraft/class_1865.method_8124(Lnet/minecraft/class_2540;Lnet/minecraft/class_1860;)V RecipeBridge.toNetwork
+# CraftingRecipe: interfaces that implemented it get OldCraftingRecipe; classes extending the game's crafting recipes
+# (CustomRecipe, ShapedRecipe...) get methods the game calls today that forward to their old overrides.
+<1.20.2 implement net/minecraft/class_3955 dev/universalcraft/shim/OldCraftingRecipe
+adapt net/minecraft/class_3955.method_8115(Lnet/minecraft/class_1263;Lnet/minecraft/class_1937;)Z method_8115(Lnet/minecraft/class_9695;Lnet/minecraft/class_1937;)Z down=RecipeBridge.container($0),$1
+adapt net/minecraft/class_3955.method_8116(Lnet/minecraft/class_1263;Lnet/minecraft/class_5455;)Lnet/minecraft/class_1799; method_8116(Lnet/minecraft/class_9695;Lnet/minecraft/class_7225$class_7874;)Lnet/minecraft/class_1799; down=RecipeBridge.container($0),RecipeBridge.access($1)
+adapt net/minecraft/class_3955.method_8111(Lnet/minecraft/class_1263;)Lnet/minecraft/class_2371; method_17704(Lnet/minecraft/class_9694;)Lnet/minecraft/class_2371; down=RecipeBridge.container($0)
+# Ingredient.fromJson / toJson / toNetwork / fromNetwork in the forms before 1.20.5 (old JSON: {"item"}, {"tag"}, lists)
+call net/minecraft/class_1856.method_52177(Lcom/google/gson/JsonElement;)Lnet/minecraft/class_1856; IngredientJson.fromJson
+call net/minecraft/class_1856.method_8102(Lcom/google/gson/JsonElement;Z)Lnet/minecraft/class_1856; IngredientJson.fromJsonMaybeEmpty
+call net/minecraft/class_1856.method_8089()Lcom/google/gson/JsonElement; IngredientJson.toJson
+call net/minecraft/class_1856.method_8088(Lnet/minecraft/class_2540;)V IngredientJson.toNetwork
+call net/minecraft/class_1856.method_8086(Lnet/minecraft/class_2540;)Lnet/minecraft/class_1856; IngredientJson.fromNetwork

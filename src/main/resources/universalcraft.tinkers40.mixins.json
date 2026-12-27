@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.forge.mixin40",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["T40TridentMixin", "T40ArmorStandMixin", "T40BlockMixin", "T40BeaconMixin", "T40ResourcesMixin"],
+  "client": ["T40InputMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

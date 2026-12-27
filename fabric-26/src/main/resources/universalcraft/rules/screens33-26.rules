@@ -1,0 +1,36 @@
+# Round 33: screens with a recipe book, old renderers and old tooltip parts of 1.20.1 mods on 26.4 (area screens33).
+
+## The recipe book of before 1.21.2 stays closed (S33RecipeBook); its screen and menu work.
+<1.21.2 class net/minecraft/client/gui/screens/recipebook/RecipeBookComponent dev/universalcraft/shim/S33RecipeBook
+<1.21.2 implement net/minecraft/client/gui/screens/recipebook/RecipeUpdateListener dev/universalcraft/shim/S33RecipeUpdateListener
+<1.21.2 extend net/minecraft/world/inventory/RecipeBookMenu dev/universalcraft/shim/S33RecipeBookMenu
+## ItemPropertyFunction (the name it has here is RangeSelectItemModelProperty's) was given the entity.
+<1.21.4 adapt net/minecraft/client/renderer/item/properties/numeric/RangeSelectItemModelProperty.call(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/world/entity/LivingEntity;I)F get(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/client/multiplayer/ClientLevel;Lnet/minecraft/world/entity/ItemOwner;I)F up=$0,$1,$2,$3 down=$0,$1,S33ItemProperty.living($2),$3
+## Old tooltip parts.
+<1.21.2 implement net/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipComponent dev/universalcraft/shim/S33Tooltip
+## Mods' own vertex consumers, and the default colour.
+<1.21 implement com/mojang/blaze3d/vertex/VertexConsumer dev/universalcraft/shim/S33VertexConsumer
+call com/mojang/blaze3d/vertex/VertexConsumer.defaultColor(IIII)V S33Vertices.defaultColor
+call com/mojang/blaze3d/vertex/VertexConsumer.unsetDefaultColor()V S33Vertices.unsetDefaultColor
+## Model baking.
+call net/minecraft/client/renderer/texture/TextureAtlasSprite.getPixelRGBA(III)I S33Sprites.pixel
+call net/minecraft/client/renderer/texture/TextureAtlasSprite.uvShrinkRatio()F S33Sprites.uvShrinkRatio
+call net/minecraft/client/renderer/texture/SpriteContents.getUniqueFrames()Ljava/util/stream/IntStream; S33Sprites.uniqueFrames
+call net/minecraft/core/Direction.rotate(Lorg/joml/Matrix4f;Lnet/minecraft/core/Direction;)Lnet/minecraft/core/Direction; S33Sprites.rotate
+## Font.drawInBatch.
+call net/minecraft/client/gui/Font.drawInBatch(Lnet/minecraft/network/chat/Component;FFIZLorg/joml/Matrix4f;Ldev/universalcraft/shim/RenderBuffers;Lnet/minecraft/client/gui/Font$DisplayMode;II)I S33Text.draw
+call net/minecraft/client/gui/Font.drawInBatch(Ljava/lang/String;FFIZLorg/joml/Matrix4f;Ldev/universalcraft/shim/RenderBuffers;Lnet/minecraft/client/gui/Font$DisplayMode;II)I S33Text.drawString
+call net/minecraft/client/gui/Font.drawInBatch(Lnet/minecraft/util/FormattedCharSequence;FFIZLorg/joml/Matrix4f;Ldev/universalcraft/shim/RenderBuffers;Lnet/minecraft/client/gui/Font$DisplayMode;II)I S33Text.drawSequence
+call net/minecraft/client/gui/Font.drawInBatch8xOutline(Lnet/minecraft/util/FormattedCharSequence;FFIILorg/joml/Matrix4f;Ldev/universalcraft/shim/RenderBuffers;I)V S33Text.outline
+## Screens: the hovered slot, the old picture button, rarity and formatting colours.
+get net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.hoveredSlot:Lnet/minecraft/world/inventory/Slot; S33Calls.hoveredSlot
+new net/minecraft/client/gui/components/ImageButton(IIIIIIILnet/minecraft/resources/Identifier;Lnet/minecraft/client/gui/components/Button$OnPress;)V S33Widgets.imageButton
+new net/minecraft/client/gui/components/ImageButton(IIIIIIILnet/minecraft/resources/Identifier;IILnet/minecraft/client/gui/components/Button$OnPress;)V S33Widgets.imageButtonSized
+new net/minecraft/client/gui/components/ImageButton(IIIIIIILnet/minecraft/resources/Identifier;IILnet/minecraft/client/gui/components/Button$OnPress;Lnet/minecraft/network/chat/Component;)V S33Widgets.imageButtonNamed
+call net/minecraft/world/item/Rarity.getStyleModifier()Ljava/util/function/UnaryOperator; S35Values.styleModifier
+call net/minecraft/ChatFormatting.getColor()Ljava/lang/Integer; S35Values.color
+## The food tooltips of mods.
+call net/minecraft/world/effect/MobEffect.getAttributeModifiers()Ljava/util/Map; S33Effects.modifiers
+call net/minecraft/world/effect/MobEffect.getAttributeModifierValue(ILnet/minecraft/world/entity/ai/attributes/AttributeModifier;)D S33Effects.value
+# The old dispenser behaviour map (read only).
+get net/minecraft/world/level/block/DispenserBlock.DISPENSER_REGISTRY:Ljava/util/Map; T11Dispense26.registry

@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.screens33.hooks",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["S33ItemMixin", "S33ItemStackMixin", "S33EnchantMixin", "S33FoodBuilderMixin", "S33WolfMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

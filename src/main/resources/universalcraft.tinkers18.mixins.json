@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.forge.mixin18",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["T18FoodMixin", "T18FoodBuilderMixin", "T18FoodItemMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

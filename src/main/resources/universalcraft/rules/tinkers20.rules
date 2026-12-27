@@ -1,0 +1,37 @@
+# tinkers20: 1.20.1's custom advancement triggers. Shims: T20*.
+# A mod's SimpleCriterionTrigger subclass extends T20Trigger (codec over the old "conditions" JSON), its instances
+# extend T20Instance, and ContextAwarePredicate (ANY, create, matches) is T20Predicate.
+<1.20.2 extend net/minecraft/class_4558 dev/universalcraft/shim/T20Trigger
+class net/minecraft/class_195 dev/universalcraft/shim/T20Instance
+class net/minecraft/class_5257 dev/universalcraft/shim/T20DeserializationContext
+class net/minecraft/class_5267 dev/universalcraft/shim/T20SerializationContext
+<1.20.2 class net/minecraft/class_5258 dev/universalcraft/shim/T20Predicate
+call net/minecraft/class_174.method_767(Lnet/minecraft/class_179;)Lnet/minecraft/class_179; T20Triggers.register
+call net/minecraft/class_179.method_794()Lnet/minecraft/class_2960; T20Triggers.getId
+call net/minecraft/class_184.method_806()Lnet/minecraft/class_2960; T20Triggers.criterionId
+call net/minecraft/class_184.method_807(Ldev/universalcraft/shim/T20SerializationContext;)Lcom/google/gson/JsonObject; T20Triggers.serialize
+new net/minecraft/class_175(Lnet/minecraft/class_184;)V T20Triggers.criterion
+# Enchantments are data now
+call net/minecraft/class_1887.method_8181(ILnet/minecraft/class_1282;)I T20Misc.damageProtection
+call net/minecraft/class_1887.method_8179(I)Lnet/minecraft/class_2561; T20Misc.fullName
+new net/minecraft/class_1889(Lnet/minecraft/class_1887;I)V T20Misc.enchantmentInstance
+get net/minecraft/class_1889.field_9093:Lnet/minecraft/class_1887; T20Misc.instanceEnchantment
+get net/minecraft/class_1889.field_9094:I T20Misc.instanceLevel
+# Game events are holders now
+call net/minecraft/class_1936.method_32888(Lnet/minecraft/class_5712;Lnet/minecraft/class_243;Lnet/minecraft/class_5712$class_7397;)V T20Misc.gameEventAt
+call net/minecraft/class_1936.method_43276(Lnet/minecraft/class_5712;Lnet/minecraft/class_2338;Lnet/minecraft/class_5712$class_7397;)V T20Misc.gameEventBlock
+call net/minecraft/class_1936.method_33596(Lnet/minecraft/class_1297;Lnet/minecraft/class_5712;Lnet/minecraft/class_2338;)V T20Misc.gameEventEntityBlock
+call net/minecraft/class_1936.method_43275(Lnet/minecraft/class_1297;Lnet/minecraft/class_5712;Lnet/minecraft/class_243;)V T20Misc.gameEventEntityPos
+# Forge's "remove" in tag files, and its TagEntry getters
+<1.20.2 class net/minecraft/class_7475 dev/universalcraft/shim/T20TagFile
+call net/minecraft/class_3497.getId()Lnet/minecraft/class_2960; T20Misc.tagEntryId
+call net/minecraft/class_3497.isTag()Z T20Misc.tagEntryIsTag
+call net/minecraft/class_3497.isRequired()Z T20Misc.tagEntryIsRequired
+# 1.20.1's three AbstractArrow constructors
+<1.20.5 extend net/minecraft/class_1665 dev/universalcraft/shim/T20Arrow
+# DyeableLeatherItem: the colour is a component
+class net/minecraft/class_1768 dev/universalcraft/shim/T20Dyeable
+instanceof net/minecraft/class_1768 T20Misc.isDyeable
+# Forge brewing: 1.20.1's all-static PotionBrewing and its Mix (the recipe registry is ours, net.minecraftforge.common.brewing)
+<1.20.2 class net/minecraft/class_1845$class_1846 dev/universalcraft/shim/T20PotionMix
+<1.20.2 class net/minecraft/class_1845 dev/universalcraft/shim/T20PotionBrewing
