@@ -1,9 +1,12 @@
 package dev.universalcraft.backend;
 
 import dev.universalcraft.api.UBlockSettings;
+import dev.universalcraft.api.UEvent;
+import dev.universalcraft.api.UEvents;
 import dev.universalcraft.api.UItemSettings;
 import dev.universalcraft.api.ULog;
 import dev.universalcraft.api.UModContext;
+import dev.universalcraft.forge.StartFailures;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -17,6 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
 /** One mod's context: its log and its registrations. */
@@ -61,6 +65,21 @@ final class NativeContext implements UModContext {
     @Override
     public ULog log() {
         return log;
+    }
+
+    /** A listener's failure is named after its mod, then treated as a converted mod's: thrown on, or recorded by the deep dry run. */
+    @Override
+    public <E extends UEvent> void listen(Class<E> type, Consumer<E> action) {
+        java.util.Objects.requireNonNull(action, "action");
+        UEvents.listen(type, () -> true, event -> {
+            try {
+                action.accept(event);
+            } catch (RuntimeException | Error e) {
+                LoggerFactory.getLogger("UniversalCraft").error("Mod {} failed in its listener for {}", id, type.getSimpleName(), e);
+                if (!StartFailures.deep()) throw e;
+                StartFailures.report(id, "a listener for " + type.getName(), e);
+            }
+        });
     }
 
     /** Registering is over once {@code start} has returned: the game then closes its registries. */

@@ -44,7 +44,7 @@ public final class Backend implements ModInitializer, UHost {
         BlockPos pos = (BlockPos) (Object) uPos;
         ServerPlayer player = (ServerPlayer) (Object) uPlayer;
         BlockState state = level.getBlockState(pos);
-        UBlockBreakEvent event = new UBlockBreakEvent(uLevel, uPos, (UBlockState) (Object) state, uPlayer);
+        UBlockBreakEvent event = new UBlockBreakEvent(uLevel, (UPos) (Object) pos.immutable(), (UBlockState) (Object) state, uPlayer);
         event.setCancelled(refused || player.blockActionRestricted(level, pos, player.gameMode.getGameModeForPlayer()));
         if (!UEvents.heard(UBlockBreakEvent.class)) return event;
         // Tell the client the block is gone at once, then hear the listeners.
@@ -59,6 +59,11 @@ public final class Backend implements ModInitializer, UHost {
             }
         }
         return event;
+    }
+
+    @Override
+    public UPos posOf(int x, int y, int z) {
+        return (UPos) (Object) new BlockPos(x, y, z);
     }
 
     @Override

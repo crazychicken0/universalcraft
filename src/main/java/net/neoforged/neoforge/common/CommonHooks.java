@@ -19,11 +19,11 @@ public final class CommonHooks {
     }
 
     public static boolean canCropGrow(Level level, BlockPos pos, BlockState state, boolean def) {
-        return UEvents.post(new dev.universalcraft.api.UCropGrowPreEvent((ULevel) (Object) level, (UPos) (Object) pos, (UBlockState) (Object) state, def)).grows();
+        return UEvents.post(new dev.universalcraft.api.UCropGrowPreEvent((ULevel) (Object) level, (UPos) (Object) pos.immutable(), (UBlockState) (Object) state, def)).grows();
     }
 
     public static void fireCropGrowPost(Level level, BlockPos pos, BlockState state) {
-        UEvents.post(new dev.universalcraft.api.UCropGrowPostEvent((ULevel) (Object) level, (UPos) (Object) pos, (UBlockState) (Object) state,
+        UEvents.post(new dev.universalcraft.api.UCropGrowPostEvent((ULevel) (Object) level, (UPos) (Object) pos.immutable(), (UBlockState) (Object) state,
                 (UBlockState) (Object) level.getBlockState(pos)));
     }
 

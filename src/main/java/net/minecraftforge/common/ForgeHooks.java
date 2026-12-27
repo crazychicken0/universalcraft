@@ -91,14 +91,14 @@ public class ForgeHooks {
     /** CropGrowEvent.Pre: whether the plant should grow, given whether the game would. */
     public static boolean onCropsGrowPre(Level level, BlockPos pos, net.minecraft.world.level.block.state.BlockState state, boolean def) {
         return dev.universalcraft.api.UEvents.post(new dev.universalcraft.api.UCropGrowPreEvent(
-                (dev.universalcraft.api.ULevel) (Object) level, (dev.universalcraft.api.UPos) (Object) pos,
+                (dev.universalcraft.api.ULevel) (Object) level, (dev.universalcraft.api.UPos) (Object) pos.immutable(),
                 (dev.universalcraft.api.UBlockState) (Object) state, def)).grows();
     }
 
     /** CropGrowEvent.Post, after a plant has grown. */
     public static void onCropsGrowPost(Level level, BlockPos pos, net.minecraft.world.level.block.state.BlockState state) {
         dev.universalcraft.api.UEvents.post(new dev.universalcraft.api.UCropGrowPostEvent(
-                (dev.universalcraft.api.ULevel) (Object) level, (dev.universalcraft.api.UPos) (Object) pos,
+                (dev.universalcraft.api.ULevel) (Object) level, (dev.universalcraft.api.UPos) (Object) pos.immutable(),
                 (dev.universalcraft.api.UBlockState) (Object) state, (dev.universalcraft.api.UBlockState) (Object) level.getBlockState(pos)));
     }
 

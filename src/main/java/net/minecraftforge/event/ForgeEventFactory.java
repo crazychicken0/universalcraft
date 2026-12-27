@@ -129,7 +129,7 @@ public class ForgeEventFactory {
                     : new net.minecraftforge.event.level.BlockEvent.EntityMultiPlaceEvent(snapshots, against, entity));
         }
         java.util.List<dev.universalcraft.api.UPlacedBlock> blocks = snapshots.stream().map(s -> new dev.universalcraft.api.UPlacedBlock(
-                (dev.universalcraft.api.UPos) (Object) s.getPos(), (dev.universalcraft.api.UBlockState) (Object) s.getReplacedBlock(),
+                (dev.universalcraft.api.UPos) (Object) s.getPos().immutable(), (dev.universalcraft.api.UBlockState) (Object) s.getReplacedBlock(),
                 (dev.universalcraft.api.UBlockState) (Object) s.getCurrentBlock(), s.getFlag())).toList();
         return dev.universalcraft.api.UEvents.post(new dev.universalcraft.api.UBlockPlaceEvent((dev.universalcraft.api.ULevel) (Object) first.getLevel(),
                 blocks, (dev.universalcraft.api.UBlockState) (Object) against, (dev.universalcraft.api.UEntity) (Object) entity)).cancelled();

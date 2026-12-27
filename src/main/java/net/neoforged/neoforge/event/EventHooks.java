@@ -38,7 +38,7 @@ public final class EventHooks {
     private static boolean onPlace(Entity entity, List<BlockSnapshot> snapshots, Direction direction) {
         BlockSnapshot first = snapshots.get(0);
         BlockState against = first.getLevel().getBlockState(first.getPos().relative(direction.getOpposite()));
-        List<UPlacedBlock> blocks = snapshots.stream().map(s -> new UPlacedBlock((UPos) (Object) s.getPos(), (UBlockState) (Object) s.getState(),
+        List<UPlacedBlock> blocks = snapshots.stream().map(s -> new UPlacedBlock((UPos) (Object) s.getPos().immutable(), (UBlockState) (Object) s.getState(),
                 (UBlockState) (Object) s.getCurrentState(), s.getFlags())).toList();
         return UEvents.post(new dev.universalcraft.api.UBlockPlaceEvent((ULevel) (Object) first.getLevel(), blocks, (UBlockState) (Object) against,
                 (UEntity) (Object) entity)).cancelled();

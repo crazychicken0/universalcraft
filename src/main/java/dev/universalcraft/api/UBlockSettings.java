@@ -1,6 +1,7 @@
 package dev.universalcraft.api;
 
 import java.util.Objects;
+import java.util.function.Consumer;
 
 /** How a new block and its item behave. Each setter returns this object. */
 public final class UBlockSettings {
@@ -8,7 +9,7 @@ public final class UBlockSettings {
     private int light;
     private USound sound = USound.STONE;
     private int maxStack = 64;
-    private UBlockUse onUse;
+    private Consumer<UBlockUse> onUse;
 
     /** Settings for a block as hard as stone, dark, with stone sounds, that any tool or a hand can break. */
     public UBlockSettings() { }
@@ -41,7 +42,7 @@ public final class UBlockSettings {
     }
 
     /** What happens when a player right-clicks the placed block; see {@link UBlockUse}. */
-    public UBlockSettings onUse(UBlockUse handler) {
+    public UBlockSettings onUse(Consumer<UBlockUse> handler) {
         onUse = Objects.requireNonNull(handler, "onUse");
         return this;
     }
@@ -67,7 +68,7 @@ public final class UBlockSettings {
     }
 
     /** The right-click handler, or null. */
-    public UBlockUse onUse() {
+    public Consumer<UBlockUse> onUse() {
         return onUse;
     }
 }

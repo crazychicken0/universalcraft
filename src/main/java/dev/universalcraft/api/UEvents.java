@@ -10,6 +10,8 @@ import java.util.function.Consumer;
 /**
  * Where backends post universal events and frontends listen. A listener says whether anyone behind it is listening, so
  * that a backend can skip making an event at all.
+ *
+ * <p>For UniversalCraft's own use: it can change between versions. Mods listen with {@link UModContext#listen}.
  */
 public final class UEvents {
     private record Listener(BooleanSupplier active, Consumer<UEvent> action) { }
@@ -23,14 +25,6 @@ public final class UEvents {
     @SuppressWarnings("unchecked")
     public static <E extends UEvent> void listen(Class<E> type, BooleanSupplier active, Consumer<E> action) {
         LISTENERS.computeIfAbsent(type, k -> new CopyOnWriteArrayList<>()).add(new Listener(active, (Consumer<UEvent>) action));
-    }
-
-    /**
-     * Adds a listener that always listens. Block break and block place events fire on the server side only. An
-     * exception thrown by a listener is not caught.
-     */
-    public static <E extends UEvent> void listen(Class<E> type, Consumer<E> action) {
-        listen(type, () -> true, action);
     }
 
     /** Whether any listener of this event is active. */

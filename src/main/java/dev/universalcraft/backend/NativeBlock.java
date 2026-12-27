@@ -1,5 +1,6 @@
 package dev.universalcraft.backend;
 
+import dev.universalcraft.api.UBlockState;
 import dev.universalcraft.api.UBlockUse;
 import dev.universalcraft.api.ULevel;
 import dev.universalcraft.api.UPlayer;
@@ -19,13 +20,14 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 /** A block of a mod written for UniversalCraft. */
 public final class NativeBlock extends Block {
     private final String mod;
-    private final UBlockUse onUse;
+    private final Consumer<UBlockUse> onUse;
 
-    NativeBlock(BlockBehaviour.Properties properties, String mod, UBlockUse onUse) {
+    NativeBlock(BlockBehaviour.Properties properties, String mod, Consumer<UBlockUse> onUse) {
         super(properties);
         this.mod = mod;
         this.onUse = onUse;
@@ -36,7 +38,8 @@ public final class NativeBlock extends Block {
         if (onUse == null) return InteractionResult.PASS;
         if (!level.isClientSide()) {
             try {
-                onUse.used((ULevel) (Object) level, (UPos) (Object) pos, (UPlayer) (Object) player);
+                onUse.accept(new UBlockUse((ULevel) (Object) level, (UPos) (Object) pos.immutable(), (UBlockState) (Object) state,
+                        (UPlayer) (Object) player));
             } catch (RuntimeException | Error e) {
                 LoggerFactory.getLogger("UniversalCraft").error("Mod {} failed in its handler for using {}", mod, BuiltInRegistries.BLOCK.getKey(this), e);
                 throw e;

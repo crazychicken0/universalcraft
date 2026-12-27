@@ -1,6 +1,10 @@
 package dev.universalcraft.api;
 
-/** What a frontend needs from the running game; each backend implements it. Mods use the handles' methods instead. */
+/**
+ * What a frontend needs from the running game; each backend implements it.
+ *
+ * <p>For UniversalCraft's own use: it can change between versions. Mods use the handles' methods instead.
+ */
 public interface UHost {
     /** The mobGriefing rule; false on a client. */
     boolean mobGriefingRule(ULevel level);
@@ -10,6 +14,9 @@ public interface UHost {
      * whether the held item or the game mode already forbids it.
      */
     UBlockBreakEvent breakBlock(ULevel level, UPos pos, UPlayer player, boolean refused);
+
+    /** See {@link UPos#of}. */
+    UPos posOf(int x, int y, int z);
 
     /** See {@link UPos#x}. */
     int posX(UPos pos);

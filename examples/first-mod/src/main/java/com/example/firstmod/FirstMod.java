@@ -2,7 +2,6 @@ package com.example.firstmod;
 
 import dev.universalcraft.api.UBlockBreakEvent;
 import dev.universalcraft.api.UBlockSettings;
-import dev.universalcraft.api.UEvents;
 import dev.universalcraft.api.UItemSettings;
 import dev.universalcraft.api.UMod;
 import dev.universalcraft.api.UModContext;
@@ -18,14 +17,14 @@ public final class FirstMod implements UMod {
                 .strength(0.6f)
                 .light(12)
                 .sound(USound.GLASS)
-                .onUse((level, pos, player) -> {
-                    level.dropItem(pos.plus(0, 1, 0), ruby, 1);
-                    player.sendMessage("Hello " + player.name() + ", here is a ruby from the lamp at "
-                            + pos.x() + " " + pos.y() + " " + pos.z() + ".");
+                .onUse(use -> {
+                    use.level().dropItem(use.pos().plus(0, 1, 0), ruby, 1);
+                    use.player().sendMessage("Hello " + use.player().name() + ", here is a ruby from the lamp at "
+                            + use.pos().x() + " " + use.pos().y() + " " + use.pos().z() + ".");
                 }));
 
         // Called on the server whenever a player is about to break any block.
-        UEvents.listen(UBlockBreakEvent.class, event -> {
+        mod.listen(UBlockBreakEvent.class, event -> {
             if (!event.state().isBlock(lamp) || event.cancelled()) return;
             event.player().sendMessage("The lamp goes out.");
             mod.log().info(event.player().name() + " broke a ruby lamp");
