@@ -12,6 +12,7 @@ public final class UBlockPlaceEvent extends UEvent {
     private final UEntity entity;
     private boolean cancelled;
 
+    /** Made by the backend; mods receive it. */
     public UBlockPlaceEvent(ULevel level, List<UPlacedBlock> blocks, UBlockState against, UEntity entity) {
         super(level);
         this.blocks = List.copyOf(blocks);
@@ -19,6 +20,7 @@ public final class UBlockPlaceEvent extends UEvent {
         this.entity = entity;
     }
 
+    /** Every block the placement changed. */
     public List<UPlacedBlock> blocks() {
         return blocks;
     }
@@ -33,10 +35,12 @@ public final class UBlockPlaceEvent extends UEvent {
         return entity;
     }
 
+    /** Whether the placement is undone. */
     public boolean cancelled() {
         return cancelled;
     }
 
+    /** Undoes the placement, or allows it again. */
     public void setCancelled(boolean cancelled) {
         this.cancelled = cancelled;
     }

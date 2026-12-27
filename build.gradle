@@ -66,6 +66,30 @@ processResources {
     from(rootProject.file('LICENSE')) { into 'META-INF/licenses'; rename { 'UniversalCraft-LGPL-2.1.txt' } }
 }
 
+// What mods are written against: the API alone, as a jar that loads without the game, and its sources.
+def apiName = 'universalcraft-api'
+def apiJar = tasks.register('apiJar', Jar) {
+    archiveBaseName = apiName
+    archiveVersion = project.loader_release
+    from(sourceSets.main.output) { include 'dev/universalcraft/api/**' }
+    from(rootProject.file('LICENSE')) { into 'META-INF/licenses'; rename { 'UniversalCraft-LGPL-2.1.txt' } }
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+def apiSourcesJar = tasks.register('apiSourcesJar', Jar) {
+    archiveBaseName = apiName
+    archiveVersion = project.loader_release
+    archiveClassifier = 'sources'
+    from(sourceSets.main.allJava) { include 'dev/universalcraft/api/**' }
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+assemble.dependsOn apiJar, apiSourcesJar
+test {
+    dependsOn apiJar
+    systemProperty 'universalcraft.apiJar', apiJar.get().archiveFile.get().asFile.path
+}
+
 // Standalone converter: the same code plus the libraries Fabric Loader and Minecraft would provide.
 def cliJar = tasks.register('cliJar', Jar) {
     archiveClassifier = 'cli'

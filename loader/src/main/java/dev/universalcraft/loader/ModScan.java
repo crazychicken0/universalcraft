@@ -20,6 +20,8 @@ final class ModScan {
             String kind;
             try (ZipFile z = new ZipFile(p.toFile())) {
                 if (z.getEntry("fabric.mod.json") != null) { fabric++; continue; }
+                else if (z.getEntry("universalcraft.mod.json") != null && ModJar.entry(z, "META-INF/neoforge.mods.toml") == null
+                        && ModJar.entry(z, "META-INF/mods.toml") == null && z.getEntry("mcmod.info") == null) kind = "UniversalCraft mod (see native: lines)";
                 else if (z.getEntry("quilt.mod.json") != null) kind = "Quilt mod: not supported, NOT loaded";
                 else if (ModJar.entry(z, "META-INF/neoforge.mods.toml") != null) kind = "NeoForge mod: converted at start (see translate: lines)";
                 else if (ModJar.entry(z, "META-INF/mods.toml") != null) kind = "Forge mod: converted at start (see translate: lines)";

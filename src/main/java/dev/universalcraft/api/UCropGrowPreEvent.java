@@ -7,6 +7,7 @@ public final class UCropGrowPreEvent extends UEvent {
     private final boolean vanilla;
     private Decision decision = Decision.DEFAULT;
 
+    /** Made by the backend; mods receive it. */
     public UCropGrowPreEvent(ULevel level, UPos pos, UBlockState state, boolean vanilla) {
         super(level);
         this.pos = pos;
@@ -14,10 +15,12 @@ public final class UCropGrowPreEvent extends UEvent {
         this.vanilla = vanilla;
     }
 
+    /** Where the plant is. */
     public UPos pos() {
         return pos;
     }
 
+    /** The plant before it grows. */
     public UBlockState state() {
         return state;
     }
@@ -27,14 +30,17 @@ public final class UCropGrowPreEvent extends UEvent {
         return vanilla;
     }
 
+    /** The listeners' answer so far. */
     public Decision decision() {
         return decision;
     }
 
+    /** Sets the answer. */
     public void setDecision(Decision decision) {
         this.decision = decision;
     }
 
+    /** Whether it will grow, all things considered. */
     public boolean grows() {
         return decision.apply(vanilla);
     }

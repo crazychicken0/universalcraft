@@ -64,6 +64,11 @@ final class UcLauncher extends FabricLauncherBase {
             } catch (IOException | InterruptedException e) {
                 Main.error("translate: failed, continuing without translated mods: " + e);
             }
+            try {
+                NativeMods.run(gameDir);
+            } catch (IOException e) {
+                Main.error("native: failed, continuing without UniversalCraft mods: " + e);
+            }
 
             classLoader = new UcClassLoader(this, provider, envType, UcLauncher.class.getClassLoader());
             Thread.currentThread().setContextClassLoader(classLoader);

@@ -6,12 +6,14 @@ public final class UMobGriefingEvent extends UEvent {
     private final boolean rule;
     private Decision decision = Decision.DEFAULT;
 
+    /** Made by the backend; mods receive it. */
     public UMobGriefingEvent(ULevel level, UEntity entity, boolean rule) {
         super(level);
         this.entity = entity;
         this.rule = rule;
     }
 
+    /** The entity asking. */
     public UEntity entity() {
         return entity;
     }
@@ -21,14 +23,17 @@ public final class UMobGriefingEvent extends UEvent {
         return rule;
     }
 
+    /** The listeners' answer so far. */
     public Decision decision() {
         return decision;
     }
 
+    /** Sets the answer. */
     public void setDecision(Decision decision) {
         this.decision = decision;
     }
 
+    /** The final answer. */
     public boolean allowed() {
         return decision.apply(rule);
     }

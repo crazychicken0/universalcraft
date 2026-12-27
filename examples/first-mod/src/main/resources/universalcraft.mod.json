@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "first_mod",
+  "version": "1.0.0",
+  "main": "com.example.firstmod.FirstMod",
+  "name": "First Mod",
+  "description": "A ruby and a lamp that hands them out.",
+  "authors": ["you"],
+  "license": "CC0-1.0"
+}

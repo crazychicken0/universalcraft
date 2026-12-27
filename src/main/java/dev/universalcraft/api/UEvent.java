@@ -4,10 +4,12 @@ package dev.universalcraft.api;
 public abstract class UEvent {
     private final ULevel level;
 
+    /** An event in this world. */
     protected UEvent(ULevel level) {
         this.level = level;
     }
 
+    /** The world it happens in. */
     public ULevel level() {
         return level;
     }

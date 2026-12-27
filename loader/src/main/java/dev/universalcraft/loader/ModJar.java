@@ -16,12 +16,18 @@ record ModJar(String file, Set<String> ids, String loader, String minecraft) {
         try (ZipFile z = new ZipFile(jar.toFile())) {
             String neo = text(z, "META-INF/neoforge.mods.toml"), forge = text(z, "META-INF/mods.toml"), fabric = text(z, "fabric.mod.json");
             String toml = neo != null ? neo : forge;
+            String own = text(z, "universalcraft.mod.json");
             Set<String> ids = new LinkedHashSet<>();
             String loader = neo != null ? "NeoForge" : forge != null ? "Forge" : fabric != null ? "Fabric" : "";
             if (fabric != null) {
                 Matcher m = Pattern.compile("\"id\"\\s*:\\s*\"([^\"]+)\"").matcher(fabric);
                 if (m.find()) ids.add(m.group(1));
                 if (neo == null && forge == null) loader = "Fabric";
+            }
+            if (own != null && toml == null && fabric == null && z.getEntry("mcmod.info") == null) {
+                Matcher m = Pattern.compile("\"id\"\\s*:\\s*\"([^\"]+)\"").matcher(own);
+                if (m.find()) ids.add(m.group(1));
+                loader = "UniversalCraft";
             }
             String minecraft = "";
             if (toml != null) {

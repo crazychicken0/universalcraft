@@ -27,6 +27,12 @@ def runtimeLibs = ["net.fabricmc:fabric-loader:${rootProject.loader_26}", 'net.f
 def gson = 'com.google.code.gson:gson:2.13.2'
 
 sourceSets {
+    // The reader of universalcraft.mod.json, which the mod and the loader share. It runs before the game, so it is
+    // built into the loader as well.
+    main {
+        java.srcDir rootProject.file('src/main/java')
+        java.include 'dev/universalcraft/loader/**', 'dev/universalcraft/nativemod/**'
+    }
     installer
     hostcheck
 }
