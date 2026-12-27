@@ -279,7 +279,9 @@ final class MixinVerifier {
             }
         }
         if (hit || unknown || all.isEmpty()) signature(mixin, m, a, now, hook, where, out);
-        if (place != null && oldPlace != null) {
+        if (games != null && games.relocated.contains(mixin.name + "." + m.name + m.desc)) {
+            relocated(mixin, m, t, now, hook, where, out);
+        } else if (place != null && oldPlace != null) {
             Set<String> captured = new java.util.LinkedHashSet<>();
             locals(m, a, t, now, place, old, oldPlace, where, captured);
             if (!captured.isEmpty()) broken(mixin, m, ForcedMixins.Fix.METHOD);
@@ -356,6 +358,20 @@ final class MixinVerifier {
                 && !m.name.equals("<init>")) problem = "returns something else";
         if (problem != null) {
             out.add(where + " expects a different signature: " + now.name + now.desc + " " + problem);
+            broken(mixin, m, ForcedMixins.Fix.METHOD);
+        }
+    }
+
+    /** A handler whose captured locals MixinRetarget rearranged has to name what the new method declares, in order. */
+    private void relocated(ClassNode mixin, MethodNode m, ClassNode t, MethodNode now, AbstractInsnNode hook, String where, Set<String> out) {
+        Type[] params = Type.getArgumentTypes(m.desc);
+        List<String> want = new ArrayList<>();
+        for (int i = Mixins.callback(params) + 1; i < params.length && !Mixins.sugar(m, i); i++) {
+            want.add(params[i].getSort() < Type.INT ? "I" : params[i].getDescriptor());
+        }
+        List<String> x = hook == null ? null : MixinLocals.at(t.name, now, hook);
+        if (x == null || x.size() < want.size() || !x.subList(0, want.size()).equals(want)) {
+            out.add(where + " captures local variables, which changed in " + now.name);
             broken(mixin, m, ForcedMixins.Fix.METHOD);
         }
     }

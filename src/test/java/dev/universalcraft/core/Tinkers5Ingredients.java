@@ -32,28 +32,29 @@ public final class Tinkers5Ingredients {
         return ForgeIngredients.fromJson(JsonParser.parseString(text), canBeEmpty);
     }
 
-    /** As mods write them: no entries for the constructor, the items come from the class's own data. */
-    public static final class Listing extends AbstractIngredient {
-        private final ItemStack[] stacks;
+    /**
+     * As mods write them: no entries for the constructor, the items come from the class's own data. Anonymous, since
+     * test discovery would load a named class, and this one can only be loaded where Ingredient is open. Held as an
+     * Object first, so that verifying this class does not load it either.
+     */
+    private static Ingredient listing(ItemStack... stacks) {
+        Object made = new AbstractIngredient() {
+            @Override
+            public ItemStack[] getItems() {
+                return stacks;
+            }
 
-        Listing(ItemStack... stacks) {
-            this.stacks = stacks;
-        }
+            @Override
+            public net.minecraftforge.common.crafting.IIngredientSerializer<? extends Ingredient> getSerializer() {
+                return null;
+            }
 
-        @Override
-        public ItemStack[] getItems() {
-            return stacks;
-        }
-
-        @Override
-        public net.minecraftforge.common.crafting.IIngredientSerializer<? extends Ingredient> getSerializer() {
-            return null;
-        }
-
-        @Override
-        public JsonElement toJson() {
-            return new JsonArray();
-        }
+            @Override
+            public JsonElement toJson() {
+                return new JsonArray();
+            }
+        };
+        return (Ingredient) made;
     }
 
     public static void run() {
@@ -78,9 +79,9 @@ public final class Tinkers5Ingredients {
         check(threw, "an empty list where one is not allowed is an error");
 
         // The game calls an ingredient empty when nothing can match it, and leaves such a recipe out of the recipe book.
-        Ingredient listing = new Listing(new ItemStack(Items.STICK));
+        Ingredient listing = listing(new ItemStack(Items.STICK));
         check(!listing.isEmpty() && listing.test(stick) && !listing.test(stone), "an ingredient that works its items out is not empty");
-        check(new Listing().isEmpty(), "one that lists nothing is empty");
+        check(listing().isEmpty(), "one that lists nothing is empty");
 
         Ingredient both = CompoundIngredient.of(Ingredient.of(Items.STICK), Ingredient.of(Items.STONE));
         check(both.test(stick) && both.test(stone) && !both.test(dirt), "a compound matches any child");

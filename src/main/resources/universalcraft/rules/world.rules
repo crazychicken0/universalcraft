@@ -1304,6 +1304,8 @@ adapt net/minecraft/class_1474.method_47862()Lnet/minecraft/class_1474$class_147
 adapt net/minecraft/class_1690.method_7551(IF)F method_64485(IF)F up=$0,$1
 # net/minecraft/world/level/block/Block.getDescriptionId
 adapt net/minecraft/class_2248.method_9539()Ljava/lang/String; method_63499()Ljava/lang/String; up=
+# 1.20.1's BlockSourceImpl, the only class of the BlockSource interface, is the BlockSource record now.
+class net/minecraft/class_2345 net/minecraft/class_2342
 # net/minecraft/core/BlockSource.getLevel
 adapt net/minecraft/class_2342.method_10207()Lnet/minecraft/class_3218; comp_1967()Lnet/minecraft/class_3218; up=
 # net/minecraft/core/BlockSource.getPos

@@ -8,3 +8,5 @@ call net/minecraft/world/level/block/DispenserBlock.registerBehavior(Lnet/minecr
 # Forge's LivingEntity.broadcastBreakEvent(EquipmentSlot), as 1.21.10's WorldEntities.broadcastBreak: the break of the slot's item.
 call net/minecraft/world/entity/LivingEntity.onEquippedItemBroken(Lnet/minecraft/world/entity/EquipmentSlot;)V T11Misc26.broadcastBreak
 call net/minecraft/world/entity/player/Player.onEquippedItemBroken(Lnet/minecraft/world/entity/EquipmentSlot;)V T11Misc26.broadcastBreak
+# The dispenser now asks the server level for a list of behaviours; mods' mixins hook that call.
+hook * net/minecraft/world/level/block/DispenserBlock.getDispenseMethod(Lnet/minecraft/world/item/ItemStack;)Ldev/universalcraft/shim/T11DispenseItemBehavior; * net/minecraft/world/level/block/DispenserBlock.getDispenseMethods(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;)Ljava/util/List;

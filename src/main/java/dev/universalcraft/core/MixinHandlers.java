@@ -150,6 +150,42 @@ final class MixinHandlers {
         return w;
     }
 
+    /**
+     * For a handler that captures local variables which the target method now declares in another order, or between
+     * others: adds a forwarding handler that captures the new locals {@code now} and passes on the ones the old handler
+     * takes. Its parameters from {@code first} on are the captured locals; {@code from} says which new local each is.
+     */
+    static MethodNode relocal(ClassNode c, MethodNode h, int first, Type[] now, int[] from) {
+        Type[] old = Type.getArgumentTypes(h.desc);
+        List<Type> params = new ArrayList<>(List.of(old).subList(0, first));
+        params.addAll(List.of(now));
+        boolean isStatic = (h.access & Opcodes.ACC_STATIC) != 0, itf = (c.access & Opcodes.ACC_INTERFACE) != 0;
+        MethodNode w = new MethodNode(h.access, h.name + "$locals",
+                Type.getMethodDescriptor(Type.getReturnType(h.desc), params.toArray(Type[]::new)), null, null);
+        int[] slots = new int[params.size()];
+        int next = isStatic ? 0 : 1;
+        for (int i = 0; i < slots.length; i++) {
+            slots[i] = next;
+            next += params.get(i).getSize();
+        }
+        w.maxLocals = next;
+        w.maxStack = (isStatic ? 0 : 1) + (Type.getArgumentsAndReturnSizes(h.desc) >> 2);
+        if (!isStatic) w.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        for (int i = 0; i < first; i++) load(w, params, slots, i);
+        for (int i : from) load(w, params, slots, first + i);
+        boolean nests = (c.version & 0xffff) >= Opcodes.V11;
+        int op = isStatic ? Opcodes.INVOKESTATIC : !nests ? Opcodes.INVOKESPECIAL : itf ? Opcodes.INVOKEINTERFACE : Opcodes.INVOKEVIRTUAL;
+        w.instructions.add(new MethodInsnNode(op, c.name, h.name, h.desc, itf));
+        w.instructions.add(new InsnNode(Type.getReturnType(h.desc).getOpcode(Opcodes.IRETURN)));
+        w.visibleAnnotations = h.visibleAnnotations;
+        w.invisibleAnnotations = h.invisibleAnnotations;
+        h.visibleAnnotations = new ArrayList<>(List.of(new AnnotationNode(UNIQUE)));
+        h.invisibleAnnotations = null;
+        h.access = h.access & ~(Opcodes.ACC_PUBLIC | Opcodes.ACC_PROTECTED) | Opcodes.ACC_PRIVATE;
+        c.methods.add(w);
+        return w;
+    }
+
     private static void load(MethodNode w, List<Type> params, int[] slots, int i) {
         w.instructions.add(new VarInsnNode(params.get(i).getOpcode(Opcodes.ILOAD), slots[i]));
     }

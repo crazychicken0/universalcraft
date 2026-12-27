@@ -302,6 +302,57 @@ class MixinTest {
         assertTrue(report.warnings.toString().contains("method_1(I)V -> method_1(IZ)V"), report.warnings.toString());
     }
 
+    /** Mixin refuses a class whose shadow is not there, so one that nothing calls goes; one in use stays to be reported. */
+    @Test
+    void anUnusedShadowThatIsGoneIsRemoved() throws IOException {
+        ClassNode mixin = node(mixin("net/minecraft/class_1", "method_1(I)V", "(I" + CI + ")V", "method_8", null, false));
+        MethodNode unused = new MethodNode(Opcodes.ACC_ABSTRACT, "method_9", "()V", null, null);
+        unused.visibleAnnotations = new java.util.ArrayList<>(List.of(new AnnotationNode(SPONGE + "Shadow;")));
+        mixin.methods.add(unused);
+        ClassWriter w = new ClassWriter(0);
+        mixin.accept(w);
+        Map<String, byte[]> files = new HashMap<>(Map.of("mod/M.class", w.toByteArray()));
+        Report report = retarget(files, "(I)V", "()I");
+        List<String> left = node(files.get("mod/M.class")).methods.stream().map(m -> m.name).toList();
+        assertFalse(left.contains("method_9"), left.toString());
+        assertTrue(left.contains("method_8"), left.toString());
+        assertTrue(report.warnings.toString().contains("removed unused shadow method mod/M.method_9"), report.warnings.toString());
+    }
+
+    /** The captured locals of a handler written for (long, String) on a method that now declares (int, String, long). */
+    @Test
+    void reorderedLocalsReachTheHandler() throws Exception {
+        ClassNode c = new ClassNode();
+        c.visit(Opcodes.V21, Opcodes.ACC_PUBLIC, "gen/Locals", null, "java/lang/Object", null);
+        MethodNode h = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "h", "(" + CI + "JLjava/lang/String;)Ljava/lang/String;", null, null);
+        h.visitVarInsn(Opcodes.ALOAD, 3);
+        h.visitVarInsn(Opcodes.LLOAD, 1);
+        h.visitMethodInsn(Opcodes.INVOKESTATIC, "java/lang/String", "valueOf", "(J)Ljava/lang/String;", false);
+        h.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/String", "concat", "(Ljava/lang/String;)Ljava/lang/String;", false);
+        h.visitInsn(Opcodes.ARETURN);
+        h.visitMaxs(3, 4);
+        AnnotationNode inject = new AnnotationNode(SPONGE + "injection/Inject;");
+        h.visibleAnnotations = new java.util.ArrayList<>(List.of(inject));
+        c.methods.add(h);
+
+        MethodNode w = MixinHandlers.relocal(c, h, 1, Type.getArgumentTypes("(ILjava/lang/String;J)V"), new int[] {2, 1});
+        assertEquals("(" + CI + "ILjava/lang/String;J)Ljava/lang/String;", w.desc);
+        assertEquals(List.of(inject), w.visibleAnnotations);
+        ClassWriter out = new ClassWriter(0);
+        c.accept(out);
+        Map<String, byte[]> classes = Map.of("gen.Locals", out.toByteArray(), Type.getType(CI).getClassName(), empty(Type.getType(CI).getInternalName()));
+        ClassLoader loader = new ClassLoader(null) {
+            @Override
+            protected Class<?> findClass(String n) throws ClassNotFoundException {
+                byte[] b = classes.get(n);
+                if (b == null) throw new ClassNotFoundException(n);
+                return defineClass(n, b, 0, b.length);
+            }
+        };
+        var run = java.util.Arrays.stream(loader.loadClass("gen.Locals").getDeclaredMethods()).filter(m -> m.getName().equals("h$locals")).findFirst().orElseThrow();
+        assertEquals("x7", run.invoke(null, null, 1, "x", 7L));
+    }
+
     @Test
     void aChangedReturnTypeIsNotFollowed() throws IOException {
         byte[] in = mixin("net/minecraft/class_1", "method_3()I", "(" + CIR + ")V", "method_2", null, false);

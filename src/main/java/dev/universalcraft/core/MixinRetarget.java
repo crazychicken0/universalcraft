@@ -1,13 +1,18 @@
 package dev.universalcraft.core;
 
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.Handle;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
+import org.objectweb.asm.commons.Remapper;
+import org.objectweb.asm.commons.SimpleRemapper;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.InvokeDynamicInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
@@ -39,6 +44,9 @@ final class MixinRetarget {
     /** Shadow members that rules will translate, "mixin.member" to the target class. */
     private final Map<String, String> exposed = new HashMap<>();
 
+    /** The classes of the jar being worked on. */
+    private Map<String, byte[]> files;
+
     MixinRetarget(MixinGames games, Rules rules, Universe now, boolean neoforge, Report report) {
         this.games = games;
         this.rules = rules;
@@ -49,6 +57,7 @@ final class MixinRetarget {
 
     /** All passes over the classes of one jar, whose mixin classes are {@code listed}. */
     void apply(Map<String, byte[]> files, Set<String> listed) {
+        this.files = files;
         for (String m : listed) files.computeIfPresent(m + ".class", (n, b) -> Mixins.edit(b, this::mixin));
         if (renamed.isEmpty() && exposed.isEmpty() && reads.isEmpty() && invokes.isEmpty()) return;
         files.replaceAll((n, b) -> n.endsWith(".class") && !n.startsWith("META-INF/") ? Mixins.edit(b, this::finish) : b);
@@ -118,7 +127,31 @@ final class MixinRetarget {
             exposed.put(c.name + "." + key, t);
             return c.methods.remove(m);
         }
-        return renameMethod(c, m, targets, "shadow method ");
+        if (renameMethod(c, m, targets, "shadow method ")) return true;
+        // A shadow that no code calls only declares what is there. Mixin refuses the whole class when it is not.
+        if (called(c.name, m.name, m.desc)) return false;
+        report.warnings.add("removed unused shadow method " + c.name + "." + m.name + label(m.name) + ", which the game no longer has");
+        return c.methods.remove(m);
+    }
+
+    /** Whether any code of the jar calls or refers to this member of the class. */
+    private boolean called(String owner, String name, String desc) {
+        for (var e : files.entrySet()) {
+            if (!e.getKey().endsWith(".class") || e.getKey().startsWith("META-INF/")) continue;
+            ClassNode c = new ClassNode();
+            new ClassReader(e.getValue()).accept(c, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            for (MethodNode m : c.methods) {
+                for (AbstractInsnNode i : m.instructions) {
+                    if (i instanceof MethodInsnNode x && x.owner.equals(owner) && x.name.equals(name) && x.desc.equals(desc)) return true;
+                    if (i instanceof InvokeDynamicInsnNode x) {
+                        for (Object a : x.bsmArgs) {
+                            if (a instanceof Handle h && h.getOwner().equals(owner) && h.getName().equals(name) && h.getDesc().equals(desc)) return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private boolean renameMethod(ClassNode c, MethodNode m, List<String> targets, String what) {
@@ -413,9 +446,25 @@ final class MixinRetarget {
                 return false;
             }
         }
+        // Where the handler takes local variables, find out which they are now, while the old hook can still be seen.
+        boolean captures = captures(m, a);
+        List<AbstractInsnNode> were = captures ? pairs.stream().map(p -> oldHook(a, p.old)).toList() : List.of();
+        Locals locals = null;
+        if (captures && !points.isEmpty()) {
+            List<AnnotationNode> ats = Mixins.points(a);
+            List<List<Object>> saved = ats.stream().map(at -> (List<Object>) new ArrayList<>(at.values)).toList();
+            points.forEach(Runnable::run);
+            locals = locals(m, a, pairs, were);
+            for (int i = 0; i < ats.size(); i++) ats.get(i).values = saved.get(i);
+            // Left alone, the verifier reports the hook as lost; retargeted, Mixin would fail on it at startup.
+            if (locals == null) return false;
+        } else if (captures && resized) {
+            locals = locals(m, a, pairs, were);
+        }
         if (resized && !resize(c, m, a, pairs, notes)) return false;
 
         points.forEach(Runnable::run);
+        if (locals != null && locals.moved()) relocate(c, a, locals, notes);
         if (turnStatic) makeStatic(m);
         List<Object> list = new ArrayList<>();
         selectors.forEach((raw, to) -> {
@@ -436,6 +485,73 @@ final class MixinRetarget {
     private static boolean deferredPoint(String note) {
         String[] sides = note.split(" -> ");
         return note.startsWith("at ") && sides.length == 2 && deferred(sides[0], sides[1]);
+    }
+
+    /** The locals a capturing handler now has to declare, and which of them is each one it was written for. */
+    private record Locals(Type[] now, int[] from) {
+        boolean moved() {
+            for (int i = 0; i < from.length; i++) if (from[i] != i) return true;
+            return from.length != now.length;
+        }
+    }
+
+    private static boolean captures(MethodNode m, AnnotationNode a) {
+        return Mixins.simple(a).equals("Inject") && Verifier.value(a, "locals") instanceof String[] mode && !mode[1].equals("NO_CAPTURE")
+                && localCount(m) > 0;
+    }
+
+    /** How many captured locals follow the callback in a handler. */
+    private static int localCount(MethodNode m) {
+        Type[] params = Type.getArgumentTypes(m.desc);
+        int count = 0;
+        for (int i = Mixins.callback(params) + 1; i > 0 && i < params.length && !Mixins.sugar(m, i); i++) count++;
+        return count;
+    }
+
+    /**
+     * Matches each captured local to the one of the same type at the new hooks, or returns null when that would be a
+     * guess: its type has to have named one local there before, and name one now.
+     */
+    private Locals locals(MethodNode m, AnnotationNode a, List<Pair> pairs, List<AbstractInsnNode> were) {
+        Type[] params = Type.getArgumentTypes(m.desc);
+        int first = Mixins.callback(params) + 1, count = localCount(m);
+        Locals found = null;
+        for (int p = 0; p < pairs.size(); p++) {
+            AbstractInsnNode is = hook(a, pairs.get(p).to);
+            if (were.get(p) == null || is == null) return null;
+            List<String> x = MixinLocals.at(pairs.get(p).type, pairs.get(p).to, is);
+            List<String> y = MixinLocals.at(pairs.get(p).type, pairs.get(p).old, were.get(p));
+            if (x == null || y == null || y.size() < count) return null;
+            int[] from = new int[count];
+            int take = 0;
+            for (int i = 0; i < count; i++) {
+                String type = params[first + i].getDescriptor();
+                type = type.length() == 1 && "ZBCS".contains(type) ? "I" : type;
+                if (java.util.Collections.frequency(y.subList(0, count), y.get(i)) != 1 || java.util.Collections.frequency(y, y.get(i)) != 1) {
+                    // Several of one type: only where nothing moved.
+                    if (x.size() < count || !x.subList(0, count).equals(y.subList(0, count))) return null;
+                    from[i] = i;
+                } else {
+                    if (java.util.Collections.frequency(x, type) != 1) return null;
+                    from[i] = x.indexOf(type);
+                }
+                take = Math.max(take, from[i] + 1);
+            }
+            Locals mine = new Locals(x.subList(0, take).stream().map(Type::getType).toArray(Type[]::new), from);
+            // Primitives lose their exact type in the analysis, which the handler's own parameters keep.
+            for (int i = 0; i < count; i++) mine.now[from[i]] = params[first + i];
+            if (found != null && !(Arrays.equals(found.now, mine.now) && Arrays.equals(found.from, mine.from))) return null;
+            found = mine;
+        }
+        return found;
+    }
+
+    /** Puts a forwarding handler in front of the one that carries {@code a}, to reorder its captured locals. */
+    private void relocate(ClassNode c, AnnotationNode a, Locals locals, Set<String> notes) {
+        MethodNode h = c.methods.stream().filter(n -> Verifier.annotations(n).contains(a)).findFirst().orElseThrow();
+        MethodNode w = MixinHandlers.relocal(c, h, Mixins.callback(Type.getArgumentTypes(h.desc)) + 1, locals.now, locals.from);
+        games.relocated.add(c.name + "." + w.name + w.desc);
+        notes.add("captured locals taken as " + Arrays.stream(locals.now).map(Type::getDescriptor).reduce("", String::concat));
     }
 
     /** Fits the handler to its targets' new arguments. One handler serves them all, so they have to agree on them. */
@@ -654,7 +770,7 @@ final class MixinRetarget {
             Set<MixinSelector> to = new LinkedHashSet<>();
             boolean lost = false, kept = false;
             for (Pair p : pairs) {
-                MixinPoints.Found was = MixinPoints.find(p.old, at), is = MixinPoints.find(p.to, at);
+                MixinPoints.Found was = before(p.old, at), is = MixinPoints.find(p.to, at);
                 if (was == null || is == null || was.count() == 0) continue;
                 if (is.count() > 0) {
                     kept = true;
@@ -673,6 +789,28 @@ final class MixinRetarget {
         }
         notes.addAll(found);
         return out;
+    }
+
+    /**
+     * The hooked instruction in the mod's own version of the method. That version is shown with the class rules applied,
+     * which the mixin's annotations only get later, so a target naming a replaced class is also looked up renamed.
+     */
+    private MixinPoints.Found before(MethodNode old, AnnotationNode at) {
+        MixinPoints.Found f = MixinPoints.find(old, at);
+        String target = MixinPoints.target(at);
+        if (f == null || f.count() > 0 || target == null) return f;
+        MixinSelector s = MixinSelector.parse(target);
+        if (s.owner() == null || s.desc() == null || s.isField()) return f;
+        Remapper classes = rules.after(new SimpleRemapper(Map.of()), games.to.classes);
+        return MixinPoints.find(old, at, MixinSelector.of(classes.mapType(s.owner()), s.name(), classes.mapMethodDesc(s.desc())));
+    }
+
+    private AbstractInsnNode oldHook(AnnotationNode a, MethodNode target) {
+        for (AnnotationNode at : Mixins.points(a)) {
+            MixinPoints.Found f = before(target, at);
+            if (f != null && f.count() > 0) return f.chosen().get(0);
+        }
+        return null;
     }
 
     /** The instruction that now stands where {@code was} stood. */

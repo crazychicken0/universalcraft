@@ -36,6 +36,8 @@ final class MixinGames {
     private final Map<String, ClassNode> nodes = new HashMap<>();
     /** Original methods by the "class.name(desc)" they were found to continue as. */
     final Map<String, MethodNode> successors = new HashMap<>();
+    /** Handlers whose captured locals were rearranged, "class.name(desc)": they match the new method, not the old. */
+    final java.util.Set<String> relocated = new java.util.HashSet<>();
 
     MixinGames(Game from, Game to, Remapper bridge) {
         this.from = from;
