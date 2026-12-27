@@ -319,6 +319,32 @@ class MixinTest {
         assertTrue(report.warnings.toString().contains("removed unused shadow method mod/M.method_9"), report.warnings.toString());
     }
 
+    /** A mixin that extends another reaches its shadow through its own name, so that one is in use too. */
+    @Test
+    void aShadowCalledThroughASubclassStays() throws IOException {
+        byte[] parent = mixin("net/minecraft/class_1", "method_1(I)V", "(I" + CI + ")V", "method_8", null, false);
+        ClassNode declares = node(parent);
+        MethodNode shadow = new MethodNode(Opcodes.ACC_ABSTRACT, "method_9", "()V", null, null);
+        shadow.visibleAnnotations = new java.util.ArrayList<>(List.of(new AnnotationNode(SPONGE + "Shadow;")));
+        declares.methods.add(shadow);
+        ClassWriter w = new ClassWriter(0);
+        declares.accept(w);
+        ClassWriter child = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        child.visit(Opcodes.V21, Opcodes.ACC_PUBLIC | Opcodes.ACC_ABSTRACT, "mod/Child", null, "mod/M", null);
+        MethodVisitor m = child.visitMethod(Opcodes.ACC_PUBLIC, "use", "()V", null, null);
+        m.visitCode();
+        m.visitVarInsn(Opcodes.ALOAD, 0);
+        m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "mod/Child", "method_9", "()V", false);
+        m.visitInsn(Opcodes.RETURN);
+        m.visitMaxs(0, 0);
+        child.visitEnd();
+        Map<String, byte[]> files = new HashMap<>(Map.of("mod/M.class", w.toByteArray(), "mod/Child.class", child.toByteArray()));
+        Report report = retarget(files, "(I)V", "()I");
+        List<String> left = node(files.get("mod/M.class")).methods.stream().map(x -> x.name).toList();
+        assertTrue(left.contains("method_9"), left.toString());
+        assertFalse(report.warnings.toString().contains("unused shadow"), report.warnings.toString());
+    }
+
     /** The captured locals of a handler written for (long, String) on a method that now declares (int, String, long). */
     @Test
     void reorderedLocalsReachTheHandler() throws Exception {

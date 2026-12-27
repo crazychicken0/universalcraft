@@ -134,18 +134,29 @@ final class MixinRetarget {
         return c.methods.remove(m);
     }
 
-    /** Whether any code of the jar calls or refers to this member of the class. */
+    /** Whether any code of the jar calls or refers to this method, through the class or one that inherits it. */
     private boolean called(String owner, String name, String desc) {
+        List<ClassNode> classes = new ArrayList<>();
         for (var e : files.entrySet()) {
             if (!e.getKey().endsWith(".class") || e.getKey().startsWith("META-INF/")) continue;
             ClassNode c = new ClassNode();
             new ClassReader(e.getValue()).accept(c, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+            classes.add(c);
+        }
+        Set<String> owners = new HashSet<>(Set.of(owner));
+        for (boolean more = true; more; ) {
+            more = false;
+            for (ClassNode c : classes) {
+                if ((owners.contains(c.superName) || c.interfaces.stream().anyMatch(owners::contains)) && owners.add(c.name)) more = true;
+            }
+        }
+        for (ClassNode c : classes) {
             for (MethodNode m : c.methods) {
                 for (AbstractInsnNode i : m.instructions) {
-                    if (i instanceof MethodInsnNode x && x.owner.equals(owner) && x.name.equals(name) && x.desc.equals(desc)) return true;
+                    if (i instanceof MethodInsnNode x && owners.contains(x.owner) && x.name.equals(name) && x.desc.equals(desc)) return true;
                     if (i instanceof InvokeDynamicInsnNode x) {
                         for (Object a : x.bsmArgs) {
-                            if (a instanceof Handle h && h.getOwner().equals(owner) && h.getName().equals(name) && h.getDesc().equals(desc)) return true;
+                            if (a instanceof Handle h && owners.contains(h.getOwner()) && h.getName().equals(name) && h.getDesc().equals(desc)) return true;
                         }
                     }
                 }
