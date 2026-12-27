@@ -69,10 +69,14 @@ public abstract class AbstractIngredient extends CustomIngredientImpl {
         return false;
     }
 
-    /** As in Forge: empty when it was given no entries (subclasses that keep their own data override this). */
+    /**
+     * Empty when it was given no entries and lists no item. Forge asked only about the entries, but the game now takes
+     * "empty" to mean that nothing can ever match: it leaves a recipe with such an ingredient out of the recipe book. A
+     * custom ingredient usually has no entries and works its items out from its own data, so those are asked too.
+     */
     @Override
     public boolean isEmpty() {
-        return values.length == 0;
+        return values.length == 0 && items().findAny().isEmpty();
     }
 
     /** The game and Fabric API ask for items; these come from getItems each time, so they follow tag reloads. */
