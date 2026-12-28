@@ -108,7 +108,9 @@ final class NativeContext implements UModContext {
         ResourceLocation full = name(name);
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, full);
         free(!BuiltInRegistries.ITEM.containsKey(full), "item", full);
-        items.add(Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).stacksTo(settings.maxStack()))));
+        Item.Properties properties = new Item.Properties().setId(key).stacksTo(settings.maxStack());
+        Item item = settings.onUse() == null ? new Item(properties) : new NativeItem(properties, id, settings.onUse());
+        items.add(Registry.register(BuiltInRegistries.ITEM, key, item));
         return full.toString();
     }
 

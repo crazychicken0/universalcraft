@@ -7,11 +7,21 @@ import dev.universalcraft.api.UMod;
 import dev.universalcraft.api.UModContext;
 import dev.universalcraft.api.USound;
 
-/** A ruby, and a glowing lamp that drops one when you right-click it. */
+/** A ruby that turns stone into a glowing lamp, and the lamp, which drops a ruby when you right-click it. */
 public final class FirstMod implements UMod {
     @Override
     public void start(UModContext mod) {
-        String ruby = mod.registerItem("ruby", new UItemSettings().maxStack(16));
+        String ruby = mod.registerItem("ruby", new UItemSettings()
+                .maxStack(16)
+                .onUse(use -> {
+                    // pos() is null for a click in the air.
+                    if (use.pos() == null) {
+                        use.player().sendMessage("The ruby glints. Right-click stone with it to make a lamp.");
+                    } else if (use.level().block(use.pos()).isBlock("stone")) {
+                        use.level().setBlock(use.pos(), mod.id() + ":ruby_lamp");
+                        use.shrink(1); // not in creative
+                    }
+                }));
 
         String lamp = mod.registerBlock("ruby_lamp", new UBlockSettings()
                 .strength(0.6f)

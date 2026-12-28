@@ -14,8 +14,8 @@ This is the first step of the API. It is small on purpose: what is in it will st
 
 ## Start from the example
 
-[`examples/first-mod`](../examples/first-mod) is a complete mod: a ruby, and a lamp that hands out rubies when you
-right-click it.
+[`examples/first-mod`](../examples/first-mod) is a complete mod: a ruby that turns stone into a lamp, and the lamp,
+which hands out rubies when you right-click it.
 
 1. Copy the folder.
 2. Put the API jar in its `libs` folder.
@@ -94,9 +94,28 @@ your mod's id, and the game treats it as it treats any error there: it usually s
 
 `onUse` is given a `UBlockUse`, with `level()`, `pos()`, `state()` and `player()`.
 
+### Right-clicking with your item
+
+```java
+mod.registerItem("ruby", new UItemSettings().onUse(use -> {
+    if (use.pos() == null) use.player().sendMessage("Clicked in the air");
+    else use.shrink(1);
+}));
+```
+
+It happens when a player right-clicks with the item, in the air or on a block, on the server only. The `UItemUse` has:
+
+- `level()` and `player()`;
+- `itemId()`, the full id of the item, so that one handler can serve several items;
+- `pos()`, the block that was clicked, or `null` for a click in the air (and always in adventure mode, where items may not change blocks);
+- `shrink(count)`, which uses up that many of the item from the hand that clicked. A player in creative keeps them.
+
+A block with something of its own to do, such as a chest that opens or your own block with `onUse`, comes first, and
+the item then does nothing, unless the player sneaks.
+
 ### Which side you are on
 
-The server decides what happens in a world; each player's game only shows a copy. Block use and both events run on the
+The server decides what happens in a world; each player's game only shows a copy. Block use, item use and both events run on the
 server. `setBlock` and `dropItem` do nothing on a client and answer `false`. The Javadoc of each method says where it
 works.
 
@@ -140,7 +159,7 @@ Build with `--release 21` (the example does), or the mod won't load on 1.21.10.
 - No say over the creative tab (see below): its name, icon and order are fixed.
 - Only full cube blocks with the same picture on every side. No shapes, directions, block states or stored data.
 - No tools needed to mine a block: any block breaks by hand.
-- No items that do something when used, no food, tools or armour.
+- No food, tools or armour. An item can answer a right-click, but not a left-click or being held.
 - No recipes through the API. A recipe file can be shipped, but its format differs between game versions.
 - No entities, world generation, screens, commands, key bindings, networking or config files.
 - No events other than block break, block place, crop growth and mob griefing.

@@ -127,3 +127,12 @@ type dev.universalcraft.api.UPlacedBlock extends java.lang.Record implements []
 type dev.universalcraft.api.UPlayer extends - implements [dev.universalcraft.api.UEntity]
 type dev.universalcraft.api.UPos extends - implements []
 type dev.universalcraft.api.USound extends java.lang.Enum implements []
+member public dev.universalcraft.api.UItemSettings dev.universalcraft.api.UItemSettings.onUse(java.util.function.Consumer)
+member public java.util.function.Consumer dev.universalcraft.api.UItemSettings.onUse()
+type dev.universalcraft.api.UItemUse extends java.lang.Object implements []
+member public dev.universalcraft.api.UItemUse(dev.universalcraft.api.ULevel,dev.universalcraft.api.UPlayer,java.lang.String,dev.universalcraft.api.UPos,java.util.function.IntConsumer)
+member public dev.universalcraft.api.ULevel dev.universalcraft.api.UItemUse.level()
+member public dev.universalcraft.api.UPlayer dev.universalcraft.api.UItemUse.player()
+member public java.lang.String dev.universalcraft.api.UItemUse.itemId()
+member public dev.universalcraft.api.UPos dev.universalcraft.api.UItemUse.pos()
+member public void dev.universalcraft.api.UItemUse.shrink(int)
