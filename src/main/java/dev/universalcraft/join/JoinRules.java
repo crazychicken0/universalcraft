@@ -79,6 +79,7 @@ public final class JoinRules {
     private static String wanted(Game server) {
         return (server.loader() ? "the UniversalCraft loader " : "UniversalCraft ") + server.version();
     }
+
     private static String list(List<String> entries) {
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < Math.min(entries.size(), LISTED); i++) {

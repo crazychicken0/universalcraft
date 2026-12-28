@@ -20,6 +20,8 @@ set `eula=true` in that file and start again.
 
 `server.properties` is Minecraft's own file. Its white list is on by default: add your players in the server console
 with `whitelist add <name>`, or set `white-list=false`.
+With `online-mode=false` the command may not match the player: in our test `whitelist add Tester` saved the name in
+lower case and the player Tester was refused, while a player named in lower case got in.
 
 Memory is set in `user_jvm_args.txt` (2 GB to begin with).
 

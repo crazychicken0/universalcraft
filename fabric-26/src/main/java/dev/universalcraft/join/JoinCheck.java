@@ -104,6 +104,7 @@ public final class JoinCheck implements ModInitializer {
                 .map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("?");
         return new JoinRules.Game(loader != null, version, mods);
     }
+
     private static boolean among(Path path, List<Path> jars) {
         for (Path jar : jars) {
             try {
