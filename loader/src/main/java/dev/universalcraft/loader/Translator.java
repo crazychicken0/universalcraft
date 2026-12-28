@@ -2,7 +2,6 @@ package dev.universalcraft.loader;
 
 import net.fabricmc.api.EnvType;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -111,22 +110,20 @@ final class Translator {
         }
         Set<String> wanted = Popup.loaded(verdicts, choice);
 
-        StringBuilder sb = new StringBuilder(System.getProperty("fabric.addMods", ""));
         for (Raw r : raw) {
             Verdict v = r.verdict;
             if (!wanted.contains(r.name()) || r.jar == null) {
                 error(r.name() + " is NOT loaded: " + (v.troubled() ? v.problems + " problem(s)" + (v.missing.isEmpty() ? "" : ", missing " + v.missing)
-                        : "it needs a mod that is left out") + (v.report.isEmpty() ? "" : ". Full report: " + v.report));
+                        : "it needs a mod that is left out") + (v.report.isEmpty() ? "" : ". Full report: " + v.report)
+                        + (env == EnvType.SERVER && v.troubled() ? ". To load it anyway, remove the # before -Duc.loadAnyway=true in user_jvm_args.txt" : ""));
                 continue;
             }
             if (v.troubled()) {
                 log("WARNING: loading " + r.name() + " ANYWAY, it has " + v.problems + " known problem(s). Full report: " + v.report);
                 System.setProperty("uc.skipBroken", "true");
             }
-            if (sb.length() > 0) sb.append(File.pathSeparator);
-            sb.append(r.jar);
+            Main.addSharedMod(r.jar);
         }
-        if (sb.length() > 0) System.setProperty("fabric.addMods", sb.toString());
     }
 
     /** Takes the cached result of one mod; false when it has to be converted (again). */

@@ -40,7 +40,7 @@ final class NativeMods {
                     Files.write(part, NativeJar.copy(mod));
                     Files.move(part, copy, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 }
-                Main.addMod(copy);
+                Main.addSharedMod(copy);
                 Main.log("native: " + mod.file().getFileName() + " is " + mod.info().id() + " " + mod.info().version());
             } catch (IOException e) {
                 Main.error("native: " + mod.file().getFileName() + " could not be prepared, NOT loaded: " + e);

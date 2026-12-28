@@ -66,12 +66,23 @@ public final class Main {
             log("host checks: " + runtime.getFileName());
         }
         System.setProperty("fabric.systemLibraries", self.toAbsolutePath().toString());
+        System.setProperty("uc.version", VERSION);
 
         new UcLauncher(env).launch(args);
     }
 
     static void addMod(Path jar) {
-        String add = System.getProperty("fabric.addMods");
-        System.setProperty("fabric.addMods", add == null || add.isEmpty() ? jar.toString() : add + java.io.File.pathSeparator + jar);
+        append("fabric.addMods", jar);
+    }
+
+    /** A converted or UniversalCraft mod: a server's players need it too (the mod reads this list). */
+    static void addSharedMod(Path jar) {
+        addMod(jar);
+        append("uc.sharedJars", jar);
+    }
+
+    private static void append(String property, Path jar) {
+        String all = System.getProperty(property);
+        System.setProperty(property, all == null || all.isEmpty() ? jar.toString() : all + java.io.File.pathSeparator + jar);
     }
 }
