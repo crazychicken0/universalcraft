@@ -172,6 +172,10 @@ public final class Converter {
         Report report = new Report();
         Map<String, byte[]> files = Game.unzip(input);
         if (isForge(files) || isNeoForge(files)) return convertAll(Map.of(fileName, input), f -> force).get(fileName);
+        if (Forge112.matches(files)) { // forge112: needs the layer of the 26.4 build
+            Result old = Forge112.convert(this, fileName, input, files, force);
+            if (old != null) return old;
+        }
         Map<String, byte[]> out;
         // From 26.1 on Fabric mods use Mojang's names as well.
         boolean mojang = JarNames.mojang(classFiles(files)) && !forNamedGame(fileName, files);

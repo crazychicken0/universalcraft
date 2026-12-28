@@ -1,0 +1,105 @@
+# 1.12.2 class -> what it is now [and the class of static methods answering its old members]. "~x" is dev/universalcraft/legacy/x.
+
+# Types mods extend or implement: classes of ours, one per game object.
+net/minecraft/block/Block ~Block
+net/minecraft/block/BlockColored ~BlockColored
+net/minecraft/block/BlockDoor ~BlockDoor
+net/minecraft/block/BlockDoor$EnumHingePosition net/minecraft/world/level/block/state/properties/DoorHingeSide ~game/LHinge
+net/minecraft/block/BlockFence ~BlockFence
+net/minecraft/block/BlockPane ~BlockPane
+net/minecraft/block/BlockWall ~BlockWall
+net/minecraft/block/BlockLiquid ~BlockLiquid
+net/minecraft/block/BlockStaticLiquid ~BlockStaticLiquid
+net/minecraft/block/BlockAir ~BlockAir
+net/minecraft/block/BlockFire ~BlockFire
+net/minecraft/block/ITileEntityProvider ~ITileEntityProvider
+net/minecraft/block/SoundType ~SoundType
+net/minecraft/block/material/Material ~Material
+net/minecraft/block/material/MapColor ~MapColor
+net/minecraft/block/state/BlockStateContainer ~BlockStateContainer
+net/minecraft/block/state/BlockFaceShape ~BlockFaceShape
+net/minecraft/item/Item ~Item
+net/minecraft/item/ItemBlock ~ItemBlock
+net/minecraft/item/ItemBlockSpecial ~ItemBlockSpecial
+net/minecraft/item/ItemArmor ~ItemArmor
+net/minecraft/item/ItemAxe ~ItemAxe
+net/minecraft/item/ItemBow ~ItemBow
+net/minecraft/item/ItemDye ~ItemDye
+net/minecraft/item/ItemFishingRod ~ItemFishingRod
+net/minecraft/item/ItemFlintAndSteel ~ItemFlintAndSteel
+net/minecraft/item/ItemFood ~ItemFood
+net/minecraft/item/ItemPotion ~ItemPotion
+net/minecraft/item/ItemRecord ~ItemRecord
+net/minecraft/item/ItemShears ~ItemShears
+net/minecraft/item/ItemSword ~ItemSword
+net/minecraft/item/EnumAction ~EnumAction
+net/minecraft/creativetab/CreativeTabs ~CreativeTabs
+net/minecraft/tileentity/TileEntity ~TileEntity
+net/minecraft/tileentity/TileEntityLockableLoot ~TileEntityLockableLoot
+net/minecraft/network/play/server/SPacketUpdateTileEntity ~SPacketUpdateTileEntity
+net/minecraft/inventory/IInventory ~IInventory
+net/minecraft/inventory/ISidedInventory ~ISidedInventory
+net/minecraft/inventory/Container ~Container
+net/minecraft/inventory/ContainerChest ~ContainerChest
+net/minecraft/inventory/Slot ~Slot
+net/minecraft/inventory/SlotFurnaceFuel ~SlotFurnaceFuel
+net/minecraft/inventory/InventoryBasic ~InventoryBasic
+net/minecraft/item/ItemHoe ~ItemHoe
+net/minecraft/item/ItemPickaxe ~ItemPickaxe
+net/minecraft/item/ItemSpade ~ItemSpade
+net/minecraft/item/ItemShulkerBox ~ItemShulkerBox
+net/minecraft/util/ITickable ~ITickable
+net/minecraft/util/IStringSerializable ~IStringSerializable
+net/minecraft/util/ActionResult ~ActionResult
+net/minecraft/util/BlockRenderLayer ~BlockRenderLayer
+net/minecraft/util/EnumBlockRenderType ~EnumBlockRenderType
+net/minecraft/util/EnumParticleTypes ~EnumParticleTypes
+net/minecraft/util/math/RayTraceResult ~RayTraceResult
+
+# Holders of static members.
+net/minecraft/init/Blocks ~game/Blocks
+net/minecraft/util/JsonUtils ~game/JsonUtils
+net/minecraft/init/Items ~game/Items
+net/minecraft/init/SoundEvents ~game/SoundEvents
+net/minecraft/inventory/InventoryHelper ~game/InventoryHelper
+net/minecraft/inventory/ItemStackHelper ~game/ItemStackHelper
+
+# Types mods only use: the game's own objects.
+net/minecraft/item/ItemStack net/minecraft/world/item/ItemStack ~game/LStack
+net/minecraft/item/EnumDyeColor net/minecraft/world/item/DyeColor ~game/LDye
+net/minecraft/block/state/IBlockState net/minecraft/world/level/block/state/BlockState ~game/LState
+net/minecraft/block/properties/IProperty net/minecraft/world/level/block/state/properties/Property
+net/minecraft/block/properties/PropertyBool net/minecraft/world/level/block/state/properties/BooleanProperty ~game/LBoolProperty
+net/minecraft/block/properties/PropertyInteger net/minecraft/world/level/block/state/properties/IntegerProperty ~game/LIntProperty
+net/minecraft/block/properties/PropertyEnum net/minecraft/world/level/block/state/properties/EnumProperty ~game/LEnumProperty
+net/minecraft/block/properties/PropertyDirection net/minecraft/world/level/block/state/properties/EnumProperty ~game/LEnumProperty
+net/minecraft/world/World net/minecraft/world/level/Level ~game/LWorld
+net/minecraft/world/WorldServer net/minecraft/server/level/ServerLevel
+net/minecraft/world/IBlockAccess net/minecraft/world/level/BlockGetter ~game/LAccess
+net/minecraft/entity/Entity net/minecraft/world/entity/Entity ~game/LEntity
+net/minecraft/entity/EntityLivingBase net/minecraft/world/entity/LivingEntity ~game/LLiving
+net/minecraft/entity/player/EntityPlayer net/minecraft/world/entity/player/Player ~game/LPlayer
+net/minecraft/entity/player/EntityPlayerMP net/minecraft/server/level/ServerPlayer
+net/minecraft/entity/player/InventoryPlayer net/minecraft/world/entity/player/Inventory
+net/minecraft/entity/item/EntityItem net/minecraft/world/entity/item/ItemEntity ~game/LItemEntity
+net/minecraft/util/EnumFacing net/minecraft/core/Direction ~game/LDirection
+net/minecraft/util/EnumHand net/minecraft/world/InteractionHand
+net/minecraft/util/EnumActionResult net/minecraft/world/InteractionResult
+net/minecraft/util/SoundCategory net/minecraft/sounds/SoundSource
+net/minecraft/util/SoundEvent net/minecraft/sounds/SoundEvent ~game/LSound
+net/minecraft/util/ResourceLocation net/minecraft/resources/Identifier ~game/LId
+net/minecraft/util/NonNullList net/minecraft/core/NonNullList ~game/LList
+net/minecraft/util/math/BlockPos net/minecraft/core/BlockPos ~game/LPos
+net/minecraft/util/math/Vec3i net/minecraft/core/Vec3i ~game/LVec3i
+net/minecraft/util/math/Vec3d net/minecraft/world/phys/Vec3 ~game/LVec
+net/minecraft/util/math/AxisAlignedBB net/minecraft/world/phys/AABB ~game/LBox
+net/minecraft/util/math/MathHelper net/minecraft/util/Mth
+net/minecraft/util/text/ITextComponent net/minecraft/network/chat/Component
+net/minecraft/util/text/TextComponentString net/minecraft/network/chat/MutableComponent ~game/LText
+net/minecraft/util/text/TextComponentTranslation net/minecraft/network/chat/MutableComponent ~game/LText
+net/minecraft/util/text/TextFormatting net/minecraft/ChatFormatting
+net/minecraft/nbt/NBTTagCompound net/minecraft/nbt/CompoundTag ~game/LNbt
+net/minecraft/nbt/NBTTagList net/minecraft/nbt/ListTag ~game/LNbtList
+net/minecraft/nbt/NBTBase net/minecraft/nbt/Tag
+net/minecraft/nbt/NBTTagString net/minecraft/nbt/StringTag ~game/LNbtString
+net/minecraft/nbt/NBTTagLong net/minecraft/nbt/LongTag ~game/LNbtLong

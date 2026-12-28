@@ -43,6 +43,7 @@ public final class Game {
     public final Map<String, ClassInfo> classes = new HashMap<>();
 
     private final Path cache;
+    private final java.util.Set<String> resources = new java.util.HashSet<>();
     private final JsonObject meta;
     private final Map<String, byte[]> obfBytes = new HashMap<>();
     private final Map<String, ClassInfo> obf = new HashMap<>();
@@ -62,7 +63,10 @@ public final class Game {
         this.meta = versionMeta();
         this.named = !meta.getAsJsonObject("downloads").has("client_mappings");
         for (var e : unzip(Files.readAllBytes(download("client", "jar"))).entrySet()) {
-            if (!e.getKey().endsWith(".class")) continue;
+            if (!e.getKey().endsWith(".class")) {
+                resources.add(e.getKey());
+                continue;
+            }
             ClassInfo info = ClassInfo.read(e.getValue());
             obf.put(info.name, info);
             obfBytes.put(info.name, e.getValue());
@@ -74,6 +78,11 @@ public final class Game {
             classes.put(mapped.name, mapped);
             toObf.put(mapped.name, c.name);
         });
+    }
+
+    /** Whether the client jar has a file, such as a texture. */
+    boolean hasResource(String path) {
+        return resources.contains(path);
     }
 
     /** Full bytecode of a game class under runtime names, for checking mixin injection points. */
