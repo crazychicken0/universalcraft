@@ -70,6 +70,7 @@ public class ModConfig {
     /** Puts other values in place of the file's, as Forge's config sync does, and tells the mod. */
     private void setConfigData(com.electronwill.nightconfig.core.CommentedConfig data) {
         ((ForgeConfigSpec) spec).acceptConfig(data);
+        if (data instanceof com.electronwill.nightconfig.core.file.FileConfig from) file = from.getNioPath();
         post(new ModConfigEvent.Reloading(this));
     }
 

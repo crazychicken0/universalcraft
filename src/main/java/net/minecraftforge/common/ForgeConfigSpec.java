@@ -111,6 +111,11 @@ public class ForgeConfigSpec implements IConfigSpec<ForgeConfigSpec> {
             put(accepted, e.path, e.valid.test(value) ? value : e.correct.apply(value));
         }
         data = accepted;
+        // From a file, saving goes back to it, as with Forge.
+        if (config instanceof com.electronwill.nightconfig.core.file.FileConfig from) {
+            file = from.getNioPath();
+            onSave = () -> { };
+        }
         afterReload();
     }
 

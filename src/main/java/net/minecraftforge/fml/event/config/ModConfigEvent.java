@@ -4,7 +4,7 @@ import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.IModBusEvent;
 
-public class ModConfigEvent extends Event implements IModBusEvent {
+public class ModConfigEvent extends Event implements IModBusEvent, net.minecraftforge.fml.config.IConfigEvent {
     private final ModConfig config;
 
     ModConfigEvent(ModConfig config) {

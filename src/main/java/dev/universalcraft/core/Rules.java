@@ -509,9 +509,26 @@ final class Rules {
                 super.visit(version, access, name, signature, superName, listed);
             }
 
+            /** A lambda standing for an interface an implement rule names has to make the shim's interface instead. */
+            private org.objectweb.asm.MethodVisitor lambdas(org.objectweb.asm.MethodVisitor mv) {
+                return new org.objectweb.asm.MethodVisitor(Opcodes.ASM9, mv) {
+                    @Override
+                    public void visitInvokeDynamicInsn(String name, String desc, org.objectweb.asm.Handle bootstrap, Object... args) {
+                        Type made = Type.getReturnType(desc);
+                        String to = made.getSort() == Type.OBJECT ? supertypes.get(made.getInternalName()) : null;
+                        if (to != null && bootstrap.getOwner().equals("java/lang/invoke/LambdaMetafactory")) {
+                            hits.add("implement " + made.getInternalName());
+                            desc = Type.getMethodDescriptor(Type.getObjectType(to), Type.getArgumentTypes(desc));
+                        }
+                        super.visitInvokeDynamicInsn(name, desc, bootstrap, args);
+                    }
+                };
+            }
+
             @Override
             public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
                 org.objectweb.asm.MethodVisitor mv = super.visitMethod(access, name, desc, signature, exceptions);
+                if (!mixin && !supertypes.isEmpty()) mv = lambdas(mv);
                 if (old == null) return mv;
                 // Super calls, the super constructor call included, go to the shim; constructing a new OLD does not.
                 return new org.objectweb.asm.MethodVisitor(Opcodes.ASM9, mv) {

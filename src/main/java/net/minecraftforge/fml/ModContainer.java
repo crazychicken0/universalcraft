@@ -45,6 +45,10 @@ public abstract class ModContainer {
         dev.universalcraft.forge.ForgeMods.addConfig(config);
     }
 
+    public void dispatchConfigEvent(net.minecraftforge.fml.config.IConfigEvent event) {
+        if (this instanceof net.minecraftforge.fml.javafmlmod.FMLModContainer mod) mod.getEventBus().post((net.minecraftforge.eventbus.api.Event) event);
+    }
+
     public abstract boolean matches(Object mod);
 
     public abstract Object getMod();

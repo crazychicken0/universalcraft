@@ -42,6 +42,9 @@ public final class ForgeBootstrap implements ModInitializer {
         Map<String, CustomValue.CvObject> mods = sorted("universalcraft:forge");
         if (mods.isEmpty()) return;
         net.minecraftforge.common.TierSortingRegistry.init(); // as Forge's own mod does
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTING.register(net.minecraftforge.server.ServerLifecycleHooks::setCurrentServer);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(
+                server -> net.minecraftforge.server.ServerLifecycleHooks.setCurrentServer(null));
         T13ForgeAttributes.register(); // tinkers13: Forge's attributes, before any mod's entries
         // Forge capabilities meet Fabric's Transfer API, so hoppers and pipes see converted mods' tanks and inventories.
         if (FabricLoader.getInstance().isModLoaded("fabric-transfer-api-v1")) ForgeCaps.joinTransfer();
