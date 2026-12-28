@@ -13,21 +13,22 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 /**
- * The files the launcher does not supply: UniversalCraft's mod jar, Fabric API and the conversion CLI. A client takes
- * them from the folder in uc.home ({@code <home>/<game version>/}); without uc.home they are unpacked from the loader
- * jar ({@link Payload}), so the player copies nothing into the instance. A mod the player already has in mods/ wins over
- * the bundled one (two copies would stop Fabric's resolution).
+ * The files the launcher does not supply: UniversalCraft's mod jar, Fabric API and the conversion CLI. They are taken
+ * from the folder in uc.home ({@code <home>/<game version>/}); without uc.home they are unpacked from the loader jar
+ * ({@link Payload}), so the player or server owner copies nothing into the game folder. A mod already in mods/ wins over
+ * the bundled one (two copies would stop Fabric's resolution). A server whose loader jar carries nothing (a test build)
+ * brings these files in mods/ itself.
  *
- * @param cli  the conversion CLI, or null to use uc.cli / uc-cli.jar next to the loader (server)
+ * @param cli  the conversion CLI, or null to use uc.cli / uc-cli.jar next to the loader (test builds)
  * @param mods bundled jars to hand to the Fabric layer
  * @param fabricApi every Fabric API jar that will be loaded, for the converter's --with
  */
 record ClientFiles(Path cli, List<Path> mods, List<Path> fabricApi) {
     static ClientFiles find(String version, Path gameDir, Path userMods, boolean required) throws IOException {
         String home = System.getProperty("uc.home");
-        if (home == null && required) home = unpack(gameDir).toString();
+        if (home == null && (required || !Payload.index(ClientFiles.class.getClassLoader()).isEmpty())) home = unpack(gameDir).toString();
         if (home == null) {
-            // A server brings its own mods, and has no Gson on the system class path: don't read their ids.
+            // Such a server may have no Gson on the system class path: don't read the mods' ids.
             return new ClientFiles(null, List.of(), jars(userMods).stream().filter(p -> p.getFileName().toString().startsWith("fabric-api")).toList());
         }
         Map<String, Path> user = new LinkedHashMap<>();

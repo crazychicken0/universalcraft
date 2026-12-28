@@ -17,8 +17,8 @@ import java.nio.file.Paths;
  *   uc.server   the vanilla server jar (bundler) to start; its presence selects the server side
  *   uc.side     client|server (default: server if uc.server is set, else client)
  *   uc.runtime  the UC host runtime jar (default: uc-runtime.jar next to the loader jar)
- *   uc.home     client files, per game version: <home>/<version>/uc-cli.jar and <home>/<version>/mods/*.jar
- *               (UniversalCraft and Fabric API). Default on the client: unpacked from the loader jar into
+ *   uc.home     UniversalCraft's files, per game version: <home>/<version>/uc-cli.jar and <home>/<version>/mods/*.jar
+ *               (UniversalCraft and Fabric API). Default: unpacked from the loader jar into
  *               <game folder>/.universalcraft/loader/<loader version>.
  *   uc.dryRun   do everything up to the game's main method, check it, log a summary and exit
  */

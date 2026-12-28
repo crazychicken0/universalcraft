@@ -39,12 +39,15 @@ sourceSets {
 
 configurations {
     bundledMods { transitive = false }
+    // The libraries a server downloads: resolved here so that the installer can check each against its hash.
+    serverLibraries { transitive = false }
 }
 
 dependencies {
     runtimeLibs.each {
         compileOnly(it) { transitive = false }
         hostcheckCompileOnly(it) { transitive = false }
+        serverLibraries(it) { transitive = false }
     }
     compileOnly gson
     installerImplementation gson
@@ -130,15 +133,26 @@ def hostcheckJar = tasks.register('hostcheckJar', Jar) {
 def installerInfo = tasks.register('installerInfo') {
     def out = layout.buildDirectory.dir('installer-info')
     def values = [loader: project.version.toString(), minecraft: mc, released: released]
-    def libs = runtimeLibs.collect { "${it} ${fabricMaven}".toString() }
+    def libs = runtimeLibs.collect { it.toString() }
+    def files = configurations.serverLibraries
+    def maven = fabricMaven
     inputs.properties values
     inputs.property 'libraries', libs
+    inputs.files files
     outputs.dir out
     doLast {
         def dir = new File(out.get().asFile, 'universalcraft-installer')
         dir.mkdirs()
         new File(dir, 'info.properties').setText(values.collect { k, v -> "${k}=${v}" }.join('\n') + '\n', 'UTF-8')
-        new File(dir, 'libraries.txt').setText(libs.join('\n') + '\n', 'UTF-8')
+        // name, repository, SHA-256
+        def lines = libs.collect { name ->
+            def part = name.split(':')
+            def file = files.files.find { it.name == "${part[1]}-${part[2]}.jar" }
+            if (file == null) throw new GradleException("no jar resolved for ${name}")
+            def sha = java.security.MessageDigest.getInstance('SHA-256').digest(file.bytes).encodeHex().toString()
+            "${name} ${maven} ${sha}"
+        }
+        new File(dir, 'libraries.txt').setText(lines.join('\n') + '\n', 'UTF-8')
     }
 }
 

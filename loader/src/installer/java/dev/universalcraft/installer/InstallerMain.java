@@ -28,17 +28,19 @@ import java.nio.file.Paths;
  */
 public final class InstallerMain {
     static final String USAGE = "java -jar UniversalCraft-installer.jar [--dir <Minecraft folder>] [--game-dir <folder for mods and worlds>] [--files-only]\n"
-            + "--files-only writes the version file and the loader jar and leaves the launcher's profiles alone.";
+            + "--files-only writes the version file and the loader jar and leaves the launcher's profiles alone.\n"
+            + "java -jar UniversalCraft-installer.jar --server <folder>    sets up or updates a dedicated server there.";
 
     private InstallerMain() { }
 
     public static void main(String[] args) {
-        Path dir = null, game = null;
+        Path dir = null, game = null, server = null;
         boolean filesOnly = false;
         for (int i = 0; i < args.length; i++) {
             if (args[i].equals("--dir") && i + 1 < args.length) dir = Paths.get(args[++i]);
             else if (args[i].equals("--game-dir") && i + 1 < args.length) game = Paths.get(args[++i]);
             else if (args[i].equals("--files-only")) filesOnly = true;
+            else if (args[i].equals("--server") && i + 1 < args.length) server = Paths.get(args[++i]);
             else {
                 System.out.println(USAGE);
                 System.exit(args[i].equals("--help") ? 0 : 2);
@@ -48,7 +50,15 @@ public final class InstallerMain {
             SwingUtilities.invokeLater(InstallerMain::window);
             return;
         }
+        if (server != null && (dir != null || game != null || filesOnly)) {
+            System.out.println(USAGE);
+            System.exit(2);
+        }
         try {
+            if (server != null) {
+                System.out.println(ServerInstaller.install(server, Installer.Info.bundled(), loader(), ServerInstaller.WEB, System.out::println));
+                return;
+            }
             if (filesOnly) {
                 if (dir == null) {
                     System.out.println(USAGE);
