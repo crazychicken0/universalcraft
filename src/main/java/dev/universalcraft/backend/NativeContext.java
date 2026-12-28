@@ -7,29 +7,37 @@ import dev.universalcraft.api.UItemSettings;
 import dev.universalcraft.api.ULog;
 import dev.universalcraft.api.UModContext;
 import dev.universalcraft.forge.StartFailures;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
-/** One mod's context: its log and its registrations. */
+/** One mod's context: its log and its registrations, and the creative tab its items get. */
 final class NativeContext implements UModContext {
     private static final Pattern NAME = Pattern.compile("[a-z0-9_./-]+");
 
     private final String id;
     private final ULog log;
     private boolean closed;
+    /** The mod's items, block items included, in the order of registration. */
+    private final List<Item> items = new ArrayList<>();
 
     NativeContext(String id) {
         this.id = id;
@@ -100,7 +108,7 @@ final class NativeContext implements UModContext {
         ResourceLocation full = name(name);
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, full);
         free(!BuiltInRegistries.ITEM.containsKey(full), "item", full);
-        Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).stacksTo(settings.maxStack())));
+        items.add(Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).stacksTo(settings.maxStack()))));
         return full.toString();
     }
 
@@ -124,7 +132,25 @@ final class NativeContext implements UModContext {
         BlockItem item = new BlockItem(block, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix().stacksTo(settings.maxStack()));
         Registry.register(BuiltInRegistries.ITEM, itemKey, item);
         item.registerBlocks(Item.BY_BLOCK, item);
+        items.add(item);
         return full.toString();
+    }
+
+    /**
+     * A creative tab of the mod's own, under its name, holding its items in the order it registered them, with the first
+     * as the icon. The game has no free place for a further tab; Fabric API gives it one on a further page.
+     */
+    void creativeTab(String title) {
+        if (items.isEmpty()) return;
+        if (!FabricLoader.getInstance().isModLoaded("fabric-api")) {
+            LoggerFactory.getLogger("UniversalCraft").warn("Mod {} gets no creative tab: that needs Fabric API", id);
+            return;
+        }
+        List<Item> own = List.copyOf(items);
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, ResourceLocation.fromNamespaceAndPath(id, "universalcraft"),
+                // No row or column: Fabric API sets them.
+                new CreativeModeTab.Builder(null, -1).title(Component.literal(title)).icon(() -> new ItemStack(own.get(0)))
+                        .displayItems((parameters, output) -> own.forEach(output::accept)).build());
     }
 
     private static void free(boolean free, String kind, ResourceLocation id) {

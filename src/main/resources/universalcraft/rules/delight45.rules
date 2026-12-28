@@ -9,7 +9,7 @@ class net/minecraft/class_2511 dev/universalcraft/shim/C27StemGrown
 class net/minecraft/class_8489 dev/universalcraft/shim/C27LootResolver
 call net/minecraft/class_47.method_51183()Ldev/universalcraft/shim/C27LootResolver; C27Loot.resolver
 # PlacementModifierType.codec gives a MapCodec since 1.20.5.
-<1.20.5 adapt net/minecraft/class_6798.codec()Lcom/mojang/serialization/Codec; codec()Lcom/mojang/serialization/MapCodec; down= back=C27PlacementType.mapCodec
+<1.20.5 adapt net/minecraft/class_6798.codec()Lcom/mojang/serialization/Codec; codec()Lcom/mojang/serialization/MapCodec; down= back=D45Codecs.mapCodec
 # EntityType.Builder.build takes the registry key.
 call net/minecraft/class_1299$class_1300.method_5905(Ljava/lang/String;)Lnet/minecraft/class_1299; M26Mantle.buildEntityType
 # Calls mods' blocks and items make in play.

@@ -121,6 +121,9 @@ Names go in `assets/<id>/lang/en_us.json`:
 { "item.first_mod.ruby": "Ruby", "block.first_mod.ruby_lamp": "Ruby Lamp" }
 ```
 
+Your items and blocks are in a creative tab of their own, named after your mod (`name` in `universalcraft.mod.json`,
+else its id), in the order you registered them, with the first as its icon. The tab needs Fabric API.
+
 A block broken in survival drops itself. A loot table in `data/<id>/loot_table/blocks/<name>.json` replaces that.
 
 ## Running your mod
@@ -134,7 +137,7 @@ Build with `--release 21` (the example does), or the mod won't load on 1.21.10.
 
 ## What is not possible yet
 
-- No creative menu tab. Get your items with `/give`.
+- No say over the creative tab (see below): its name, icon and order are fixed.
 - Only full cube blocks with the same picture on every side. No shapes, directions, block states or stored data.
 - No tools needed to mine a block: any block breaks by hand.
 - No items that do something when used, no food, tools or armour.

@@ -100,6 +100,8 @@ public final class NativeStart implements ModInitializer {
         } finally {
             context.close();
         }
+        String name = FabricLoader.getInstance().getModContainer(id).map(m -> m.getMetadata().getName()).orElse("");
+        context.creativeTab(name.isBlank() ? id : name);
         LOG.info("Started mod {} from {}", id, file);
         return true;
     }
