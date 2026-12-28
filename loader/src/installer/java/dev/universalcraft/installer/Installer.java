@@ -38,6 +38,13 @@ public final class Installer {
     static final List<String> PROFILE_FILES = List.of("launcher_profiles.json", "launcher_profiles_microsoft_store.json");
     static final String MAIN_CLASS = "dev.universalcraft.loader.Main";
     static final String DEFAULT_GAME_FOLDER = "universalcraft-game";
+    /**
+     * Works around a fault of Java on Windows that can close the game without a crash report while it loads, with or
+     * without UniversalCraft: the shader compiler uses much stack and calls back into Java, whose stack check then
+     * leaves the thread's recorded stack limit behind, and Windows ends the process at the next exception below it.
+     * 38 is the highest value Java 25 accepts on Windows. src/prism has the same option.
+     */
+    static final String STACK_OPTION = "-XX:StackShadowPages=38";
 
     /** What this installer installs: the versions, and the libraries the launcher downloads ({@code name url}). */
     record Info(String loader, String minecraft, String released, List<String[]> libraries) {
@@ -159,7 +166,9 @@ public final class Installer {
         out.addProperty("mainClass", MAIN_CLASS);
         JsonObject arguments = new JsonObject();
         arguments.add("game", new JsonArray());
-        arguments.add("jvm", new JsonArray());
+        JsonArray jvm = new JsonArray();
+        jvm.add(onWindows(STACK_OPTION));
+        arguments.add("jvm", jvm);
         out.add("arguments", arguments);
         JsonArray libraries = new JsonArray();
         // The loader is not on any server: the empty url and the hash tell the launcher to use the file that is there.
@@ -181,6 +190,21 @@ public final class Installer {
             libraries.add(library);
         }
         out.add("libraries", libraries);
+        return out;
+    }
+
+    /** An argument in the launcher's format that only applies on Windows. */
+    private static JsonObject onWindows(String argument) {
+        JsonObject os = new JsonObject();
+        os.addProperty("name", "windows");
+        JsonObject rule = new JsonObject();
+        rule.addProperty("action", "allow");
+        rule.add("os", os);
+        JsonArray rules = new JsonArray();
+        rules.add(rule);
+        JsonObject out = new JsonObject();
+        out.add("rules", rules);
+        out.addProperty("value", argument);
         return out;
     }
 

@@ -6,6 +6,7 @@
   "type": "release",
   "requires": [ { "uid": "net.minecraft", "equals": "${minecraft}" } ],
   "mainClass": "dev.universalcraft.loader.Main",
+  "+jvmArgs": [ "-XX:StackShadowPages=38" ],
   "libraries": [
     { "name": "dev.universalcraft:universalcraft-loader-mc${minecraft}:${version}", "MMC-hint": "local" },
 ${libraries}

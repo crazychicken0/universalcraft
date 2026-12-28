@@ -71,7 +71,17 @@ class InstallerTest {
     }
 
     @Test
-    void addsOneProfileAndKeepsEverythingElse() throws IOException {
+    void bothWaysToInstallCarryTheStackOption() throws IOException {
+        JsonArray jvm = Installer.versionFile(INFO, LOADER).getAsJsonObject("arguments").getAsJsonArray("jvm");
+        assertEquals(JsonParser.parseString("""
+                [{ "rules": [{ "action": "allow", "os": { "name": "windows" } }], "value": "-XX:StackShadowPages=38" }]"""), jvm);
+        String prism = Files.readString(Path.of("src/prism/patches/dev.universalcraft.loader.json"))
+                .replace("${libraries}", "{}");
+        assertEquals(Installer.STACK_OPTION, JsonParser.parseString(prism).getAsJsonObject().getAsJsonArray("+jvmArgs").get(0).getAsString());
+    }
+
+    @Test
+    void addsOneProfileAndKeepsEverythingElse()throws IOException {
         Path mc = launcher(EXISTING);
         Installer.Result r = Installer.install(mc, null, INFO, LOADER);
 

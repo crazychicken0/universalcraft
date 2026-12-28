@@ -100,6 +100,9 @@ The launcher may warn that this version is modified and not made by Mojang. That
   wrong place.
 - **"missing jar" in the log:** delete `.universalcraft/loader` in the game folder and start again.
 - **The game stops at the start:** remove the mods you added last, then add them back a few at a time.
+- **On Windows, the game sometimes closes while it loads, with no crash report:** this is a fault in Java that plain Minecraft 26.4 has too.
+  Start the game again. Versions after 0.5.3 set the Java option `-XX:StackShadowPages=38`, which should make it rarer; you can also add it
+  yourself in the launcher's Java settings.
 - **To translate everything again:** delete `.universalcraft/cache` in the game folder.
 
 To report a problem, open an [issue](https://github.com/crazychicken0/universalcraft/issues) with the mod's name, version and loader, and the
