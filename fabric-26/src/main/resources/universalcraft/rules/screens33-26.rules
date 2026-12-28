@@ -1,7 +1,8 @@
 # Round 33: screens with a recipe book, old renderers and old tooltip parts of 1.20.1 mods on 26.4 (area screens33).
 
-## The recipe book of before 1.21.2 stays closed (S33RecipeBook); its screen and menu work.
+## The recipe book of a mod's machine, before 1.21.2 (S33RecipeBook), and Forge's categories for it.
 <1.21.2 class net/minecraft/client/gui/screens/recipebook/RecipeBookComponent dev/universalcraft/shim/S33RecipeBook
+<1.21.2 class net/minecraft/world/item/crafting/RecipeBookCategories dev/universalcraft/shim/S46BookCategory
 <1.21.2 implement net/minecraft/client/gui/screens/recipebook/RecipeUpdateListener dev/universalcraft/shim/S33RecipeUpdateListener
 <1.21.2 extend net/minecraft/world/inventory/RecipeBookMenu dev/universalcraft/shim/S33RecipeBookMenu
 ## ItemPropertyFunction (the name it has here is RangeSelectItemModelProperty's) was given the entity.

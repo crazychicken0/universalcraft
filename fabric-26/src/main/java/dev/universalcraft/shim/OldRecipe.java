@@ -78,10 +78,16 @@ public interface OldRecipe<I extends RecipeInput> extends Recipe<I> {
         return t == null ? ItemStack.EMPTY : t.create();
     }
 
-    /** Nothing can be placed by the recipe book; it is never shown there (see above). */
+    /**
+     * From the old ingredient list, so that a machine can give the recipe to the player (a special recipe cannot be
+     * unlocked) and the machine's recipe book can place it. {@link #display()} stays empty, so the game's own books
+     * never show it. A list the game cannot place (none, or one with empty places) leaves the recipe special.
+     */
     @Override
     default PlacementInfo placementInfo() {
-        return PlacementInfo.NOT_PLACEABLE;
+        NonNullList<Ingredient> ingredients = getIngredients();
+        if (ingredients.isEmpty() || ingredients.stream().anyMatch(i -> i == null || i.isEmpty())) return PlacementInfo.NOT_PLACEABLE;
+        return PlacementInfo.create(ingredients);
     }
 
     /** Only read together with {@link #display()}, which is empty. */
@@ -92,7 +98,7 @@ public interface OldRecipe<I extends RecipeInput> extends Recipe<I> {
 
     /**
      * As 1.20.1 had it, a recipe is not special unless it says so; but the game drops a recipe that the recipe book
-     * cannot place and that is not special, so such a recipe says it is (the recipe book would not show it anyway).
+     * cannot place and that is not special, so such a recipe says it is.
      */
     @Override
     default boolean isSpecial() {
