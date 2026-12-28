@@ -31,6 +31,7 @@ public final class PreLaunch implements PreLaunchEntrypoint {
 
     @Override
     public void onPreLaunch() {
+        StandInPath.add();
         List<String> converted;
         try {
             converted = run(FabricLoader.getInstance());

@@ -59,6 +59,8 @@ public final class Converter {
     /** Versions of the installed mods, where their fabric.mod.json gives one. */
     final Map<String, String> providedVersions = new HashMap<>();
     final boolean hasFabricApi;
+    /** NeoForge's own classes for one game version, when the user gave a NeoForge jar; see {@link NeoCarry}. */
+    NeoCarry neoCarry;
 
     /**
      * @param providedIds  mod ids that will be present at runtime
@@ -78,6 +80,11 @@ public final class Converter {
             }
         }
         hasFabricApi = this.providedIds.contains("fabric-api") || this.providedIds.contains("fabric-api-base");
+    }
+
+    /** Fills gaps of the NeoForge layer from this NeoForge jar, for mods made for its game version. Never downloaded. */
+    public void carryNeoForge(byte[] jar) throws IOException {
+        neoCarry = new NeoCarry(jar);
     }
 
     private static String builtFor() {

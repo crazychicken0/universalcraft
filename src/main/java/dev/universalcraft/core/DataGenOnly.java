@@ -366,25 +366,29 @@ final class DataGenOnly {
         boolean changed = false;
         for (MethodNode m : node.methods) {
             if (!methodsOnly.contains(node.name + "." + key(m)) || (m.access & (Opcodes.ACC_ABSTRACT | Opcodes.ACC_NATIVE)) != 0) continue;
-            m.instructions.clear();
-            m.tryCatchBlocks.clear();
-            m.localVariables = null;
-            m.visibleLocalVariableAnnotations = null;
-            m.invisibleLocalVariableAnnotations = null;
-            m.instructions.add(new TypeInsnNode(Opcodes.NEW, "java/lang/UnsupportedOperationException"));
-            m.instructions.add(new InsnNode(Opcodes.DUP));
-            m.instructions.add(new LdcInsnNode("UniversalCraft: " + node.name.replace('/', '.') + "." + m.name
-                    + " is only used to generate data files, which a game never does"));
-            m.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/UnsupportedOperationException", "<init>", "(Ljava/lang/String;)V", false));
-            m.instructions.add(new InsnNode(Opcodes.ATHROW));
-            m.maxStack = 3;
-            m.maxLocals = (Type.getArgumentsAndReturnSizes(m.desc) >> 2) - ((m.access & Opcodes.ACC_STATIC) != 0 ? 1 : 0);
+            throwing(node.name, m);
             changed = true;
         }
         if (!changed) return bytes;
         ClassWriter w = new ClassWriter(0);
         node.accept(w);
         return w.toByteArray();
+    }
+
+    static void throwing(String owner, MethodNode m) {
+        m.instructions.clear();
+        m.tryCatchBlocks.clear();
+        m.localVariables = null;
+        m.visibleLocalVariableAnnotations = null;
+        m.invisibleLocalVariableAnnotations = null;
+        m.instructions.add(new TypeInsnNode(Opcodes.NEW, "java/lang/UnsupportedOperationException"));
+        m.instructions.add(new InsnNode(Opcodes.DUP));
+        m.instructions.add(new LdcInsnNode("UniversalCraft: " + owner.replace('/', '.') + "." + m.name
+                + " is only used to generate data files, which a game never does"));
+        m.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/UnsupportedOperationException", "<init>", "(Ljava/lang/String;)V", false));
+        m.instructions.add(new InsnNode(Opcodes.ATHROW));
+        m.maxStack = 3;
+        m.maxLocals = (Type.getArgumentsAndReturnSizes(m.desc) >> 2) - ((m.access & Opcodes.ACC_STATIC) != 0 ? 1 : 0);
     }
 
     /** The mod class a problem report is about, or null. */

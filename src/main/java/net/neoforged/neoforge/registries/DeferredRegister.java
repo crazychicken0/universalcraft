@@ -5,6 +5,7 @@ package net.neoforged.neoforge.registries;
 import dev.universalcraft.neo.NeoRegistries;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -20,6 +21,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
@@ -30,6 +32,8 @@ public class DeferredRegister<T> {
     private final String namespace;
     private final Map<DeferredHolder<T, ? extends T>, Supplier<? extends T>> entries = new LinkedHashMap<>();
     private boolean attached;
+    private IEventBus bus;
+    private Registry<T> own;
 
     protected DeferredRegister(ResourceKey<? extends Registry<T>> registryKey, String namespace) {
         this.registryKey = registryKey;
@@ -87,7 +91,9 @@ public class DeferredRegister<T> {
     public void register(IEventBus bus) {
         if (attached) throw new IllegalStateException("Cannot register DeferredRegister to more than one event bus.");
         attached = true;
+        this.bus = bus;
         bus.addListener(RegisterEvent.class, this::addEntries);
+        if (own != null) listRegistry();
     }
 
     public Collection<DeferredHolder<T, ? extends T>> getEntries() {
@@ -116,8 +122,40 @@ public class DeferredRegister<T> {
         entries.forEach((holder, sup) -> action.accept(holder.getKey(), sup));
     }
 
-    public static class Items extends DeferredRegister<Item> {
-        protected Items(String namespace) {
+    /** A registry of the mod's own for this register, listed among the game's registries with the mod's other ones. */
+    public Registry<T> makeRegistry(Consumer<RegistryBuilder<T>> customizer) {
+        if (own != null) throw new IllegalStateException("This register already has a registry");
+        RegistryBuilder<T> builder = new RegistryBuilder<>(registryKey);
+        customizer.accept(builder);
+        own = builder.create();
+        if (bus != null) listRegistry();
+        return own;
+    }
+
+    private void listRegistry() {
+        bus.addListener(NewRegistryEvent.class, event -> event.register(own));
+    }
+
+    public static DataComponents createDataComponents(String namespace) {
+        return new DataComponents(Registries.DATA_COMPONENT_TYPE, namespace);
+    }
+
+    public static DataComponents createDataComponents(ResourceKey<Registry<DataComponentType<?>>> registryKey, String namespace) {
+        return new DataComponents(registryKey, namespace);
+    }
+
+    public static class DataComponents extends DeferredRegister<DataComponentType<?>> {
+        protected DataComponents(ResourceKey<Registry<DataComponentType<?>>> key, String namespace) {
+            super(key, namespace);
+        }
+
+        public <D> DeferredHolder<DataComponentType<?>, DataComponentType<D>> registerComponentType(String name,
+                UnaryOperator<DataComponentType.Builder<D>> builder) {
+            return this.<DataComponentType<D>>register(name, () -> builder.apply(DataComponentType.builder()).build());
+        }
+    }
+
+    public static class Items extends DeferredRegister<Item> {        protected Items(String namespace) {
             super(Registries.ITEM, namespace);
         }
 

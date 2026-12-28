@@ -247,6 +247,23 @@ final class NeoPath {
     private void convert(String source, List<Jar> roots) throws IOException {
         List<Jar> jars = new ArrayList<>();
         roots.forEach(r -> r.each(jars::add));
+        // NeoForge's own classes for this game version, taken as one more bundled library where the layer has gaps.
+        NeoCarry carry = converter.neoCarry != null && converter.neoCarry.appliesTo(source) ? converter.neoCarry : null;
+        Set<String> carried = new TreeSet<>();
+        Jar library = null;
+        if (carry != null) {
+            List<byte[]> mods = new ArrayList<>();
+            jars.forEach(j -> mods.addAll(Converter.classFiles(j.files)));
+            carried = carry.needed(mods);
+            if (!carried.isEmpty()) {
+                Report own = new Report();
+                own.title = "NeoForge " + carry.version;
+                library = new Jar("universalcraft-neoforge-" + carry.version + ".jar", carry.library(), own);
+                library.id = "universalcraft_neoforge_classes";
+                library.version = carry.version;
+                jars.add(library);
+            }
+        }
         Set<String> installed = new TreeSet<>(converter.providedIds);
         jars.forEach(j -> j.mods().forEach(m -> installed.add(m.get("modId"))));
         Map<String, String> versions = new HashMap<>(converter.providedVersions);
@@ -290,6 +307,9 @@ final class NeoPath {
         Universe namedUniverse = new Universe(List.of(named, mojang.classes(), new NamedLayer(target.mojang().toIntermediary())));
         Bridge bridge = converter.bridge(from);
         bridge.used.clear();
+        List<byte[]> everything = new ArrayList<>();
+        for (Jar j : jars) everything.addAll(Converter.classFiles(j.files));
+        DataGenParameters datagen = new DataGenParameters(everything);
         for (Jar j : jars) {
             j.out = new LinkedHashMap<>(j.files);
             j.adapter = new NeoAdapter(namedUniverse, j.report);
@@ -300,7 +320,7 @@ final class NeoPath {
             j.out.replaceAll((name, data) -> {
                 if (!Converter.isClass(name)) return data;
                 ClassWriter w = new ClassWriter(0);
-                new ClassReader(mixins.prepare(j.adapter.adapt(data))).accept(new ClassRemapper(w, remapper), 0);
+                new ClassReader(mixins.prepare(j.adapter.adapt(datagen.strip(data)))).accept(new ClassRemapper(w, remapper), 0);
                 return bridge.apply(w.toByteArray());
             });
         }
@@ -325,6 +345,11 @@ final class NeoPath {
         Universe before = new Universe(List.of(own, rules.renamed(Converter.bridged(from, bridge, roots.get(0).report), target.classes), converter.provided));
         for (Jar j : changed) {
             List<byte[]> classes = Converter.classFiles(j.out);
+            if (j == library) {
+                // Only the classes the mods can reach are checked and opened.
+                classes = new ArrayList<>();
+                for (String n : carried) classes.add(j.out.get(n + ".class"));
+            }
             access(j, classes, closed, forTarget);
             Universe now = new Universe(List.of(own, ForgeLayerMixins.overlay(j.access.widened()), j.access.widened(), converter.provided));
             j.report.now = now;
@@ -332,6 +357,13 @@ final class NeoPath {
             new Verifier(target, now, before, rules, true, converter.hasFabricApi, j.report).games(games)
                     .verify(classes, MixinNames.listed(j.out, j.mixins));
             ForgePath.libraries(j.report, classes, now, LIBRARY, "net/neoforged/", "NeoForge");
+        }
+        if (library != null) {
+            Report first = roots.get(0).report;
+            for (String b : library.report.blockers) first.blockers.add("in NeoForge's own classes: " + b);
+            carry.unwired(carried).forEach((name, why) -> first.blockers.add("not wired: " + name + ", " + why));
+            first.warnings.add("took " + carried.size() + " missing classes from NeoForge " + carry.version);
+            for (Jar r : roots) r.nested.put("META-INF/jarjar/" + library.fileName, library);
         }
         for (Jar r : roots) pack(r, source);
     }

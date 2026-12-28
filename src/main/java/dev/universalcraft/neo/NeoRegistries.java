@@ -1,14 +1,21 @@
 package dev.universalcraft.neo;
 
 import dev.universalcraft.forge.ForgeRegistration;
+import dev.universalcraft.forge.StartFailures;
 import net.fabricmc.loader.api.metadata.CustomValue;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.registries.DataPackRegistryEvent;
+import net.neoforged.neoforge.registries.NewRegistryEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -18,6 +25,7 @@ import java.util.function.Supplier;
 
 /** Posts the events in which converted NeoForge mods register things. */
 public final class NeoRegistries {
+    private static final Logger LOG = LoggerFactory.getLogger("UniversalCraft");
     private static boolean done;
 
     private NeoRegistries() {
@@ -32,11 +40,31 @@ public final class NeoRegistries {
         for (CustomValue.CvObject neo : mods) {
             if (neo.get("legacyIds").getAsBoolean()) neo.get("mods").getAsArray().forEach(m -> legacy.add(m.getAsObject().get("id").getAsString()));
         }
+        registries();
         for (ResourceKey<?> key : order()) {
             Registry<?> registry = BuiltInRegistries.REGISTRY.getValue(key.location());
             NeoMods.post(mod -> new RegisterEvent(registry.key(), registry, legacy.contains(mod.getModId())));
         }
         done = true;
+        NewRegistryEvent.runBakes();
+    }
+
+    /** NeoForge's own registries, then the mods', then the ones filled from data packs. */
+    private static void registries() {
+        NewRegistryEvent own = new NewRegistryEvent();
+        try {
+            // There only when the mods brought NeoForge's classes for their game version along.
+            for (Field f : Class.forName("net.neoforged.neoforge.registries.NeoForgeRegistries").getFields()) {
+                if (Modifier.isStatic(f.getModifiers()) && f.get(null) instanceof Registry<?> registry) own.register(registry);
+            }
+        } catch (ClassNotFoundException e) {
+            LOG.debug("No NeoForge registries to add", e);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            if (!StartFailures.skipping()) throw new IllegalStateException("Could not add NeoForge's registries", e);
+            StartFailures.report("neoforge", "adding NeoForge's registries", e);
+        }
+        NeoMods.post(mod -> new NewRegistryEvent());
+        NeoMods.post(mod -> new DataPackRegistryEvent.NewRegistry());
     }
 
     /** Attributes, data components and particles first, then the order in which the game fills its registries. */
