@@ -106,7 +106,9 @@ public final class T15Serializers {
                 if (ops instanceof RegistryOps<?> r) OPS.set(r);
                 try {
                     T recipe = s.fromJson(id, json);
-                    return recipe == null ? DataResult.error(() -> "the serializer skipped the recipe " + id) : DataResult.success(recipe);
+                    if (recipe == null) return DataResult.error(() -> "the serializer skipped the recipe " + id);
+                    read(recipe, id);
+                    return DataResult.success(recipe);
                 } catch (RuntimeException e) {
                     return DataResult.error(() -> "recipe " + id + ": " + e);
                 } finally {
@@ -130,13 +132,29 @@ public final class T15Serializers {
         return StreamCodec.of((buf, recipe) -> {
             buf.writeIdentifier(idOf(recipe));
             s.toNetwork(buf, recipe);
-        }, buf -> s.fromNetwork(buf.readIdentifier(), buf));
+        }, buf -> {
+            Identifier id = buf.readIdentifier();
+            T recipe = s.fromNetwork(id, buf);
+            read(recipe, id);
+            return recipe;
+        });
     }
 
-    /** The id an old recipe carries. */
+    /** The id each recipe of an old serializer was read under, by the recipe itself (weak keys compare identity). */
+    private static final java.util.Map<Recipe<?>, Identifier> IDS = new com.google.common.collect.MapMaker().weakKeys().makeMap();
+
+    /** Notes the id an old serializer's recipe was read under. */
+    public static void read(Recipe<?> recipe, Identifier id) {
+        IDS.put(recipe, id);
+    }
+
+    /** The id of an old serializer's recipe. */
     static Identifier idOf(Recipe<?> recipe) {
         if (recipe instanceof T14ShapedRecipe s) return s.getId();
         if (recipe instanceof OldRecipe<?> o) return o.getId();
+        // one that builds on a recipe class of the game's was given its id and has nowhere to keep it
+        Identifier id = IDS.get(recipe);
+        if (id != null) return id;
         throw new IllegalStateException("the recipe " + recipe + " carries no id of its own");
     }
 

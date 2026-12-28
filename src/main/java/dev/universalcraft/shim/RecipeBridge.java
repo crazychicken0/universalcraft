@@ -132,8 +132,10 @@ public final class RecipeBridge {
         if (r instanceof OldRecipe o) return OldRecipe.oldId(o);
         // the running server, also the one inside a client; the game instance there is the client, not the server
         net.minecraft.server.MinecraftServer server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        if (server == null) throw new UnsupportedOperationException("the id of a recipe of today is only known to the server");
-        RecipeManager m = server.getRecipeManager();
+        if (server == null && net.fabricmc.loader.api.FabricLoader.getInstance().getEnvironmentType() != net.fabricmc.api.EnvType.CLIENT) {
+            throw new UnsupportedOperationException("there is no server to ask for the id of a recipe of today");
+        }
+        RecipeManager m = server != null ? server.getRecipeManager() : ClientRecipes.current();
         for (RecipeHolder<?> h : m.getRecipes()) if (h.value() == r) return h.id().location();
         throw new IllegalStateException("the recipe " + r + " is not loaded, so it has no id");
     }

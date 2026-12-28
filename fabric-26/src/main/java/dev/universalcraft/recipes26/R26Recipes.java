@@ -1,13 +1,10 @@
 package dev.universalcraft.recipes26;
 
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableMultimap;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import dev.universalcraft.recipes26.mixin.R26HolderAccess;
 import dev.universalcraft.recipes26.mixin.R26RecipeManagerAccess;
-import dev.universalcraft.recipes26.mixin.R26RecipeMapAccess;
 import dev.universalcraft.recipes26.mixin.R26RegistryAccess;
 import dev.universalcraft.shim.T15Serializers;
 import net.minecraft.core.Holder;
@@ -22,6 +19,7 @@ import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeBookCategory;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -151,6 +149,7 @@ public final class R26Recipes {
                 failed.add(h.key());
                 continue;
             }
+            T15Serializers.read(recipe, p.id);
             ((R26HolderAccess) h).universalcraft$bindValue(recipe);
             if (lookup instanceof MappedRegistry<?> reg) {
                 R26RegistryAccess access = (R26RegistryAccess) reg;
@@ -161,19 +160,14 @@ public final class R26Recipes {
                 if (toId.containsKey(p)) toId.put(recipe, toId.removeInt(p));
             }
         }
-        // RecipeMap.create, leaving out the recipes that failed
-        ImmutableMultimap.Builder<RecipeType<?>, RecipeHolder<?>> byType = ImmutableMultimap.builder();
-        ImmutableMap.Builder<ResourceKey<Recipe<?>>, RecipeHolder<?>> byKey = ImmutableMap.builder();
         List<RecipeHolder<?>> learnable = new ArrayList<>();
         lookup.listElements().forEach(h -> {
-            if (failed.contains(h.key())) return;
-            RecipeHolder<?> holder = new RecipeHolder(h.key(), h.value());
-            byType.put(h.value().getType(), holder);
-            byKey.put(h.key(), holder);
-            if (!h.value().isSpecial()) learnable.add(holder);
+            if (!failed.contains(h.key()) && !h.value().isSpecial()) learnable.add(new RecipeHolder(h.key(), h.value()));
         });
         R26RecipeManagerAccess m = (R26RecipeManagerAccess) manager;
-        m.universalcraft$setRecipes(R26RecipeMapAccess.universalcraft$create(byType.build(), byKey.build()));
+        // The game's own way to make the map, without the recipes that failed: Fabric adds to it what a server sends to
+        // its players there.
+        m.universalcraft$setRecipes(RecipeMap.create(lookup.filterElements(value -> !(value instanceof Pending))));
         m.universalcraft$setLearnableRecipes(List.copyOf(learnable));
         LOG.info("Read {} recipes of old serializers once item components were bound{}", pending.size() - failed.size(),
                 failed.isEmpty() ? "" : " (" + failed.size() + " failed and were left out)");

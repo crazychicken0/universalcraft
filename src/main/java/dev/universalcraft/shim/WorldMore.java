@@ -120,14 +120,13 @@ public final class WorldMore {
 
     public static ItemStack resultItemOld(Recipe<?> r, net.minecraft.core.RegistryAccess registries) { return resultItem(r, registries); }
 
-    /** Clients no longer receive recipes. In singleplayer the server in the same process has them. */
+    /** In singleplayer the server in the same process has the recipes; a server elsewhere sends them (ClientRecipes). */
     public static RecipeManager recipes(Level level) {
         MinecraftServer server = level.getServer();
         if (server == null && FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) server = Client.server();
-        if (server == null) {
-            throw new UnsupportedOperationException("since Minecraft 1.21.2 servers do not send their recipes, which this mod needs");
-        }
-        return server.getRecipeManager();
+        if (server != null) return server.getRecipeManager();
+        if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) return ClientRecipes.current();
+        throw new UnsupportedOperationException("there is no server to ask for recipes");
     }
 
     private static final class Client {
