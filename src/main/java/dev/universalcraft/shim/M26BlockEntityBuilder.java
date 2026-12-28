@@ -5,6 +5,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
+import java.util.Arrays;
 import java.util.Set;
 
 /**
@@ -23,7 +24,8 @@ public final class M26BlockEntityBuilder<T extends BlockEntity> {
 
     /** of */
     public static <T extends BlockEntity> M26BlockEntityBuilder<T> method_20528(BlockEntityType.BlockEntitySupplier<? extends T> factory, Block... blocks) {
-        return new M26BlockEntityBuilder<>(factory, Set.of(blocks));
+        // The old builder took a block named twice.
+        return new M26BlockEntityBuilder<>(factory, Set.copyOf(Arrays.asList(blocks)));
     }
 
     /** build */
