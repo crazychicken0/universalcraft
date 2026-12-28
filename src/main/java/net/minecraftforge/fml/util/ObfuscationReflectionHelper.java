@@ -11,9 +11,9 @@ public final class ObfuscationReflectionHelper {
     }
 
     public static <T> void setPrivateValue(Class<? super T> type, T instance, Object value, String name) {
-        // Item.maxStackSize, f_41370_ to 1.20.1: a component now, which the stack size mixin lets a mod change.
+        // Item.maxStackSize (f_41370_ to 1.20.1, field_8013 as Fabric names it): a component now, which the stack size mixin lets a mod change.
         if (type == net.minecraft.world.item.Item.class && instance instanceof net.minecraft.world.item.Item item
-                && value instanceof Integer size && (name.equals("f_41370_") || name.equals("maxStackSize"))) {
+                && value instanceof Integer size && (name.equals("f_41370_") || name.equals("field_8013") || name.equals("maxStackSize"))) {
             dev.universalcraft.shim.OldItemFields.setStackSize(item, size);
             return;
         }
