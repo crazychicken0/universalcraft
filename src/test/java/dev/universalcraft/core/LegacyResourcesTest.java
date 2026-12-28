@@ -1,0 +1,62 @@
+package dev.universalcraft.core;
+
+import org.junit.jupiter.api.Test;
+
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class LegacyResourcesTest {
+    private static Map<String, byte[]> files(String... pairs) {
+        Map<String, byte[]> out = new LinkedHashMap<>();
+        for (int i = 0; i < pairs.length; i += 2) out.put(pairs[i], pairs[i + 1].getBytes(StandardCharsets.UTF_8));
+        return out;
+    }
+
+    @Test
+    void langFilesBecomeJsonAndKeepTheirKeys() {
+        var out = new LegacyResources(t -> true).convert(files("assets/m/lang/en_US.lang", "# c\r\ntile.a.name=A = B\r\n\r\nbad\r\n"));
+        var json = Converter.json(out.get("assets/m/lang/en_us.json"));
+        assertEquals(1, json.size());
+        assertEquals("A = B", json.get("tile.a.name").getAsString());
+    }
+
+    @Test
+    void blockstatesModelsAndTexturesMove() {
+        LegacyResources r = new LegacyResources(t -> t.equals("block/acacia_log") || t.equals("block/light_gray_wool"));
+        var out = r.convert(files(
+                "assets/m/blockstates/a.json", "{\"variants\":{\"normal\":{\"model\":\"m:a\"},\"f=1\":[{\"model\":\"m:b\",\"y\":90}]}}",
+                "assets/m/models/block/a.json", "{\"textures\":{\"l\":\"blocks/log_acacia\",\"w\":\"minecraft:blocks/wool_colored_silver\",\"o\":\"m:blocks/x\",\"p\":\"#l\"}}",
+                "assets/m/textures/blocks/x.png", "png"));
+        var variants = Converter.json(out.get("assets/m/blockstates/a.json")).getAsJsonObject("variants");
+        assertEquals("m:block/a", variants.getAsJsonObject("").get("model").getAsString());
+        assertEquals("m:block/b", variants.getAsJsonArray("f=1").get(0).getAsJsonObject().get("model").getAsString());
+        var textures = Converter.json(out.get("assets/m/models/block/a.json")).getAsJsonObject("textures");
+        assertEquals("minecraft:block/acacia_log", textures.get("l").getAsString());
+        assertEquals("minecraft:block/light_gray_wool", textures.get("w").getAsString());
+        assertEquals("m:block/x", textures.get("o").getAsString());
+        assertEquals("#l", textures.get("p").getAsString());
+        assertTrue(out.containsKey("assets/m/textures/block/x.png"));
+        assertTrue(r.problems.isEmpty(), r.problems.toString());
+    }
+
+    @Test
+    void whatCannotBeTranslatedIsNamed() {
+        LegacyResources r = new LegacyResources(t -> false);
+        r.convert(files("assets/m/blockstates/a.json", "{\"forge_marker\":1}",
+                "assets/m/models/block/a.json", "{\"textures\":{\"a\":\"blocks/gone\"}}"));
+        assertEquals(2, r.problems.size(), r.problems.toString());
+    }
+
+    @Test
+    void renamedGameTextures() {
+        assertEquals("dark_oak_log_top", LegacyResources.flattened("log_big_oak_top"));
+        assertEquals("oak_planks", LegacyResources.flattened("planks_oak"));
+        assertEquals("cyan_terracotta", LegacyResources.flattened("hardened_clay_stained_cyan"));
+        assertEquals("glass_pane_top", LegacyResources.flattened("glass_pane_top"));
+        assertEquals("iron_block", LegacyResources.flattened("iron_block"));
+    }
+}
