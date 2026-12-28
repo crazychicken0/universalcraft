@@ -26,6 +26,7 @@ tinkers12-26
 world26-26
 biomes26-26
 mantle26-26
+neo1211-26
 tinkers15-26
 mantle27-26
 hooks26-26

@@ -53,7 +53,8 @@ public class DeferredHolder<R, T extends R> implements Holder<R>, Supplier<T> {
     public T value() {
         Holder<R> h = find();
         if (h == null) throw new NullPointerException("Trying to access unbound value: " + key);
-        return (T) h.value();
+        // A recipe serializer the game holds as its record is the mod's own object to the mod.
+        return (T) dev.universalcraft.forge.RegistryValues.toMod(getRegistry(), h.value());
     }
 
     @Override

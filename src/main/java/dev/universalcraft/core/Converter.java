@@ -206,6 +206,7 @@ public final class Converter {
         }
         JsonObject meta = json(out.get("fabric.mod.json"));
         custom(meta).addProperty(MARKER, fingerprint(input, target.version));
+        if (!report.ok()) custom(meta).addProperty("universalcraft:forced", true);
         out.put("fabric.mod.json", bytes(meta));
         return new Result(zip(out), report);
     }

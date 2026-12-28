@@ -16,6 +16,9 @@ public final class RegistryValues {
 
     @SuppressWarnings("rawtypes")
     public static Object toGame(Registry<?> registry, Object value) {
+        if (value instanceof dev.universalcraft.shim.NeoRecipeSerializer<?> neo && registry.key().equals(Registries.RECIPE_SERIALIZER)) {
+            return dev.universalcraft.shim.NeoRecipes.toGame(neo);
+        }
         // mantle27: old argument type infos are held as the serializable argument type made for them
         if (value instanceof dev.universalcraft.shim.M27ArgumentTypeInfo<?, ?> info) return dev.universalcraft.shim.M27Arguments.typeOf(info);
         if (value instanceof dev.universalcraft.shim.C27PlacementType<?> type) return dev.universalcraft.shim.C27PlacementType.toGame(type); // client27
@@ -28,6 +31,7 @@ public final class RegistryValues {
             Object info = dev.universalcraft.shim.M27Arguments.infoOf(type);
             if (info != null) return info;
         }
+        if (value instanceof RecipeSerializer<?> game && dev.universalcraft.shim.NeoRecipes.isMods(game)) return dev.universalcraft.shim.NeoRecipes.toMod(game);
         return value instanceof RecipeSerializer game && T15Serializers.isOld(game) ? T15Serializers.toOld(game) : value;
     }
 }

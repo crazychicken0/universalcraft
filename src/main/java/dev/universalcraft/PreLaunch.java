@@ -32,6 +32,7 @@ public final class PreLaunch implements PreLaunchEntrypoint {
     @Override
     public void onPreLaunch() {
         StandInPath.add();
+        ForcedMixinErrors.register();
         List<String> converted;
         try {
             converted = run(FabricLoader.getInstance());
