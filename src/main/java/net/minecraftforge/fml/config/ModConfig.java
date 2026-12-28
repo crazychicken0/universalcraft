@@ -62,6 +62,12 @@ public class ModConfig {
         ((ForgeConfigSpec) spec).save();
     }
 
+    /** Puts other values in place of the file's, as Forge's config sync does, and tells the mod. */
+    private void setConfigData(com.electronwill.nightconfig.core.CommentedConfig data) {
+        ((ForgeConfigSpec) spec).acceptConfig(data);
+        post(new ModConfigEvent.Reloading(this));
+    }
+
     /** Not part of Forge: reads the file from {@code dir}, creating or correcting it as needed. */
     public void load(Path dir) {
         file = dir.resolve(fileName);

@@ -39,6 +39,44 @@ final class ForcedMixins {
         done.values().forEach(report.warnings::add);
     }
 
+    /**
+     * In a forced mod, a hook that finds no place in the game is skipped instead of stopping it: what is checked before
+     * conversion cannot see every point inside a method.
+     */
+    static void optional(Map<String, byte[]> files, Report report) throws IOException {
+        if (relax(files) > 0) {
+            report.warnings.add("its mixin hooks that find no place are skipped rather than stopping the game; what they change is then missing");
+        }
+    }
+
+    private static int relax(Map<String, byte[]> files) throws IOException {
+        int relaxed = 0;
+        for (String name : new ArrayList<>(files.keySet())) {
+            if (name.startsWith("META-INF/jars/") && name.endsWith(".jar")) {
+                Map<String, byte[]> inner = Game.unzip(files.get(name));
+                int found = relax(inner);
+                if (found > 0) files.put(name, Converter.zip(inner));
+                relaxed += found;
+            }
+            if (!Converter.isClass(name) || !new String(files.get(name), StandardCharsets.ISO_8859_1).contains("org/spongepowered/asm/mixin/Mixin;")) {
+                continue;
+            }
+            ClassNode c = new ClassNode();
+            new ClassReader(files.get(name)).accept(c, 0);
+            List<AnnotationNode> hooks = c.methods.stream().flatMap(m -> Verifier.annotations(m).stream()).filter(Mixins::injector).toList();
+            if (hooks.isEmpty()) continue;
+            for (AnnotationNode a : hooks) {
+                set(a, "require", 0);
+                set(a, "expect", 0);
+            }
+            ClassWriter w = new ClassWriter(0);
+            c.accept(w);
+            files.put(name, w.toByteArray());
+            relaxed += hooks.size();
+        }
+        return relaxed;
+    }
+
     private static void strip(Map<String, byte[]> files, Map<String, Map<String, Fix>> broken, Map<String, String> done) throws IOException {
         for (String name : new ArrayList<>(files.keySet())) {
             if (name.startsWith("META-INF/jars/") && name.endsWith(".jar")) {

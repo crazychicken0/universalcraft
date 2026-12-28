@@ -103,6 +103,17 @@ public class ForgeConfigSpec implements IConfigSpec<ForgeConfigSpec> {
         afterReload();
     }
 
+    @Override
+    public void acceptConfig(com.electronwill.nightconfig.core.CommentedConfig config) {
+        Map<String, Object> accepted = new LinkedHashMap<>();
+        for (Entry e : entries.values()) {
+            Object value = config.get(e.path);
+            put(accepted, e.path, e.valid.test(value) ? value : e.correct.apply(value));
+        }
+        data = accepted;
+        afterReload();
+    }
+
     /** Not part of Forge: forgets the loaded file, so values fall back to their defaults. */
     public void unload() {
         data = null;
@@ -190,6 +201,10 @@ public class ForgeConfigSpec implements IConfigSpec<ForgeConfigSpec> {
 
         public <T> ConfigValue<T> define(List<String> path, Supplier<T> defaultSupplier, Predicate<Object> validator) {
             return add(path, defaultSupplier, validator, null, null, p -> new ConfigValue<>(this, p, defaultSupplier));
+        }
+
+        public <T> ConfigValue<T> define(List<String> path, Supplier<T> defaultSupplier, Predicate<Object> validator, Class<?> type) {
+            return define(path, defaultSupplier, validator);
         }
 
         private static boolean inRange(Object value, Comparable<?> min, Comparable<?> max) {

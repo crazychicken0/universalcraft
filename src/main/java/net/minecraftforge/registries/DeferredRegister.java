@@ -77,10 +77,11 @@ public class DeferredRegister<T> {
         ForgeRegistration.onComplete(() -> {
             // client27: enchantments are data since 1.21 and get no RegisterEvent. The mod's objects are still made, so
             // that asking for one does not crash; no item can carry them.
-            if (!seen && !entries.isEmpty() && net.minecraft.core.registries.Registries.ENCHANTMENT.equals(registryKey)) {
+            if (!seen && !entries.isEmpty() && (net.minecraft.core.registries.Registries.ENCHANTMENT.equals(registryKey)
+                    || net.minecraft.core.registries.Registries.PAINTING_VARIANT.equals(registryKey))) {
                 seen = true;
                 org.slf4j.LoggerFactory.getLogger("UniversalCraft").warn(
-                        "Mod {}: enchantments are data since 1.21, so its {} enchantment(s) are not in the game", modid, entries.size());
+                        "Mod {}: {} is data since 1.21, so the {} entries it registers are not in the game", modid, registryKey, entries.size());
                 entries.forEach((object, sup) -> object.set(sup.get()));
                 return;
             }

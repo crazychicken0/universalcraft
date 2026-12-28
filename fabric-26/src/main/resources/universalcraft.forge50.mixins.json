@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.mixin.forge50",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["ForgeToolUseMixin", "ForgeEnchantingMixin", "ForgeConversionMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

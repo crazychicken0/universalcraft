@@ -90,6 +90,57 @@ public class BlockEvent extends Event {
         }
     }
 
+    /**
+     * A tool is about to change a block it is used on: an axe stripping or scraping it, a hoe tilling it, a shovel making
+     * a path. A mod may give the block it becomes; cancelling keeps the block as it is. Posted for those three tools
+     * (dev.universalcraft.forge.ForgeToolUse).
+     */
+    @Cancelable
+    public static class BlockToolModificationEvent extends BlockEvent {
+        private final net.minecraft.world.item.context.UseOnContext context;
+        private final net.minecraftforge.common.ToolAction toolAction;
+        private final boolean simulated;
+        private BlockState state;
+
+        public BlockToolModificationEvent(BlockState originalState, net.minecraft.world.item.context.UseOnContext context,
+                                          net.minecraftforge.common.ToolAction toolAction, boolean simulate) {
+            super(context.getLevel(), context.getClickedPos(), originalState);
+            this.context = context;
+            this.toolAction = toolAction;
+            this.simulated = simulate;
+            this.state = originalState;
+        }
+
+        @org.jetbrains.annotations.Nullable
+        public Player getPlayer() {
+            return context.getPlayer();
+        }
+
+        public net.minecraft.world.item.ItemStack getHeldItemStack() {
+            return context.getItemInHand();
+        }
+
+        public net.minecraftforge.common.ToolAction getToolAction() {
+            return toolAction;
+        }
+
+        public boolean isSimulated() {
+            return simulated;
+        }
+
+        public net.minecraft.world.item.context.UseOnContext getContext() {
+            return context;
+        }
+
+        public void setFinalState(@org.jetbrains.annotations.Nullable BlockState finalState) {
+            this.state = finalState;
+        }
+
+        public BlockState getFinalState() {
+            return state;
+        }
+    }
+
     /** A placement of more than one block at once, such as a door or a bed. */
     @Cancelable
     public static class EntityMultiPlaceEvent extends EntityPlaceEvent {

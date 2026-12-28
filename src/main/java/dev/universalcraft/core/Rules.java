@@ -30,6 +30,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
 
 /**
  * Hand-written translations from what old mods expect to what the target game has. A rule only fires when the
@@ -477,9 +479,9 @@ final class Rules {
         classes.forEach((old, now) -> {
             if (!target.containsKey(old) || forced.contains(old)) active.put(old, now);
         });
-        if (!ownOnly.isEmpty() && isMixin(bytes)) active.keySet().removeAll(ownOnly);
+        boolean mixin = isMixin(bytes);
+        if (mixin) active.keySet().removeAll(ownOnly);
         // A mixin's superclass says what its target extends: with a shim there, Mixin no longer finds it in the target.
-        boolean mixin = !superclasses.isEmpty() && isMixin(bytes);
         ClassWriter w = new ClassWriter(0);
         Set<String> hits = new HashSet<>();
         org.objectweb.asm.ClassVisitor out = supertypes.isEmpty() && superclasses.isEmpty() ? w : new org.objectweb.asm.ClassVisitor(Opcodes.ASM9, w) {
@@ -539,6 +541,15 @@ final class Rules {
                 if (v != null && active.containsKey(key)) hits.add("class " + key);
                 return v;
             }
+
+            /** A mixin names game classes in text too: its targets, and the members its injectors point at. */
+            @Override
+            public Object mapValue(Object value) {
+                if (!mixin || !(value instanceof String s)) return super.mapValue(value);
+                String out = named(s, active);
+                if (!out.equals(s)) hits.add("class in " + s);
+                return out;
+            }
         });
         // A game class that a class rule replaced is no longer nested where the mod saw it (GlStateManager$SourceFactor
         // became the top-level SourceFactor): the mod's InnerClasses entry for it would only keep naming the old outer
@@ -555,6 +566,20 @@ final class Rules {
         }, 0);
         used.addAll(hits);
         return hits.isEmpty() ? bytes : w.toByteArray();
+    }
+
+    /** Text with the classes of {@code renames} under their new names: a whole class name, or each {@code Lname;} in it. */
+    private static String named(String text, Map<String, String> renames) {
+        String whole = renames.get(text.replace('.', '/'));
+        if (whole != null) return text.indexOf('.') < 0 ? whole : whole.replace('/', '.');
+        if (text.indexOf(';') < 0) return text;
+        Matcher type = Pattern.compile("L([\\w/$]+)([;<])").matcher(text);
+        StringBuilder out = new StringBuilder();
+        while (type.find()) {
+            String to = renames.get(type.group(1));
+            type.appendReplacement(out, Matcher.quoteReplacement(to == null ? type.group() : "L" + to + type.group(2)));
+        }
+        return type.appendTail(out).toString();
     }
 
     /** Whether a class is a mixin (annotated with Mixin, which is kept in the class file only). */

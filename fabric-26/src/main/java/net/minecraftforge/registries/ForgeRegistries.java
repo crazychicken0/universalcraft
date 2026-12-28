@@ -83,6 +83,11 @@ public class ForgeRegistries {
             new dev.universalcraft.forge.T20Registry<>(net.minecraft.core.registries.Registries.BIOME, () -> dev.universalcraft.shim.WorldRegistries.current()
                     .lookupOrThrow(net.minecraft.core.registries.Registries.BIOME));
 
+    /** Paintings are data too. */
+    public static final IForgeRegistry<net.minecraft.world.entity.decoration.painting.PaintingVariant> PAINTING_VARIANTS =
+            new dev.universalcraft.forge.T20Registry<>(net.minecraft.core.registries.Registries.PAINTING_VARIANT, () -> dev.universalcraft.shim.WorldRegistries.current()
+                    .lookupOrThrow(net.minecraft.core.registries.Registries.PAINTING_VARIANT));
+
     /** tinkers20: dev.universalcraft.forge.T20DisplayContexts. */
     public static final java.util.function.Supplier<IForgeRegistry<net.minecraft.world.item.ItemDisplayContext>> DISPLAY_CONTEXTS =
             () -> dev.universalcraft.forge.T20DisplayContexts.INSTANCE;

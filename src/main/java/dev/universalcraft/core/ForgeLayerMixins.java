@@ -26,7 +26,7 @@ import java.util.Set;
 final class ForgeLayerMixins {
     /** The Forge layer's mixin configs: its own, the render area's (NeoForge's model and light extensions), and the hooks
      * added for Tinkers' Construct (with those only 26.4 needs, present only in the 26.4 jar). A missing config is skipped. */
-    private static final List<String> CONFIGS = List.of("/universalcraft.forge.mixins.json", "/universalcraft.render.mixins.json",
+    private static final List<String> CONFIGS = List.of("/universalcraft.forge.mixins.json", "/universalcraft.render.mixins.json", "/universalcraft.forge50.mixins.json",
             "/universalcraft.tinkers4.mixins.json", "/universalcraft.tinkers4-26.mixins.json", "/universalcraft.tinkers5.mixins.json",
             "/universalcraft.client27.mixins.json", "/universalcraft.fluids26-26.mixins.json", "/universalcraft.tinkers13.mixins.json",
             "/universalcraft.hooks26.mixins.json", "/universalcraft.screens33.mixins.json",

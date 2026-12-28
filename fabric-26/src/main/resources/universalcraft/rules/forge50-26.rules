@@ -1,0 +1,2 @@
+# A painting variant's sizes were given to its constructor in pixels; it is data now, with a picture and names of its own.
+new net/minecraft/class_1535(II)V Forge50Calls.paintingVariant

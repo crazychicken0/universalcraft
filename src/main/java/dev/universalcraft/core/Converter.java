@@ -194,6 +194,7 @@ public final class Converter {
         if (out == null || report.missingMod || !report.ok() && !force) return new Result(null, report);
         if (!report.ok()) {
             ForcedMixins.apply(out, report);
+            ForcedMixins.optional(out, report);
             StandIns.apply(out, report.now, report.before);
         }
         JsonObject meta = json(out.get("fabric.mod.json"));
