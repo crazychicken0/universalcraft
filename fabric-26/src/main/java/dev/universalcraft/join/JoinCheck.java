@@ -27,9 +27,10 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
- * Before the registries are compared, a server asks the joining game for its UniversalCraft version and mods, and sends
+ * Before the registries are compared, a server names its mods, asks the joining game what it has of them, and sends
  * away a game that does not fit with words the player understands ({@link JoinRules}). The loader names the version
  * ({@code uc.version}) and the jars of converted and UniversalCraft mods ({@code uc.sharedJars}); other Fabric mods
  * decide for themselves where they are needed.
@@ -38,15 +39,16 @@ public final class JoinCheck implements ModInitializer {
     private static final Logger LOG = LoggerFactory.getLogger("universalcraft");
 
     /** Both ways: the server's question and the player's answer. */
-    public record Hello(String version, List<JoinRules.Mod> mods) implements CustomPacketPayload {
+    public record Hello(JoinRules.Game game) implements CustomPacketPayload {
         public static final CustomPacketPayload.Type<Hello> TYPE =
                 new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("universalcraft", "join"));
         static final StreamCodec<FriendlyByteBuf, Hello> CODEC = StreamCodec.of(Hello::write, Hello::read);
 
         private static void write(FriendlyByteBuf buf, Hello hello) {
-            buf.writeUtf(hello.version);
-            buf.writeVarInt(hello.mods.size());
-            for (JoinRules.Mod m : hello.mods) {
+            buf.writeBoolean(hello.game.loader());
+            buf.writeUtf(hello.game.version());
+            buf.writeVarInt(hello.game.mods().size());
+            for (JoinRules.Mod m : hello.game.mods()) {
                 buf.writeUtf(m.id());
                 buf.writeUtf(m.version());
                 buf.writeUtf(m.name());
@@ -54,13 +56,14 @@ public final class JoinCheck implements ModInitializer {
         }
 
         private static Hello read(FriendlyByteBuf buf) {
+            boolean loader = buf.readBoolean();
             String version = buf.readUtf(256);
             int n = buf.readVarInt();
             List<JoinRules.Mod> mods = new ArrayList<>();
             for (int i = 0; i < n; i++) {
                 mods.add(new JoinRules.Mod(buf.readUtf(256), buf.readUtf(256), buf.readUtf(256)));
             }
-            return new Hello(version, mods);
+            return new Hello(new JoinRules.Game(loader, version, mods));
         }
 
         @Override
@@ -71,26 +74,36 @@ public final class JoinCheck implements ModInitializer {
 
     private static final ConfigurationTask.Type TASK = new ConfigurationTask.Type("universalcraft:join");
 
-    /** What this game has. */
-    static Hello own() {
+    /** The server's side: the mods it converted or loaded as UniversalCraft mods, which every player needs. */
+    static JoinRules.Game shared() {
         List<Path> shared = new ArrayList<>();
         for (String p : System.getProperty("uc.sharedJars", "").split(File.pathSeparator)) {
             if (!p.isEmpty()) {
                 shared.add(Path.of(p));
             }
         }
+        return game(mod -> mod.getOrigin().getKind() == ModOrigin.Kind.PATH
+                && mod.getOrigin().getPaths().stream().anyMatch(p -> among(p, shared)));
+    }
+
+    /**
+     * This game, with those of its mods that are wanted. A player answers with whatever it has of the server's mods,
+     * however they got into its game.
+     */
+    static JoinRules.Game game(Predicate<ModContainer> wanted) {
         List<JoinRules.Mod> mods = new ArrayList<>();
         for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
-            if (mod.getOrigin().getKind() == ModOrigin.Kind.PATH && mod.getOrigin().getPaths().stream().anyMatch(p -> among(p, shared))) {
+            if (wanted.test(mod)) {
                 mods.add(new JoinRules.Mod(mod.getMetadata().getId(), mod.getMetadata().getVersion().getFriendlyString(), mod.getMetadata().getName()));
             }
         }
         mods.sort(Comparator.comparing(JoinRules.Mod::id));
-        String version = System.getProperty("uc.version", FabricLoader.getInstance().getModContainer("universalcraft")
-                .map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("?"));
-        return new Hello(version, mods);
+        // the loader names its version; installed as a Fabric mod there is only the mod's own
+        String loader = System.getProperty("uc.version");
+        String version = loader != null ? loader : FabricLoader.getInstance().getModContainer("universalcraft")
+                .map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("?");
+        return new JoinRules.Game(loader != null, version, mods);
     }
-
     private static boolean among(Path path, List<Path> jars) {
         for (Path jar : jars) {
             try {
@@ -115,12 +128,12 @@ public final class JoinCheck implements ModInitializer {
             if (server.isSingleplayerOwner(new NameAndId(handler.getOwner()))) {
                 return;
             }
-            Hello mine = own();
+            JoinRules.Game mine = shared();
             if (ServerConfigurationNetworking.canSend(handler, Hello.TYPE)) {
                 ((FabricServerConfigurationPacketListenerImpl) handler).addTask(new ConfigurationTask() {
                     @Override
                     public void start(Consumer<Packet<?>> send) {
-                        send.accept(ServerConfigurationNetworking.createClientboundPacket(mine));
+                        send.accept(ServerConfigurationNetworking.createClientboundPacket(new Hello(mine)));
                     }
 
                     @Override
@@ -130,12 +143,11 @@ public final class JoinCheck implements ModInitializer {
                 });
             } else if (!mine.mods().isEmpty()) {
                 LOG.info("Refused a player without UniversalCraft, or with an older one");
-                handler.disconnect(Component.literal(JoinRules.noAnswer(mine.version(), mine.mods())));
+                handler.disconnect(Component.literal(JoinRules.noAnswer(mine)));
             }
         });
         ServerConfigurationNetworking.registerGlobalReceiver(Hello.TYPE, (theirs, context) -> {
-            Hello mine = own();
-            String problem = JoinRules.problem(mine.version(), mine.mods(), theirs.version(), theirs.mods());
+            String problem = JoinRules.problem(shared(), theirs.game());
             if (problem == null) {
                 ((FabricServerConfigurationPacketListenerImpl) context.packetListener()).completeTask(TASK);
             } else {
