@@ -22,7 +22,7 @@ On **1.21.10**, Farmer's Delight and the small mods run on the test server. The 
 
 Known problems:
 
-- The recipe book button on mod machines does nothing.
+- The recipe book of mod machines has no search and no tabs. On 1.21.10 it does not open.
 - With Farmer's Delight, the canvas sign editor shows an oak board, but writing works.
 - Some armour and overlays are not drawn, for example a banner on a Tinkers' shield.
 
@@ -82,7 +82,7 @@ The launcher may warn that this version is modified and not made by Mojang. That
    `~/Library/Application Support/minecraft`, on Linux `~/.minecraft`.
 4. Copy the folders `versions` and `libraries` from the zip into it. Let your system merge them with the folders that are already there.
 5. Open the launcher, go to **Installations** and click **New installation**.
-6. Choose the version **universalcraft-0.5.1-26.4**. It is near the end of the list, with the other installed versions.
+6. Choose the version **universalcraft-0.5.2-26.4**. It is near the end of the list, with the other installed versions.
 7. Under **Game directory**, choose a new, empty folder, so your other worlds and mods stay apart. Click **Create**.
 8. Make a folder `mods` in that game directory, put your mods in it and start the installation.
 ## The first start
@@ -133,7 +133,7 @@ It refuses mods with known problems. Put them in `universalcraft/force` to conve
 You can also write a mod for UniversalCraft itself, instead of for Forge or Fabric. It uses only UniversalCraft's own API, so the same file
 runs on 1.21.10 and 26.4 and nothing has to be translated.
 
-This is a first step: full blocks, items, right-clicking a block, block events and chat messages. The [guide](docs/writing-mods.md) shows how,
+This is a first step: full blocks, items, right-clicking with an item or on a block, block events, a creative tab and chat messages. The [guide](docs/writing-mods.md) shows how,
 and [examples/first-mod](examples/first-mod) is a small mod to start from.
 
 Players put such a mod in `mods`, like any other. When UniversalCraft runs as a Fabric mod, it goes in the `universalcraft` folder.
@@ -161,7 +161,7 @@ UniversalCraft uses Fabric Loader's code as a library to start the game and to l
 ## Plans
 
 - More mods, loaders and Minecraft versions.
-- More that mods written for UniversalCraft can do: block shapes, items with a use, recipes, screens and more events.
+- More that mods written for UniversalCraft can do: block shapes, food and tools, recipes, screens and more events.
 
 ## Build
 
