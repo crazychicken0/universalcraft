@@ -2,6 +2,6 @@
   "required": true,
   "package": "dev.universalcraft.screens33.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["S33BlockEntityGuardMixin", "S33EntityGuardMixin", "S33SpriteImageAccessor", "S33ContainerScreenAccessor"],
+  "client": ["S33BlockEntityGuardMixin", "S33EntityGuardMixin", "S33SpriteImageAccessor", "S33ContainerScreenAccessor", "S46SlotGroupMixin", "S46SlotPositionsMixin"],
   "injectors": { "defaultRequire": 1 }
 }
