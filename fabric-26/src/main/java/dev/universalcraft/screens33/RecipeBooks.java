@@ -55,20 +55,40 @@ public final class RecipeBooks implements ModInitializer {
         if (what == LIST) {
             List<Identifier> types = new ArrayList<>();
             for (int n = Math.min(in.readVarInt(), 64); n > 0; n--) types.add(in.readIdentifier());
-            List<Entry> entries = entries(sender, containerId, Set.copyOf(types));
-            RegistryFriendlyByteBuf out = new RegistryFriendlyByteBuf(Unpooled.buffer(), registries);
-            out.writeVarInt(containerId);
-            out.writeVarInt(entries.size());
-            for (Entry entry : entries) {
-                out.writeIdentifier(entry.id());
-                ItemStack.OPTIONAL_STREAM_CODEC.encode(out, entry.result());
-                out.writeVarInt(entry.ingredients().size());
-                entry.ingredients().forEach(i -> Ingredient.CONTENTS_STREAM_CODEC.encode(out, i));
-            }
-            channel.toPlayer(sender, bytes(out));
+            byte[] list = answer(sender, containerId, Set.copyOf(types));
+            if (list != null) channel.toPlayer(sender, list);
         } else if (what == PLACE) {
             place(sender, containerId, in.readIdentifier(), in.readBoolean());
         }
+    }
+
+    /** Ticks between two answers for one menu: the list is made from all recipes. */
+    private static final int BETWEEN = 10;
+
+    /**
+     * The list to send for a request, or null: the menu was asked for less than half a second ago, or what it would be
+     * told is what it was told before.
+     */
+    public static byte[] answer(ServerPlayer player, int containerId, Set<Identifier> types) {
+        S33RecipeBookMenu menu = open(player, containerId);
+        if (menu == null) return null;
+        long now = player.level().getGameTime();
+        if (menu.universalcraft$listSent != null && now - menu.universalcraft$askedAt < BETWEEN) return null;
+        menu.universalcraft$askedAt = now;
+        List<Entry> entries = entries(player, containerId, types);
+        RegistryFriendlyByteBuf out = new RegistryFriendlyByteBuf(Unpooled.buffer(), player.level().registryAccess());
+        out.writeVarInt(containerId);
+        out.writeVarInt(entries.size());
+        for (Entry entry : entries) {
+            out.writeIdentifier(entry.id());
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(out, entry.result());
+            out.writeVarInt(entry.ingredients().size());
+            entry.ingredients().forEach(i -> Ingredient.CONTENTS_STREAM_CODEC.encode(out, i));
+        }
+        byte[] list = bytes(out);
+        if (java.util.Arrays.equals(list, menu.universalcraft$listSent)) return null;
+        menu.universalcraft$listSent = list;
+        return list;
     }
 
     static byte[] bytes(RegistryFriendlyByteBuf buffer) {
