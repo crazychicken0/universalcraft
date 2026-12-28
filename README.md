@@ -18,11 +18,12 @@ These mods, made for Forge 1.20.1, are tested on 26.4 with scripted play in the 
 | Farmer's Delight | Playable: cooking pot, cutting board, crops, rich soil, meals and signs |
 | 17 small Forge mods | All convert and load on the test server without errors |
 
+On **1.21.10**, Farmer's Delight and the small mods run on the test server. The real game there is tested much less.
+
 Known problems:
 
 - The recipe book button on mod machines does nothing.
-- With Farmer's Delight, a dispenser with a tool throws it at a cutting board instead of cutting. The canvas sign editor shows
-  an oak board, but writing works.
+- With Farmer's Delight, the canvas sign editor shows an oak board, but writing works.
 - Some armour and overlays are not drawn, for example a banner on a Tinkers' shield.
 
 What to expect from other mods:
