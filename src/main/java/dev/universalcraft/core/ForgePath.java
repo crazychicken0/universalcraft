@@ -381,6 +381,7 @@ final class ForgePath {
             m.out.put("fabric.mod.json", Converter.bytes(meta));
             m.out = converter.resources(m.out, source);
             T21Data.convert(m.out, source, converter.target.version, m.report); // tinkers21
+            if (Converter.compare(source, "1.21") < 0) PaintingData.convert(m.out, m.report);
             if (Converter.compare(source, "1.20.5") < 0) {
                 OldRecipes recipes = new OldRecipes(tags).fabricConditions(converter.hasFabricApi);
                 recipes.convert(m.out, m.report);

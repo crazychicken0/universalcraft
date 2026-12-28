@@ -50,6 +50,11 @@ public class ModConfig {
         return (IConfigSpec<T>) spec;
     }
 
+    /** As Forge: what reads and writes config files. */
+    public ConfigFileTypeHandler getHandler() {
+        return ConfigFileTypeHandler.TOML;
+    }
+
     public String getModId() {
         return container.getModId();
     }

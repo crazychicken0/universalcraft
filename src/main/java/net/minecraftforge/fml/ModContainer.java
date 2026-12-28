@@ -41,6 +41,10 @@ public abstract class ModContainer {
         extensionPoints.put(point, extension);
     }
 
+    public void addConfig(net.minecraftforge.fml.config.ModConfig config) {
+        dev.universalcraft.forge.ForgeMods.addConfig(config);
+    }
+
     public abstract boolean matches(Object mod);
 
     public abstract Object getMod();

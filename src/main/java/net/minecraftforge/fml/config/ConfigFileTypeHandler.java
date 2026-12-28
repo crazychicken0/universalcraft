@@ -11,6 +11,8 @@ import java.nio.file.Path;
  * libraries that reach into Forge's handler to have a file made before they read it.
  */
 public class ConfigFileTypeHandler {
+    static final ConfigFileTypeHandler TOML = new ConfigFileTypeHandler();
+
     private static boolean setupConfigFile(ModConfig config, Path file, ConfigFormat<?> format) throws IOException {
         Files.createDirectories(file.toAbsolutePath().getParent());
         Files.createFile(file);

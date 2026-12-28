@@ -174,6 +174,16 @@ public class SimpleChannel {
             return this;
         }
 
+        public MessageBuilder<MSG> loginIndex(Function<MSG, Integer> getter, BiConsumer<MSG, Integer> setter) {
+            return this;
+        }
+
+        /** There is no login handshake of Forge's kind here, so what a mod sends in one does not arrive; said once. */
+        public MessageBuilder<MSG> markAsLoginPacket() {
+            LOG.warn("Channel {}: {} is a login message, which is not sent on this version", channel.name, type.getSimpleName());
+            return this;
+        }
+
         public void add() {
             channel.registerMessage(index, type, encoder, decoder, consumer, direction);
         }
