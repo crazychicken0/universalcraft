@@ -25,8 +25,8 @@ public final class T14Advancements {
     }
 
     /**
-     * Advancement.getId: the id of the server's holder of this very advancement (the dedicated server's, or the one in
-     * this process in singleplayer). Advancements a client received are other objects, so they are not found.
+     * Advancement.getId: the id of the holder of this very advancement: the server's (the dedicated server's, or the one
+     * in this process in singleplayer), or the one the client received from the server it is on.
      */
     public static ResourceLocation id(Advancement advancement) {
         ResourceLocation known = C32Advancements.id(advancement); // the client's, handed to an old listener (client32)
@@ -36,13 +36,21 @@ public final class T14Advancements {
         if (server == null && net.fabricmc.loader.api.FabricLoader.getInstance().getEnvironmentType() == net.fabricmc.api.EnvType.CLIENT) {
             server = Client.server();
         }
-        if (server != null) {
-            for (AdvancementHolder h : server.getAdvancements().getAllAdvancements()) {
-                if (h.value() == advancement) return h.id();
-            }
+        ResourceLocation found = server == null ? null : find(advancement, server.getAdvancements().getAllAdvancements());
+        if (found == null && net.fabricmc.loader.api.FabricLoader.getInstance().getEnvironmentType() == net.fabricmc.api.EnvType.CLIENT) {
+            found = find(advancement, Client.received());
         }
-        throw new IllegalStateException("the advancement " + advancement + " is not one of the server's in this process, "
-                + "and since 1.20.2 an advancement no longer knows its id");
+        if (found != null) return found;
+        throw new IllegalStateException("the advancement " + advancement + " is neither one of the server's in this process "
+                + "nor one received from a server, and since 1.20.2 an advancement no longer knows its id");
+    }
+
+    /** The id of the holder of this very object, not merely of an equal advancement; null if there is none. */
+    static ResourceLocation find(Advancement advancement, Iterable<AdvancementHolder> holders) {
+        for (AdvancementHolder h : holders) {
+            if (h.value() == advancement) return h.id();
+        }
+        return null;
     }
 
     /**
@@ -68,5 +76,14 @@ public final class T14Advancements {
 
     private static final class Client {
         static MinecraftServer server() { return net.minecraft.client.Minecraft.getInstance().getSingleplayerServer(); }
+
+        static List<AdvancementHolder> received() {
+            var connection = net.minecraft.client.Minecraft.getInstance().getConnection();
+            List<AdvancementHolder> out = new ArrayList<>();
+            if (connection != null) {
+                for (var node : connection.getAdvancements().getTree().nodes()) out.add(node.holder());
+            }
+            return out;
+        }
     }
 }
