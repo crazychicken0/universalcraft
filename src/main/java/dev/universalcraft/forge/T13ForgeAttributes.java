@@ -1,11 +1,10 @@
 package dev.universalcraft.forge;
 
-import dev.universalcraft.forge.mixin13.T13RegistryAccess;
+import net.fabricmc.fabric.api.event.registry.FabricRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -52,15 +51,10 @@ public final class T13ForgeAttributes {
                 new RangedAttribute("forge.swimSpeed", 1.0, 0.0, 1024.0).setSyncable(true));
         stepHeight = Registry.registerForHolder(BuiltInRegistries.ATTRIBUTE, id(STEP_HEIGHT_ID),
                 new RangedAttribute("forge.stepHeight", 0.0, -512.0, 512.0).setSyncable(true));
-        @SuppressWarnings("unchecked")
-        T13RegistryAccess<Attribute> registry = (T13RegistryAccess<Attribute>) BuiltInRegistries.ATTRIBUTE;
-        ALIASES.forEach((path, target) -> alias(registry, id(path), (Holder.Reference<Attribute>) target));
-    }
-
-    /** The Forge id finds the game's entry: lookups by id and by key, as Forge's registry aliases did. */
-    static <T> void alias(T13RegistryAccess<T> registry, ResourceLocation from, Holder.Reference<T> to) {
-        registry.universalcraft$byLocation().putIfAbsent(from, to);
-        registry.universalcraft$byKey().putIfAbsent(ResourceKey.create(to.key().registryKey(), from), to);
+        // Fabric's aliases, not extra entries in the registry's own maps: a client rebuilds those maps from the ids when it
+        // joins a server, and two ids for one entry stop it ("value already present").
+        ALIASES.forEach((path, target) -> ((FabricRegistry) BuiltInRegistries.ATTRIBUTE)
+                .addAlias(id(path), ((Holder.Reference<Attribute>) target).key().location()));
     }
 
     public static boolean registered() {
