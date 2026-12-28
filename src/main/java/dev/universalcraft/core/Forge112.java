@@ -45,6 +45,9 @@ import java.util.function.Function;
  */
 final class Forge112 {
     private static final String LAYER = "dev/universalcraft/legacy/";
+    private static final Set<String> OBJECT_METHODS = Set.of("<init>()V", "equals(Ljava/lang/Object;)Z", "hashCode()I",
+            "toString()Ljava/lang/String;", "getClass()Ljava/lang/Class;", "clone()Ljava/lang/Object;", "notify()V", "notifyAll()V", "wait()V",
+            "wait(J)V", "wait(JI)V", "finalize()V");
 
     /** Old class to new class; new game class to the class of static methods that answers its old members. */
     private final Map<String, String> classes = new HashMap<>();
@@ -122,7 +125,11 @@ final class Forge112 {
         if (!resources.problems.isEmpty()) {
             report.warnings.add(resources.problems.size() + " asset files could not be translated, such as " + resources.problems.iterator().next());
         }
-        report.warnings.add("recipes with metadata, loot and advancements of 1.12.2 are not translated yet");
+        LegacyRecipes recipes = new LegacyRecipes(p -> converter.target.hasResource("assets/minecraft/items/" + p + ".json"));
+        out.putAll(recipes.convert(assets));
+        recipes.problems.entrySet().stream().limit(10).forEach(e -> report.warnings.add("recipe not translated: " + e.getKey() + ": " + e.getValue()));
+        if (recipes.problems.size() > 10) report.warnings.add(recipes.problems.size() + " recipes in all were not translated");
+        report.warnings.add("loot tables and advancements of 1.12.2 are not translated yet");
 
         String id = mod.get("modid").getAsString();
         report.modId = id;
@@ -223,6 +230,11 @@ final class Forge112 {
         while (!queue.isEmpty()) {
             String c = queue.poll();
             if (!seen.add(c)) continue;
+            if (c.equals("java/lang/Object")) {
+                // every chain ends here; taking it for an unknown library class would let everything pass
+                if (method && OBJECT_METHODS.contains(key)) return true;
+                continue;
+            }
             ClassInfo i = info(c);
             if (i == null) {
                 if (c.startsWith("net/minecraft/") || c.startsWith("dev/universalcraft/")) continue;

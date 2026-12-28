@@ -38,12 +38,13 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     public final net.minecraft.world.level.block.Block peer;
     public final BlockStateContainer field_176227_L;
     public float field_149782_v;
-    public float field_149758_A;
-    public int lightValue;
+    public float field_149781_w;
+    public int field_149784_t;
     public String unlocalizedName = "";
     public CreativeTabs tab;
     public SoundType soundType = SoundType.field_185851_d;
-    public boolean ticksRandomly;
+    public boolean field_149789_z;
+    public boolean field_149758_A;
     public final Material material;
     private BlockState defaultState;
 
@@ -109,17 +110,17 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
 
     public Block func_149711_c(float hardness) {
         field_149782_v = hardness;
-        if (field_149758_A < hardness * 5) field_149758_A = hardness * 5;
+        if (field_149781_w < hardness * 5) field_149781_w = hardness * 5;
         return this;
     }
 
     public Block func_149752_b(float resistance) {
-        field_149758_A = resistance * 3;
+        field_149781_w = resistance * 3;
         return this;
     }
 
     public Block func_149715_a(float light) {
-        lightValue = (int) (15 * light);
+        field_149784_t = (int) (15 * light);
         return this;
     }
 
@@ -148,7 +149,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     }
 
     public Block func_149675_a(boolean random) {
-        ticksRandomly = random;
+        field_149789_z = random;
         return this;
     }
 
@@ -357,7 +358,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     }
 
     public float func_149638_a(Entity exploder) {
-        return field_149758_A / 5;
+        return field_149781_w / 5;
     }
 
     public void func_190948_a(ItemStack stack, Level world, List<String> lines, Object flag) {

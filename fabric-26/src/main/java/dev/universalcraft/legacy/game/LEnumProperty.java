@@ -12,6 +12,12 @@ public final class LEnumProperty {
 
     /** A direction property with a filter; the filter is Guava's. */
     public static EnumProperty<Direction> func_177712_a(String name, com.google.common.base.Predicate<Direction> allowed) {
+        // the game's own predicates (Direction.Plane) are Java's, not Guava's
+        if ((Object) allowed instanceof java.util.function.Predicate<?>) {
+            @SuppressWarnings("unchecked")
+            java.util.function.Predicate<Direction> game = (java.util.function.Predicate<Direction>) (Object) allowed;
+            return EnumProperty.create(name, Direction.class, game);
+        }
         return EnumProperty.create(name, Direction.class, allowed::apply);
     }
 }

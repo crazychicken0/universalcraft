@@ -181,7 +181,7 @@ public class PeerBlock extends net.minecraft.world.level.block.Block implements 
 
     @Override
     protected void randomTick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
-        if (old.ticksRandomly) old.func_180650_b(world, pos, state, new Random(random.nextLong()));
+        if (old.field_149789_z) old.func_180650_b(world, pos, state, new Random(random.nextLong()));
     }
 
     @Override

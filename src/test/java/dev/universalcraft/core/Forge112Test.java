@@ -1,0 +1,78 @@
+package dev.universalcraft.core;
+
+import org.junit.jupiter.api.Test;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+import org.objectweb.asm.tree.TypeInsnNode;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class Forge112Test {
+    private static final String SHIM = "dev/universalcraft/legacy/game/LThing";
+    private static final List<String> TABLE = List.of("# comment", "net/minecraft/item/Thing net/minecraft/world/Thing ~game/LThing",
+            "net/minecraft/block/Block ~Block");
+
+    private static byte[] type(String name, java.util.function.Consumer<ClassWriter> members) {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, name, null, "java/lang/Object", null);
+        members.accept(w);
+        return w.toByteArray();
+    }
+
+    private static void method(ClassWriter w, int access, String name, String desc, java.util.function.Consumer<MethodVisitor> code) {
+        MethodVisitor m = w.visitMethod(access, name, desc, null, null);
+        m.visitCode();
+        code.accept(m);
+        m.visitMaxs(0, 0);
+        m.visitEnd();
+    }
+
+    @Test
+    void constructorsAndCallsOfGameTypesGoToTheShim() {
+        int stat = Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC;
+        ClassInfo shim = ClassInfo.read(type(SHIM, w -> {
+            method(w, stat, "create", "(I)Lnet/minecraft/world/Thing;", m -> {
+                m.visitInsn(Opcodes.ACONST_NULL);
+                m.visitInsn(Opcodes.ARETURN);
+            });
+            method(w, stat, "func_1_a", "(Lnet/minecraft/world/Thing;)I", m -> {
+                m.visitInsn(Opcodes.ICONST_0);
+                m.visitInsn(Opcodes.IRETURN);
+            });
+        }));
+        Forge112 layer = new Forge112(TABLE, Map.of(SHIM, shim)::get);
+        byte[] mod = type("demo/Mod", w -> method(w, stat, "use", "()I", m -> {
+            m.visitTypeInsn(Opcodes.NEW, "net/minecraft/item/Thing");
+            m.visitInsn(Opcodes.DUP);
+            m.visitInsn(Opcodes.ICONST_1);
+            m.visitMethodInsn(Opcodes.INVOKESPECIAL, "net/minecraft/item/Thing", "<init>", "(I)V", false);
+            m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "net/minecraft/item/Thing", "func_1_a", "()I", false);
+            m.visitInsn(Opcodes.IRETURN);
+        }));
+        ClassNode node = layer.rename(mod);
+        layer.rewrite(node);
+        var code = Arrays.asList(node.methods.getFirst().instructions.toArray());
+        assertFalse(code.stream().anyMatch(i -> i instanceof TypeInsnNode || i.getOpcode() == Opcodes.DUP));
+        var calls = code.stream().filter(MethodInsnNode.class::isInstance).map(MethodInsnNode.class::cast).toList();
+        assertTrue(calls.stream().allMatch(c -> c.owner.equals(SHIM) && c.getOpcode() == Opcodes.INVOKESTATIC));
+        assertEquals("(Lnet/minecraft/world/Thing;)I", calls.get(1).desc);
+    }
+
+    @Test
+    void anUnknownGameClassNeverMeansTheCurrentOneOfThatName() {
+        Forge112 layer = new Forge112(TABLE, n -> null);
+        assertEquals("dev/universalcraft/legacy/Block", layer.map("net/minecraft/block/Block"));
+        assertEquals("dev/universalcraft/legacy/Block$Sub", layer.map("net/minecraft/block/Block$Sub"));
+        assertEquals("dev/universalcraft/legacy/forge/fml/common/Mod", layer.map("net/minecraftforge/fml/common/Mod"));
+        assertEquals("dev/universalcraft/legacy/missing/world/level/block/Block", layer.map("net/minecraft/world/level/block/Block"));
+    }
+}

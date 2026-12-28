@@ -7,7 +7,7 @@ public interface IForgeRegistryEntry<V> {
 
     Identifier getRegistryName();
 
-    class Impl<V> implements IForgeRegistryEntry<V> {
+    class Impl<V extends IForgeRegistryEntry<V>> implements IForgeRegistryEntry<V> {
         private Identifier registryName;
 
         public Impl() {

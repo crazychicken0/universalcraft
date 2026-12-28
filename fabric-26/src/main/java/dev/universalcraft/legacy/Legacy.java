@@ -225,7 +225,7 @@ public final class Legacy implements ModInitializer {
         Identifier id = block.getRegistryName();
         Registry.register(BuiltInRegistries.BLOCK, ResourceKey.create(Registries.BLOCK, id), block.peer);
         for (var state : block.peer.getStateDefinition().getPossibleStates()) {
-            state.lightEmission = block.lightValue;
+            state.lightEmission = block.field_149784_t;
             state.destroySpeed = block.field_149782_v;
             net.minecraft.world.level.block.Block.BLOCK_STATE_REGISTRY.add(state);
         }

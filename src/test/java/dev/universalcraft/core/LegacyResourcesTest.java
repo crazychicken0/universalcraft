@@ -52,6 +52,20 @@ class LegacyResourcesTest {
     }
 
     @Test
+    void forgeBlockstateDefaultsAndTextures() {
+        var out = new LegacyResources(t -> true).convert(files("assets/m/blockstates/a.json", """
+                {"forge_marker":1,"defaults":{"model":"m:table","textures":{"0":"blocks/planks_oak"}},
+                 "variants":{"inventory":[{}],"facing=north":{"y":90}}}"""));
+        var v = Converter.json(out.get("assets/m/blockstates/a.json")).getAsJsonObject("variants").getAsJsonObject("facing=north");
+        assertEquals(90, v.get("y").getAsInt());
+        String model = v.get("model").getAsString();
+        assertTrue(model.startsWith("m:block/uc_generated/"), model);
+        var made = Converter.json(out.get("assets/m/models/" + model.substring(2) + ".json"));
+        assertEquals("m:block/table", made.get("parent").getAsString());
+        assertEquals("minecraft:block/oak_planks", made.getAsJsonObject("textures").get("0").getAsString());
+        assertTrue(out.containsKey("assets/m/items/a.json"));
+    }
+    @Test
     void renamedGameTextures() {
         assertEquals("dark_oak_log_top", LegacyResources.flattened("log_big_oak_top"));
         assertEquals("oak_planks", LegacyResources.flattened("planks_oak"));
