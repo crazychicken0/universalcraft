@@ -81,7 +81,7 @@ The launcher may warn that this version is modified and not made by Mojang. That
    `~/Library/Application Support/minecraft`, on Linux `~/.minecraft`.
 4. Copy the folders `versions` and `libraries` from the zip into it. Let your system merge them with the folders that are already there.
 5. Open the launcher, go to **Installations** and click **New installation**.
-6. Choose the version **universalcraft-0.5.0-26.4**. It is near the end of the list, with the other installed versions.
+6. Choose the version **universalcraft-0.5.1-26.4**. It is near the end of the list, with the other installed versions.
 7. Under **Game directory**, choose a new, empty folder, so your other worlds and mods stay apart. Click **Create**.
 8. Make a folder `mods` in that game directory, put your mods in it and start the installation.
 ## The first start
@@ -110,7 +110,7 @@ can contain your computer's user name.
 ## Uninstall
 
 - **Prism Launcher:** delete the instance, or remove "UniversalCraft" on its Version page.
-- **Minecraft Launcher:** delete the installation in the launcher. Then delete `versions/universalcraft-0.5.0-26.4` and
+- **Minecraft Launcher:** delete the installation in the launcher. Then delete the folders in `versions` that start with `universalcraft-`, and
   `libraries/dev/universalcraft` from the Minecraft folder. Your worlds are in `universalcraft-game`: delete it only if you don't need them.
 
 Worlds that contain blocks or items from mods lose them when you open them without those mods.
@@ -126,6 +126,16 @@ other versions.
 
 It refuses mods with known problems. Put them in `universalcraft/force` to convert them anyway. The results are in
 `universalcraft/report.txt`. To remove a converted mod, delete it from `universalcraft` and from `mods`, where its name starts with `uc-`.
+
+## Write mods for UniversalCraft
+
+You can also write a mod for UniversalCraft itself, instead of for Forge or Fabric. It uses only UniversalCraft's own API, so the same file
+runs on 1.21.10 and 26.4 and nothing has to be translated.
+
+This is a first step: full blocks, items, right-clicking a block, block events and chat messages. The [guide](docs/writing-mods.md) shows how,
+and [examples/first-mod](examples/first-mod) is a small mod to start from.
+
+Players put such a mod in `mods`, like any other. When UniversalCraft runs as a Fabric mod, it goes in the `universalcraft` folder.
 
 ## Command line
 
@@ -150,13 +160,13 @@ UniversalCraft uses Fabric Loader's code as a library to start the game and to l
 ## Plans
 
 - More mods, loaders and Minecraft versions.
-- A way to write mods for UniversalCraft directly, instead of for Forge or Fabric. This doesn't exist yet.
+- More that mods written for UniversalCraft can do: block shapes, items with a use, recipes, screens and more events.
 
 ## Build
 
     gradlew build
 
-You need Java 25. The jars for 1.21.10 are written to `build/libs`, those for 26.4 to `fabric-26/build/libs`, and the loader to `loader/build/libs`. The build downloads game files to
+You need Java 25. The jars for 1.21.10 are written to `build/libs`, those for 26.4 to `fabric-26/build/libs`, and the loader to `loader/build/libs`. `build/libs` also gets the API jar for writing mods. The build downloads game files to
 `.gradle/games`; use `-Pgames=<folder>` for another place.
 
 ## Licence

@@ -8,7 +8,8 @@ This is the first step of the API. It is small on purpose: what is in it will st
 ## What you need
 
 - A JDK, version 21 or newer.
-- `universalcraft-api-<version>.jar`. Building UniversalCraft writes it to `build/libs`, with a `-sources.jar` beside it.
+- `universalcraft-api-<version>.jar` from the [Releases page](https://github.com/crazychicken0/universalcraft/releases). The
+  `-sources.jar` beside it shows the descriptions in your editor.
 - Gradle, or the `gradlew` script of this repository.
 
 ## Start from the example
