@@ -31,7 +31,7 @@ import java.util.zip.ZipOutputStream;
 /** Converts one mod jar to Fabric on the target version, or explains why it cannot. */
 public final class Converter {
     /** Stored in converted jars, so an unchanged input is not converted again. Bump when output changes. */
-    public static final String REVISION = "1";
+    public static final String REVISION = "2";
     public static final String MARKER = "universalcraft:source";
 
     /** The version whose intermediary names rules may use besides those of the source. */
