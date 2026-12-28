@@ -39,7 +39,6 @@ tinkers21-26
 tinkers23-26
 tinkers24-26
 tinkers25-26
-client26start-26
 start34-26
 start35-26
 screens33-26

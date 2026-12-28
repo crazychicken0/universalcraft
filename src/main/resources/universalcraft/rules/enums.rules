@@ -1,0 +1,8 @@
+# Forge's extensible enums (IExtensibleEnum): the create methods the game lacks give its nearest own value (shim
+# ExtensibleEnums). ArmPose (client27.rules), ItemDisplayContext (tinkers18.rules), EnchantmentCategory and
+# SpawnPlacements.Type (no longer enums) have rules of their own.
+call net/minecraft/class_5421.create(Ljava/lang/String;)Lnet/minecraft/class_5421; ExtensibleEnums.recipeBookType
+call net/minecraft/class_1814.create(Ljava/lang/String;Lnet/minecraft/class_124;)Lnet/minecraft/class_1814; ExtensibleEnums.rarityByColour
+call net/minecraft/class_1814.create(Ljava/lang/String;Ljava/util/function/UnaryOperator;)Lnet/minecraft/class_1814; ExtensibleEnums.rarityByStyle
+call net/minecraft/class_1311.create(Ljava/lang/String;Ljava/lang/String;IZZI)Lnet/minecraft/class_1311; ExtensibleEnums.mobCategory
+call net/minecraft/class_7.create(Ljava/lang/String;F)Lnet/minecraft/class_7; ExtensibleEnums.pathType

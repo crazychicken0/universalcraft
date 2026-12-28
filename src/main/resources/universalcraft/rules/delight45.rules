@@ -1,0 +1,28 @@
+# Gone from the game before 1.21.10, met in Farmer's Delight. 26.4 has its own forms of most of these (client27-26).
+# SimpleCraftingRecipeSerializer, BlockEntityType.Builder, BowlFoodItem, StemGrownBlock and LootDataResolver.
+class net/minecraft/class_1866 dev/universalcraft/shim/C27SimpleSerializer
+class net/minecraft/class_1866$class_7711 dev/universalcraft/shim/C27RecipeFactory
+class net/minecraft/class_2591$class_2592 dev/universalcraft/shim/M26BlockEntityBuilder
+class net/minecraft/class_1756 dev/universalcraft/shim/C27BowlFoodItem
+instanceof dev/universalcraft/shim/C27BowlFoodItem D41Items.isBowlFood
+class net/minecraft/class_2511 dev/universalcraft/shim/C27StemGrown
+class net/minecraft/class_8489 dev/universalcraft/shim/C27LootResolver
+call net/minecraft/class_47.method_51183()Ldev/universalcraft/shim/C27LootResolver; C27Loot.resolver
+# PlacementModifierType.codec gives a MapCodec since 1.20.5.
+<1.20.5 adapt net/minecraft/class_6798.codec()Lcom/mojang/serialization/Codec; codec()Lcom/mojang/serialization/MapCodec; down= back=C27PlacementType.mapCodec
+# EntityType.Builder.build takes the registry key.
+call net/minecraft/class_1299$class_1300.method_5905(Ljava/lang/String;)Lnet/minecraft/class_1299; M26Mantle.buildEntityType
+# Calls mods' blocks and items make in play.
+call net/minecraft/class_1863$class_7266.method_42303(Lnet/minecraft/class_1263;Lnet/minecraft/class_1937;)Ljava/util/Optional; C27Calls.cachedRecipe
+call net/minecraft/class_1890.method_8216(Lnet/minecraft/class_1309;)Z C27Calls.hasFrostWalker
+call net/minecraft/class_5561.method_31684(Lnet/minecraft/class_1657;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;)V C27Calls.incrementOpeners
+call net/minecraft/class_5561.method_31685(Lnet/minecraft/class_1657;Lnet/minecraft/class_1937;Lnet/minecraft/class_2338;Lnet/minecraft/class_2680;)V C27Calls.decrementOpeners
+call net/minecraft/class_2624.method_17488(Lnet/minecraft/class_2561;)V C27Calls.setCustomName
+call net/minecraft/class_2621.method_11283(Lnet/minecraft/class_2487;)Z C27Calls.tryLoadLootTable
+call net/minecraft/class_2621.method_11286(Lnet/minecraft/class_2487;)Z C27Calls.trySaveLootTable
+name net/minecraft/class_2621.method_11289(Lnet/minecraft/class_1657;)V method_54873
+new net/minecraft/class_1391(Lnet/minecraft/class_1314;DLnet/minecraft/class_1856;Z)V C27Calls.temptGoal
+call net/minecraft/class_4838.method_24733(Lnet/minecraft/class_1657;Z)V C27Calls.angerNearbyPiglins
+call net/minecraft/class_1702.method_7579(Lnet/minecraft/class_1792;Lnet/minecraft/class_1799;)V C27Calls.eat
+call net/minecraft/class_5328.method_29282(Lnet/minecraft/class_1937;Lnet/minecraft/class_1657;Lnet/minecraft/class_1268;)Ldev/universalcraft/shim/InteractionResultHolder; C27Calls.startUsingInstantly
+call net/minecraft/class_2680.canBeHydrated(Lnet/minecraft/class_1922;Lnet/minecraft/class_2338;Lnet/minecraft/class_3610;Lnet/minecraft/class_2338;)Z C27Calls.canBeHydrated
