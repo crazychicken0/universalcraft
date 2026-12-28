@@ -82,7 +82,7 @@ The launcher may warn that this version is modified and not made by Mojang. That
    `~/Library/Application Support/minecraft`, on Linux `~/.minecraft`.
 4. Copy the folders `versions` and `libraries` from the zip into it. Let your system merge them with the folders that are already there.
 5. Open the launcher, go to **Installations** and click **New installation**.
-6. Choose the version **universalcraft-0.5.3-26.4**. It is near the end of the list, with the other installed versions.
+6. Choose the version **universalcraft-0.5.4-26.4**. It is near the end of the list, with the other installed versions.
 7. Under **Game directory**, choose a new, empty folder, so your other worlds and mods stay apart. Click **Create**.
 8. Make a folder `mods` in that game directory, put your mods in it and start the installation.
 ## The first start
@@ -101,7 +101,7 @@ The launcher may warn that this version is modified and not made by Mojang. That
 - **"missing jar" in the log:** delete `.universalcraft/loader` in the game folder and start again.
 - **The game stops at the start:** remove the mods you added last, then add them back a few at a time.
 - **On Windows, the game sometimes closes while it loads, with no crash report:** this is a fault in Java that plain Minecraft 26.4 has too.
-  Start the game again. Versions after 0.5.3 set the Java option `-XX:StackShadowPages=38`, which should make it rarer; you can also add it
+  Start the game again. Version 0.5.4 and later set the Java option `-XX:StackShadowPages=38`, which should make it rarer; you can also add it
   yourself in the launcher's Java settings.
 - **To translate everything again:** delete `.universalcraft/cache` in the game folder.
 
