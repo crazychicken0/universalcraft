@@ -81,6 +81,10 @@ dependencies {
     compileOnly 'net.fabricmc.fabric-api:fabric-registry-sync-v0:8.1.16+d014d2f6ed'
     ['asm', 'asm-tree', 'asm-commons', 'asm-analysis'].each { cliLibs "org.ow2.asm:${it}:9.9" }
     cliLibs 'com.google.code.gson:gson:2.13.2'
+    ['core', 'toml'].each {
+        include implementation("com.electronwill.night-config:${it}:3.6.4")
+        cliLibs "com.electronwill.night-config:${it}:3.6.4"
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -97,7 +101,7 @@ processResources {
 }
 
 jar {
-    from(ported.map { zipTree(it.outputs.files.singleFile) })
+    from(ported.map { zipTree(it.outputs.files.singleFile) }) { exclude 'META-INF/jars/**' }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE // our own classes and resources come first
 }
 

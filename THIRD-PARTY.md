@@ -37,6 +37,7 @@ working (for example the layout of the 1.20 sign models). They are written for U
 | [Fabric API](https://github.com/FabricMC/fabric), unmodified jar | inside the loader jar | Apache-2.0 |
 | [ASM](https://asm.ow2.io/), Copyright (c) 2000-2011 INRIA, France Telecom | inside the converter (`*-cli.jar`, also carried by the loader jar) | BSD-3-Clause |
 | [Gson](https://github.com/google/gson), Copyright 2008 Google Inc. | inside the converter | Apache-2.0 |
+| [NightConfig](https://github.com/TheElectronWill/night-config) `core` and `toml`, unmodified, by TheElectronWill; Forge ships it and mods call it | a jar of its own inside the mod jar; inside the converter | LGPL-3.0 |
 | [Gradle wrapper](https://gradle.org/) | `gradlew`, `gradle/wrapper` | Apache-2.0 |
 
 ## Downloaded by the launcher, not included

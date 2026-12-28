@@ -38,14 +38,22 @@ final class ForgePath {
         String source;
         ForgeAdapter adapter;
         AccessTransformer access;
+        /** The mod that carries this one in META-INF/jarjar, or null. */
+        Mod parent;
+        /** Bundled libraries that do not touch the game, by the path they get in the converted jar. */
+        final Map<String, byte[]> libraries = new TreeMap<>();
         /** Set when the mod could be processed at all. */
         Map<String, byte[]> out;
 
         Mod(String fileName, Map<String, byte[]> files) {
+            this(fileName, files, new Report());
+            report.title = fileName;
+        }
+
+        private Mod(String fileName, Map<String, byte[]> files, Report report) {
             this.fileName = fileName;
             this.files = files;
-            this.report = new Report();
-            report.title = fileName;
+            this.report = report;
         }
     }
 
@@ -55,10 +63,15 @@ final class ForgePath {
         this.converter = converter;
     }
 
-    void convert(List<Mod> mods) throws IOException {
+    void convert(List<Mod> roots) throws IOException {
+        // Bundled mods are converted with the one that carries them, and end up inside it again.
+        List<Mod> mods = new ArrayList<>(roots);
+        for (int i = 0; i < mods.size(); i++) mods.addAll(unbundle(mods.get(i)));
         Map<String, List<Mod>> bySource = new TreeMap<>();
         for (Mod m : mods) if (describe(m)) bySource.computeIfAbsent(m.source, k -> new ArrayList<>()).add(m);
         for (var e : bySource.entrySet()) convert(e.getKey(), e.getValue());
+        // Innermost first, so that a jar is complete when it goes into the one around it.
+        for (int i = mods.size() - 1; i >= 0; i--) pack(mods.get(i));
 
         Map<String, Mod> byId = new HashMap<>();
         for (Mod m : mods) if (m.id != null) byId.put(m.id, m);
@@ -87,15 +100,18 @@ final class ForgePath {
             return false;
         }
         m.id = declared.get(0).get("modId");
-        String range = null;
+        String range = null, forgeRange = null;
         for (Map<String, String> dep : dependencies(m)) {
             if ("minecraft".equals(dep.get("modId"))) range = dep.getOrDefault("versionRange", "");
+            if ("forge".equals(dep.get("modId"))) forgeRange = dep.get("versionRange");
             if ("neoforge".equals(dep.get("modId"))) {
                 m.report.blockers.add("NeoForge before 1.20.5 is not supported");
                 return false;
             }
         }
-        m.source = SourceVersion.best(SourceVersion.mentioned(range, m.fileName), Converter.classFiles(m.files), v -> {
+        Set<String> candidates = SourceVersion.mentioned(range, m.fileName);
+        if (candidates.isEmpty()) candidates = SourceVersion.guessForge(forgeRange, m.toml.root().get("loaderVersion"), m.files.get("pack.mcmeta"));
+        m.source = m.parent != null ? m.parent.source : SourceVersion.best(candidates, Converter.classFiles(m.files), v -> {
             try {
                 return readable(v) ? converter.game(v).srg().classes() : null;
             } catch (IOException e) {
@@ -106,7 +122,7 @@ final class ForgePath {
             m.report.blockers.add("cannot tell which Minecraft version this Forge mod was built for");
             return false;
         }
-        m.report.title = m.fileName + ": Forge " + m.source + " -> Fabric " + converter.target.version;
+        if (m.parent == null) m.report.title = m.fileName + ": Forge " + m.source + " -> Fabric " + converter.target.version;
         if (!readable(m.source)) {
             m.report.blockers.add("Forge for Minecraft " + m.source + " uses other names; only 1.17 to 1.20.4 can be read");
             return false;
@@ -115,7 +131,8 @@ final class ForgePath {
             m.report.blockers.add("Forge mods can only be converted to " + Converter.BUILT_FOR + ", which the Forge API layer is built for");
         }
         String loader = m.toml.root().getOrDefault("modLoader", "javafml");
-        if (!loader.equals("javafml")) m.report.blockers.add("needs the '" + loader + "' language loader");
+        // "lowcodefml" is for jars without code of their own.
+        if (!loader.equals("javafml") && !loader.equals("lowcodefml")) m.report.blockers.add("needs the '" + loader + "' language loader");
         transformers(m);
         return true;
     }
@@ -139,9 +156,88 @@ final class ForgePath {
             if (data != null) m.report.blockers.add("plugs into Forge's loader as " + service.substring(service.lastIndexOf('.') + 1)
                     + " (" + new String(data, StandardCharsets.UTF_8).strip().replaceAll("\\s+", ", ") + ")");
         }
-        m.files.keySet().stream().filter(f -> f.startsWith("META-INF/jarjar/") && f.endsWith(".jar"))
-                .filter(f -> !provided(m.files.get(f)))
-                .forEach(f -> m.report.blockers.add("bundled (jar-in-jar) libraries are not supported: " + f.substring(16)));
+    }
+
+    // ---- jar-in-jar ----
+
+    /**
+     * Takes the bundled jars out of a mod. Forge mods are returned to be converted as mods of their own, libraries that
+     * do not touch the game are kept as Fabric libraries, and what the loader brings itself is left out. A library that
+     * uses the game without being a mod cannot be converted yet.
+     */
+    private static List<Mod> unbundle(Mod m) {
+        List<Mod> found = new ArrayList<>();
+        for (String path : m.files.keySet().stream().filter(f -> f.startsWith("META-INF/jarjar/") && f.endsWith(".jar")).toList()) {
+            byte[] data = m.files.remove(path);
+            if (provided(data)) continue;
+            String name = path.substring(path.lastIndexOf('/') + 1);
+            Map<String, byte[]> files;
+            try {
+                files = Game.unzip(data);
+            } catch (IOException e) {
+                m.report.blockers.add("cannot read the bundled " + path + ": " + e.getMessage());
+                continue;
+            }
+            String manifest = new String(files.getOrDefault("META-INF/MANIFEST.MF", new byte[0]), StandardCharsets.UTF_8);
+            boolean library = Pattern.compile("(?m)^FMLModType:\\s*(?:GAME)?LIBRARY\\s*$").matcher(manifest).find();
+            if (files.containsKey("META-INF/mods.toml") && !library) {
+                Mod inner = new Mod(name, files, m.report);
+                inner.parent = m;
+                found.add(inner);
+            } else if (Converter.classFiles(files).stream().map(c -> new String(c, StandardCharsets.ISO_8859_1))
+                    .noneMatch(c -> c.contains("net/minecraft/") || c.contains("net/minecraftforge/") || c.contains("com/mojang/blaze3d"))) {
+                m.libraries.put("META-INF/jars/" + name, library(name, files));
+            } else {
+                m.report.blockers.add("a bundled library that uses the game without being a mod is not supported: " + name);
+            }
+        }
+        return found;
+    }
+
+    /** A plain jar with the fabric.mod.json that lets Fabric load it from inside another. */
+    private static byte[] library(String name, Map<String, byte[]> files) {
+        if (!files.containsKey("fabric.mod.json")) {
+            // The file name without its version, so that two mods bundling the same library count as one.
+            String id = ("uc_lib_" + name.replaceAll("\\.jar$", "").replaceAll("-[0-9].*$", "")).toLowerCase(java.util.Locale.ROOT)
+                    .replaceAll("[^a-z0-9_-]+", "_");
+            Matcher version = Pattern.compile("-([0-9][\\w.+-]*)\\.jar$").matcher(name);
+            JsonObject meta = new JsonObject();
+            meta.addProperty("schemaVersion", 1);
+            meta.addProperty("id", id.length() > 64 ? id.substring(0, 64) : id);
+            meta.addProperty("version", version.find() ? version.group(1) : "0.0.0");
+            files.put("fabric.mod.json", Converter.bytes(meta));
+        }
+        try {
+            return Converter.zip(files);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    /** Puts a mod's bundled jars, and the mod itself if it was bundled, where Fabric looks for them. */
+    private static void pack(Mod m) throws IOException {
+        if (m.out == null) return;
+        m.out.putAll(m.libraries);
+        List<String> bundled = new ArrayList<>(m.libraries.keySet());
+        if (!bundled.isEmpty()) bundle(m.out, bundled);
+        if (m.parent == null || m.parent.out == null) return;
+        String path = "META-INF/jars/" + m.fileName;
+        m.parent.out.put(path, Converter.zip(m.out));
+        bundle(m.parent.out, List.of(path));
+    }
+
+    private static void bundle(Map<String, byte[]> out, List<String> paths) {
+        byte[] file = out.get("fabric.mod.json");
+        if (file == null) return;
+        JsonObject meta = Converter.json(file);
+        JsonArray jars = meta.has("jars") ? meta.getAsJsonArray("jars") : new JsonArray();
+        for (String path : paths) {
+            JsonObject o = new JsonObject();
+            o.addProperty("file", path);
+            jars.add(o);
+        }
+        meta.add("jars", jars);
+        out.put("fabric.mod.json", Converter.bytes(meta));
     }
 
     /** A bundled library that the loader brings itself (MixinExtras, part of Fabric Loader): every class of it is that library's. */
@@ -173,8 +269,10 @@ final class ForgePath {
         Map<String, String> versions = new HashMap<>(converter.providedVersions);
         for (Mod m : mods) m.toml.tables("mods").forEach(t -> versions.put(t.get("modId"), version(m.files, t)));
         for (Mod m : mods) {
-            m.report.modId = m.id;
-            m.report.modName = m.toml.tables("mods").get(0).getOrDefault("displayName", m.id);
+            if (m.parent == null) {
+                m.report.modId = m.id;
+                m.report.modName = m.toml.tables("mods").get(0).getOrDefault("displayName", m.id);
+            }
             for (Map<String, String> dep : dependencies(m)) {
                 String other = dep.get("modId");
                 if (Set.of("minecraft", "forge").contains(other)) continue;
@@ -198,7 +296,10 @@ final class ForgePath {
             return;
         }
         Map<String, ClassInfo> named = new HashMap<>();
-        for (Mod m : mods) named.putAll(Converter.infos(m.files));
+        for (Mod m : mods) {
+            named.putAll(Converter.infos(m.files));
+            for (byte[] jar : m.libraries.values()) named.putAll(Converter.infos(Game.unzip(jar)));
+        }
         Universe namedUniverse = new Universe(List.of(named, srg.classes()));
         SrgRemapper names = new SrgRemapper(srg.toIntermediary(), namedUniverse);
         Bridge bridge = converter.bridge(from);
@@ -218,7 +319,7 @@ final class ForgePath {
                 }
                 m.out.put(e.getKey(), data);
             }
-            if (m.adapter.modClasses.isEmpty()) m.report.blockers.add("no class annotated with @Mod was found");
+            if (m.adapter.modClasses.isEmpty() && !"lowcodefml".equals(m.toml.root().get("modLoader"))) m.report.blockers.add("no class annotated with @Mod was found");
         }
 
         if (converter.target.named) {

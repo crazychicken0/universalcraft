@@ -17,6 +17,11 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${loader_version}"
     ['asm', 'asm-tree', 'asm-commons', 'asm-analysis'].each { cliLibs "org.ow2.asm:${it}:9.9" }
     cliLibs 'com.google.code.gson:gson:2.13.2'
+    // NightConfig, which Forge ships and mods use directly (LGPL-3.0): bundled as its own jar, and in the converter.
+    ['core', 'toml'].each {
+        include implementation("com.electronwill.night-config:${it}:3.6.4")
+        cliLibs "com.electronwill.night-config:${it}:3.6.4"
+    }
     // Forge capabilities are offered through Fabric's Transfer API when it is installed (it is part of Fabric API).
     modCompileOnly 'net.fabricmc.fabric-api:fabric-transfer-api-v1:6.0.15+79ec2c126f'
     modCompileOnly 'net.fabricmc.fabric-api:fabric-api-lookup-api-v1:1.6.106+d17682156f'

@@ -37,6 +37,40 @@ final class SourceVersion {
         return out;
     }
 
+    /** Forge's major version of each release it read with these names, for mods that do not name the game's version. */
+    private static final String[][] FORGE = {{"37", "1.17.1"}, {"38", "1.18"}, {"39", "1.18.1"}, {"40", "1.18.2"}, {"41", "1.19"},
+            {"42", "1.19.1"}, {"43", "1.19.2"}, {"44", "1.19.3"}, {"45", "1.19.4"}, {"46", "1.20"}, {"47", "1.20.1"},
+            {"48", "1.20.2"}, {"49", "1.20.4"}};
+    /** The releases most mods are built on: what is compared when the pack format says nothing. */
+    private static final Set<String> COMMON = Set.of("1.17.1", "1.18.2", "1.19.2", "1.19.4", "1.20.1", "1.20.4");
+    private static final Map<String, String> PACK_FORMAT = Map.of("7", "1.17.1", "8", "1.18.2", "9", "1.19.2",
+            "10", "1.19.2", "12", "1.19.4", "13", "1.19.4", "15", "1.20.1", "18", "1.20.2", "22", "1.20.4", "26", "1.20.4");
+
+    /**
+     * Candidates for a Forge mod that states no Minecraft version: its Forge and loader version ranges give the oldest
+     * release it runs on, and pack.mcmeta usually names the one it was built on.
+     */
+    static Set<String> guessForge(String forgeRange, String loaderRange, byte[] packMeta) {
+        int oldest = Math.max(lowest(forgeRange), lowest(loaderRange));
+        Set<String> out = new LinkedHashSet<>();
+        if (oldest < 0) return out;
+        Matcher format = Pattern.compile("\"pack_format\"\\s*:\\s*(\\d+)")
+                .matcher(packMeta == null ? "" : new String(packMeta, java.nio.charset.StandardCharsets.UTF_8));
+        String packed = format.find() ? PACK_FORMAT.get(format.group(1)) : null;
+        for (String[] f : FORGE) if (f[1].equals(packed) && Integer.parseInt(f[0]) >= oldest) out.add(packed);
+        if (out.isEmpty()) {
+            for (String[] f : FORGE) if (Integer.parseInt(f[0]) >= oldest && COMMON.contains(f[1])) out.add(f[1]);
+        }
+        return out;
+    }
+
+    /** The major number a Maven range starts at, or -1. */
+    private static int lowest(String range) {
+        if (range == null) return -1;
+        Matcher m = Pattern.compile("^\\s*[\\[(]?\\s*(\\d{1,3})(?!\\d)").matcher(range);
+        return m.find() ? Integer.parseInt(m.group(1)) : -1;
+    }
+
     interface Index {
         /** The game's classes under the names the mod uses, or null if this version cannot be loaded. */
         Map<String, ClassInfo> classes(String version);

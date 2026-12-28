@@ -478,6 +478,8 @@ final class Rules {
             if (!target.containsKey(old) || forced.contains(old)) active.put(old, now);
         });
         if (!ownOnly.isEmpty() && isMixin(bytes)) active.keySet().removeAll(ownOnly);
+        // A mixin's superclass says what its target extends: with a shim there, Mixin no longer finds it in the target.
+        boolean mixin = !superclasses.isEmpty() && isMixin(bytes);
         ClassWriter w = new ClassWriter(0);
         Set<String> hits = new HashSet<>();
         org.objectweb.asm.ClassVisitor out = supertypes.isEmpty() && superclasses.isEmpty() ? w : new org.objectweb.asm.ClassVisitor(Opcodes.ASM9, w) {
@@ -494,7 +496,7 @@ final class Rules {
                         listed[i] = to;
                     }
                 }
-                String to = superclass(superName, signature);
+                String to = mixin ? null : superclass(superName, signature);
                 if (to != null && !to.equals(name)) {
                     hits.add("extend " + superName);
                     old = superName;
