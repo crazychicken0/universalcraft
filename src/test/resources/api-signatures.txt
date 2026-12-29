@@ -19,6 +19,7 @@ member public boolean dev.universalcraft.api.UCropGrowPreEvent.vanilla()
 member public boolean dev.universalcraft.api.UEntityJoinEvent.cancelled()
 member public boolean dev.universalcraft.api.UEntityJoinEvent.loaded()
 member public boolean dev.universalcraft.api.UInteractEvent.cancelled()
+member public boolean dev.universalcraft.api.UInteractEvent.inside()
 member public boolean dev.universalcraft.api.UInteractEvent.offHand()
 member public boolean dev.universalcraft.api.ULevelEvent.loading()
 member public boolean dev.universalcraft.api.UMobGriefingEvent.allowed()
@@ -63,7 +64,8 @@ member public dev.universalcraft.api.UEntity dev.universalcraft.api.UInteractEve
 member public dev.universalcraft.api.UEntity dev.universalcraft.api.UMobGriefingEvent.entity()
 member public dev.universalcraft.api.UEntityJoinEvent(dev.universalcraft.api.ULevel,dev.universalcraft.api.UEntity,boolean)
 member public dev.universalcraft.api.UInteractEvent$Kind dev.universalcraft.api.UInteractEvent.kind()
-member public dev.universalcraft.api.UInteractEvent(dev.universalcraft.api.ULevel,dev.universalcraft.api.UInteractEvent$Kind,dev.universalcraft.api.UPlayer,boolean,dev.universalcraft.api.UPos,int,dev.universalcraft.api.UEntity,java.lang.Object)
+member public dev.universalcraft.api.UInteractEvent$Result dev.universalcraft.api.UInteractEvent.result()
+member public dev.universalcraft.api.UInteractEvent(dev.universalcraft.api.ULevel,dev.universalcraft.api.UInteractEvent$Kind,dev.universalcraft.api.UPlayer,boolean,dev.universalcraft.api.UPos,int,dev.universalcraft.api.UEntity,double,double,double,boolean)
 member public dev.universalcraft.api.UItemSettings dev.universalcraft.api.UItemSettings.maxStack(int)
 member public dev.universalcraft.api.UItemSettings dev.universalcraft.api.UItemSettings.onUse(java.util.function.Consumer)
 member public dev.universalcraft.api.UItemSettings()
@@ -86,6 +88,9 @@ member public dev.universalcraft.api.UPos dev.universalcraft.api.UInteractEvent.
 member public dev.universalcraft.api.UPos dev.universalcraft.api.UItemUse.pos()
 member public dev.universalcraft.api.UPos dev.universalcraft.api.UPlacedBlock.pos()
 member public dev.universalcraft.api.USound dev.universalcraft.api.UBlockSettings.sound()
+member public double dev.universalcraft.api.UInteractEvent.hitX()
+member public double dev.universalcraft.api.UInteractEvent.hitY()
+member public double dev.universalcraft.api.UInteractEvent.hitZ()
 member public final boolean dev.universalcraft.api.UPlacedBlock.equals(java.lang.Object)
 member public final int dev.universalcraft.api.UPlacedBlock.hashCode()
 member public final java.lang.String dev.universalcraft.api.UPlacedBlock.toString()
@@ -96,7 +101,6 @@ member public int dev.universalcraft.api.UBlockSettings.maxStack()
 member public int dev.universalcraft.api.UInteractEvent.face()
 member public int dev.universalcraft.api.UItemSettings.maxStack()
 member public int dev.universalcraft.api.UPlacedBlock.flags()
-member public java.lang.Object dev.universalcraft.api.UInteractEvent.hit()
 member public java.lang.String dev.universalcraft.api.UItemUse.itemId()
 member public java.util.List dev.universalcraft.api.UBlockPlaceEvent.blocks()
 member public java.util.function.Consumer dev.universalcraft.api.UBlockSettings.onUse()
@@ -108,6 +112,8 @@ member public static dev.universalcraft.api.UEvent dev.universalcraft.api.UEvent
 member public static dev.universalcraft.api.UHost dev.universalcraft.api.UEvents.host()
 member public static dev.universalcraft.api.UInteractEvent$Kind dev.universalcraft.api.UInteractEvent$Kind.valueOf(java.lang.String)
 member public static dev.universalcraft.api.UInteractEvent$Kind[] dev.universalcraft.api.UInteractEvent$Kind.values()
+member public static dev.universalcraft.api.UInteractEvent$Result dev.universalcraft.api.UInteractEvent$Result.valueOf(java.lang.String)
+member public static dev.universalcraft.api.UInteractEvent$Result[] dev.universalcraft.api.UInteractEvent$Result.values()
 member public static dev.universalcraft.api.UPos dev.universalcraft.api.UPos.of(int,int,int)
 member public static dev.universalcraft.api.USound dev.universalcraft.api.USound.valueOf(java.lang.String)
 member public static dev.universalcraft.api.USound[] dev.universalcraft.api.USound.values()
@@ -117,7 +123,12 @@ member public static final dev.universalcraft.api.Decision dev.universalcraft.ap
 member public static final dev.universalcraft.api.UInteractEvent$Kind dev.universalcraft.api.UInteractEvent$Kind.ATTACK_BLOCK
 member public static final dev.universalcraft.api.UInteractEvent$Kind dev.universalcraft.api.UInteractEvent$Kind.USE_BLOCK
 member public static final dev.universalcraft.api.UInteractEvent$Kind dev.universalcraft.api.UInteractEvent$Kind.USE_ENTITY
+member public static final dev.universalcraft.api.UInteractEvent$Kind dev.universalcraft.api.UInteractEvent$Kind.USE_ENTITY_AT
 member public static final dev.universalcraft.api.UInteractEvent$Kind dev.universalcraft.api.UInteractEvent$Kind.USE_ITEM
+member public static final dev.universalcraft.api.UInteractEvent$Result dev.universalcraft.api.UInteractEvent$Result.CONSUME
+member public static final dev.universalcraft.api.UInteractEvent$Result dev.universalcraft.api.UInteractEvent$Result.FAIL
+member public static final dev.universalcraft.api.UInteractEvent$Result dev.universalcraft.api.UInteractEvent$Result.PASS
+member public static final dev.universalcraft.api.UInteractEvent$Result dev.universalcraft.api.UInteractEvent$Result.SUCCESS
 member public static final dev.universalcraft.api.USound dev.universalcraft.api.USound.GLASS
 member public static final dev.universalcraft.api.USound dev.universalcraft.api.USound.GRASS
 member public static final dev.universalcraft.api.USound dev.universalcraft.api.USound.GRAVEL
@@ -134,6 +145,7 @@ member public void dev.universalcraft.api.UBlockPlaceEvent.setCancelled(boolean)
 member public void dev.universalcraft.api.UCropGrowPreEvent.setDecision(dev.universalcraft.api.Decision)
 member public void dev.universalcraft.api.UEntityJoinEvent.setCancelled(boolean)
 member public void dev.universalcraft.api.UInteractEvent.setCancelled(boolean)
+member public void dev.universalcraft.api.UInteractEvent.setResult(dev.universalcraft.api.UInteractEvent$Result)
 member public void dev.universalcraft.api.UItemUse.shrink(int)
 member public void dev.universalcraft.api.UMobGriefingEvent.setDecision(dev.universalcraft.api.Decision)
 type dev.universalcraft.api.Decision extends java.lang.Enum implements []
@@ -151,6 +163,7 @@ type dev.universalcraft.api.UEvents extends java.lang.Object implements []
 type dev.universalcraft.api.UHost extends - implements []
 type dev.universalcraft.api.UInteractEvent extends dev.universalcraft.api.UEvent implements []
 type dev.universalcraft.api.UInteractEvent$Kind extends java.lang.Enum implements []
+type dev.universalcraft.api.UInteractEvent$Result extends java.lang.Enum implements []
 type dev.universalcraft.api.UItemSettings extends java.lang.Object implements []
 type dev.universalcraft.api.UItemUse extends java.lang.Object implements []
 type dev.universalcraft.api.ULevel extends - implements []

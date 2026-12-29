@@ -19,7 +19,7 @@ final class NeoDataConditions {
     private static final String KEY = "neoforge:conditions", FABRIC_KEY = "fabric:load_conditions";
 
     static void convert(Map<String, byte[]> files, Report report) {
-        Set<String> unknown = new TreeSet<>();
+        Set<String> unknown = new TreeSet<>(), unread = new TreeSet<>();
         for (String name : new ArrayList<>(files.keySet())) {
             if (!name.startsWith("data/") || !name.endsWith(".json")) continue;
             String text = new String(files.get(name), StandardCharsets.UTF_8);
@@ -33,12 +33,13 @@ final class NeoDataConditions {
                 if (all.size() > 0) file.add(FABRIC_KEY, all);
                 files.put(name, new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(file)
                         .getBytes(StandardCharsets.UTF_8));
-            } catch (RuntimeException e) { // another shape, or a condition of the mod's own
-                if (report != null && unknown.isEmpty()) report.warnings.add("the load conditions of " + name + " could not be read");
+            } catch (RuntimeException e) { // another shape, or a condition of the mod's own: the whole file stays as written
+                unread.add(name);
             }
         }
-        if (report != null && !unknown.isEmpty())
-            report.blockers.add("data load conditions with no translation, so their files load as written: " + String.join(", ", unknown));
+        if (report != null && !unread.isEmpty()) report.warnings.add(unread.size() + " data files keep their NeoForge load conditions untranslated, "
+                + "so they load without any condition applied, those that could be translated included"
+                + (unknown.isEmpty() ? "" : " (no translation for " + String.join(", ", unknown) + ")") + ": " + String.join(", ", unread));
     }
 
     private static JsonObject translate(JsonObject in, Set<String> unknown) {

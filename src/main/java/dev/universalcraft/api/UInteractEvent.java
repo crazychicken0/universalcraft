@@ -14,7 +14,21 @@ public final class UInteractEvent extends UEvent {
         /** Right-clicked with the held item. */
         USE_ITEM,
         /** Right-clicked an entity. */
-        USE_ENTITY
+        USE_ENTITY,
+        /** Right-clicked a certain point of an entity; on a game with one call for both, this comes before {@link #USE_ENTITY}. */
+        USE_ENTITY_AT
+    }
+
+    /** What a cancelled click answers in place of the game. */
+    public enum Result {
+        /** Stopped, with nothing said; the same as {@link #FAIL}. */
+        PASS,
+        /** Done, with the hand swinging. A client then still tells the server of the click. */
+        SUCCESS,
+        /** Done, without a swing. */
+        CONSUME,
+        /** Refused. */
+        FAIL
     }
 
     private final Kind kind;
@@ -23,11 +37,14 @@ public final class UInteractEvent extends UEvent {
     private final UPos pos;
     private final int face;
     private final UEntity target;
-    private final Object hit;
+    private final double hitX, hitY, hitZ;
+    private final boolean inside;
     private boolean cancelled;
+    private Result result = Result.FAIL;
 
     /** Made by the backend; mods receive it. */
-    public UInteractEvent(ULevel level, Kind kind, UPlayer player, boolean offHand, UPos pos, int face, UEntity target, Object hit) {
+    public UInteractEvent(ULevel level, Kind kind, UPlayer player, boolean offHand, UPos pos, int face, UEntity target,
+            double hitX, double hitY, double hitZ, boolean inside) {
         super(level);
         this.kind = kind;
         this.player = player;
@@ -35,7 +52,10 @@ public final class UInteractEvent extends UEvent {
         this.pos = pos;
         this.face = face;
         this.target = target;
-        this.hit = hit;
+        this.hitX = hitX;
+        this.hitY = hitY;
+        this.hitZ = hitZ;
+        this.inside = inside;
     }
 
     /** What the player did. */
@@ -68,9 +88,34 @@ public final class UInteractEvent extends UEvent {
         return target;
     }
 
-    /** The game's own hit result, for a frontend that hands it on; null where there is none. */
-    public Object hit() {
-        return hit;
+    /** Where on the block or entity the click landed, in the world; 0 where no point was clicked. */
+    public double hitX() {
+        return hitX;
+    }
+
+    /** See {@link #hitX()}. */
+    public double hitY() {
+        return hitY;
+    }
+
+    /** See {@link #hitX()}. */
+    public double hitZ() {
+        return hitZ;
+    }
+
+    /** Whether the player's eyes were inside the clicked block. */
+    public boolean inside() {
+        return inside;
+    }
+
+    /** What the click answers if it is cancelled. */
+    public Result result() {
+        return result;
+    }
+
+    /** Sets what a cancelled click answers. */
+    public void setResult(Result result) {
+        this.result = result;
     }
 
     /** Whether it is stopped. */
