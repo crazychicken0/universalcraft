@@ -8,6 +8,7 @@ import org.objectweb.asm.Type;
 import org.objectweb.asm.commons.ClassRemapper;
 import org.objectweb.asm.commons.SimpleRemapper;
 import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.InsnList;
@@ -25,6 +26,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -855,8 +857,52 @@ final class Rules {
         return true;
     }
 
+    /** Static accessors of the mods' own mixins that read a field a get rule stands in for: their calls go there. */
+    private final Map<String, String> accessed = new HashMap<>();
+
+    /** Looks for such accessors; before {@link #members}, over every class converted together. */
+    void accessors(Collection<byte[]> mods, Universe now) {
+        accessed.clear();
+        for (byte[] bytes : mods) {
+            if (!isMixin(bytes)) continue;
+            ClassNode c = new ClassNode();
+            new ClassReader(names(bytes, now)).accept(c, ClassReader.SKIP_CODE);
+            List<String> targets = new ArrayList<>();
+            if (c.invisibleAnnotations != null) for (AnnotationNode a : c.invisibleAnnotations) {
+                if (!a.desc.equals("Lorg/spongepowered/asm/mixin/Mixin;") || a.values == null) continue;
+                for (int i = 1; i < a.values.size(); i += 2) {
+                    if (!(a.values.get(i) instanceof List<?> list)) continue;
+                    for (Object t : list) {
+                        if (t instanceof Type type) targets.add(type.getInternalName());
+                        else if (t instanceof String s) targets.add(s.replace('.', '/'));
+                    }
+                }
+            }
+            for (MethodNode m : c.methods) {
+                if ((m.access & Opcodes.ACC_STATIC) == 0 || !m.desc.startsWith("()") || m.visibleAnnotations == null) continue;
+                for (AnnotationNode a : m.visibleAnnotations) {
+                    if (!a.desc.equals("Lorg/spongepowered/asm/mixin/gen/Accessor;") || a.values == null || !a.values.get(0).equals("value")) continue;
+                    // The refmap may have written the owner and the type around the name.
+                    String field = ((String) a.values.get(1)).split(":", 2)[0];
+                    field = field.substring(field.lastIndexOf(';') + 1);
+                    String key = field + ":" + m.desc.substring(2);
+                    for (String t : targets) {
+                        String shim = match(gets, key, t, now);
+                        if (shim != null && gone(now.field(t, key), true, c.name, now)) accessed.put(c.name + "." + m.name + m.desc, shim);
+                    }
+                }
+            }
+        }
+    }
+
     private boolean translate(ClassNode node, MethodNode m, MethodInsnNode i, Universe now) {
         String key = i.name + i.desc;
+        String accessor = i.getOpcode() == Opcodes.INVOKESTATIC ? accessed.get(i.owner + "." + key) : null;
+        if (accessor != null) {
+            used.add("accessor " + i.owner + "." + key);
+            replace(m, i, accessor, Type.getReturnType(i.desc));
+            return true;
+        }
         // Constructors are not inherited: only the named class counts.
         boolean ctor = i.name.equals("<init>");
         String factory = ctor ? factories.get(i.owner + i.desc) : null;

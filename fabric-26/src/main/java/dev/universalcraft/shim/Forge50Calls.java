@@ -52,6 +52,35 @@ public final class Forge50Calls implements net.fabricmc.api.ModInitializer {
         return com.mojang.serialization.MapCodec.unit(value).codec();
     }
 
+    // Block settings: a dye no longer passes as a map colour, and glowing is told by the state alone.
+    public static net.minecraft.world.level.block.state.BlockBehaviour.Properties mapColor(
+            net.minecraft.world.level.block.state.BlockBehaviour.Properties properties, net.minecraft.world.item.DyeColor dye) {
+        return properties.mapColor(T17Shims26.dyeMapColor(dye));
+    }
+
+    /** The old test was also given the level and position; it gets an empty level here. */
+    public static net.minecraft.world.level.block.state.BlockBehaviour.Properties emissiveRendering(
+            net.minecraft.world.level.block.state.BlockBehaviour.Properties properties,
+            net.minecraft.world.level.block.state.BlockBehaviour.StatePredicate test) {
+        return properties.emissiveRendering(state -> test.test(state, net.minecraft.world.level.EmptyBlockGetter.INSTANCE,
+                net.minecraft.core.BlockPos.ZERO));
+    }
+
+    public static net.minecraft.world.level.block.state.BlockBehaviour.Properties hasPostProcess(
+            net.minecraft.world.level.block.state.BlockBehaviour.Properties properties,
+            net.minecraft.world.level.block.state.BlockBehaviour.StatePredicate test) {
+        return properties.postProcess((state, level, pos) -> test.test(state, level, pos) ? pos : null);
+    }
+
+    // ChestBlock takes its sounds now; these are the plain chest's, which it played before.
+    public static net.minecraft.sounds.SoundEvent chestOpenSound() {
+        return net.minecraft.sounds.SoundEvents.CHEST_OPEN;
+    }
+
+    public static net.minecraft.sounds.SoundEvent chestCloseSound() {
+        return net.minecraft.sounds.SoundEvents.CHEST_CLOSE;
+    }
+
     // RegistryCodecs.homogeneousList is holderSet now.
     public static <E> com.mojang.serialization.Codec<net.minecraft.core.HolderSet<E>> homogeneousList(
             net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<E>> registry) {

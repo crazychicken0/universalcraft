@@ -381,6 +381,7 @@ final class ForgePath {
             new MixinRetarget(games, rules, unlinked, true, m.report).apply(m.out, MixinNames.listed(m.out, mixinConfigs(m)).keySet());
         }
         Universe linked = new Universe(List.of(all(mods), target.classes, converter.provided));
+        rules.accessors(mods.stream().flatMap(m -> m.out.entrySet().stream()).filter(e -> Converter.isClass(e.getKey())).map(Map.Entry::getValue).toList(), linked);
         for (Mod m : mods) {
             rules.used.clear();
             m.out.replaceAll((n, d) -> Converter.isClass(n) ? rules.members(d, linked) : d);
