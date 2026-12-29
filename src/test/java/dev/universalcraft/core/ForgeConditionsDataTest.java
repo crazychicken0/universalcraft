@@ -66,6 +66,22 @@ class ForgeConditionsDataTest {
     }
 
     @Test
+    void guardConditionalPreservesLegacyAlternativesAtResourceLoad() {
+        JsonObject file = parse("{\"type\":\"forge:conditional\",\"recipes\":["
+                + "{\"conditions\":[{\"type\":\"forge:tag_empty\",\"tag\":\"forge:ores/tin\"}],\"recipe\":{\"type\":\"mymod:a\"}},"
+                + "{\"recipe\":{\"type\":\"mymod:b\"}}]}");
+
+        ForgeDataConditions.guardConditional(file);
+
+        JsonObject condition = file.getAsJsonObject(ForgeDataConditions.FABRIC_KEY);
+        assertEquals("universalcraft:forge_any", condition.get("condition").getAsString());
+        JsonArray alternatives = condition.getAsJsonArray("alternatives");
+        assertEquals(2, alternatives.size());
+        assertEquals("forge:tag_empty", alternatives.get(0).getAsJsonArray().get(0).getAsJsonObject().get("type").getAsString());
+        assertEquals(0, alternatives.get(1).getAsJsonArray().size());
+    }
+
+    @Test
     void oldRecipesRewritesRecipeWithConditionsWhenEnabled() {
         String json = "{\"type\":\"mymod:thing\",\"conditions\":[{\"type\":\"forge:mod_loaded\",\"modid\":\"x\"}]}";
         Map<String, byte[]> files = files("data/mymod/recipe/a.json", json);

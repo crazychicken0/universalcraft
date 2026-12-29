@@ -28,7 +28,6 @@ import java.util.Optional;
 
 /** 26.4 copy of the 1.21.10 class: recipe serializers are records here and conditions get a holder getter provider. */
 public final class ForgeConditionHooks {
-    private static final RecipeType DISABLED_TYPE = new RecipeType<>() { };
     private static final StreamCodec<ByteBuf, Recipe<?>> DISABLED_STREAM = StreamCodec.of((buf, recipe) -> { }, buf -> new DisabledRecipe());
 
     private ForgeConditionHooks() {
@@ -46,7 +45,7 @@ public final class ForgeConditionHooks {
         @Override public boolean showNotification() { return false; }
         @Override public String group() { return ""; }
         @Override @SuppressWarnings("rawtypes") public RecipeSerializer getSerializer() { return BuiltInRegistries.RECIPE_SERIALIZER.getValue(ForgeConditions.CONDITIONAL); }
-        @Override @SuppressWarnings("rawtypes") public RecipeType getType() { return DISABLED_TYPE; }
+        @Override @SuppressWarnings("rawtypes") public RecipeType getType() { return RecipeType.CRAFTING; }
         @Override public PlacementInfo placementInfo() { return PlacementInfo.NOT_PLACEABLE; }
         @Override public net.minecraft.world.item.crafting.RecipeBookCategory recipeBookCategory() { return RecipeBookCategories.CRAFTING_MISC; }
     }
@@ -59,6 +58,11 @@ public final class ForgeConditionHooks {
     /** Forge's condition context for a reload's listeners (tinkers24: the tags' members are not bound yet). */
     public static ICondition.IContext reloadContext(net.minecraft.core.HolderLookup.Provider lookup) {
         return context(lookup);
+    }
+
+    /** Members while 26.4 is binding a reload's tags; its holder sets are not bound yet. */
+    public static <T> @Nullable java.util.Collection<net.minecraft.core.Holder<T>> pendingTagMembers(TagKey<T> key) {
+        return dev.universalcraft.shim.T23PendingTags.members(key);
     }
 
     public static void register() {

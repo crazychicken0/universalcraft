@@ -118,10 +118,11 @@ final class OldRecipes {
     /** Returns whether the recipe was changed. */
     private boolean recipe(JsonObject r) {
         boolean changed = false;
+        boolean wrappedTopLevel = false;
         if (r.has("conditions")) {
             if (fabricConditions) {
                 ForgeDataConditions.wrapRecipe(r);
-                usedConditions = changed = true;
+                usedConditions = changed = wrappedTopLevel = true;
             } else {
                 problem("Forge conditions");
             }
@@ -130,8 +131,10 @@ final class OldRecipes {
         if (fabricConditions && type.equals("forge:conditional")) {
             for (JsonElement entry : r.getAsJsonArray("recipes")) {
                 JsonObject inner = entry.getAsJsonObject().getAsJsonObject("recipe");
-                recipe(inner);
+                if (!wrappedTopLevel && inner.has("conditions")) problem("Forge conditions inside forge:conditional");
+                else recipe(inner);
             }
+            if (!wrappedTopLevel) ForgeDataConditions.guardConditional(r);
             usedConditions = true;
             return true;
         }

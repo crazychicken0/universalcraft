@@ -28,7 +28,6 @@ import java.util.Optional;
 
 /** Where {@link ForgeConditions} meets this game and Fabric API; fabric-26 has its own copy for 26.4. */
 public final class ForgeConditionHooks {
-    private static final RecipeType<Recipe<?>> DISABLED_TYPE = new RecipeType<>() { };
     private static final StreamCodec<ByteBuf, Recipe<?>> DISABLED_STREAM = StreamCodec.of((buf, recipe) -> { }, buf -> new DisabledRecipe());
 
     private ForgeConditionHooks() {
@@ -47,7 +46,7 @@ public final class ForgeConditionHooks {
         @Override public boolean showNotification() { return false; }
         @Override public String group() { return ""; }
         @Override @SuppressWarnings("rawtypes") public RecipeSerializer getSerializer() { return BuiltInRegistries.RECIPE_SERIALIZER.getValue(ForgeConditions.CONDITIONAL); }
-        @Override @SuppressWarnings("rawtypes") public RecipeType getType() { return DISABLED_TYPE; }
+        @Override @SuppressWarnings("rawtypes") public RecipeType getType() { return RecipeType.CRAFTING; }
         @Override public PlacementInfo placementInfo() { return PlacementInfo.NOT_PLACEABLE; }
         @Override public net.minecraft.world.item.crafting.RecipeBookCategory recipeBookCategory() { return RecipeBookCategories.CRAFTING_MISC; }
     }
@@ -66,6 +65,11 @@ public final class ForgeConditionHooks {
                 return ForgeConditions.find(getter, key);
             }
         });
+    }
+
+    /** Members while a data reload is binding its tags, if the game exposes them ahead of binding. */
+    public static <T> @Nullable java.util.Collection<net.minecraft.core.Holder<T>> pendingTagMembers(TagKey<T> key) {
+        return null;
     }
 
     public static void register() {

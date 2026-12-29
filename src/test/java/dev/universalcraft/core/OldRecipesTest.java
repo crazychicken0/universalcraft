@@ -31,6 +31,36 @@ class OldRecipesTest {
                 + "\"fluid\":{\"tag\":\"c:water\"},\"result\":{\"item\":\"a:e\"}}", Converter.json(files.get(PATH)).toString());
     }
 
+    @Test
+    void nestedMixedAlternativesUseFabricAnyAndKeepResults() {
+        Map<String, byte[]> files = new HashMap<>();
+        files.put(PATH, ("{\"type\":\"create:sequenced_assembly\",\"sequence\":[{"
+                + "\"ingredients\":[[{\"item\":\"minecraft:iron_ingot\"},{\"tag\":\"c:nuggets/zinc\"}]],"
+                + "\"results\":[{\"item\":\"create:precision_mechanism\"}]}]}").getBytes(StandardCharsets.UTF_8));
+
+        new OldRecipes(new TreeSet<>()).codecIngredients(true).fabricIngredients(true).convert(files, new Report());
+
+        var sequence = Converter.json(files.get(PATH)).getAsJsonObject().getAsJsonArray("sequence").get(0).getAsJsonObject();
+        var any = sequence.getAsJsonArray("ingredients").get(0).getAsJsonObject();
+        assertEquals("fabric:any", any.get("fabric:type").getAsString());
+        assertEquals("minecraft:iron_ingot", any.getAsJsonArray("ingredients").get(0).getAsString());
+        assertEquals("#c:nuggets/zinc", any.getAsJsonArray("ingredients").get(1).getAsString());
+        assertEquals("create:precision_mechanism", sequence.getAsJsonArray("results").get(0).getAsJsonObject().get("item").getAsString());
+    }
+
+    @Test
+    void neoforgeBlockTagUsesItsRegisteredFabricIngredientSerializer() {
+        Map<String, byte[]> files = new HashMap<>();
+        files.put(PATH, ("{\"type\":\"create:mixing\",\"ingredients\":[{\"type\":\"neoforge:block_tag\","
+                + "\"tag\":\"minecraft:convertable_to_mud\"}]}").getBytes(StandardCharsets.UTF_8));
+
+        new OldRecipes(new TreeSet<>()).codecIngredients(true).fabricIngredients(true).convert(files, new Report());
+
+        var ingredient = Converter.json(files.get(PATH)).getAsJsonObject().getAsJsonArray("ingredients").get(0).getAsJsonObject();
+        assertEquals("neoforge:block_tag", ingredient.get("fabric:type").getAsString());
+        assertEquals("minecraft:convertable_to_mud", ingredient.get("tag").getAsString());
+    }
+
     /** A Forge mod's serializer parses its ingredients itself and needs the objects. */
     @Test
     void ownRecipeTypeKeepsIngredientObjects() {

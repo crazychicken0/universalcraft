@@ -83,6 +83,12 @@ public final class ForgeConditions {
             public <T> Optional<HolderSet.Named<T>> find(TagKey<T> key) {
                 return ForgeConditions.find(registryOps.<T>getter(key.registry()), key);
             }
+
+            @Override
+            public <T> Collection<Holder<T>> members(TagKey<T> key) {
+                Collection<Holder<T>> pending = ForgeConditionHooks.pendingTagMembers(key);
+                return pending != null ? pending : TagLookup.super.members(key);
+            }
         });
     }
 

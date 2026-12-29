@@ -36,6 +36,19 @@ final class ForgeDataConditions {
         file.getAsJsonArray("recipes").add(entry);
     }
 
+    /** A legacy conditional recipe is excluded by the resource loader when none of its alternatives passes. */
+    static void guardConditional(JsonObject file) {
+        JsonArray alternatives = new JsonArray();
+        for (JsonElement entry : file.getAsJsonArray("recipes")) {
+            JsonObject one = entry.getAsJsonObject();
+            alternatives.add(one.has("conditions") ? one.get("conditions") : new JsonArray());
+        }
+        JsonObject condition = new JsonObject();
+        condition.addProperty("condition", "universalcraft:forge_any");
+        condition.add("alternatives", alternatives);
+        add(file, condition);
+    }
+
     private static void add(JsonObject file, JsonObject condition) {
         JsonElement old = file.remove(FABRIC_KEY);
         if (old == null) {
