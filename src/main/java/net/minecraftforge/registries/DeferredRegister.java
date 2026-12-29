@@ -89,6 +89,14 @@ public class DeferredRegister<T> {
                 entries.forEach((object, sup) -> object.set(sup.get()));
                 return;
             }
+            // Fluid types of mods are not registered yet: the objects are made, so that the fluids can use them.
+            if (!seen && !entries.isEmpty() && "forge:fluid_type".equals(String.valueOf(getRegistryName()))) {
+                seen = true;
+                org.slf4j.LoggerFactory.getLogger("UniversalCraft").warn(
+                        "Mod {}: its {} fluid types are not in a registry here", modid, entries.size());
+                entries.forEach((object, sup) -> object.set(sup.get()));
+                return;
+            }
             // client27: Forge's structure modifiers are not read here; go on without them.
             if (!seen && !entries.isEmpty() && "forge".equals(getRegistryName().getNamespace())
                     && getRegistryName().getPath().equals("structure_modifier_serializers")) {

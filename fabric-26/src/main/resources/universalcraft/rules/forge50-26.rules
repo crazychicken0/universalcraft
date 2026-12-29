@@ -49,3 +49,5 @@ class net/minecraft/world/item/BannerPatternItem dev/universalcraft/shim/OldBann
 <1.20.5:forge extend net/minecraft/world/item/MobBucketItem dev/universalcraft/shim/OldMobBucketItem
 new net/minecraft/world/level/biome/MobSpawnSettings$SpawnerData(Lnet/minecraft/world/entity/EntityType;III)V Forge50Calls.spawnerData
 call net/minecraft/world/level/biome/MobSpawnSettings$Builder.addSpawn(Lnet/minecraft/world/entity/MobCategory;Lnet/minecraft/world/level/biome/MobSpawnSettings$SpawnerData;)Lnet/minecraft/world/level/biome/MobSpawnSettings$Builder; Forge50Calls.addSpawn
+new net/minecraft/world/level/block/entity/BannerPattern(Ljava/lang/String;)V Forge50Calls.bannerPattern
+<1.21.5 class net/minecraft/world/level/block/PinkPetalsBlock dev/universalcraft/shim/OldPinkPetalsBlock

@@ -186,6 +186,12 @@ public final class Forge50Calls implements net.fabricmc.api.ModInitializer {
         return builder.addSpawn(data.type(), category, WEIGHTS.getOrDefault(data, 1), data.count());
     }
 
+    /** A banner pattern was named by a short hash alone; its picture and name come from that now. */
+    public static net.minecraft.world.level.block.entity.BannerPattern bannerPattern(String hash) {
+        Identifier id = Identifier.parse(hash);
+        return new net.minecraft.world.level.block.entity.BannerPattern(id, "block.minecraft.banner." + id.getPath());
+    }
+
     // RegistryCodecs.homogeneousList is holderSet now.
     public static <E> com.mojang.serialization.Codec<net.minecraft.core.HolderSet<E>> homogeneousList(
             net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<E>> registry) {
