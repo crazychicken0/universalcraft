@@ -1,5 +1,6 @@
 package dev.universalcraft.legacy.game;
 
+import dev.universalcraft.legacy.ItemFlattened;
 import dev.universalcraft.legacy.Block;
 import dev.universalcraft.legacy.Components;
 import dev.universalcraft.legacy.Item;
@@ -24,6 +25,7 @@ public final class LStack {
         if (item == null) return ItemStack.EMPTY;
         if (item.peer == null) Legacy.early(item);
         if (item.peer == null) return ItemStack.EMPTY;
+        if (item instanceof ItemFlattened split) return new ItemStack(split.kind(meta), count);
         ItemStack stack = new ItemStack(item.peer, count);
         if (meta != 0) func_77964_b(stack, meta);
         return stack;
@@ -101,6 +103,7 @@ public final class LStack {
     }
 
     public static int func_77960_j(ItemStack s) {
+        if (ItemFlattened.shared(s.getItem()) != null) return ItemFlattened.shared(s.getItem()).number(s.getItem());
         return s.isDamageableItem() ? s.getDamageValue() : s.getOrDefault(Components.META, 0);
     }
 

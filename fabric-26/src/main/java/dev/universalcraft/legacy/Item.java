@@ -43,6 +43,8 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
 
     public static Item of(net.minecraft.world.item.Item item) {
         if (item instanceof ItemPeer p) return p.old();
+        Item split = ItemFlattened.shared(item);
+        if (split != null) return split;
         return WRAPPED.computeIfAbsent(item, i -> {
             Item old = i instanceof net.minecraft.world.item.BlockItem b ? new ItemBlock(Block.of(b.getBlock())) : kind(i);
             old.peer = i;

@@ -30,9 +30,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
-import java.util.AbstractSet;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -90,25 +87,15 @@ public final class Legacy implements ModInitializer {
         PeerMenu.register();
         ServerLifecycleEvents.SERVER_STARTING.register(s -> server = s);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> server = null);
-        Set<net.minecraft.world.level.block.Block> any = new AbstractSet<>() {
-            @Override
-            public boolean contains(Object o) {
-                return o instanceof PeerBlock && o instanceof net.minecraft.world.level.block.EntityBlock;
-            }
-
-            @Override
-            public Iterator<net.minecraft.world.level.block.Block> iterator() {
-                return Collections.emptyIterator();
-            }
-
-            @Override
-            public int size() {
-                return 0;
-            }
-        };
+        // one type for every tile entity; a set of valid blocks would be copied while still empty, so it is asked instead
         PeerBlockEntity.type = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Identifier.fromNamespaceAndPath("universalcraft", "legacy_tile"),
-                new BlockEntityType<PeerBlockEntity>((pos, state) -> (PeerBlockEntity) ((net.minecraft.world.level.block.EntityBlock) state.getBlock()).newBlockEntity(pos, state), any));
-
+                new BlockEntityType<PeerBlockEntity>((pos, state) -> (PeerBlockEntity) ((net.minecraft.world.level.block.EntityBlock) state.getBlock())
+                        .newBlockEntity(pos, state), Set.of()) {
+                    @Override
+                    public boolean isValid(net.minecraft.world.level.block.state.BlockState state) {
+                        return state.getBlock() instanceof PeerBlock && state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock;
+                    }
+                });
         List<Loaded> mods = new ArrayList<>();
         found.forEach((id, value) -> mods.add(load(id, value.getAsObject())));
         for (Loaded m : mods) each(m, "preInit", new FMLPreInitializationEvent(m.id));
@@ -118,10 +105,9 @@ public final class Legacy implements ModInitializer {
         for (Loaded m : mods) each(m, "init", new FMLInitializationEvent());
         for (Loaded m : mods) each(m, "postInit", new FMLPostInitializationEvent());
         for (Object[] l : LISTENERS) {
-            for (Method method : ((Class<?>) l[0]).getMethods()) {
-                if (method.isAnnotationPresent(SubscribeEvent.class) && method.getParameterCount() == 1
-                        && !RegistryEvent.class.isAssignableFrom(method.getParameterTypes()[0])) {
-                    unsupported("the event " + method.getParameterTypes()[0].getSimpleName());
+            for (Members.Handler handler : Members.annotated((Class<?>) l[0], SubscribeEvent.class)) {
+                if (!RegistryEvent.class.isAssignableFrom(handler.parameter())) {
+                    unsupported("the event " + handler.parameter().getSimpleName());
                 }
             }
         }
@@ -173,23 +159,22 @@ public final class Legacy implements ModInitializer {
     private void each(Loaded mod, String phase, Object event) {
         currentMod = mod.id;
         for (Class<?> type : mod.mods) {
-            for (Method method : type.getDeclaredMethods()) {
-                if (!method.isAnnotationPresent(Mod.EventHandler.class) || method.getParameterCount() != 1
-                        || !method.getParameterTypes()[0].isInstance(event)) continue;
-                call(method, Modifier.isStatic(method.getModifiers()) ? null : mod.instances.get(type), event, mod.id + " " + phase);
+            for (Members.Handler handler : Members.annotated(type, Mod.EventHandler.class)) {
+                if (handler.parameter().isInstance(event)) call(handler, mod.instances.get(type), event, mod.id + " " + phase);
             }
         }
     }
 
-    private static void call(Method method, Object on, Object argument, String what) {
+    private static void call(Members.Handler handler, Object on, Object argument, String what) {
         try {
-            method.setAccessible(true);
-            method.invoke(on, argument);
-        } catch (ReflectiveOperationException e) {
+            if (handler.isStatic()) handler.handle().invokeWithArguments(argument);
+            else handler.handle().invokeWithArguments(on, argument);
+        } catch (Error e) {
+            throw e;
+        } catch (Throwable e) {
             throw new RuntimeException("The 1.12.2 mod " + what + " failed", e);
         }
     }
-
     /** Fires {@code RegistryEvent.Register<T>} at every subscriber whose type argument is this registry's. */
     private void register(String kind, List<Loaded> mods, java.util.function.Consumer<Object> sink) {
         String wanted = switch (kind) {
@@ -209,17 +194,14 @@ public final class Legacy implements ModInitializer {
             }
         };
         for (Object[] l : List.copyOf(LISTENERS)) {
-            for (Method method : ((Class<?>) l[0]).getMethods()) {
-                if (!method.isAnnotationPresent(SubscribeEvent.class) || method.getParameterCount() != 1
-                        || method.getParameterTypes()[0] != RegistryEvent.Register.class
-                        || Modifier.isStatic(method.getModifiers()) != (l[1] == null)) continue;
-                if (!method.getGenericParameterTypes()[0].getTypeName().endsWith("<" + wanted + ">")) continue;
+            for (Members.Handler handler : Members.annotated((Class<?>) l[0], SubscribeEvent.class)) {
+                if (handler.parameter() != RegistryEvent.Register.class || handler.isStatic() != (l[1] == null)) continue;
+                if (handler.signature() == null || !handler.signature().contains("<L" + wanted.replace('.', '/') + ";>")) continue;
                 currentMod = (String) l[2];
-                call(method, l[1], new RegistryEvent.Register<>(registry), currentMod + " registering " + kind + "s");
+                call(handler, l[1], new RegistryEvent.Register<>(registry), currentMod + " registering " + kind + "s");
             }
         }
     }
-
     private static void block(Object entry) {
         Block block = (Block) entry;
         if (BuiltInRegistries.BLOCK.getResourceKey(block.peer).isPresent()) return;

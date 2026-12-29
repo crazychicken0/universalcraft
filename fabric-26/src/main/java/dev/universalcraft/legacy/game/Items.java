@@ -1,6 +1,7 @@
 package dev.universalcraft.legacy.game;
 
 import dev.universalcraft.legacy.Item;
+import dev.universalcraft.legacy.ItemFlattened;
 
 /** The game's items under the SRG ids of 1.12.2. */
 public final class Items {
@@ -270,5 +271,26 @@ public final class Items {
     }
     public static Item field_185160_cR() {
         return Item.of(net.minecraft.world.item.Items.ELYTRA);
+    }
+    public static Item field_151100_aR() {
+        return ItemFlattened.named("dye");
+    }
+    public static Item field_151115_aP() {
+        return ItemFlattened.named("fish");
+    }
+    public static Item field_179566_aV() {
+        return ItemFlattened.named("cooked_fish");
+    }
+    public static Item field_151144_bL() {
+        return ItemFlattened.named("skull");
+    }
+    public static Item field_151152_bP() {
+        return Item.of(net.minecraft.world.item.Items.FIREWORK_ROCKET);
+    }
+    private static final Item EGG = new Item();
+
+    public static Item field_151063_bx() {
+        dev.universalcraft.legacy.Legacy.unsupported("the one spawn egg of 1.12.2");
+        return EGG;
     }
 }
