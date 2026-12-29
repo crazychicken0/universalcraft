@@ -78,7 +78,9 @@ public class DeferredRegister<T> {
             // client27: enchantments are data since 1.21 and get no RegisterEvent. The mod's objects are still made, so
             // that asking for one does not crash; no item can carry them.
             if (!seen && !entries.isEmpty() && (net.minecraft.core.registries.Registries.ENCHANTMENT.equals(registryKey)
-                    || net.minecraft.core.registries.Registries.PAINTING_VARIANT.equals(registryKey))) {
+                    || net.minecraft.core.registries.Registries.PAINTING_VARIANT.equals(registryKey)
+                    // Villager schedules are gone since 26.1 as well.
+                    || "minecraft:schedule".equals(String.valueOf(getRegistryName())))) {
                 seen = true;
                 org.slf4j.LoggerFactory.getLogger("UniversalCraft").warn(
                         "Mod {}: {} is data since 1.21, so the {} entries it registers are not in the game", modid, registryKey, entries.size());

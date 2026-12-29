@@ -40,6 +40,26 @@ public class RegisterEvent extends Event implements IModBusEvent {
         if (key.equals(registryKey)) ForgeRegistration.register(this.<T>getVanillaRegistry(), name, value);
     }
 
+    /** The helper form: the consumer registers finished objects (not items or blocks, see above). */
+    public <T> void register(ResourceKey<? extends Registry<T>> registryKey, java.util.function.Consumer<RegisterHelper<T>> consumer) {
+        if (!key.equals(registryKey)) return;
+        consumer.accept((name, value) -> ForgeRegistration.register(this.<T>getVanillaRegistry(), name, () -> value));
+    }
+
+    @FunctionalInterface
+    public interface RegisterHelper<T> {
+        void register(ResourceLocation name, T value);
+
+        default void register(ResourceKey<T> key, T value) {
+            register(key.location(), value);
+        }
+
+        default void register(String name, T value) {
+            register(ResourceLocation.fromNamespaceAndPath(
+                    net.minecraftforge.fml.ModLoadingContext.get().getActiveNamespace(), name), value);
+        }
+    }
+
     @Override
     public String toString() {
         return "RegisterEvent " + key.location();

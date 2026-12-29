@@ -12,6 +12,8 @@ import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.InvokeDynamicInsnNode;
+import org.objectweb.asm.tree.JumpInsnNode;
+import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
@@ -278,7 +280,14 @@ final class ForgeAdapter {
     }
 
     /** The instruction whose result a local variable holds, if it is only assigned once. */
-    private static AbstractInsnNode assigned(MethodNode m, int var) {
+    /** What was put into the variable that is loaded here: the store just before in the same branch, else the only one. */
+    private static AbstractInsnNode assigned(MethodNode m, VarInsnNode load) {
+        int var = load.var;
+        Set<LabelNode> targets = new HashSet<>();
+        for (AbstractInsnNode i : m.instructions) if (i instanceof JumpInsnNode jump) targets.add(jump.label);
+        for (AbstractInsnNode i = load.getPrevious(); i != null && !(i instanceof JumpInsnNode) && !targets.contains(i); i = i.getPrevious()) {
+            if (i instanceof VarInsnNode store && store.getOpcode() == Opcodes.ASTORE && store.var == var) return store.getPrevious();
+        }
         AbstractInsnNode found = null;
         for (AbstractInsnNode i : m.instructions) {
             if (!(i instanceof VarInsnNode store) || store.getOpcode() != Opcodes.ASTORE || store.var != var) continue;
@@ -298,7 +307,7 @@ final class ForgeAdapter {
         if (call.desc.endsWith("ZLjava/lang/Class;" + CONSUMER + ")V")) return;
         AbstractInsnNode prev = call.getPrevious();
         while (prev != null && prev.getOpcode() < 0) prev = prev.getPrevious();
-        if (prev instanceof VarInsnNode load && load.getOpcode() == Opcodes.ALOAD) prev = assigned(m, load.var);
+        if (prev instanceof VarInsnNode load && load.getOpcode() == Opcodes.ALOAD) prev = assigned(m, load);
         if (prev instanceof MethodInsnNode ctor && ctor.name.equals("<init>")) return; // a real class declares its event type
         if (!(prev instanceof InvokeDynamicInsnNode indy) || indy.bsmArgs.length < 3 || !(indy.bsmArgs[2] instanceof Type t)
                 || t.getSort() != Type.METHOD || t.getArgumentCount() != 1) {

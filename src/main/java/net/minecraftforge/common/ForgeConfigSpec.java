@@ -189,7 +189,7 @@ public class ForgeConfigSpec implements IConfigSpec<ForgeConfigSpec> {
             if (note != null) lines.add(note);
             Entry e = new Entry(List.copyOf(full), def, valid, correct == null ? o -> def.get() : correct,
                     lines.isEmpty() ? null : String.join("\n", lines), translation, worldRestart);
-            if (entries.putIfAbsent(e.path, e) != null) throw new IllegalArgumentException("Duplicate config value " + String.join(".", full));
+            entries.put(e.path, e); // as in Forge, a path defined twice keeps the later definition
             comment = List.of();
             translation = null;
             worldRestart = false;

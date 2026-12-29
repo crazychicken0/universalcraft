@@ -64,10 +64,12 @@ public final class ForgeBootstrap implements ModInitializer {
             subscribe(forge.get("subscribers").getAsArray(), first);
             if (forge.containsKey("holders")) ForgeObjectHolders.add(forge.get("holders").getAsArray()); // mantle27
         });
+        net.minecraftforge.fml.ModLoader.completed("CONSTRUCT");
         ForgeMods.post(FMLConstructModEvent::new);
         ForgeMods.post(mod -> new net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent());
         ForgeConditionHooks.register();
         StartFailures.step("Forge layer", "registration", ForgeBootstrap::register);
+        net.minecraftforge.fml.ModLoader.completed("CREATE_REGISTRIES", "OBJECT_HOLDERS", "INJECT_CAPABILITIES", "UNFREEZE_DATA", "LOAD_REGISTRIES");
         StartFailures.step("Forge layer", "entity attributes", T13ForgeAttributes::addToBuiltTypes); // tinkers13
         StartFailures.step("Forge layer", "after registration", Tinkers11Events::afterRegister); // tinkers11
         if (FMLEnvironment.dist.isClient()) StartFailures.step("Forge layer", "client configs", () -> ForgeMods.loadConfigs(ModConfig.Type.CLIENT, FMLPaths.CONFIGDIR.get()));

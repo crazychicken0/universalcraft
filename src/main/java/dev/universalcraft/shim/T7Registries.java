@@ -109,6 +109,12 @@ public final class T7Registries {
                 }
                 if (n == 1 && args[0] instanceof ResourceLocation id && id.equals(EMPTY_POTION) && m.getReturnType() == Object.class) return none;
             }
+            // Mods name enchantments before any world exists; the stand-in they got then still knows its key.
+            if (n == 1 && key.equals(Registries.ENCHANTMENT)) {
+                var early = WorldMore.laterKey(args[0]);
+                if (early != null && name.equals("getKey")) return early.location();
+                if (early != null && name.equals("getResourceKey")) return Optional.of(early);
+            }
             Object result = call(real.get(), m, args);
             if (defaulted && result == null && m.getDeclaringClass() == DefaultedRegistry.class) {
                 // 1.20.1's defaulted answers: the default key for an unknown value, the empty potion for an unknown key or id.

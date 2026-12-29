@@ -52,6 +52,58 @@ public final class Forge50Calls implements net.fabricmc.api.ModInitializer {
         return com.mojang.serialization.MapCodec.unit(value).codec();
     }
 
+    // RegistryCodecs.homogeneousList is holderSet now.
+    public static <E> com.mojang.serialization.Codec<net.minecraft.core.HolderSet<E>> homogeneousList(
+            net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<E>> registry) {
+        return net.minecraft.core.registries.codec.RegistryCodecs.holderSet(registry);
+    }
+
+    public static <E> com.mojang.serialization.Codec<net.minecraft.core.HolderSet<E>> homogeneousListAlways(
+            net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<E>> registry, boolean listAlways) {
+        return net.minecraft.core.registries.codec.RegistryCodecs.holderSet(registry, listAlways);
+    }
+
+    public static <E> com.mojang.serialization.Codec<net.minecraft.core.HolderSet<E>> homogeneousListOf(
+            net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<E>> registry, com.mojang.serialization.Codec<E> element) {
+        return net.minecraft.core.registries.codec.RegistryCodecs.holderSet(registry, element);
+    }
+
+    private static java.util.Map<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.Block> strippables;
+
+    /**
+     * AxeItem.STRIPPABLES. Stripping is data since 26.3, so this is read from the game's own file for axes. It was
+     * immutable then too; what a data pack adds is not in it.
+     */
+    public static synchronized java.util.Map<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.Block> strippables() {
+        if (strippables != null) return strippables;
+        var found = com.google.common.collect.ImmutableMap.<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.Block>builder();
+        try (var in = net.minecraft.world.level.block.Block.class.getResourceAsStream("/data/minecraft/block_transformer/axe.json");
+                var reader = new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)) {
+            for (var transform : com.google.gson.JsonParser.parseReader(reader).getAsJsonArray()) {
+                var provider = transform.getAsJsonObject().getAsJsonObject("block_state_provider");
+                if (provider == null || !provider.has("rules")) continue;
+                for (var rule : provider.getAsJsonArray("rules")) {
+                    var from = rule.getAsJsonObject().getAsJsonObject("if_true").get("blocks");
+                    var then = rule.getAsJsonObject().getAsJsonObject("then").getAsJsonObject("source");
+                    if (from == null || !from.isJsonPrimitive() || then == null || !then.get("id").getAsString().contains("stripped_")) continue;
+                    var registry = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+                    found.put(registry.getValue(net.minecraft.resources.Identifier.parse(from.getAsString())),
+                            registry.getValue(net.minecraft.resources.Identifier.parse(then.get("id").getAsString())));
+                }
+            }
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        return strippables = found.buildKeepingLast();
+    }
+
+    /** As the old constructor: symbolic links are not followed. */
+    public static net.minecraft.server.packs.repository.FolderRepositorySource folderPacks(java.nio.file.Path folder,
+            net.minecraft.server.packs.PackType type, net.minecraft.server.packs.repository.PackSource source) {
+        return new net.minecraft.server.packs.repository.FolderRepositorySource(folder, type, source,
+                new net.minecraft.world.level.validation.DirectoryValidator(path -> false));
+    }
+
     /** A variant of the given size in pixels. It names no picture, since none was given here. */
     public static PaintingVariant paintingVariant(int width, int height) {
         return new PaintingVariant(Math.max(1, width / 16), Math.max(1, height / 16),

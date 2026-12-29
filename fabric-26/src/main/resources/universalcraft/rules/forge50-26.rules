@@ -10,3 +10,10 @@ get net/minecraft/core/registries/Registries.SCHEDULE:Lnet/minecraft/resources/R
 # DataFixerUpper moved Codec.unit.
 call com/mojang/serialization/Codec.unit(Ljava/lang/Object;)Lcom/mojang/serialization/Codec; Forge50Calls.unit
 call com/mojang/serialization/Codec.unit(Ljava/util/function/Supplier;)Lcom/mojang/serialization/Codec; Forge50Calls.unitSupplied
+# Features without settings, and the folder pack source, which now asks for a check of symbolic links.
+class net/minecraft/world/level/levelgen/feature/configurations/NoneFeatureConfiguration dev/universalcraft/shim/W26NoneFeatureConfiguration
+new net/minecraft/server/packs/repository/FolderRepositorySource(Ljava/nio/file/Path;Lnet/minecraft/server/packs/PackType;Lnet/minecraft/server/packs/repository/PackSource;)V Forge50Calls.folderPacks
+get net/minecraft/world/item/AxeItem.STRIPPABLES:Ljava/util/Map; Forge50Calls.strippables
+call net/minecraft/core/registries/codec/RegistryCodecs.homogeneousList(Lnet/minecraft/resources/ResourceKey;)Lcom/mojang/serialization/Codec; Forge50Calls.homogeneousList
+call net/minecraft/core/registries/codec/RegistryCodecs.homogeneousList(Lnet/minecraft/resources/ResourceKey;Z)Lcom/mojang/serialization/Codec; Forge50Calls.homogeneousListAlways
+call net/minecraft/core/registries/codec/RegistryCodecs.homogeneousList(Lnet/minecraft/resources/ResourceKey;Lcom/mojang/serialization/Codec;)Lcom/mojang/serialization/Codec; Forge50Calls.homogeneousListOf

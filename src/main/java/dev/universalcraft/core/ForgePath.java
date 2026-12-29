@@ -58,6 +58,8 @@ final class ForgePath {
     }
 
     private final Converter converter;
+    /** The ids of all mods of this run, whatever version each was made for: none of them is missing. */
+    private final Set<String> inRun = new TreeSet<>();
 
     ForgePath(Converter converter) {
         this.converter = converter;
@@ -68,7 +70,13 @@ final class ForgePath {
         List<Mod> mods = new ArrayList<>(roots);
         for (int i = 0; i < mods.size(); i++) mods.addAll(unbundle(mods.get(i)));
         Map<String, List<Mod>> bySource = new TreeMap<>();
-        for (Mod m : mods) if (describe(m)) bySource.computeIfAbsent(m.source, k -> new ArrayList<>()).add(m);
+        List<Mod> described = new ArrayList<>(mods);
+        described.removeIf(m -> !describe(m));
+        agree(described);
+        for (Mod m : described) {
+            m.toml.tables("mods").forEach(t -> inRun.add(t.get("modId")));
+            bySource.computeIfAbsent(m.source, k -> new ArrayList<>()).add(m);
+        }
         for (var e : bySource.entrySet()) convert(e.getKey(), e.getValue());
         // Innermost first, so that a jar is complete when it goes into the one around it.
         for (int i = mods.size() - 1; i >= 0; i--) pack(mods.get(i));
@@ -88,6 +96,32 @@ final class ForgePath {
                 }
             }
         }
+    }
+
+    /**
+     * Mods that need each other are read with the same names when they were made for patches of one release: a library
+     * saying "1.20" and a mod on it saying "1.20.1" must see each other's classes, so both are read as the newer one.
+     */
+    private static void agree(List<Mod> mods) {
+        Map<String, Mod> byId = new HashMap<>();
+        for (Mod m : mods) m.toml.tables("mods").forEach(t -> byId.put(t.get("modId"), m));
+        for (boolean changed = true; changed; ) {
+            changed = false;
+            for (Mod m : mods) {
+                for (Map<String, String> dep : dependencies(m)) {
+                    Mod other = byId.get(dep.get("modId"));
+                    if (other == null || other.source.equals(m.source) || !release(other.source).equals(release(m.source))) continue;
+                    String newer = Converter.compare(m.source, other.source) > 0 ? m.source : other.source;
+                    m.source = other.source = newer;
+                    changed = true;
+                }
+            }
+        }
+    }
+
+    private static String release(String version) {
+        String[] parts = version.split("\\.");
+        return parts.length < 2 ? version : parts[0] + "." + parts[1];
     }
 
     // ---- mods.toml ----
@@ -265,7 +299,7 @@ final class ForgePath {
 
     private void convert(String source, List<Mod> mods) throws IOException {
         Set<String> together = new TreeSet<>(converter.providedIds);
-        for (Mod m : mods) m.toml.tables("mods").forEach(t -> together.add(t.get("modId")));
+        together.addAll(inRun);
         Map<String, String> versions = new HashMap<>(converter.providedVersions);
         for (Mod m : mods) m.toml.tables("mods").forEach(t -> versions.put(t.get("modId"), version(m.files, t)));
         for (Mod m : mods) {

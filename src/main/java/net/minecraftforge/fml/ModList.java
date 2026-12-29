@@ -22,6 +22,10 @@ public class ModList {
         return ForgeMods.all().containsKey(modId);
     }
 
+    public net.minecraftforge.forgespi.language.IModFileInfo getModFileById(String modId) {
+        return dev.universalcraft.forge.ForgeModFile.of(modId);
+    }
+
     public int size() {
         return ForgeMods.all().size();
     }

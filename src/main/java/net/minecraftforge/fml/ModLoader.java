@@ -9,8 +9,20 @@ import java.util.function.Function;
 public class ModLoader {
     private static final ModLoader INSTANCE = new ModLoader();
 
+    private static final java.util.Set<String> COMPLETED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     public static ModLoader get() {
         return INSTANCE;
+    }
+
+    /** Whether a stage of loading, by Forge's name for it, is over. */
+    public boolean hasCompletedState(String name) {
+        return COMPLETED.contains(name);
+    }
+
+    /** Not part of Forge: used by the bootstrap. */
+    public static void completed(String... names) {
+        COMPLETED.addAll(java.util.List.of(names));
     }
 
     /** A converted mod that fails to load stops the game, so anything still running loaded correctly. */

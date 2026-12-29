@@ -8,4 +8,12 @@ public interface IModInfo {
     String getDescription();
 
     String getNamespace();
+
+    org.apache.maven.artifact.versioning.ArtifactVersion getVersion();
+
+    IModFileInfo getOwningFile();
+
+    java.util.Optional<java.net.URL> getModURL();
+
+    java.util.Optional<String> getLogoFile();
 }

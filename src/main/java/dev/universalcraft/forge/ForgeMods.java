@@ -26,6 +26,33 @@ public final class ForgeMods {
         public String getNamespace() {
             return getModId;
         }
+
+        @Override
+        public org.apache.maven.artifact.versioning.ArtifactVersion getVersion() {
+            return new org.apache.maven.artifact.versioning.DefaultArtifactVersion(version);
+        }
+
+        @Override
+        public net.minecraftforge.forgespi.language.IModFileInfo getOwningFile() {
+            return ForgeModFile.of(getModId);
+        }
+
+        @Override
+        public java.util.Optional<java.net.URL> getModURL() {
+            return net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(getModId)
+                    .flatMap(m -> m.getMetadata().getContact().get("homepage")).flatMap(page -> {
+                        try {
+                            return java.util.Optional.of(java.net.URI.create(page).toURL());
+                        } catch (IllegalArgumentException | java.net.MalformedURLException e) {
+                            return java.util.Optional.empty();
+                        }
+                    });
+        }
+
+        @Override
+        public java.util.Optional<String> getLogoFile() {
+            return net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(getModId).flatMap(m -> m.getMetadata().getIconPath(0));
+        }
     }
 
     /** A mod that is not a converted Forge mod: it can be found, but has no bus or instance. */

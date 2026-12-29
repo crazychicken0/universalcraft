@@ -165,6 +165,34 @@ public final class WorldMore {
         return out;
     }
 
+    private static final Map<Object, ResourceLocation> LISTED = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
+
+    public static java.util.Collection bareRecipes(RecipeManager m) {
+        List<Object> out = new ArrayList<>();
+        LISTED.clear();
+        for (RecipeHolder<?> r : m.getRecipes()) {
+            LISTED.put(r.value(), r.id().location());
+            out.add(r.value());
+        }
+        return out;
+    }
+
+    /** Recipe.getId before 1.20.2: a recipe listed by the manager, else a mod's own recipe that still has the method. */
+    public static ResourceLocation recipeId(Recipe<?> recipe) {
+        ResourceLocation id = LISTED.get(recipe);
+        if (id != null) return id;
+        for (String name : new String[] {"method_8114", "getId", "m_6423_"}) {
+            try {
+                return (ResourceLocation) recipe.getClass().getMethod(name).invoke(recipe);
+            } catch (NoSuchMethodException e) {
+                // the next name
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        throw new IllegalStateException("The id of a recipe " + recipe + " is not known: it is not one the recipe manager listed");
+    }
+
     public static List bareAllFor(RecipeManager m, RecipeType type) {
         List out = new ArrayList<>();
         for (Object r : allFor(m, type)) out.add(((RecipeHolder<?>) r).value());
@@ -201,6 +229,14 @@ public final class WorldMore {
         if (LATER.isEmpty()) return null;
         return WorldRegistries.current().lookup(Registries.ENCHANTMENT).flatMap(r -> r.listElements()
                 .filter(h -> h.value() == real).findFirst()).map(h -> LATER.get(h.key())).orElse(null);
+    }
+
+    /** The key of a stand-in handed out before worlds existed, or null. */
+    static ResourceKey<Enchantment> laterKey(Object enchantment) {
+        for (Map.Entry<ResourceKey<Enchantment>, Enchantment> early : LATER.entrySet()) {
+            if (early.getValue() == enchantment) return early.getKey();
+        }
+        return null;
     }
 
     private static Holder<Enchantment> held(Enchantment e) {

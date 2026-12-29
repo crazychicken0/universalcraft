@@ -1164,6 +1164,7 @@ final class Rules {
     private boolean field(ClassNode node, MethodNode m, FieldInsnNode i, Universe now) {
         boolean read = i.getOpcode() == Opcodes.GETFIELD || i.getOpcode() == Opcodes.GETSTATIC;
         String key = i.name + ":" + i.desc;
+        if (keyed(node, m, i, key, now)) return true;
         String shim = match(read ? gets : puts, key, i.owner, now);
         Moved to = match(moved, key, i.owner, now);
         if (shim == null && to == null) return false;
@@ -1188,6 +1189,17 @@ final class Rules {
             i.desc = to.desc;
         }
         used.add((read ? "get " : "put ") + key);
+        return true;
+    }
+
+    /** A game constant that was an id and is a registry key now, such as a built-in loot table: its id is taken. */
+    private boolean keyed(ClassNode node, MethodNode m, FieldInsnNode i, String key, Universe now) {
+        String id = "Lnet/minecraft/resources/Identifier;", keys = "Lnet/minecraft/resources/ResourceKey;";
+        if (i.getOpcode() != Opcodes.GETSTATIC || !i.desc.equals(id) || !i.owner.startsWith("net/minecraft/")) return false;
+        if (!gone(now.field(i.owner, key), true, node.name, now) || gone(now.field(i.owner, i.name + ":" + keys), true, node.name, now)) return false;
+        i.desc = keys;
+        m.instructions.insert(i, new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/resources/ResourceKey", "identifier", "()" + id, false));
+        used.add("get " + key);
         return true;
     }
 

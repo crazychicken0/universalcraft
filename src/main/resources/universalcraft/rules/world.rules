@@ -1366,3 +1366,6 @@ call net/minecraft/class_2666.method_11485()I WorldMore.chunkZ
 call net/minecraft/class_3544.method_57175(C)Z WorldGame.isAllowedChar
 # net/minecraft/world/entity/Entity.isInWaterOrBubble
 adapt net/minecraft/class_1297.method_5816()Z method_5799()Z up=
+# Before 1.20.2 the recipe manager listed recipes themselves, and a recipe knew its id.
+<1.20.2 call net/minecraft/class_1863.method_8126()Ljava/util/Collection; WorldMore.bareRecipes
+<1.20.2 call net/minecraft/class_1860.method_8114()Lnet/minecraft/class_2960; WorldMore.recipeId
