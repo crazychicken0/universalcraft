@@ -16,6 +16,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class LWorld {
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static java.util.List func_72872_a(net.minecraft.world.level.Level world, Class type, net.minecraft.world.phys.AABB box) {
+        if (!net.minecraft.world.entity.Entity.class.isAssignableFrom(type)) {
+            dev.universalcraft.legacy.Legacy.unsupported("looking for a mod's own entities");
+            return new java.util.ArrayList<>();
+        }
+        return world.getEntitiesOfClass(type, box);
+    }
     public static BlockState func_180495_p(Level world, BlockPos pos) {
         return world.getBlockState(pos);
     }

@@ -249,6 +249,8 @@ final class Forge112 {
     private boolean declares(String owner, String key, boolean method) {
         Deque<String> queue = new ArrayDeque<>(List.of(owner));
         Set<String> seen = new HashSet<>();
+        // no library declares a member under an SRG id: Level is AutoCloseable, and that answers for none of its fields
+        boolean obfuscated = key.startsWith("func_") || key.startsWith("field_");
         while (!queue.isEmpty()) {
             String c = queue.poll();
             if (!seen.add(c)) continue;
@@ -259,7 +261,7 @@ final class Forge112 {
             }
             ClassInfo i = info(c);
             if (i == null) {
-                if (c.startsWith("net/minecraft/") || c.startsWith("dev/universalcraft/")) continue;
+                if (obfuscated || c.startsWith("net/minecraft/") || c.startsWith("dev/universalcraft/")) continue;
                 return true; // a library's or the JDK's class: not ours to judge
             }
             if ((method ? i.methods : i.fields).containsKey(key)) return true;

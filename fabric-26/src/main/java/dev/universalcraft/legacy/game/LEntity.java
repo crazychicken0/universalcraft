@@ -6,6 +6,17 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
 public final class LEntity {
+    public static double field_70181_x(net.minecraft.world.entity.Entity e) {
+        return e.getDeltaMovement().y;
+    }
+
+    public static void field_70181_x_set(net.minecraft.world.entity.Entity e, double y) {
+        e.setDeltaMovement(e.getDeltaMovement().x, y, e.getDeltaMovement().z);
+    }
+
+    public static void func_70024_g(net.minecraft.world.entity.Entity e, double x, double y, double z) {
+        e.push(x, y, z);
+    }
     public static double field_70165_t(Entity e) {
         return e.getX();
     }
