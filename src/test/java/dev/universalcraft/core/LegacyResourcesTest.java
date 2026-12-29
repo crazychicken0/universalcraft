@@ -69,6 +69,9 @@ class LegacyResourcesTest {
     void renamedGameTextures() {
         assertEquals("dark_oak_log_top", LegacyResources.flattened("log_big_oak_top"));
         assertEquals("oak_planks", LegacyResources.flattened("planks_oak"));
+        assertEquals("polished_diorite", LegacyResources.flattened("stone_diorite_smooth"));
+        assertEquals("light_gray_shulker_box", LegacyResources.flattened("shulker_top_silver"));
+        assertEquals("oak_leaves", LegacyResources.flattened("leaves_oak"));
         assertEquals("cyan_terracotta", LegacyResources.flattened("hardened_clay_stained_cyan"));
         assertEquals("glass_pane_top", LegacyResources.flattened("glass_pane_top"));
         assertEquals("iron_block", LegacyResources.flattened("iron_block"));

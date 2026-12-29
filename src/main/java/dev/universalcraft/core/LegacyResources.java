@@ -93,7 +93,7 @@ final class LegacyResources {
             JsonObject out = new JsonObject();
             for (var e : json.getAsJsonObject("variants").entrySet()) {
                 each(e.getValue(), this::variant);
-                out.add(e.getKey().equals("normal") ? "" : e.getKey(), e.getValue());
+                out.add(e.getKey().equals("normal") ? "" : stateKey(e.getKey()), e.getValue());
             }
             json.add("variants", out);
         }
@@ -140,7 +140,7 @@ final class LegacyResources {
         JsonObject converted = new JsonObject();
         states.forEach((key, own) -> {
             JsonObject variant = forgeVariant(file, namespace, name, merge(defaults, own), out);
-            if (variant != null) converted.add(key, variant);
+            if (variant != null) converted.add(stateKey(key), variant);
         });
         JsonElement inventory = variants.get("inventory");
         if (inventory != null) {
@@ -154,6 +154,11 @@ final class LegacyResources {
         JsonObject result = new JsonObject();
         result.add("variants", converted);
         return result;
+    }
+
+    /** The dye colour 1.12.2 called silver is light_gray. */
+    private static String stateKey(String key) {
+        return key.replaceAll("\\bcolor=silver\\b", "color=light_gray");
     }
 
     private static JsonObject first(JsonElement oneOrList) {
@@ -240,13 +245,20 @@ final class LegacyResources {
             Map.entry("noteblock", "note_block"), Map.entry("trapdoor", "oak_trapdoor"), Map.entry("web", "cobweb"),
             Map.entry("grass_top", "grass_block_top"), Map.entry("grass_side", "grass_block_side"),
             Map.entry("door_wood_upper", "oak_door_top"), Map.entry("door_wood_lower", "oak_door_bottom"),
-            Map.entry("door_iron_upper", "iron_door_top"), Map.entry("door_iron_lower", "iron_door_bottom"));
+            Map.entry("door_iron_upper", "iron_door_top"), Map.entry("door_iron_lower", "iron_door_bottom"),
+            Map.entry("anvil_base", "anvil"), Map.entry("anvil_top_damaged_0", "anvil_top"), Map.entry("quartz_block_chiseled", "chiseled_quartz_block"),
+            Map.entry("stonebrick_mossy", "mossy_stone_bricks"), Map.entry("stonebrick_cracked", "cracked_stone_bricks"),
+            Map.entry("cobblestone_mossy", "mossy_cobblestone"), Map.entry("sandstone_normal", "sandstone"),
+            Map.entry("torch_on", "torch"), Map.entry("redstone_torch_on", "redstone_torch"));
 
     /** The game's own textures that 1.13 renamed, the ones mod models commonly borrow. */
     static String flattened(String name) {
         String colour = name.replace("silver", "light_gray");
         String wood = name.replace("big_oak", "dark_oak");
         Matcher m;
+        if ((m = Pattern.compile("stone_(granite|diorite|andesite)(_smooth)?").matcher(name)).matches()) return (m.group(2) == null ? "" : "polished_") + m.group(1);
+        if ((m = Pattern.compile("shulker_top_(.+)").matcher(colour)).matches()) return m.group(1) + "_shulker_box";
+        if ((m = Pattern.compile("leaves_(.+)").matcher(wood)).matches()) return m.group(1) + "_leaves";
         if ((m = Pattern.compile("wool_colored_(.+)").matcher(colour)).matches()) return m.group(1) + "_wool";
         if ((m = Pattern.compile("hardened_clay_stained_(.+)").matcher(colour)).matches()) return m.group(1) + "_terracotta";
         if ((m = Pattern.compile("concrete_powder_(.+)").matcher(colour)).matches()) return m.group(1) + "_concrete_powder";
