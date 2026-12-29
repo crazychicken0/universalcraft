@@ -76,6 +76,10 @@ public final class ForgeMods {
     private static final Map<String, FMLModContainer> CONVERTED = new LinkedHashMap<>();
     private static final List<ModConfig> CONFIGS = new ArrayList<>();
     private static final Queue<Runnable> LATER = new ArrayDeque<>();
+    private static final Queue<DeferredWorldData> WORLD_DATA = new ArrayDeque<>();
+
+    private record DeferredWorldData(ModContainer mod, Runnable work) {
+    }
 
     private ForgeMods() {
     }
@@ -137,6 +141,25 @@ public final class ForgeMods {
     public static void later(Runnable work) {
         synchronized (LATER) {
             LATER.add(work);
+        }
+    }
+
+    /** Runs only common-setup listeners whose world-backed registry/tag read was not ready yet. */
+    static void deferWorldData(ModContainer mod, Runnable work) {
+        synchronized (WORLD_DATA) {
+            WORLD_DATA.add(new DeferredWorldData(mod, work));
+        }
+    }
+
+    /** Called after the first server has loaded world registries and tags. */
+    public static void worldDataReady() {
+        List<DeferredWorldData> deferred;
+        synchronized (WORLD_DATA) {
+            deferred = new ArrayList<>(WORLD_DATA);
+            WORLD_DATA.clear();
+        }
+        for (DeferredWorldData item : deferred) {
+            as(item.mod(), item.work());
         }
     }
 

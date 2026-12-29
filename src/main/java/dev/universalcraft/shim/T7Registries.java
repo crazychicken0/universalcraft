@@ -115,7 +115,19 @@ public final class T7Registries {
                 if (early != null && name.equals("getKey")) return early.location();
                 if (early != null && name.equals("getResourceKey")) return Optional.of(early);
             }
-            Object result = call(real.get(), m, args);
+            Registry<?> target;
+            try {
+                target = real.get();
+            } catch (IllegalStateException unavailable) {
+                if (key.equals(Registries.ENCHANTMENT) && name.equals("getValue") && n == 1) {
+                    if (args[0] instanceof ResourceLocation id) return WorldMore.enchantment(ResourceKey.create(Registries.ENCHANTMENT, id));
+                    if (args[0] instanceof ResourceKey<?> registryKey && registryKey.isFor(Registries.ENCHANTMENT)) {
+                        return WorldMore.enchantment(ResourceKey.create(Registries.ENCHANTMENT, registryKey.location()));
+                    }
+                }
+                throw unavailable;
+            }
+            Object result = call(target, m, args);
             if (defaulted && result == null && m.getDeclaringClass() == DefaultedRegistry.class) {
                 // 1.20.1's defaulted answers: the default key for an unknown value, the empty potion for an unknown key or id.
                 return m.getReturnType() == ResourceLocation.class ? EMPTY_POTION : WorldMore.noPotion();

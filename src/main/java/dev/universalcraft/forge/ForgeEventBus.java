@@ -6,6 +6,9 @@ import net.minecraftforge.eventbus.api.GenericEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.IGenericEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModContainer;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -196,12 +199,26 @@ public final class ForgeEventBus implements IEventBus {
                 try {
                     l.action.accept(event);
                 } catch (RuntimeException | Error e) {
+                    if (event instanceof FMLCommonSetupEvent && worldDataUnavailable(e)) {
+                        ModContainer mod = ModLoadingContext.get().getActiveContainer();
+                        ForgeMods.deferWorldData(mod, () -> l.action.accept(event));
+                        continue;
+                    }
                     if (!StartFailures.deep() && !(StartFailures.skipping() && clientStep(event))) throw e;
                     StartFailures.report(net.minecraftforge.fml.ModLoadingContext.get().getActiveNamespace(), "a listener for " + event.getClass().getName(), e);
                 }
             }
         }
         return event.isCanceled();
+    }
+
+    private static boolean worldDataUnavailable(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            String message = cause.getMessage();
+            if (message != null && (message.equals("Tags not bound")
+                    || message.startsWith("Enchantments are only known while a world is loaded"))) return true;
+        }
+        return false;
     }
 
     /** Client set-up and display events: a mod works without one of its listeners, unlike without its registrations. */
