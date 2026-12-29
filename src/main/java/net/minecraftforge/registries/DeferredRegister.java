@@ -93,8 +93,9 @@ public class DeferredRegister<T> {
             if (!seen && !entries.isEmpty() && "forge:fluid_type".equals(String.valueOf(getRegistryName()))) {
                 seen = true;
                 org.slf4j.LoggerFactory.getLogger("UniversalCraft").warn(
-                        "Mod {}: its {} fluid types are not in a registry here", modid, entries.size());
-                entries.forEach((object, sup) -> object.set(sup.get()));
+                        "Mod {}: registering its {} fluid types after the registry event", modid, entries.size());
+                entries.forEach((object, sup) -> object.set(ForgeRegistration.register(
+                        (Registry<T>) (Registry<?>) dev.universalcraft.forge.ForgeFluidTypes.registry(), object.getId(), sup)));
                 return;
             }
             // client27: Forge's structure modifiers are not read here; go on without them.

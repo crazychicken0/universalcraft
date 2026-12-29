@@ -62,6 +62,24 @@ class WorldgenDataTest {
     }
 
     @Test
+    void for26_4OldBiomeCarversAndPlacementOffsetsAreTranslated() {
+        JsonElement biome = WorldgenData.convert("data/t/worldgen/biome/b.json", json("""
+                {"carvers": {"air": ["minecraft:cave", "t:carver"], "liquid": ["t:liquid"]},
+                 "features": []}
+                """), "1.20.1", "26.4");
+        assertEquals(json("[\"minecraft:cave\",\"t:carver\",\"t:liquid\"]"), biome.getAsJsonObject().get("carvers"));
+
+        JsonElement placed = WorldgenData.convert("data/t/worldgen/placed_feature/p.json", json("""
+                {"feature": "t:feature", "placement": [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": 1}]}
+                """), "1.20.1", "26.4");
+        assertEquals(json("""
+                {"type":"minecraft:offset", "x":{"type":"minecraft:uniform","min_inclusive":0,"max_inclusive":0},
+                 "y":{"type":"minecraft:uniform","min_inclusive":-1,"max_inclusive":1},
+                 "z":{"type":"minecraft:uniform","min_inclusive":0,"max_inclusive":0}}
+                """), placed.getAsJsonObject().getAsJsonArray("placement").get(0));
+    }
+
+    @Test
     void filesAreMovedAndOthersLeftAlone() {
         Map<String, byte[]> files = new LinkedHashMap<>();
         files.put("data/t/worldgen/configured_feature/g.json", GEODE.getBytes(StandardCharsets.UTF_8));

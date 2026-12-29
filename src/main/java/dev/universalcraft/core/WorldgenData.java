@@ -82,6 +82,8 @@ public final class WorldgenData {
             out = states(out);
             out = providerTypes(out);
             out = spawns(out);
+            out = carvers(out);
+            out = randomOffsets(out);
             if (path.contains("/worldgen/feature/") || path.contains("/worldgen/placed_feature/")) out = inline(out);
         }
         return out;
@@ -169,6 +171,50 @@ public final class WorldgenData {
             o.getAsJsonObject("config").entrySet().forEach(v -> flat.add(v.getKey(), v.getValue()));
             return flat;
         });
+    }
+
+    /** 26.4: biome carvers are a flat list; the older map grouped them by the air/liquid generation step. */
+    private static JsonElement carvers(JsonElement e) {
+        if (e.isJsonArray()) {
+            JsonArray out = new JsonArray();
+            e.getAsJsonArray().forEach(x -> out.add(carvers(x)));
+            return out;
+        }
+        if (!e.isJsonObject()) return e;
+        JsonObject out = new JsonObject();
+        e.getAsJsonObject().entrySet().forEach(x -> {
+            if (x.getKey().equals("carvers") && x.getValue().isJsonObject()) {
+                JsonArray flat = new JsonArray();
+                x.getValue().getAsJsonObject().entrySet().forEach(step -> {
+                    if (step.getValue().isJsonArray()) step.getValue().getAsJsonArray().forEach(flat::add);
+                });
+                out.add(x.getKey(), flat);
+            } else out.add(x.getKey(), carvers(x.getValue()));
+        });
+        return out;
+    }
+
+    /** 26.4: random_offset became offset with one integer provider per axis. */
+    private static JsonElement randomOffsets(JsonElement e) {
+        return walk(e, o -> {
+            if (!"minecraft:random_offset".equals(type(o))) return o;
+            int xz = o.has("xz_spread") ? o.get("xz_spread").getAsInt() : 0;
+            int y = o.has("y_spread") ? o.get("y_spread").getAsInt() : 0;
+            JsonObject out = new JsonObject();
+            out.addProperty("type", "minecraft:offset");
+            out.add("x", uniform(-xz, xz));
+            out.add("y", uniform(-y, y));
+            out.add("z", uniform(-xz, xz));
+            return out;
+        });
+    }
+
+    private static JsonObject uniform(int min, int max) {
+        JsonObject out = new JsonObject();
+        out.addProperty("type", "minecraft:uniform");
+        out.addProperty("min_inclusive", min);
+        out.addProperty("max_inclusive", max);
+        return out;
     }
 
     /**
