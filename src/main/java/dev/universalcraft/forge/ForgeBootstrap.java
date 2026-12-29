@@ -36,6 +36,7 @@ import java.util.Set;
 /** Starts converted Forge mods in Forge's order: construct, register, load configs, common setup, sided setup, messages. */
 public final class ForgeBootstrap implements ModInitializer {
     private static final Logger LOG = LoggerFactory.getLogger("UniversalCraft");
+    private static final java.util.concurrent.atomic.AtomicBoolean SERVER_SETUP = new java.util.concurrent.atomic.AtomicBoolean();
 
     @Override
     public void onInitialize() {
@@ -75,12 +76,20 @@ public final class ForgeBootstrap implements ModInitializer {
         StartFailures.step("Forge layer", "after registration", Tinkers11Events::afterRegister); // tinkers11
         if (FMLEnvironment.dist.isClient()) StartFailures.step("Forge layer", "client configs", () -> ForgeMods.loadConfigs(ModConfig.Type.CLIENT, FMLPaths.CONFIGDIR.get()));
         StartFailures.step("Forge layer", "common configs", () -> ForgeMods.loadConfigs(ModConfig.Type.COMMON, FMLPaths.CONFIGDIR.get()));
-        ForgeMods.post(FMLCommonSetupEvent::new);
-        if (!FMLEnvironment.dist.isClient()) {
-            ForgeMods.post(FMLDedicatedServerSetupEvent::new);
-            finish();
+        if (FMLEnvironment.dist.isClient()) {
+            ForgeMods.post(FMLCommonSetupEvent::new);
+            LOG.info("Started converted Forge mods {}", mods.keySet());
+        } else {
+            // 1.21+ keeps enchantments and tag membership in world data. Old Forge mods can read those from common
+            // setup, so run that lifecycle stage once the server has loaded its registries and tags.
+            net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+                if (!SERVER_SETUP.compareAndSet(false, true)) return;
+                ForgeMods.post(FMLCommonSetupEvent::new);
+                ForgeMods.post(FMLDedicatedServerSetupEvent::new);
+                finish();
+                LOG.info("Started converted Forge mods {}", mods.keySet());
+            });
         }
-        LOG.info("Started converted Forge mods {}", mods.keySet());
     }
 
     /** The rest of loading. On a client this waits for client setup. */

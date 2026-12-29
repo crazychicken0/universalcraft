@@ -5,7 +5,10 @@ import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -48,5 +51,50 @@ class ForgeOnlyRulesTest {
         assertEquals(SHIM, firstInterface(rules.classes(mod(true), target)), "in its mixins too, as before");
         rules.source("1.21.4", true);
         assertEquals(OLD, firstInterface(rules.classes(mod(), target)), "a Forge mod made after the change keeps the class");
+    }
+
+    private static byte[] fallingFieldRead() {
+        String owner = "net/minecraft/world/level/block/state/properties/BlockStateProperties";
+        String property = "Lnet/minecraft/world/level/block/state/properties/BooleanProperty;";
+        ClassWriter w = new ClassWriter(0);
+        w.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, "mod/FluidBlock", null, "java/lang/Object", null);
+        var m = w.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "falling", "()" + property, null, null);
+        m.visitCode();
+        m.visitFieldInsn(Opcodes.GETSTATIC, owner, "FALLING", property);
+        m.visitInsn(Opcodes.ARETURN);
+        m.visitMaxs(1, 0);
+        m.visitEnd();
+        w.visitEnd();
+        return w.toByteArray();
+    }
+
+    private static MethodInsnNode fallingCall(byte[] bytes) throws java.io.IOException {
+        ClassNode n = new ClassNode();
+        new ClassReader(bytes).accept(n, 0);
+        for (var instruction : n.methods.get(0).instructions) {
+            if (instruction instanceof MethodInsnNode call) return call;
+            if (instruction instanceof FieldInsnNode) return null;
+        }
+        return null;
+    }
+
+    @Test
+    void removedFallingPropertyIsTranslatedForOlderMods() throws java.io.IOException {
+        String owner = "net/minecraft/world/level/block/state/properties/BlockStateProperties";
+        String property = "Lnet/minecraft/world/level/block/state/properties/BooleanProperty;";
+        String rule = "<26.4 get " + owner + ".FALLING:" + property + " Fluids26.falling";
+        byte[] bytes = fallingFieldRead();
+        ClassInfo info = ClassInfo.read(bytes);
+
+        Rules old = Rules.of(rule);
+        old.source("1.20.1");
+        MethodInsnNode call = fallingCall(old.members(bytes, new Universe(List.of(Map.of(info.name, info)))));
+        assertEquals("dev/universalcraft/shim/Fluids26", call.owner);
+        assertEquals("falling", call.name);
+        assertEquals("()" + property, call.desc);
+
+        Rules current = Rules.of(rule);
+        current.source("26.4");
+        assertEquals(null, fallingCall(current.members(bytes, new Universe(List.of(Map.of(info.name, info))))));
     }
 }

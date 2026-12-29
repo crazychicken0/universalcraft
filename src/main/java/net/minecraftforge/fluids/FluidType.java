@@ -9,8 +9,13 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -20,19 +25,20 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraftforge.common.SoundAction;
 import net.minecraftforge.common.SoundActions;
+import net.minecraftforge.common.util.Lazy;
 
 import java.util.HashMap;
 import java.util.Map;
 
 /**
  * What kind of fluid a {@link net.minecraft.world.level.material.Fluid} is: its name, light, density, temperature,
- * viscosity, rarity and sounds, and how entities move, swim, drown, burn out and path in it. The entity and path parts
- * are asked by UniversalCraft's fluids2 mixins (dev/universalcraft/forge/fluids2) where Forge's patched game asked them,
- * for fluids of converted Forge mods; the game's own fluids and other Fabric mods' fluids keep the game's behaviour.
- * Forge's boating and hydration parts are left out and stay reported as missing rather than accepted and ignored.
+ * viscosity, rarity and sounds, and how entities move, swim, drown, burn out and path in it. The entity, level, boating
+ * and hydration parts are asked by UniversalCraft's fluids2 layer where Forge's patched game asked them, for fluids of
+ * converted Forge mods; the game's own fluids and other Fabric mods' fluids keep the game's behaviour.
  */
 public class FluidType {
     public static final int BUCKET_VOLUME = 1000;
+    public static final Lazy<Integer> SIZE = Lazy.of(() -> net.minecraftforge.registries.ForgeRegistries.FLUID_TYPES.get().getKeys().size());
 
     protected final Map<SoundAction, SoundEvent> sounds;
     private final String descriptionId;
@@ -48,6 +54,8 @@ public class FluidType {
     private final boolean canDrown;
     private final float fallDistanceModifier;
     private final boolean canExtinguish;
+    private final boolean supportsBoating;
+    private final boolean canHydrate;
     private final PathType pathType;
     private final PathType adjacentPathType;
 
@@ -66,6 +74,8 @@ public class FluidType {
         this.canDrown = properties.canDrown;
         this.fallDistanceModifier = properties.fallDistanceModifier;
         this.canExtinguish = properties.canExtinguish;
+        this.supportsBoating = properties.supportsBoating;
+        this.canHydrate = properties.canHydrate;
         this.pathType = properties.pathType;
         this.adjacentPathType = properties.adjacentPathType;
     }
@@ -94,6 +104,12 @@ public class FluidType {
         return canExtinguish;
     }
 
+    public void setItemMovement(ItemEntity entity) {
+        Vec3 velocity = entity.getDeltaMovement();
+        entity.setDeltaMovement(velocity.x * 0.99F,
+                velocity.y + (velocity.y < 0.06F ? 5.0E-4F : 0.0F), velocity.z * 0.99F);
+    }
+
     /** Moves a living entity whose feet are in the fluid; false lets the game move it as in water. */
     public boolean move(FluidState state, LivingEntity entity, Vec3 movementVector, double gravity) {
         return false;
@@ -101,6 +117,26 @@ public class FluidType {
 
     public boolean canDrownIn(LivingEntity entity) {
         return canDrown;
+    }
+
+    public boolean supportsBoating(Boat boat) {
+        return supportsBoating;
+    }
+
+    public boolean supportsBoating(FluidState state, Boat boat) {
+        return supportsBoating(boat);
+    }
+
+    public boolean shouldUpdateWhileBoating(FluidState state, Boat boat, Entity rider) {
+        return !supportsBoating(state, boat);
+    }
+
+    public boolean canHydrate(Entity entity) {
+        return canHydrate;
+    }
+
+    public SoundEvent getSound(Entity entity, SoundAction action) {
+        return getSound(action);
     }
 
     /** Whether the rider may stay on the vehicle with its eyes in the fluid; only water asks the vehicle. */
@@ -119,6 +155,30 @@ public class FluidType {
     /** The path type next to a block of this fluid, or null to let the block decide. */
     public PathType getAdjacentBlockPathType(FluidState state, BlockGetter level, BlockPos pos, Mob mob, PathType originalType) {
         return adjacentPathType;
+    }
+
+    public boolean canExtinguish(FluidState state, BlockGetter getter, BlockPos pos) {
+        return canExtinguish;
+    }
+
+    public boolean canHydrate(FluidState state, BlockGetter getter, BlockPos pos, BlockState source, BlockPos sourcePos) {
+        return canHydrate;
+    }
+
+    public int getLightLevel(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+        return getLightLevel();
+    }
+
+    public int getDensity(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+        return getDensity();
+    }
+
+    public int getTemperature(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+        return getTemperature();
+    }
+
+    public int getViscosity(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
+        return getViscosity();
     }
 
     public Component getDescription() {
@@ -164,6 +224,10 @@ public class FluidType {
 
     public boolean canConvertToSource(FluidStack stack) {
         return canConvertToSource;
+    }
+
+    public boolean canHydrate(FluidStack stack) {
+        return canHydrate;
     }
 
     public SoundEvent getSound(FluidStack stack, SoundAction action) {
@@ -215,7 +279,9 @@ public class FluidType {
     }
 
     public boolean isVaporizedOnPlacement(Level level, BlockPos pos, FluidStack stack) {
-        return false;
+        return level.dimensionType().ultraWarm()
+                && (this == dev.universalcraft.forge.ForgeFluids.WATER_TYPE
+                || getStateForPlacement(level, pos, stack).is(FluidTags.LAVA));
     }
 
     public void onVaporize(Player player, Level level, BlockPos pos, FluidStack stack) {
@@ -230,6 +296,26 @@ public class FluidType {
 
     /** Where a mod's type hands over its client extensions; asked once, on the client, by IClientFluidTypeExtensions.of. */
     public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions> consumer) {
+    }
+
+    public BlockState getBlockForFluidState(BlockAndTintGetter getter, BlockPos pos, FluidState state) {
+        return state.createLegacyBlock();
+    }
+
+    public FluidState getStateForPlacement(BlockAndTintGetter getter, BlockPos pos, FluidStack stack) {
+        return stack.getFluid().defaultFluidState();
+    }
+
+    public final boolean canBePlacedInLevel(BlockAndTintGetter getter, BlockPos pos, FluidState state) {
+        return !getBlockForFluidState(getter, pos, state).isAir();
+    }
+
+    public final boolean canBePlacedInLevel(BlockAndTintGetter getter, BlockPos pos, FluidStack stack) {
+        return canBePlacedInLevel(getter, pos, getStateForPlacement(getter, pos, stack));
+    }
+
+    public Object getRenderPropertiesInternal() {
+        return net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions.of(this);
     }
 
     @Override
@@ -254,6 +340,8 @@ public class FluidType {
         private boolean canDrown = true;
         private float fallDistanceModifier = 0.5F;
         private boolean canExtinguish = false;
+        private boolean supportsBoating = false;
+        private boolean canHydrate = false;
         private PathType pathType = PathType.WATER;
         private PathType adjacentPathType = PathType.WATER_BORDER;
 
@@ -286,6 +374,16 @@ public class FluidType {
 
         public Properties canExtinguish(boolean canExtinguish) {
             this.canExtinguish = canExtinguish;
+            return this;
+        }
+
+        public Properties supportsBoating(boolean supportsBoating) {
+            this.supportsBoating = supportsBoating;
+            return this;
+        }
+
+        public Properties canHydrate(boolean canHydrate) {
+            this.canHydrate = canHydrate;
             return this;
         }
 

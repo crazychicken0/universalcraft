@@ -27,7 +27,8 @@ public final class ForgeFluids {
     public static final FluidType EMPTY_TYPE = new FluidType(FluidType.Properties.create().descriptionId("block.minecraft.air")
             .density(0).temperature(0).viscosity(0));
     public static final FluidType WATER_TYPE = new FluidType(FluidType.Properties.create().descriptionId("block.minecraft.water")
-            .canConvertToSource(true).fallDistanceModifier(0F).canExtinguish(true).sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+            .canConvertToSource(true).fallDistanceModifier(0F).canExtinguish(true).supportsBoating(true).canHydrate(true)
+            .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
             .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY).sound(SoundActions.FLUID_VAPORIZE, SoundEvents.FIRE_EXTINGUISH)) {
         @Override
         public boolean isVaporizedOnPlacement(Level level, BlockPos pos, FluidStack stack) {
