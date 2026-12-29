@@ -167,6 +167,10 @@ public final class Forge50Calls implements net.fabricmc.api.ModInitializer {
         return box(6, 0, 10, 24, 16);
     }
 
+    public static net.minecraft.world.item.Item.Properties itemProperties() {
+        return new net.minecraft.world.item.Item.Properties();
+    }
+
     // RegistryCodecs.homogeneousList is holderSet now.
     public static <E> com.mojang.serialization.Codec<net.minecraft.core.HolderSet<E>> homogeneousList(
             net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<E>> registry) {

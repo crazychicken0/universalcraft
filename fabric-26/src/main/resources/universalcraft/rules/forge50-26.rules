@@ -44,3 +44,5 @@ field net/minecraft/world/level/material/PushReaction.IGNORE:Lnet/minecraft/worl
 field net/minecraft/world/level/material/PushReaction.PUSH_ONLY:Lnet/minecraft/world/level/material/PushReaction; net/minecraft/world/level/material/PushReaction.PUSH:Lnet/minecraft/world/level/material/PushReaction;
 <1.20.5 class net/minecraft/world/item/DyeableArmorItem dev/universalcraft/shim/OldDyeableArmorItem
 <1.20.5 class net/minecraft/world/item/equipment/ArmorMaterials dev/universalcraft/shim/VanillaArmor50
+adapt net/minecraft/world/item/SmithingTemplateItem.<init>(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;Ljava/util/List;Ljava/util/List;)V <init>(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;Ljava/util/List;Ljava/util/List;Lnet/minecraft/world/item/Item$Properties;)V up=$0,$1,$3,$4,$5,$6,Forge50Calls.itemProperties()
+class net/minecraft/world/item/BannerPatternItem dev/universalcraft/shim/OldBannerPatternItem
