@@ -9,6 +9,8 @@ public abstract class Container {
     public final PeerMenu menu = new PeerMenu(this);
     public final List<net.minecraft.world.inventory.Slot> field_75151_b = menu.slots;
     public int field_75152_c = menu.containerId;
+    /** The client's screen for this container. */
+    public Object screen;
 
     public Slot func_75146_a(Slot slot) {
         menu.add(slot);

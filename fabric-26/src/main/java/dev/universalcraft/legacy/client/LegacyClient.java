@@ -1,0 +1,33 @@
+package dev.universalcraft.legacy.client;
+
+import dev.universalcraft.legacy.Gui;
+import dev.universalcraft.legacy.PeerMenu;
+import net.fabricmc.api.ClientModInitializer;
+
+/** The client half of the layer: the screen of the menu that stands for every 1.12.2 container. */
+public final class LegacyClient implements ClientModInitializer {
+    @Override
+    public void onInitializeClient() {
+        if (PeerMenu.type() == null) return;
+        dev.universalcraft.shim.GuiScreens.registerMenuScreen(PeerMenu.type(),
+                (net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<PeerMenu, PeerScreens.Contained>) (menu, inventory, title) -> {
+                    GuiContainer old = menu.old.screen instanceof GuiContainer screen ? screen : new Slots(menu.old);
+                    return new PeerScreens.Contained(menu, inventory, title, old);
+                });
+        Gui.screens(element -> {
+            if (element instanceof GuiScreen screen && !(element instanceof GuiContainer)) PeerScreens.open(screen);
+        });
+    }
+
+    /** For a menu whose mod gave no screen: the slots alone. */
+    private static final class Slots extends GuiContainer {
+        Slots(dev.universalcraft.legacy.Container container) {
+            super(container);
+        }
+
+        @Override
+        protected void func_146976_a(float partialTicks, int mouseX, int mouseY) {
+            func_73734_a(field_147003_i, field_147009_r, field_147003_i + field_146999_f, field_147009_r + field_147000_g, 0xFFC6C6C6);
+        }
+    }
+}

@@ -123,3 +123,21 @@ net/minecraft/item/crafting/Ingredient net/minecraft/world/item/crafting/Ingredi
 net/minecraft/inventory/InventoryCrafting ~InventoryCrafting
 net/minecraft/util/registry/RegistryNamespaced ~RegistryNamespaced
 net/minecraft/util/registry/RegistryNamespacedDefaultedByKey ~RegistryNamespaced
+
+# The client's screens: classes of ours over the game's own screen.
+net/minecraft/client/gui/Gui ~client/Gui
+net/minecraft/client/gui/GuiScreen ~client/GuiScreen
+net/minecraft/client/gui/inventory/GuiContainer ~client/GuiContainer
+net/minecraft/client/gui/inventory/GuiChest ~client/GuiChest
+net/minecraft/client/gui/GuiButton ~client/GuiButton
+net/minecraft/client/gui/GuiTextField ~client/GuiTextField
+net/minecraft/client/gui/FontRenderer ~client/FontRenderer
+net/minecraft/client/renderer/texture/TextureManager ~client/TextureManager
+net/minecraft/client/renderer/GlStateManager ~client/GlStateManager
+net/minecraft/client/renderer/RenderHelper ~client/RenderHelper
+net/minecraft/client/renderer/OpenGlHelper ~client/OpenGlHelper
+net/minecraft/client/renderer/RenderItem ~client/RenderItem
+net/minecraft/client/resources/I18n ~client/I18n
+net/minecraft/client/Minecraft net/minecraft/client/Minecraft ~client/LMinecraft
+net/minecraft/client/entity/EntityPlayerSP net/minecraft/client/player/LocalPlayer
+net/minecraft/client/multiplayer/WorldClient net/minecraft/client/multiplayer/ClientLevel

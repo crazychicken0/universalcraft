@@ -4,7 +4,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.flag.FeatureFlags;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
@@ -22,9 +22,11 @@ public class PeerMenu extends AbstractContainerMenu {
 
     static void register() {
         type = Registry.register(BuiltInRegistries.MENU, Identifier.fromNamespaceAndPath("universalcraft", "legacy_menu"),
-                new MenuType<PeerMenu>((id, inventory) -> {
-                    throw new IllegalStateException("1.12.2 screens are not drawn yet");
-                }, FeatureFlags.VANILLA_SET));
+                new ExtendedMenuType<PeerMenu, Gui.Opening>((id, inventory, opening) -> Gui.clientMenu(id, inventory.player, opening), Gui.Opening.CODEC));
+    }
+
+    public static MenuType<PeerMenu> type() {
+        return type;
     }
 
     void add(net.minecraft.world.inventory.Slot slot) {
