@@ -198,27 +198,18 @@ public final class WorldgenData {
         return out;
     }
 
-    /** 26.4: random_offset became offset with one integer provider per axis. */
+    /** 26.4: random_offset became offset, whose axes take the int providers the spreads were: a plain number is that very offset. */
     private static JsonElement randomOffsets(JsonElement e) {
         return walk(e, o -> {
-            if (!"minecraft:random_offset".equals(type(o))) return o;
-            int xz = o.has("xz_spread") ? o.get("xz_spread").getAsInt() : 0;
-            int y = o.has("y_spread") ? o.get("y_spread").getAsInt() : 0;
+            String type = type(o);
+            if (!"minecraft:random_offset".equals(type) && !"random_offset".equals(type) || !o.has("xz_spread") || !o.has("y_spread")) return o;
             JsonObject out = new JsonObject();
             out.addProperty("type", "minecraft:offset");
-            out.add("x", uniform(-xz, xz));
-            out.add("y", uniform(-y, y));
-            out.add("z", uniform(-xz, xz));
+            out.add("x", o.get("xz_spread"));
+            out.add("y", o.get("y_spread"));
+            out.add("z", o.get("xz_spread").deepCopy());
             return out;
         });
-    }
-
-    private static JsonObject uniform(int min, int max) {
-        JsonObject out = new JsonObject();
-        out.addProperty("type", "minecraft:uniform");
-        out.addProperty("min_inclusive", min);
-        out.addProperty("max_inclusive", max);
-        return out;
     }
 
     private static JsonElement renamedFeatureIds(JsonElement e) {

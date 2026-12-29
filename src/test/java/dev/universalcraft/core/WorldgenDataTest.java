@@ -73,10 +73,26 @@ class WorldgenDataTest {
                 {"feature": "t:feature", "placement": [{"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": 1}]}
                 """), "1.20.1", "26.4");
         assertEquals(json("""
-                {"type":"minecraft:offset", "x":{"type":"minecraft:uniform","min_inclusive":0,"max_inclusive":0},
-                 "y":{"type":"minecraft:uniform","min_inclusive":-1,"max_inclusive":1},
-                 "z":{"type":"minecraft:uniform","min_inclusive":0,"max_inclusive":0}}
+                {"type":"minecraft:offset", "x":0, "y":1, "z":0}
                 """), placed.getAsJsonObject().getAsJsonArray("placement").get(0));
+    }
+
+    /** As the game's own cave_vines and end_gateway_return changed; the last one is 1.20.1's notation of a provider. */
+    @Test
+    void randomOffsetKeepsItsProviders() {
+        JsonElement placed = WorldgenData.convert("data/t/worldgen/placed_feature/p.json", json("""
+                {"feature": "t:feature", "placement": [
+                  {"type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1},
+                  {"type": "random_offset", "xz_spread": {"type": "minecraft:trapezoid", "min": -7, "max": 7, "plateau": 0}, "y_spread": 2},
+                  {"type": "minecraft:random_offset", "xz_spread": 0,
+                   "y_spread": {"type": "minecraft:uniform", "value": {"min_inclusive": 3, "max_inclusive": 9}}}]}
+                """), "1.20.1", "26.4");
+        assertEquals(json("""
+                [{"type": "minecraft:offset", "x": 0, "y": -1, "z": 0},
+                 {"type": "minecraft:offset", "x": {"type": "minecraft:trapezoid", "min": -7, "max": 7, "plateau": 0}, "y": 2,
+                  "z": {"type": "minecraft:trapezoid", "min": -7, "max": 7, "plateau": 0}},
+                 {"type": "minecraft:offset", "x": 0, "y": {"type": "minecraft:uniform", "min_inclusive": 3, "max_inclusive": 9}, "z": 0}]
+                """), placed.getAsJsonObject().get("placement"));
     }
 
     @Test
