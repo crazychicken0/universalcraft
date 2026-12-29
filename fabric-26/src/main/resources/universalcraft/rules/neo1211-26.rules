@@ -91,3 +91,10 @@ get net/minecraft/network/syncher/EntityDataSerializers.OPTIONAL_UUID:Lnet/minec
 call net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.isFuel(Lnet/minecraft/world/item/ItemStack;)Z NeoCalls.isFuel
 # Forge's and older NeoForge's placement types named a Codec: theirs, listed last, wins.
 <1.20.5 class net/minecraft/world/level/levelgen/placement/PlacementModifierType dev/universalcraft/shim/C27PlacementType
+# The dummy states mods make to mean something of their own.
+new net/minecraft/world/level/block/state/BlockState(Lnet/minecraft/world/level/block/Block;Lit/unimi/dsi/fastutil/objects/Reference2ObjectArrayMap;Lcom/mojang/serialization/MapCodec;)V NeoCalls.blockState
+# An ore's targets: the same two parts, now their own record.
+<1.21.2 class net/minecraft/world/level/levelgen/feature/configurations/OreConfiguration$TargetBlockState net/minecraft/world/level/levelgen/feature/BlockReplacement
+get net/minecraft/world/level/levelgen/feature/BlockReplacement.target:Lnet/minecraft/world/level/levelgen/structure/templatesystem/RuleTest; NeoCalls.replacementTarget
+get net/minecraft/world/level/levelgen/feature/BlockReplacement.state:Lnet/minecraft/world/level/block/state/BlockState; NeoCalls.replacementState
+call net/minecraft/world/level/block/state/BlockBehaviour$Properties.mapColor(Lnet/minecraft/world/item/DyeColor;)Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties; NeoCalls.mapColor

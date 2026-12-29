@@ -271,4 +271,25 @@ public final class NeoCalls {
         }
         return optionalUuid;
     }
+
+    public static net.minecraft.world.level.block.state.BlockState blockState(net.minecraft.world.level.block.Block block,
+            it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap<net.minecraft.world.level.block.state.properties.Property<?>, Comparable<?>> values,
+            com.mojang.serialization.MapCodec<net.minecraft.world.level.block.state.BlockState> codec) {
+        if (values == null) values = new it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap<>();
+        return new net.minecraft.world.level.block.state.BlockState(block,
+                values.keySet().toArray(net.minecraft.world.level.block.state.properties.Property<?>[]::new), values.values().toArray(Comparable<?>[]::new));
+    }
+
+    public static net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest replacementTarget(net.minecraft.world.level.levelgen.feature.BlockReplacement r) {
+        return r.target();
+    }
+
+    public static net.minecraft.world.level.block.state.BlockState replacementState(net.minecraft.world.level.levelgen.feature.BlockReplacement r) {
+        return r.state();
+    }
+
+    public static net.minecraft.world.level.block.state.BlockBehaviour.Properties mapColor(
+            net.minecraft.world.level.block.state.BlockBehaviour.Properties properties, net.minecraft.world.item.DyeColor color) {
+        return properties.mapColor(color.getMapColor());
+    }
 }

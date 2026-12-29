@@ -44,9 +44,14 @@ public final class NeoRegistries {
             if (neo.get("legacyIds").getAsBoolean()) neo.get("mods").getAsArray().forEach(m -> legacy.add(m.getAsObject().get("id").getAsString()));
         }
         registries();
-        for (ResourceKey<?> key : order()) {
-            Registry<?> registry = BuiltInRegistries.REGISTRY.getValue(key.location());
-            NeoMods.post(mod -> new RegisterEvent(registry.key(), registry, legacy.contains(mod.getModId())));
+        NeoStateCaches.begin();
+        try {
+            for (ResourceKey<?> key : order()) {
+                Registry<?> registry = BuiltInRegistries.REGISTRY.getValue(key.location());
+                NeoMods.post(mod -> new RegisterEvent(registry.key(), registry, legacy.contains(mod.getModId())));
+            }
+        } finally {
+            NeoStateCaches.end();
         }
         done = true;
         NewRegistryEvent.runBakes();
