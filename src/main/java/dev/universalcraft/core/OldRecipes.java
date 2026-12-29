@@ -24,6 +24,7 @@ final class OldRecipes {
     private static final Pattern ADVANCEMENT = Pattern.compile("data/[^/]+/advancements?/.+\\.json");
     private boolean fabricConditions;
     private boolean codecIngredients;
+    private boolean fabricIngredients = true;
     /** forge: item tags that neither the mods nor Forge define: empty on Forge too, unless another mod fills them. */
     private final Set<String> unfilled = new java.util.TreeSet<>();
     private boolean usedConditions;
@@ -40,6 +41,12 @@ final class OldRecipes {
      */
     OldRecipes codecIngredients(boolean on) {
         codecIngredients = on;
+        return this;
+    }
+
+    /** Whether Fabric API's own ingredients ("fabric:type") may stand in where the game's codec cannot say it. */
+    OldRecipes fabricIngredients(boolean on) {
+        fabricIngredients = on;
         return this;
     }
 
@@ -166,8 +173,9 @@ final class OldRecipes {
 
     /**
      * A mod's own recipe type that reads its ingredients with the game's codec: plain ones take the game's new form.
-     * In the usual ingredient fields, lists included, both items and tags; elsewhere only {"item": x}, which is nothing
-     * but an ingredient ({"tag": t} may be a fluid's there). Results are left alone.
+     * In the usual ingredient fields, at any depth (a sequenced recipe has its own ingredients), both items and tags;
+     * elsewhere only {"item": x}, which is nothing but an ingredient ({"tag": t} may be a fluid's there). Results are
+     * left alone.
      */
     private boolean plainIngredients(JsonObject r) {
         boolean changed = false;
@@ -175,9 +183,10 @@ final class OldRecipes {
             String field = e.getKey();
             if (field.equals("result") || field.equals("results")) continue;
             JsonElement now = switch (field) {
-                case "ingredient", "ingredients" -> plain(e.getValue(), true);
-                case "key" -> e.getValue().isJsonObject() ? keys(e.getValue().getAsJsonObject()) : plain(e.getValue(), true);
-                default -> plain(e.getValue(), false);
+                case "ingredient" -> plainIngredient(e.getValue());
+                case "ingredients" -> plainIngredientsList(e.getValue());
+                case "key" -> e.getValue().isJsonObject() ? keys(e.getValue().getAsJsonObject()) : plainIngredient(e.getValue());
+                default -> plain(e.getValue());
             };
             if (!now.equals(e.getValue())) {
                 e.setValue(now);
@@ -187,28 +196,79 @@ final class OldRecipes {
         return changed;
     }
 
-    private static JsonElement keys(JsonObject key) {
+    private JsonElement keys(JsonObject key) {
         JsonObject out = new JsonObject();
-        for (var e : key.entrySet()) out.add(e.getKey(), plain(e.getValue(), true));
+        for (var e : key.entrySet()) out.add(e.getKey(), plainIngredient(e.getValue()));
         return out;
     }
 
-    /** {"item": x} as "x" and, where an ingredient is expected, {"tag": t} as "#t"; inside lists and objects too. */
-    private static JsonElement plain(JsonElement old, boolean ingredient) {
+    /** An "ingredients" list: each entry is one ingredient, though that one may be a list of alternatives. */
+    private JsonElement plainIngredientsList(JsonElement old) {
+        if (!old.isJsonArray()) return plainIngredient(old);
+        JsonArray out = new JsonArray();
+        for (JsonElement e : old.getAsJsonArray()) out.add(plainIngredient(e));
+        return out;
+    }
+
+    /** One ingredient: {"item": x} as "x", {"tag": t} as "#t", a list of alternatives, and NeoForge's block_tag. */
+    private JsonElement plainIngredient(JsonElement old) {
         if (old.isJsonArray()) {
             JsonArray out = new JsonArray();
-            for (JsonElement e : old.getAsJsonArray()) out.add(plain(e, ingredient));
+            for (JsonElement e : old.getAsJsonArray()) out.add(plainIngredient(e));
+            if (out.size() == 1) return out.get(0);
+            boolean custom = false;
+            for (JsonElement e : out) {
+                if (e.isJsonObject() || e.isJsonPrimitive() && e.getAsString().startsWith("#")) {
+                    custom = true;
+                    break;
+                }
+            }
+            if (!custom) return out;
+            // client27: the game's lists hold items only; Fabric's "any of" takes each tag as an ingredient.
+            if (fabricIngredients) {
+                JsonObject any = new JsonObject();
+                any.addProperty("fabric:type", "fabric:any");
+                any.add("ingredients", out);
+                return any;
+            }
+            problem("an ingredient that mixes tags and items");
             return out;
         }
         if (!old.isJsonObject()) return old;
         JsonObject o = old.getAsJsonObject();
         if (o.size() == 1 && o.has("item") && o.get("item").isJsonPrimitive()) return o.get("item");
-        if (ingredient && o.size() == 1 && o.has("tag") && o.get("tag").isJsonPrimitive()) {
+        if (o.size() == 1 && o.has("tag") && o.get("tag").isJsonPrimitive()) {
             return new com.google.gson.JsonPrimitive("#" + o.get("tag").getAsString());
         }
+        if (fabricIngredients && o.has("type") && o.get("type").isJsonPrimitive() && o.get("type").getAsString().equals("neoforge:block_tag")) {
+            JsonObject out = new JsonObject();
+            out.addProperty("fabric:type", "neoforge:block_tag");
+            for (var e : o.entrySet()) if (!e.getKey().equals("type")) out.add(e.getKey(), e.getValue());
+            return out;
+        }
+        return plain(o);
+    }
+
+    /** {"item": x} as "x" anywhere, and ingredients in the fields that hold them; results stay. */
+    private JsonElement plain(JsonElement old) {
+        if (old.isJsonArray()) {
+            JsonArray out = new JsonArray();
+            for (JsonElement e : old.getAsJsonArray()) out.add(plain(e));
+            return out;
+        }
+        if (!old.isJsonObject()) return old;
+        JsonObject o = old.getAsJsonObject();
+        if (o.size() == 1 && o.has("item") && o.get("item").isJsonPrimitive()) return o.get("item");
         JsonObject out = new JsonObject();
         for (var e : o.entrySet()) {
-            out.add(e.getKey(), e.getKey().equals("result") || e.getKey().equals("results") ? e.getValue() : plain(e.getValue(), false));
+            String k = e.getKey();
+            JsonElement now;
+            if (k.equals("result") || k.equals("results")) now = e.getValue();
+            else if (k.equals("ingredient")) now = plainIngredient(e.getValue());
+            else if (k.equals("ingredients")) now = plainIngredientsList(e.getValue());
+            else if (k.equals("key") && e.getValue().isJsonObject()) now = keys(e.getValue().getAsJsonObject());
+            else now = plain(e.getValue());
+            out.add(k, now);
         }
         return out;
     }
