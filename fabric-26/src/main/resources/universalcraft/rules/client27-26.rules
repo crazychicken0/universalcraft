@@ -135,3 +135,4 @@ call net/minecraft/world/level/block/state/BlockState.canBeHydrated(Lnet/minecra
 get net/minecraft/tags/BlockTags.MUSHROOM_GROW_BLOCK:Lnet/minecraft/tags/TagKey; C27Calls.mushroomGrowBlock
 # 26.4 passes a HolderGetter.Provider here; without this a mod's getUpdateTag() override is never called and its super call fails.
 adapt net/minecraft/world/level/block/entity/BlockEntity.getUpdateTag()Lnet/minecraft/nbt/CompoundTag; getUpdateTag(Lnet/minecraft/core/HolderGetter$Provider;)Lnet/minecraft/nbt/CompoundTag; up=WorldSaves.registries($this) down=
+call net/minecraft/client/renderer/rendertype/RenderType.chunkBufferLayers()Ljava/util/List; C27Render.chunkBufferLayers

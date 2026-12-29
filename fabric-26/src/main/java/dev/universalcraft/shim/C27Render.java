@@ -92,6 +92,11 @@ public final class C27Render {
         return RenderTypes.text(texture);
     }
 
+    /** The chunk layers, for mods that check a block's layer is one of them. */
+    public static java.util.List<RenderType> chunkBufferLayers() {
+        return java.util.List.of(solid(), cutout(), translucent());
+    }
+
     public static RenderType translucent() {
         return RenderTypes.translucentMovingBlock();
     }
