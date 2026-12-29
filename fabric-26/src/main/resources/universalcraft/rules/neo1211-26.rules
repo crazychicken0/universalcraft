@@ -72,3 +72,5 @@ call net/minecraft/world/LockCode.fromTag(Lnet/minecraft/nbt/CompoundTag;)Lnet/m
 call net/minecraft/commands/arguments/UuidArgument.uuid()Lnet/minecraft/commands/arguments/UuidArgument; NeoCalls.uuidArgument
 # The listener for a position's capabilities
 call net/minecraft/server/level/ServerLevel.registerCapabilityListener(Lnet/minecraft/core/BlockPos;Lnet/neoforged/neoforge/capabilities/ICapabilityInvalidationListener;)V NeoCaps.listen
+# NeoForge's larger shaped recipes
+call net/minecraft/world/item/crafting/ShapedRecipePattern.setCraftingSize(II)V NeoCraftingSize.setCraftingSize

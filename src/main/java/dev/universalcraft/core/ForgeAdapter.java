@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Handle;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
@@ -20,6 +21,8 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -148,6 +151,7 @@ final class ForgeAdapter {
                 }
             }
         }
+        sidedLambdas(node);
         ClassWriter w = new ClassWriter(0);
         node.accept(w);
         return w.toByteArray();
@@ -184,6 +188,61 @@ final class ForgeAdapter {
         JsonArray dists = new JsonArray();
         for (Object d : Verifier.list(Verifier.value(a, "value"))) dists.add(((String[]) d)[1]);
         out.add("sides", dists);
+        return out;
+    }
+
+    /**
+     * A removed method takes its lambdas with it: NeoForge and Forge drop them too, and left behind they name classes the
+     * side does not have, which fails the whole class when Java checks it. A lambda that kept code also uses stays.
+     */
+    static void sidedLambdas(ClassNode node) {
+        Map<String, MethodNode> lambdas = new HashMap<>();
+        for (MethodNode m : node.methods) {
+            if ((m.access & Opcodes.ACC_SYNTHETIC) != 0 && m.name.startsWith("lambda$")) lambdas.put(m.name + m.desc, m);
+        }
+        if (lambdas.isEmpty()) return;
+        Set<MethodNode> kept = new HashSet<>();
+        Deque<MethodNode> left = new ArrayDeque<>();
+        for (MethodNode m : node.methods) {
+            if (!lambdas.containsValue(m) && environment(m) == null) left.add(m);
+        }
+        while (!left.isEmpty()) {
+            for (MethodNode used : used(node, left.pop(), lambdas)) {
+                if (kept.add(used)) left.add(used);
+            }
+        }
+        for (MethodNode m : node.methods) {
+            AnnotationNode side = environment(m);
+            if (side != null && !lambdas.containsValue(m)) left.add(m);
+        }
+        while (!left.isEmpty()) {
+            MethodNode from = left.pop();
+            for (MethodNode used : used(node, from, lambdas)) {
+                if (kept.contains(used) || environment(used) != null) continue;
+                if (used.visibleAnnotations == null) used.visibleAnnotations = new java.util.ArrayList<>();
+                used.visibleAnnotations.add(environment(from));
+                left.add(used);
+            }
+        }
+    }
+
+    private static AnnotationNode environment(MethodNode m) {
+        for (AnnotationNode a : Verifier.annotations(m.visibleAnnotations, m.invisibleAnnotations)) {
+            if (a.desc.equals(ENVIRONMENT)) return a;
+        }
+        return null;
+    }
+
+    private static List<MethodNode> used(ClassNode node, MethodNode from, Map<String, MethodNode> lambdas) {
+        List<MethodNode> out = new java.util.ArrayList<>();
+        for (AbstractInsnNode insn : from.instructions) {
+            if (!(insn instanceof InvokeDynamicInsnNode indy)) continue;
+            for (Object arg : indy.bsmArgs) {
+                if (arg instanceof Handle h && h.getOwner().equals(node.name) && lambdas.containsKey(h.getName() + h.getDesc())) {
+                    out.add(lambdas.get(h.getName() + h.getDesc()));
+                }
+            }
+        }
         return out;
     }
 

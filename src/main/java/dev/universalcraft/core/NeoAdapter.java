@@ -98,6 +98,7 @@ final class NeoAdapter {
             }
             if (typed) m.maxStack++;
         }
+        ForgeAdapter.sidedLambdas(node);
         ClassWriter w = new ClassWriter(0);
         node.accept(w);
         return w.toByteArray();
