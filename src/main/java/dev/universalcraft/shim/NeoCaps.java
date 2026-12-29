@@ -1,6 +1,7 @@
 package dev.universalcraft.shim;
 
 import net.minecraft.core.BlockPos;
+import net.neoforged.neoforge.capabilities.ICapabilityInvalidationListener;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -9,10 +10,16 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * NeoForge's capability getters, which it adds to levels, entities and stacks, asked of its own capability classes
- * (taken from the NeoForge jar). Every call asks the providers anew: nothing is cached, so nothing needs invalidating.
+ * (taken from the NeoForge jar). Every call asks the providers anew; invalidating only tells the listeners.
  */
 public final class NeoCaps {
     private NeoCaps() { }
@@ -51,9 +58,33 @@ public final class NeoCaps {
         return stack(stack, capability, null);
     }
 
-    public static void invalidateAt(Level level, BlockPos pos) { }
+    /**
+     * Weakly held, as in NeoForge: whoever listens keeps its listener alive. Told when a mod invalidates a position
+     * and when a block entity appears or goes there (NeoBootstrap).
+     */
+    private static final Map<Level, Map<BlockPos, List<WeakReference<ICapabilityInvalidationListener>>>> LISTENERS = new WeakHashMap<>();
 
-    public static void invalidate(BlockEntity entity) { }
+    public static synchronized void listen(Level level, BlockPos pos, ICapabilityInvalidationListener listener) {
+        LISTENERS.computeIfAbsent(level, l -> new HashMap<>()).computeIfAbsent(pos.immutable(), p -> new ArrayList<>())
+                .add(new WeakReference<>(listener));
+    }
+
+    public static void invalidateAt(Level level, BlockPos pos) {
+        List<WeakReference<ICapabilityInvalidationListener>> told;
+        synchronized (NeoCaps.class) {
+            Map<BlockPos, List<WeakReference<ICapabilityInvalidationListener>>> here = LISTENERS.get(level);
+            told = here == null ? null : here.remove(pos);
+        }
+        if (told == null) return;
+        for (WeakReference<ICapabilityInvalidationListener> ref : told) {
+            ICapabilityInvalidationListener listener = ref.get();
+            if (listener != null && listener.onInvalidate()) listen(level, pos, listener);
+        }
+    }
+
+    public static void invalidate(BlockEntity entity) {
+        if (entity.getLevel() != null) invalidateAt(entity.getLevel(), entity.getBlockPos());
+    }
 
     private static Object call(Object capability, Class<?>[] types, Object... args) {
         try {

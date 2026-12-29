@@ -2,6 +2,8 @@ package dev.universalcraft.neo;
 
 import dev.universalcraft.forge.ForgeBootstrap;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
+import dev.universalcraft.shim.NeoCaps;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -79,6 +81,8 @@ public final class NeoBootstrap implements ModInitializer {
 
     /** NeoForge posts these around the server's life; its starting event comes once the worlds are there. */
     private static void serverEvents() {
+        ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((entity, level) -> NeoCaps.invalidateAt(level, entity.getBlockPos()));
+        ServerBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((entity, level) -> NeoCaps.invalidateAt(level, entity.getBlockPos()));
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) ->
                 NeoHooks.post(RegisterCommandsEvent.class, () -> new RegisterCommandsEvent(dispatcher, selection, context)));
         ServerLifecycleEvents.SERVER_STARTING.register(s -> NeoHooks.post(ServerAboutToStartEvent.class, () -> new ServerAboutToStartEvent(s)));

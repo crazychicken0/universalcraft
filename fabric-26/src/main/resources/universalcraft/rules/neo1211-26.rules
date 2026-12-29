@@ -67,3 +67,8 @@ adapt net/minecraft/world/item/crafting/CustomRecipe.<init>(Lnet/minecraft/world
 # Container locks
 call net/minecraft/world/LockCode.addToTag(Lnet/minecraft/nbt/CompoundTag;)V NeoLocks.addToTag
 call net/minecraft/world/LockCode.fromTag(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/LockCode; NeoLocks.fromTag
+
+# Argument types' factories now return the plain ArgumentType
+call net/minecraft/commands/arguments/UuidArgument.uuid()Lnet/minecraft/commands/arguments/UuidArgument; NeoCalls.uuidArgument
+# The listener for a position's capabilities
+call net/minecraft/server/level/ServerLevel.registerCapabilityListener(Lnet/minecraft/core/BlockPos;Lnet/neoforged/neoforge/capabilities/ICapabilityInvalidationListener;)V NeoCaps.listen

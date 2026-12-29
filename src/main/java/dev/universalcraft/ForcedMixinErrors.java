@@ -44,7 +44,7 @@ import java.util.regex.Pattern;
 public final class ForcedMixinErrors implements IMixinErrorHandler {
     static final String FILE = ".universalcraft/mixins-skipped.txt";
     private static final Logger LOG = LoggerFactory.getLogger("UniversalCraft");
-    /** Mixin config name of a converted mod -> mod id. */
+    /** Mixin config name of a forced mod -> mod id. */
     private static final Map<String, String> CONFIGS = new ConcurrentHashMap<>();
     /** Mixin package of a forced mod, ending in a dot -> mod id. */
     private static final Map<String, String> PACKAGES = new ConcurrentHashMap<>();
@@ -55,13 +55,20 @@ public final class ForcedMixinErrors implements IMixinErrorHandler {
     private static final Pattern HANDLER = Pattern.compile(
             "(?:handler|redirect|modify|localvar|constant|args|wrapOperation|wrapWithCondition|modifyExpressionValue|modifyReturnValue|modifyReceiver)\\$.*");
 
+    /** Whether the mod, or one it is bundled in, was converted although it has problems. */
+    private static boolean forced(ModContainer mod) {
+        for (ModContainer m = mod; m != null; m = m.getContainingMod().orElse(null)) {
+            if (m.getMetadata().containsCustomValue("universalcraft:forced")) return true;
+        }
+        return false;
+    }
+
     static void register() {
         boolean forced = false;
         for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
             var meta = mod.getMetadata();
-            boolean broken = meta.containsCustomValue("universalcraft:forced");
-            forced |= broken;
-            if (!broken && !meta.containsCustomValue("universalcraft:neoforge") && !meta.containsCustomValue("universalcraft:source")) continue;
+            if (!forced(mod)) continue;
+            forced = true;
             var file = mod.findPath("fabric.mod.json");
             if (file.isEmpty()) continue;
             try {
@@ -72,7 +79,7 @@ public final class ForcedMixinErrors implements IMixinErrorHandler {
                 for (Matcher m = NAME.matcher(json.substring(at, end)); m.find(); ) {
                     CONFIGS.put(m.group(1), meta.getId());
                     var config = mod.findPath(m.group(1));
-                    if (!broken || config.isEmpty()) continue;
+                    if (config.isEmpty()) continue;
                     Matcher p = PACKAGE.matcher(new String(Files.readAllBytes(config.get()), StandardCharsets.UTF_8));
                     if (p.find()) PACKAGES.put(p.group(1) + ".", meta.getId());
                 }

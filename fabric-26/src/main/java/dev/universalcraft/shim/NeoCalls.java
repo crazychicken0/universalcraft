@@ -214,4 +214,8 @@ public final class NeoCalls {
         if (recipe instanceof ShapedRecipe || recipe instanceof ShapelessRecipe) return T15Recipes26.resultItem(recipe, null);
         return ItemStack.EMPTY;
     }
+
+    public static net.minecraft.commands.arguments.UuidArgument uuidArgument() {
+        return net.minecraft.commands.arguments.UuidArgument.INSTANCE;
+    }
 }
