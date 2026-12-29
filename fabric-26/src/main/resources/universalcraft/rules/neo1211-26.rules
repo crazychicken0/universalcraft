@@ -105,3 +105,4 @@ call net/minecraft/world/item/DiggerItem.createAttributes(Ldev/universalcraft/sh
 call net/minecraft/world/item/DiggerItem.createAttributes(Ldev/universalcraft/shim/OldTier;FF)Lnet/minecraft/world/item/component/ItemAttributeModifiers; NeoCalls.toolAttributes
 # Swords are ordinary items with components now.
 <1.21.2 class net/minecraft/world/item/SwordItem dev/universalcraft/shim/OldSwordItem
+get net/minecraft/advancements/predicates/entity/EntityPredicate.ADVANCEMENT_CODEC:Lcom/mojang/serialization/Codec; NeoCalls.advancementPredicateCodec

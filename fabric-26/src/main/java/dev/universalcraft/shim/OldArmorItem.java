@@ -28,6 +28,18 @@ import net.minecraft.world.item.equipment.Equippable;
  * equipment asset, which old mods do not have (Forge mods draw their own through client hooks).
  */
 public class OldArmorItem extends Item implements OldItemParts.Answers {
+    /** ArmorItem.DISPENSE_ITEM_BEHAVIOR: the stack goes onto someone in front of the dispenser who has room for it, or is thrown. */
+    public static final T11DispenseItemBehavior DISPENSE_ITEM_BEHAVIOR = (source, stack) -> {
+        var front = source.pos().relative(source.state().getValue(net.minecraft.world.level.block.DispenserBlock.FACING));
+        for (var entity : source.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new net.minecraft.world.phys.AABB(front))) {
+            var slot = entity.getEquipmentSlotForItem(stack);
+            if (entity.isAlive() && entity.getItemBySlot(slot).isEmpty() && entity.isEquippableInSlot(stack, slot)) {
+                entity.setItemSlot(slot, stack.split(1));
+                return stack;
+            }
+        }
+        return new T11DefaultDispense().dispense(source, stack);
+    };
     /** ArmorItem.Type, with the slot and name of each piece. */
     public enum Type {
         HELMET(EquipmentSlot.HEAD, "helmet", ArmorType.HELMET),

@@ -97,6 +97,9 @@ public final class NeoRegistries {
     /** Attributes, data components and particles first, then the order in which the game fills its registries. */
     private static Set<ResourceKey<?>> order() {
         Set<ResourceKey<?>> out = new LinkedHashSet<>(List.of(Registries.ATTRIBUTE, Registries.DATA_COMPONENT_TYPE, Registries.PARTICLE_TYPE));
+        // Armour materials were a registry of the game's until 1.21.2, filled before the items that hold them.
+        ResourceLocation armor = ResourceLocation.withDefaultNamespace("armor_material");
+        if (BuiltInRegistries.REGISTRY.containsKey(armor)) out.add(ResourceKey.createRegistryKey(armor));
         for (Registry<?> r : BuiltInRegistries.REGISTRY) out.add(r.key());
         return out;
     }

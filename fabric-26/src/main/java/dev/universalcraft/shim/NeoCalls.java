@@ -338,4 +338,9 @@ public final class NeoCalls {
                         net.minecraft.world.item.Item.BASE_ATTACK_SPEED_ID, speed, operation), hand)
                 .build();
     }
+
+    /** EntityPredicate.ADVANCEMENT_CODEC: the predicate an advancement's trigger names the player with. */
+    public static com.mojang.serialization.Codec<?> advancementPredicateCodec() {
+        return net.minecraft.advancements.predicates.entity.EntityPredicate.CODEC;
+    }
 }
