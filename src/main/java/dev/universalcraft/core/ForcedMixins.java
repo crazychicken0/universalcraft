@@ -49,10 +49,15 @@ final class ForcedMixins {
         }
     }
 
+    /** Fabric's place for bundled jars, or NeoForge's, which a converted NeoForge mod keeps. */
+    private static boolean nestedJar(String name) {
+        return (name.startsWith("META-INF/jars/") || name.startsWith("META-INF/jarjar/")) && name.endsWith(".jar");
+    }
+
     private static int relax(Map<String, byte[]> files) throws IOException {
         int relaxed = 0;
         for (String name : new ArrayList<>(files.keySet())) {
-            if (name.startsWith("META-INF/jars/") && name.endsWith(".jar")) {
+            if (nestedJar(name)) {
                 Map<String, byte[]> inner = Game.unzip(files.get(name));
                 int found = relax(inner);
                 if (found > 0) files.put(name, Converter.zip(inner));
@@ -79,7 +84,7 @@ final class ForcedMixins {
 
     private static void strip(Map<String, byte[]> files, Map<String, Map<String, Fix>> broken, Map<String, String> done) throws IOException {
         for (String name : new ArrayList<>(files.keySet())) {
-            if (name.startsWith("META-INF/jars/") && name.endsWith(".jar")) {
+            if (nestedJar(name)) {
                 Map<String, byte[]> inner = Game.unzip(files.get(name));
                 int before = done.size();
                 strip(inner, broken, done);

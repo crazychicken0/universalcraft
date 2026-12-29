@@ -20,8 +20,8 @@ import java.lang.reflect.Constructor;
 
 /**
  * NeoForge's player interaction, entity join and level events, made from the universal ones. The event classes are the
- * NeoForge jar's own, so they are made by name. Of an interaction, cancelling and its result are taken back; of the use-block and use-item
- * answers only the case where both refuse.
+ * NeoForge jar's own, so they are made by name. Of an interaction, cancelling and its result are taken back; of the
+ * use-block and use-item answers only the case where both refuse.
  */
 public final class NeoGameEvents implements ModInitializer {
     private static final String INTERACT = "net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$";
@@ -82,6 +82,7 @@ public final class NeoGameEvents implements ModInitializer {
             throw new IllegalStateException(method, e);
         }
     }
+
     private static Class<?> type(String name) {
         try {
             return Class.forName(name, false, NeoGameEvents.class.getClassLoader());
