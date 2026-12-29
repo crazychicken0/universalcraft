@@ -150,3 +150,5 @@ call net/minecraft/world/level/Level.gatherChunkSourceStats()Ljava/lang/String; 
 name net/minecraft/world/level/material/PushReaction.PUSH_ONLY:Lnet/minecraft/world/level/material/PushReaction; PUSH
 # Recipe's defaults of 1.21.1
 <1.21.2 implement net/minecraft/world/item/crafting/Recipe dev/universalcraft/shim/NeoRecipe
+# Forge 1.20.1 mods keep their own stand-in (tinkers3.rules).
+<1.20.2 implement net/minecraft/world/item/crafting/Recipe dev/universalcraft/shim/OldRecipe
