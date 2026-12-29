@@ -22,6 +22,15 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
     private static final Map<net.minecraft.world.item.Item, Item> WRAPPED = new HashMap<>();
 
     public static final Random field_77697_d = new Random();
+    /** What of the game's own 1.12.2 counted as food, with the hunger it filled; fish is one of the flattened items. */
+    private static final Map<String, Integer> FOODS = Map.ofEntries(Map.entry("apple", 4), Map.entry("mushroom_stew", 6),
+            Map.entry("bread", 5), Map.entry("porkchop", 3), Map.entry("cooked_porkchop", 8), Map.entry("golden_apple", 4),
+            Map.entry("enchanted_golden_apple", 4), Map.entry("cookie", 2), Map.entry("melon_slice", 2), Map.entry("beef", 3),
+            Map.entry("cooked_beef", 8), Map.entry("chicken", 2), Map.entry("cooked_chicken", 6), Map.entry("rotten_flesh", 4),
+            Map.entry("spider_eye", 2), Map.entry("carrot", 3), Map.entry("golden_carrot", 6), Map.entry("potato", 1),
+            Map.entry("baked_potato", 5), Map.entry("poisonous_potato", 2), Map.entry("pumpkin_pie", 8), Map.entry("rabbit", 3),
+            Map.entry("cooked_rabbit", 5), Map.entry("rabbit_stew", 10), Map.entry("mutton", 2), Map.entry("cooked_mutton", 6),
+            Map.entry("chorus_fruit", 4), Map.entry("beetroot", 1), Map.entry("beetroot_soup", 6));
     public static final RegistryNamespaced<net.minecraft.world.item.Item, Item> field_150901_e =
             new RegistryNamespaced<>(BuiltInRegistries.ITEM, Item::of, Item::getRegistryName);
 
@@ -56,6 +65,9 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
     /** The old class of one of the game's items, where mods hold it by that class. */
     private static Item kind(net.minecraft.world.item.Item item) {
         String id = BuiltInRegistries.ITEM.getKey(item).getPath();
+        // told by name: the game binds an item's food data only once its data packs are loaded
+        int heal = FOODS.getOrDefault(id, 0);
+        if (heal > 0) return new ItemFood(heal, false);
         if (id.equals("bow")) return new ItemBow();
         if (id.equals("fishing_rod")) return new ItemFishingRod();
         if (id.equals("shears")) return new ItemShears();
