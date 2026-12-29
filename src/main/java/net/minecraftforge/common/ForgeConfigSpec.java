@@ -90,7 +90,7 @@ public class ForgeConfigSpec implements IConfigSpec<ForgeConfigSpec> {
         data = new LinkedHashMap<>();
         boolean changed = !exists;
         for (Entry e : entries.values()) {
-            Object old = find(read, e.path);
+            Object old = tables(find(read, e.path));
             Object value = old;
             if (!e.valid.test(old)) {
                 value = e.correct.apply(old);
@@ -101,6 +101,20 @@ public class ForgeConfigSpec implements IConfigSpec<ForgeConfigSpec> {
         }
         if (changed) write();
         afterReload();
+    }
+
+    /** Tables inside a list are configs of their own to a mod, as NightConfig reads them. */
+    private static Object tables(Object value) {
+        if (!(value instanceof java.util.List<?> list)) return value;
+        java.util.List<Object> out = new java.util.ArrayList<>(list.size());
+        for (Object item : list) out.add(item instanceof Map<?, ?> map ? table(map) : tables(item));
+        return out;
+    }
+
+    private static com.electronwill.nightconfig.core.CommentedConfig table(Map<?, ?> map) {
+        var config = com.electronwill.nightconfig.core.CommentedConfig.inMemory();
+        map.forEach((k, v) -> config.set(java.util.List.of(String.valueOf(k)), v instanceof Map<?, ?> m ? table(m) : tables(v)));
+        return config;
     }
 
     @Override
