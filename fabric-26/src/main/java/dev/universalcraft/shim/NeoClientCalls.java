@@ -87,6 +87,11 @@ public final class NeoClientCalls {
         };
     }
 
+    /** ItemRenderer.textureManager (gone with ItemRenderer in 26.x): the client's texture manager. */
+    public static net.minecraft.client.renderer.texture.TextureManager textureManager(ClientItemRenderer renderer) {
+        return Minecraft.getInstance().getTextureManager();
+    }
+
     /** NeoForge's RenderTarget.enableStencil(): no-op on 26.4 where stencil is part of the target format. */
     public static void enableStencil(com.mojang.blaze3d.pipeline.RenderTarget target) {
     }

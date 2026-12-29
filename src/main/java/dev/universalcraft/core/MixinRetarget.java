@@ -72,7 +72,19 @@ final class MixinRetarget {
         List<String> all = Mixins.targets(c);
         if (all.size() == 1 && games.existed(all.get(0)) && moveMixin(c, all.get(0))) return true;
         List<String> targets = all.stream().filter(t -> games.exists(t) && games.existed(t)).toList();
-        if (targets.isEmpty()) return false;
+        if (targets.isEmpty()) {
+            // A class rule turned a game class that is gone into a stand-in: getter accessors of its fields read them
+            // through get rules instead.
+            List<String> standIns = all.stream().filter(t -> !games.exists(t) && games.existed(t) && now.get(t) != null).toList();
+            if (standIns.isEmpty()) return false;
+            boolean changed = false;
+            for (MethodNode m : List.copyOf(c.methods)) {
+                for (AnnotationNode a : List.copyOf(Verifier.annotations(m))) {
+                    if (Mixins.accessor(a) && !a.desc.endsWith("/Invoker;")) changed |= accessor(c, m, a, standIns);
+                }
+            }
+            return changed;
+        }
         boolean changed = false;
         for (FieldNode f : List.copyOf(c.fields)) changed |= shadowField(c, f, targets);
         for (MethodNode m : List.copyOf(c.methods)) {
@@ -324,7 +336,7 @@ final class MixinRetarget {
     private FieldNode field(String type, String name, String desc) {
         ClassNode was = games.before(type), is = games.now(type);
         FieldNode old = MixinVerifier.field(was, List.of(name), desc);
-        if (old == null) return null;
+        if (old == null || is == null) return null;
         List<FieldNode> gone = without(was, is, desc), come = without(is, was, desc);
         if (gone.size() != 1 || come.size() != 1) return null;
         FieldNode to = come.get(0);

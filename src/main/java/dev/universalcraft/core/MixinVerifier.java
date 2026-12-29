@@ -74,8 +74,11 @@ final class MixinVerifier {
                 gone = true;
             } else if (name.startsWith(Rules.SHIMS) && !Mixins.has(mixin, "Pseudo")) {
                 // A class rule turned a game class that is gone into a shim: the game no longer runs what the mixin changed.
-                report.blockers.add("mixin " + mixin.name + " targets " + name + ", a UniversalCraft stand-in for a game class that is gone");
-                broken(mixin, null, ForcedMixins.Fix.MIXIN);
+                // One left with nothing to add only names an interface a cast in the mod still uses, which the shim class can implement.
+                if (!mixin.fields.isEmpty() || !mixin.methods.isEmpty()) {
+                    report.blockers.add("mixin " + mixin.name + " targets " + name + ", a UniversalCraft stand-in for a game class that is gone");
+                    broken(mixin, null, ForcedMixins.Fix.MIXIN);
+                }
             }
         }
         if (targets.isEmpty() && gone) broken(mixin, null, ForcedMixins.Fix.MIXIN);

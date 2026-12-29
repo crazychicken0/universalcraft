@@ -23,6 +23,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -184,5 +185,58 @@ class MixinRetargetNeoRuleTest {
             }
         }
         assertEquals(List.of(target + ".shaderLightDirections:" + desc), gets);
+    }
+
+    private static byte[] emptyClass(String name) {
+        ClassWriter w = new ClassWriter(0);
+        w.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, name, null, "java/lang/Object", null);
+        w.visitEnd();
+        return w.toByteArray();
+    }
+
+    @Test
+    void neoforgeShimAccessorUsesGetRule() throws Exception {
+        String old = "net/minecraft/client/renderer/entity/ItemRenderer";
+        String shim = "dev/universalcraft/shim/ClientItemRenderer";
+        String accessor = "mod/mixin/ItemRendererAccessor";
+        String desc = "Lnet/minecraft/client/renderer/texture/TextureManager;";
+        Game before = fakeGame("1.21.1", old, "textureManager", desc, false);
+        Game after = fakeGame("26.4", "net/minecraft/Dummy", null, null, true);
+        Rules rules = Rules.of("get " + shim + ".textureManager:" + desc + " Client31Frames.mapRenderer");
+        MixinGames games = new MixinGames(before, after, new Remapper() {
+            @Override public String map(String name) { return name.equals(old) ? shim : name; }
+        });
+        Universe now = new Universe(List.of(Map.of(shim, ClassInfo.read(emptyClass(shim)))));
+
+        Map<String, byte[]> files = new LinkedHashMap<>();
+        files.put(accessor + ".class", accessorMixin(shim, accessor, "textureManager", desc));
+        files.put("mod/Caller.class", caller(accessor, desc));
+
+        Report report = new Report();
+        new MixinRetarget(games, rules, now, true, report).apply(files, Set.of(accessor));
+
+        ClassNode accNode = new ClassNode();
+        new ClassReader(files.get(accessor + ".class")).accept(accNode, 0);
+        assertTrue(accNode.methods.isEmpty(), "accessor method should be removed");
+
+        ClassNode callerNode = new ClassNode();
+        new ClassReader(files.get("mod/Caller.class")).accept(callerNode, 0);
+        List<String> gets = new ArrayList<>();
+        for (MethodNode mn : callerNode.methods) {
+            for (AbstractInsnNode i : mn.instructions) {
+                if (i instanceof FieldInsnNode f && f.getOpcode() == Opcodes.GETFIELD) gets.add(f.owner + "." + f.name + ":" + f.desc);
+            }
+        }
+        assertEquals(List.of(shim + ".textureManager:" + desc), gets);
+
+        Report kept = new Report();
+        new MixinVerifier(after, now, games, false, kept).verify(accNode);
+        assertTrue(kept.ok(), kept.toString());
+
+        ClassNode stillAdds = new ClassNode();
+        new ClassReader(accessorMixin(shim, accessor, "textureManager", desc)).accept(stillAdds, 0);
+        Report blocked = new Report();
+        new MixinVerifier(after, now, games, false, blocked).verify(stillAdds);
+        assertFalse(blocked.ok(), "an accessor that still adds something to a stand-in is blocked");
     }
 }
