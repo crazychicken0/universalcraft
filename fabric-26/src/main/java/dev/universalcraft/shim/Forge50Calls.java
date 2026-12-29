@@ -143,6 +143,35 @@ public final class Forge50Calls implements net.fabricmc.api.ModInitializer {
             throw new IllegalStateException("Could not make a " + type.getSimpleName(), e);
         }
     }
+    // A fence gate's shapes, which its subclasses used; the game keeps them in private tables now.
+    private static net.minecraft.world.phys.shapes.VoxelShape box(double x, double z, double x2, double top, double z2) {
+        return net.minecraft.world.level.block.Block.box(x, 0, z, x2, top, z2);
+    }
+
+    public static net.minecraft.world.phys.shapes.VoxelShape gateZShape() {
+        return box(0, 6, 16, 16, 10);
+    }
+
+    public static net.minecraft.world.phys.shapes.VoxelShape gateXShape() {
+        return box(6, 0, 10, 16, 16);
+    }
+
+    public static net.minecraft.world.phys.shapes.VoxelShape gateZShapeLow() {
+        return box(0, 6, 16, 13, 10);
+    }
+
+    public static net.minecraft.world.phys.shapes.VoxelShape gateXShapeLow() {
+        return box(6, 0, 10, 13, 16);
+    }
+
+    public static net.minecraft.world.phys.shapes.VoxelShape gateZCollisionShape() {
+        return box(0, 6, 16, 24, 10);
+    }
+
+    public static net.minecraft.world.phys.shapes.VoxelShape gateXCollisionShape() {
+        return box(6, 0, 10, 24, 16);
+    }
+
     // RegistryCodecs.homogeneousList is holderSet now.
     public static <E> com.mojang.serialization.Codec<net.minecraft.core.HolderSet<E>> homogeneousList(
             net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<E>> registry) {
