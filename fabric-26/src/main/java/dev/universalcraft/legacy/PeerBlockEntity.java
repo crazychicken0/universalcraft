@@ -28,6 +28,7 @@ public class PeerBlockEntity extends BlockEntity {
         this.tile = tile;
         tile.host = this;
         tile.field_174879_c = pos.immutable();
+        tile.field_145854_h = Block.of(state.getBlock());
     }
 
     static PeerBlockEntity of(TileEntity tile, BlockPos pos, BlockState state) {

@@ -22,6 +22,8 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
     private static final Map<net.minecraft.world.item.Item, Item> WRAPPED = new HashMap<>();
 
     public static final Random field_77697_d = new Random();
+    public static final RegistryNamespaced<net.minecraft.world.item.Item, Item> field_150901_e =
+            new RegistryNamespaced<>(BuiltInRegistries.ITEM, Item::of, Item::getRegistryName);
 
     public enum ToolMaterial {
         WOOD, STONE, IRON, DIAMOND, GOLD
@@ -42,11 +44,22 @@ public class Item extends IForgeRegistryEntry.Impl<Item> {
     public static Item of(net.minecraft.world.item.Item item) {
         if (item instanceof ItemPeer p) return p.old();
         return WRAPPED.computeIfAbsent(item, i -> {
-            Item old = i instanceof net.minecraft.world.item.BlockItem b ? new ItemBlock(Block.of(b.getBlock())) : new Item();
+            Item old = i instanceof net.minecraft.world.item.BlockItem b ? new ItemBlock(Block.of(b.getBlock())) : kind(i);
             old.peer = i;
             old.maxStackSize = i.getDefaultMaxStackSize();
             return old;
         });
+    }
+
+    /** The old class of one of the game's items, where mods hold it by that class. */
+    private static Item kind(net.minecraft.world.item.Item item) {
+        String id = BuiltInRegistries.ITEM.getKey(item).getPath();
+        if (id.equals("bow")) return new ItemBow();
+        if (id.equals("fishing_rod")) return new ItemFishingRod();
+        if (id.equals("shears")) return new ItemShears();
+        if (id.equals("potion")) return new ItemPotion();
+        if (id.endsWith("_helmet") || id.endsWith("_chestplate") || id.endsWith("_leggings") || id.endsWith("_boots")) return new ItemArmor();
+        return new Item();
     }
 
     public static Item func_150898_a(Block block) {

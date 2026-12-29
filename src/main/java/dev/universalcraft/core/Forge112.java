@@ -15,8 +15,9 @@ import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
-import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.FrameNode;
 import org.objectweb.asm.tree.InvokeDynamicInsnNode;
+import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
@@ -202,16 +203,35 @@ final class Forge112 {
         return lookup.apply(name);
     }
 
-    /** The static method of ours that answers {@code name} with this descriptor on {@code owner} or a class above it. */
-    private String shim(String owner, String name, String desc) {
+    /**
+     * The static method of ours that answers {@code name} on {@code owner} or a class above it. For an instance member the
+     * receiver is the first parameter, typed as the class whose shim has the method.
+     */
+    private Answer shim(String owner, String name, boolean instance, String desc) {
         Deque<String> queue = new ArrayDeque<>(List.of(owner));
         Set<String> seen = new HashSet<>();
         while (!queue.isEmpty()) {
             String c = queue.poll();
             if (!seen.add(c)) continue;
-            String shim = shims.get(c);
+            // a holder of static fields (Blocks, Items...) answers for itself
+            String shim = shims.getOrDefault(c, c.startsWith(LAYER + "game/") ? c : null);
             ClassInfo s = shim == null ? null : info(shim);
-            if (s != null && s.methods.containsKey(name + desc)) return shim;
+            if (s != null) {
+                String wanted = instance ? "(L" + c + ";" + desc.substring(1) : desc;
+                if (s.methods.containsKey(name + wanted)) return new Answer(shim, wanted, null);
+                // a field may be typed narrower than its accessor, such as a bow among the items
+                // the same goes for a method that hands back the object itself where Forge named an interface
+                int result = wanted.indexOf(')') + 1;
+                if (wanted.charAt(result) == 'L') {
+                    for (String key : s.methods.keySet()) {
+                        if (!key.startsWith(name + wanted.substring(0, result) + "L")) continue;
+                        String type = wanted.substring(result + 1, wanted.length() - 1);
+                        ClassInfo expected = info(type);
+                        boolean isInterface = expected != null && (expected.access & Opcodes.ACC_INTERFACE) != 0;
+                        return new Answer(shim, key.substring(name.length()), isInterface ? null : type);
+                    }
+                }
+            }
             ClassInfo i = info(c);
             if (i == null) continue;
             if (i.superName != null) queue.add(i.superName);
@@ -220,6 +240,8 @@ final class Forge112 {
         return null;
     }
 
+    /** A shim method, and the class its result must be cast to, if any. */
+    private record Answer(String owner, String desc, String cast) { }
     private boolean isGame(String owner) {
         return owner.startsWith("net/minecraft/") || owner.startsWith("com/mojang/");
     }
@@ -264,6 +286,7 @@ final class Forge112 {
                         AbstractInsnNode dup = made.getNext();
                         while (dup != null && dup.getOpcode() < 0) dup = dup.getNext();
                         if (dup == null || dup.getOpcode() != Opcodes.DUP) continue;
+                        forgetUninitialized(m, made);
                         m.instructions.remove(dup);
                         m.instructions.remove(made);
                         call.setOpcode(Opcodes.INVOKESTATIC);
@@ -272,13 +295,13 @@ final class Forge112 {
                         call.desc = desc;
                         continue;
                     }
-                    String desc = call.getOpcode() == Opcodes.INVOKESTATIC ? call.desc : "(L" + call.owner + ";" + call.desc.substring(1);
-                    String shim = shim(call.owner, call.name, desc);
-                    if (shim != null) {
+                    Answer answer = shim(call.owner, call.name, call.getOpcode() != Opcodes.INVOKESTATIC, call.desc);
+                    if (answer != null) {
                         call.setOpcode(Opcodes.INVOKESTATIC);
-                        call.owner = shim;
-                        call.desc = desc;
+                        call.owner = answer.owner;
+                        call.desc = answer.desc;
                         call.itf = false;
+                        if (answer.cast != null) m.instructions.insert(call, new TypeInsnNode(Opcodes.CHECKCAST, answer.cast));
                     } else if (isGame(call.owner) && call.getOpcode() != Opcodes.INVOKESTATIC && call.getOpcode() != Opcodes.INVOKESPECIAL) {
                         ClassInfo i = info(call.owner);
                         if (i == null) continue;
@@ -290,21 +313,36 @@ final class Forge112 {
                     if (declares(field.owner, field.name + ":" + field.desc, false)) continue;
                     boolean get = field.getOpcode() == Opcodes.GETSTATIC || field.getOpcode() == Opcodes.GETFIELD;
                     boolean instance = field.getOpcode() == Opcodes.GETFIELD || field.getOpcode() == Opcodes.PUTFIELD;
-                    String self = instance ? "L" + field.owner + ";" : "";
                     String name = get ? field.name : field.name + "_set";
-                    String desc = get ? "(" + self + ")" + field.desc : "(" + self + field.desc + ")V";
-                    String shim = shim(field.owner, name, desc);
-                    if (shim != null) m.instructions.set(field, new MethodInsnNode(Opcodes.INVOKESTATIC, shim, name, desc, false));
+                    String desc = get ? "()" + field.desc : "(" + field.desc + ")V";
+                    Answer answer = shim(field.owner, name, instance, desc);
+                    if (answer == null) continue;
+                    var call = new MethodInsnNode(Opcodes.INVOKESTATIC, answer.owner, name, answer.desc, false);
+                    m.instructions.set(field, call);
+                    if (answer.cast != null) m.instructions.insert(call, new TypeInsnNode(Opcodes.CHECKCAST, answer.cast));
                 } else if (insn instanceof InvokeDynamicInsnNode indy) {
                     for (int i = 0; i < indy.bsmArgs.length; i++) {
                         if (!(indy.bsmArgs[i] instanceof Handle h) || h.getTag() == Opcodes.H_NEWINVOKESPECIAL) continue;
                         boolean isStatic = h.getTag() == Opcodes.H_INVOKESTATIC;
-                        String desc = isStatic || h.getDesc().charAt(0) != '(' ? h.getDesc() : "(L" + h.getOwner() + ";" + h.getDesc().substring(1);
-                        String shim = h.getDesc().charAt(0) != '(' ? null : shim(h.getOwner(), h.getName(), desc);
-                        if (shim != null) indy.bsmArgs[i] = new Handle(Opcodes.H_INVOKESTATIC, shim, h.getName(), desc, false);
+                        Answer answer = h.getDesc().charAt(0) != '(' ? null : shim(h.getOwner(), h.getName(), !isStatic, h.getDesc());
+                        if (answer != null) indy.bsmArgs[i] = new Handle(Opcodes.H_INVOKESTATIC, answer.owner, h.getName(), answer.desc, false);
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Stack map frames between a {@code new} and its constructor call list the object not yet built (twice, with the
+     * copy), named by the label of the {@code new}: without it those entries have to go.
+     */
+    private static void forgetUninitialized(MethodNode m, TypeInsnNode made) {
+        Set<Object> labels = new HashSet<>();
+        for (AbstractInsnNode i = made.getPrevious(); i != null && i.getOpcode() < 0; i = i.getPrevious()) {
+            if (i instanceof LabelNode label) labels.add(label);
+        }
+        for (AbstractInsnNode i : m.instructions) {
+            if (i instanceof FrameNode frame && frame.stack != null) frame.stack.removeIf(labels::contains);
         }
     }
 

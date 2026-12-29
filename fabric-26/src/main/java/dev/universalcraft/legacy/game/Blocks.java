@@ -16,6 +16,9 @@ public final class Blocks {
     public static Block field_150405_ch() {
         return Block.of(net.minecraft.world.level.block.Blocks.TERRACOTTA);
     }
+    public static Block field_150423_aK() {
+        return Block.of(net.minecraft.world.level.block.Blocks.PUMPKIN);
+    }
     public static Block field_150432_aD() {
         return Block.of(net.minecraft.world.level.block.Blocks.ICE);
     }

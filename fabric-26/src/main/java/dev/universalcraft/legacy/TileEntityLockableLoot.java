@@ -26,6 +26,14 @@ public abstract class TileEntityLockableLoot extends TileEntity implements IInve
         field_190577_o = name;
     }
 
+    public boolean func_174893_q_() {
+        return false;
+    }
+
+    public Container func_174876_a(net.minecraft.world.entity.player.Inventory inventory, Player player) {
+        return null;
+    }
+
     @Override
     public boolean func_145818_k_() {
         return field_190577_o != null && !field_190577_o.isEmpty();

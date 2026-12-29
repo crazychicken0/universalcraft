@@ -9,4 +9,8 @@ public class BlockLiquid extends Block {
     public BlockLiquid(Material material) {
         super(material);
     }
+
+    BlockLiquid(net.minecraft.world.level.block.Block peer) {
+        super(peer);
+    }
 }

@@ -79,12 +79,12 @@ net/minecraft/world/IBlockAccess net/minecraft/world/level/BlockGetter ~game/LAc
 net/minecraft/entity/Entity net/minecraft/world/entity/Entity ~game/LEntity
 net/minecraft/entity/EntityLivingBase net/minecraft/world/entity/LivingEntity ~game/LLiving
 net/minecraft/entity/player/EntityPlayer net/minecraft/world/entity/player/Player ~game/LPlayer
-net/minecraft/entity/player/EntityPlayerMP net/minecraft/server/level/ServerPlayer
+net/minecraft/entity/player/EntityPlayerMP net/minecraft/server/level/ServerPlayer ~game/LServerPlayer
 net/minecraft/entity/player/InventoryPlayer net/minecraft/world/entity/player/Inventory
 net/minecraft/entity/item/EntityItem net/minecraft/world/entity/item/ItemEntity ~game/LItemEntity
 net/minecraft/util/EnumFacing net/minecraft/core/Direction ~game/LDirection
 net/minecraft/util/EnumHand net/minecraft/world/InteractionHand
-net/minecraft/util/EnumActionResult net/minecraft/world/InteractionResult
+net/minecraft/util/EnumActionResult net/minecraft/world/InteractionResult ~game/LResult
 net/minecraft/util/SoundCategory net/minecraft/sounds/SoundSource
 net/minecraft/util/SoundEvent net/minecraft/sounds/SoundEvent ~game/LSound
 net/minecraft/util/ResourceLocation net/minecraft/resources/Identifier ~game/LId
@@ -93,7 +93,8 @@ net/minecraft/util/math/BlockPos net/minecraft/core/BlockPos ~game/LPos
 net/minecraft/util/math/Vec3i net/minecraft/core/Vec3i ~game/LVec3i
 net/minecraft/util/math/Vec3d net/minecraft/world/phys/Vec3 ~game/LVec
 net/minecraft/util/math/AxisAlignedBB net/minecraft/world/phys/AABB ~game/LBox
-net/minecraft/util/math/MathHelper net/minecraft/util/Mth
+net/minecraft/util/math/MathHelper net/minecraft/util/Mth ~game/LMath
+net/minecraft/server/MinecraftServer net/minecraft/server/MinecraftServer ~game/LServer
 net/minecraft/util/text/ITextComponent net/minecraft/network/chat/Component
 net/minecraft/util/text/TextComponentString net/minecraft/network/chat/MutableComponent ~game/LText
 net/minecraft/util/text/TextComponentTranslation net/minecraft/network/chat/MutableComponent ~game/LText
@@ -103,3 +104,22 @@ net/minecraft/nbt/NBTTagList net/minecraft/nbt/ListTag ~game/LNbtList
 net/minecraft/nbt/NBTBase net/minecraft/nbt/Tag
 net/minecraft/nbt/NBTTagString net/minecraft/nbt/StringTag ~game/LNbtString
 net/minecraft/nbt/NBTTagLong net/minecraft/nbt/LongTag ~game/LNbtLong
+net/minecraft/util/DamageSource ~DamageSource
+net/minecraft/potion/Potion ~Potion
+net/minecraft/potion/PotionEffect ~PotionEffect
+net/minecraft/potion/PotionType ~PotionType
+net/minecraft/potion/PotionUtils ~PotionUtils
+net/minecraft/init/MobEffects ~game/MobEffects
+net/minecraft/init/PotionTypes ~game/PotionTypes
+net/minecraft/inventory/EntityEquipmentSlot net/minecraft/world/entity/EquipmentSlot ~game/LSlotType
+net/minecraft/advancements/ICriterionTrigger ~ICriterionTrigger
+net/minecraft/advancements/ICriterionInstance ~ICriterionInstance
+net/minecraft/advancements/PlayerAdvancements net/minecraft/server/PlayerAdvancements
+net/minecraft/advancements/critereon/AbstractCriterionInstance ~AbstractCriterionInstance
+net/minecraft/advancements/critereon/PlacedBlockTrigger ~PlacedBlockTrigger
+net/minecraft/advancements/CriteriaTriggers ~game/CriteriaTriggers
+net/minecraft/item/crafting/IRecipe ~IRecipe
+net/minecraft/item/crafting/Ingredient net/minecraft/world/item/crafting/Ingredient
+net/minecraft/inventory/InventoryCrafting ~InventoryCrafting
+net/minecraft/util/registry/RegistryNamespaced ~RegistryNamespaced
+net/minecraft/util/registry/RegistryNamespacedDefaultedByKey ~RegistryNamespaced

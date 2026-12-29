@@ -7,6 +7,10 @@ import net.minecraft.world.level.Level;
 /** A tile entity as 1.12.2 knew it; {@link PeerBlockEntity} is its block entity in the game. */
 public class TileEntity {
     PeerBlockEntity host;
+    /** Forge's "never culled". */
+    public static final net.minecraft.world.phys.AABB INFINITE_EXTENT_AABB = new net.minecraft.world.phys.AABB(Double.NEGATIVE_INFINITY, Double.NEGATIVE_INFINITY,
+            Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY);
+    public Block field_145854_h;
     public Level field_145850_b;
     public BlockPos field_174879_c = BlockPos.ZERO;
 

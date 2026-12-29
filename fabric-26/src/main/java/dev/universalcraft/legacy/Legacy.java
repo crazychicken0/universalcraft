@@ -10,7 +10,7 @@ import dev.universalcraft.legacy.forge.fml.common.eventhandler.SubscribeEvent;
 import dev.universalcraft.legacy.forge.fml.relauncher.Side;
 import dev.universalcraft.legacy.forge.registries.IForgeRegistry;
 import dev.universalcraft.legacy.forge.registries.IForgeRegistryEntry;
-import dev.universalcraft.legacy.forge.registries.SoundEntry;
+import dev.universalcraft.legacy.game.LSound;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -112,8 +112,8 @@ public final class Legacy implements ModInitializer {
         List<Loaded> mods = new ArrayList<>();
         found.forEach((id, value) -> mods.add(load(id, value.getAsObject())));
         for (Loaded m : mods) each(m, "preInit", new FMLPreInitializationEvent(m.id));
-        register("block", mods, this::block);
-        register("item", mods, this::item);
+        register("block", mods, Legacy::block);
+        register("item", mods, Legacy::item);
         register("sound", mods, this::sound);
         for (Loaded m : mods) each(m, "init", new FMLInitializationEvent());
         for (Loaded m : mods) each(m, "postInit", new FMLPostInitializationEvent());
@@ -191,7 +191,7 @@ public final class Legacy implements ModInitializer {
     }
 
     /** Fires {@code RegistryEvent.Register<T>} at every subscriber whose type argument is this registry's. */
-    private void register(String kind, List<Loaded> mods, java.util.function.Consumer<IForgeRegistryEntry<?>> sink) {
+    private void register(String kind, List<Loaded> mods, java.util.function.Consumer<Object> sink) {
         String wanted = switch (kind) {
             case "block" -> Block.class.getName();
             case "item" -> Item.class.getName();
@@ -200,7 +200,7 @@ public final class Legacy implements ModInitializer {
         IForgeRegistry<Object> registry = new IForgeRegistry<>() {
             @Override
             public void register(IForgeRegistryEntry<?> entry) {
-                sink.accept(entry);
+                sink.accept((Object) entry); // a sound is not one of our entry classes
             }
 
             @Override
@@ -220,8 +220,9 @@ public final class Legacy implements ModInitializer {
         }
     }
 
-    private void block(IForgeRegistryEntry<?> entry) {
+    private static void block(Object entry) {
         Block block = (Block) entry;
+        if (BuiltInRegistries.BLOCK.getResourceKey(block.peer).isPresent()) return;
         Identifier id = block.getRegistryName();
         Registry.register(BuiltInRegistries.BLOCK, ResourceKey.create(Registries.BLOCK, id), block.peer);
         for (var state : block.peer.getStateDefinition().getPossibleStates()) {
@@ -231,8 +232,15 @@ public final class Legacy implements ModInitializer {
         }
     }
 
-    private void item(IForgeRegistryEntry<?> entry) {
+    /** Forge let a mod make stacks of its items before their registry event; the game needs the item for that. */
+    public static void early(Item item) {
+        if (item.peer == null && item.getRegistryName() != null) item(item);
+    }
+
+    private static void item(Object entry) {
         Item item = (Item) entry;
+        if (item.peer != null) return;
+        if (item instanceof ItemBlock of) block(of.func_179223_d());
         Identifier id = item.getRegistryName();
         var properties = new net.minecraft.world.item.Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).stacksTo(Math.max(1, Math.min(99, item.maxStackSize)));
         if (item.maxDamage > 0) properties.durability(item.maxDamage);
@@ -245,8 +253,8 @@ public final class Legacy implements ModInitializer {
         Registry.register(BuiltInRegistries.ITEM, id, item.peer);
     }
 
-    private void sound(IForgeRegistryEntry<?> entry) {
-        SoundEntry sound = (SoundEntry) entry;
-        Registry.register(BuiltInRegistries.SOUND_EVENT, sound.getRegistryName(), sound.sound);
+    private void sound(Object entry) {
+        var sound = (net.minecraft.sounds.SoundEvent) entry;
+        Registry.register(BuiltInRegistries.SOUND_EVENT, LSound.getRegistryName(sound), sound);
     }
 }

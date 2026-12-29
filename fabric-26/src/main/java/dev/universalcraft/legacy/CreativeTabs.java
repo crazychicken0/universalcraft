@@ -3,6 +3,7 @@ package dev.universalcraft.legacy;
 import net.minecraft.world.item.ItemStack;
 
 public class CreativeTabs {
+    public static final CreativeTabs field_78027_g = new CreativeTabs("inventory");
     private final String label;
 
     public CreativeTabs(String label) {

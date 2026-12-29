@@ -13,8 +13,21 @@ public final class LSound {
         return SoundEvent.createVariableRangeEvent(id);
     }
 
-    /** The registry name 1.12.2 set after construction is the id it was constructed with. */
-    public static dev.universalcraft.legacy.forge.registries.IForgeRegistryEntry<?> setRegistryName(SoundEvent sound, String name) {
-        return new dev.universalcraft.legacy.forge.registries.SoundEntry(sound, name);
+    /** A sound is the game's own record; the name a mod registers it under is kept beside it. */
+    private static final java.util.Map<SoundEvent, Identifier> NAMES = new java.util.IdentityHashMap<>();
+
+    public static SoundEvent setRegistryName(SoundEvent sound, String name) {
+        String full = name.indexOf(':') >= 0 ? name : dev.universalcraft.legacy.Legacy.currentMod() + ":" + name;
+        return setRegistryName(sound, Identifier.parse(full.toLowerCase(java.util.Locale.ROOT)));
+    }
+
+    public static SoundEvent setRegistryName(SoundEvent sound, Identifier name) {
+        NAMES.put(sound, name);
+        return sound;
+    }
+
+    public static Identifier getRegistryName(SoundEvent sound) {
+        Identifier named = NAMES.get(sound);
+        return named != null ? named : sound.location();
     }
 }

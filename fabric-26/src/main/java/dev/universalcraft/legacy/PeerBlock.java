@@ -2,6 +2,7 @@ package dev.universalcraft.legacy;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
@@ -186,15 +187,9 @@ public class PeerBlock extends net.minecraft.world.level.block.Block implements 
 
     @Override
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-        RandomSource source = builder.getLevel().getRandom();
-        Random random = new Random(source.nextLong());
-        Item item = old.func_180660_a(state, random, 0);
-        int count = old.func_149745_a(random);
-        if (item == null || count <= 0 || item.peer == net.minecraft.world.item.Items.AIR) return List.of();
-        ItemStack stack = new ItemStack(item.peer, count);
-        int meta = old.func_180651_a(state);
-        if (meta != 0) stack.set(Components.META, meta);
-        return List.of(stack);
+        NonNullList<ItemStack> drops = NonNullList.create();
+        old.getDrops(drops, builder.getLevel(), BlockPos.ZERO, state, 0);
+        return drops;
     }
 
     @Override

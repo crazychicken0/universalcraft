@@ -22,6 +22,8 @@ public final class LStack {
 
     public static ItemStack create(Item item, int count, int meta) {
         if (item == null) return ItemStack.EMPTY;
+        if (item.peer == null) Legacy.early(item);
+        if (item.peer == null) return ItemStack.EMPTY;
         ItemStack stack = new ItemStack(item.peer, count);
         if (meta != 0) func_77964_b(stack, meta);
         return stack;
@@ -129,6 +131,10 @@ public final class LStack {
         CompoundTag tag = s.get(Components.TAG);
         if (tag == null) s.set(Components.TAG, tag = new CompoundTag());
         tag.put(key, value);
+    }
+
+    public static void func_77972_a(ItemStack s, int damage, net.minecraft.world.entity.LivingEntity user) {
+        s.hurtAndBreak(damage, user, net.minecraft.world.InteractionHand.MAIN_HAND);
     }
 
     public static String func_82833_r(ItemStack s) {

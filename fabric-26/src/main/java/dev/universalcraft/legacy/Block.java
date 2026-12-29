@@ -31,6 +31,9 @@ import java.util.Random;
 public class Block extends IForgeRegistryEntry.Impl<Block> {
     private static final Map<net.minecraft.world.level.block.Block, Block> WRAPPED = new HashMap<>();
 
+    public static final Random RANDOM = new Random();
+    public static final RegistryNamespaced<net.minecraft.world.level.block.Block, Block> field_149771_c =
+            new RegistryNamespaced<>(BuiltInRegistries.BLOCK, Block::of, Block::getRegistryName);
     public static final AABB field_185505_j = new AABB(0, 0, 0, 1, 1, 1);
     public static final AABB field_185506_k = null;
 
@@ -60,7 +63,7 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
     }
 
     /** A wrapper of one of the game's own blocks. */
-    private Block(net.minecraft.world.level.block.Block peer) {
+    Block(net.minecraft.world.level.block.Block peer) {
         this.material = Material.field_151576_e;
         this.field_176227_L = null;
         this.peer = peer;
@@ -69,7 +72,14 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
 
     public static Block of(net.minecraft.world.level.block.Block block) {
         if (block instanceof BlockPeer p) return p.old();
-        return WRAPPED.computeIfAbsent(block, Block::new);
+        return WRAPPED.computeIfAbsent(block, Block::wrap);
+    }
+
+    /** Old code holds a few of the game's blocks by their old classes. */
+    private static Block wrap(net.minecraft.world.level.block.Block block) {
+        if (block == net.minecraft.world.level.block.Blocks.WATER || block == net.minecraft.world.level.block.Blocks.LAVA) return new BlockStaticLiquid(block);
+        if (block == net.minecraft.world.level.block.Blocks.FIRE) return new BlockFire(block);
+        return new Block(block);
     }
 
     // ---- registry ----
@@ -293,6 +303,32 @@ public class Block extends IForgeRegistryEntry.Impl<Block> {
 
     public int func_149745_a(Random random) {
         return 1;
+    }
+
+    public static void func_180635_a(Level world, BlockPos pos, ItemStack stack) {
+        if (!world.isClientSide() && !stack.isEmpty()) net.minecraft.world.level.block.Block.popResource(world, pos, stack);
+    }
+
+    /** Forge's: what breaking the block leaves. */
+    public void getDrops(NonNullList<ItemStack> drops, BlockGetter world, BlockPos pos, BlockState state, int fortune) {
+        Item item = func_180660_a(state, RANDOM, fortune);
+        int count = func_149745_a(RANDOM);
+        if (item == null || count <= 0 || item.peer == net.minecraft.world.item.Items.AIR) return;
+        ItemStack stack = new ItemStack(item.peer, count);
+        int meta = func_180651_a(state);
+        if (meta != 0) stack.set(Components.META, meta);
+        drops.add(stack);
+    }
+
+    public void func_176226_b(Level world, BlockPos pos, BlockState state, int fortune) {
+        NonNullList<ItemStack> drops = NonNullList.create();
+        getDrops(drops, world, pos, state, fortune);
+        for (ItemStack stack : drops) func_180635_a(world, pos, stack);
+    }
+
+    public ItemStack getPickBlock(BlockState state, RayTraceResult target, Level world, BlockPos pos, Player player) {
+        Item item = Item.func_150898_a(this);
+        return item == null ? ItemStack.EMPTY : new ItemStack(item.peer);
     }
 
     public void func_149666_a(CreativeTabs tab, NonNullList<ItemStack> list) {
