@@ -255,6 +255,51 @@ public final class NeoCalls {
             throw new IllegalStateException("No set for the tag " + tag.location(), e);
         }
     }
+    public static boolean isSlimeBlock(net.minecraft.world.level.block.state.BlockState state) {
+        return state.is(net.minecraft.world.level.block.Blocks.SLIME_BLOCK);
+    }
+
+    public static boolean isStickyBlock(net.minecraft.world.level.block.state.BlockState state) {
+        return isSlimeBlock(state) || state.is(net.minecraft.world.level.block.Blocks.HONEY_BLOCK);
+    }
+
+    /** NeoForge's default answer: slime and honey do not stick to each other, anything else sticks to either. */
+    public static boolean canStickTo(net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.world.level.block.state.BlockState other) {
+        boolean sticky = isStickyBlock(state), otherSticky = isStickyBlock(other);
+        if (sticky && otherSticky) return state.is(other.getBlock());
+        return sticky || otherSticky;
+    }
+
+    /** NeoForge splits setBlock in two and lets mods run the second half themselves: tell the world about the change. */
+    public static void markAndNotifyBlock(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.level.chunk.LevelChunk chunk, net.minecraft.world.level.block.state.BlockState before,
+            net.minecraft.world.level.block.state.BlockState after, int flags, int limit) {
+        net.minecraft.world.level.block.state.BlockState now = level.getBlockState(pos);
+        if (now != after) return;
+        if (before != now) level.setBlocksDirty(pos, before, now);
+        if ((flags & 2) != 0 && (!level.isClientSide() || (flags & 4) == 0)
+                && (level.isClientSide() || chunk.getFullStatus().isOrAfter(net.minecraft.server.level.FullChunkStatus.BLOCK_TICKING))) {
+            level.sendBlockUpdated(pos, before, after, flags);
+        }
+        if ((flags & 1) != 0) {
+            level.updateNeighborsAt(pos, before.getBlock());
+            if (!level.isClientSide() && after.hasAnalogOutputSignal()) level.updateNeighbourForOutputSignal(pos, after.getBlock());
+        }
+        if ((flags & 16) == 0 && limit > 0) {
+            int passed = flags & ~33;
+            before.updateIndirectNeighbourShapes(level, pos, passed, limit - 1);
+            after.updateNeighbourShapes(level, pos, passed, limit - 1);
+            after.updateIndirectNeighbourShapes(level, pos, passed, limit - 1);
+        }
+        level.updatePOIOnBlockStateChange(pos, before, now);
+    }
+
+    /** Only the debug world type answered yes, and the level no longer says. */
+    public static boolean isDebug(net.minecraft.world.level.Level level) {
+        return false;
+    }
+
     /** new BlockPos(Vec3i) went. */
     public static net.minecraft.core.BlockPos blockPos(net.minecraft.core.Vec3i v) {
         return new net.minecraft.core.BlockPos(v.getX(), v.getY(), v.getZ());

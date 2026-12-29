@@ -133,3 +133,10 @@ call net/minecraft/network/codec/ByteBufCodecs.fromCodec(Lcom/mojang/serializati
 call net/minecraft/advancements/Advancement$Builder.display(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;Lnet/minecraft/resources/Identifier;Lnet/minecraft/advancements/AdvancementType;ZZZ)Lnet/minecraft/advancements/Advancement$Builder; NeoCalls.advancementDisplay
 call net/minecraft/advancements/triggers/ItemUsedOnLocationTrigger$TriggerInstance.placedBlock(Lnet/minecraft/world/level/block/Block;)Lnet/minecraft/advancements/triggers/Criterion; NeoCalls.placedBlock
 call net/minecraft/world/item/component/Tool$Rule.overrideSpeed(Lnet/minecraft/tags/TagKey;F)Lnet/minecraft/world/item/component/Tool$Rule; NeoCalls.overrideSpeed
+# NeoForge's questions of a block state about sticking, asked while pistons and contraptions gather blocks
+call net/minecraft/world/level/block/state/BlockState.canStickTo(Lnet/minecraft/world/level/block/state/BlockState;)Z NeoCalls.canStickTo
+call net/minecraft/world/level/block/state/BlockState.isStickyBlock()Z NeoCalls.isStickyBlock
+call net/minecraft/world/level/block/state/BlockState.isSlimeBlock()Z NeoCalls.isSlimeBlock
+call net/minecraft/world/level/Level.markAndNotifyBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/chunk/LevelChunk;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;II)V NeoCalls.markAndNotifyBlock
+# The level no longer says it is the debug world; no converted mod's blocks are placed in one
+call net/minecraft/world/level/Level.isDebug()Z NeoCalls.isDebug
