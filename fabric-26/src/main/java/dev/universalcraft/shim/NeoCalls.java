@@ -324,7 +324,7 @@ public final class NeoCalls {
     }
 
     /** SwordItem.createAttributes and DiggerItem.createAttributes: the tier's damage added to the item's own. */
-    public static net.minecraft.world.item.component.ItemAttributeModifiers toolAttributes(OldTier tier, int damage, float speed) {
+    public static net.minecraft.world.item.component.ItemAttributeModifiers toolAttributesWhole(OldTier tier, int damage, float speed) {
         return toolAttributes(tier, (float) damage, speed);
     }
 
