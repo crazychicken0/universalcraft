@@ -79,6 +79,8 @@ public class DeferredRegister<T> {
             // that asking for one does not crash; no item can carry them.
             if (!seen && !entries.isEmpty() && (net.minecraft.core.registries.Registries.ENCHANTMENT.equals(registryKey)
                     || net.minecraft.core.registries.Registries.PAINTING_VARIANT.equals(registryKey)
+                    // As are banner patterns.
+                    || net.minecraft.core.registries.Registries.BANNER_PATTERN.equals(registryKey)
                     // Villager schedules are gone since 26.1 as well.
                     || "minecraft:schedule".equals(String.valueOf(getRegistryName())))) {
                 seen = true;

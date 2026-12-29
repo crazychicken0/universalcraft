@@ -171,6 +171,21 @@ public final class Forge50Calls implements net.fabricmc.api.ModInitializer {
         return new net.minecraft.world.item.Item.Properties();
     }
 
+    // A spawner no longer holds its weight, which is given where it is added to a list.
+    private static final java.util.Map<Object, Integer> WEIGHTS = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    public static net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData spawnerData(
+            net.minecraft.world.entity.EntityType<?> type, int weight, int min, int max) {
+        var data = new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(type, net.minecraft.util.valueproviders.UniformInt.of(min, max));
+        WEIGHTS.put(data, weight);
+        return data;
+    }
+
+    public static net.minecraft.world.level.biome.MobSpawnSettings.Builder addSpawn(net.minecraft.world.level.biome.MobSpawnSettings.Builder builder,
+            net.minecraft.world.entity.MobCategory category, net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData data) {
+        return builder.addSpawn(data.type(), category, WEIGHTS.getOrDefault(data, 1), data.count());
+    }
+
     // RegistryCodecs.homogeneousList is holderSet now.
     public static <E> com.mojang.serialization.Codec<net.minecraft.core.HolderSet<E>> homogeneousList(
             net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<E>> registry) {
