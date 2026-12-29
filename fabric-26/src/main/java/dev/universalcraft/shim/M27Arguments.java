@@ -74,7 +74,10 @@ public final class M27Arguments {
 
     private M27Arguments() { }
 
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public static SerializableArgument.Type<OldArgument> typeOf(M27ArgumentTypeInfo<?, ?> info) {
+        // Brigadier's own types are the game's registered ones.
+        if (info instanceof M27ArgumentTypeInfos.GameInfo game) return (SerializableArgument.Type) game.type;
         return TYPES.computeIfAbsent(info, i -> new SerializableArgument.Type<>(mapCodec(i), streamCodec(i)));
     }
 
