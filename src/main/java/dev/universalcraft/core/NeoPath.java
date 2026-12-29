@@ -333,10 +333,14 @@ final class NeoPath {
         Universe unlinked = new Universe(List.of(all(jars), target.classes, converter.provided));
         for (Jar j : changed) new MixinRetarget(games, rules, unlinked, true, j.report).apply(j.out, MixinNames.listed(j.out, j.mixins).keySet());
         Universe linked = new Universe(List.of(all(jars), target.classes, converter.provided));
+        GameTags tags = GameTags.of(from);
         for (Jar j : changed) {
             rules.used.clear();
             j.out.replaceAll((n, d) -> Converter.isClass(n) ? rules.members(d, linked) : d);
             if (!rules.used.isEmpty()) j.report.warnings.add("translated " + rules.used.size() + " uses of changed game code");
+            tags.used.clear();
+            j.out.replaceAll((n, d) -> Converter.isClass(n) ? tags.apply(d, linked) : d);
+            if (!tags.used.isEmpty()) j.report.warnings.add("reads " + tags.used.size() + " tags whose constants the game no longer has: " + String.join(", ", tags.used));
         }
 
         Map<String, ClassInfo> own = all(jars);

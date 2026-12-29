@@ -18,6 +18,8 @@ final class Verdict {
     boolean canLoad = true, failed;
     final List<String> requires = new ArrayList<>(), missing = new ArrayList<>(), leftOut = new ArrayList<>(), optional = new ArrayList<>();
     final Map<String, Range> ranges = new LinkedHashMap<>();
+    /** Mixins that failed or found no place when the game last ran; not part of the cached verdict. */
+    final List<String> atRun = new ArrayList<>();
 
     static Verdict parse(List<String> lines) {
         Verdict v = new Verdict();

@@ -70,6 +70,7 @@ final class Popup {
             if (dragged) lines.add("It needs a mod that cannot be loaded, so it is left out too.");
             if (v.canLoad && !dragged && !v.leftOut.isEmpty()) lines.add("Parts left out so the game can start: " + String.join(", ", v.leftOut));
             if (v.canLoad && !dragged && !v.optional.isEmpty()) lines.add("Parts made optional: " + String.join(", ", v.optional));
+            if (v.canLoad && !dragged && !v.atRun.isEmpty()) lines.add("Mixins that did not work the last time the game ran: " + String.join(", ", v.atRun));
             String title = v.name.isEmpty() ? m.file : v.name + " (" + m.file + ")";
             sections.add(new Section(title, lines));
         }

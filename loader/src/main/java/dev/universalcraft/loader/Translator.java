@@ -95,9 +95,13 @@ final class Translator {
             r.key = r.sha + "-" + uc + "-mc" + version;
             hit &= read(r, cache, setHash, force);
         }
-        if (!hit) convert(raw, cache, cli, game, version, files, force, setHash);
+        if (!hit) {
+            Files.deleteIfExists(gameDir.resolve(SKIPPED)); // what it lists was about other jars
+            convert(raw, cache, cli, game, version, files, force, setHash);
+        }
         else for (Raw r : raw) log("cache HIT " + r.name() + (r.jar == null ? " (not convertible)" : " -> " + r.jar.getFileName()));
 
+        atRun(raw, gameDir);
         List<Popup.Mod> verdicts = new ArrayList<>();
         for (Raw r : raw) verdicts.add(new Popup.Mod(r.name(), r.info.ids(), r.verdict));
         boolean troubled = raw.stream().anyMatch(r -> r.verdict.troubled());
@@ -123,6 +127,21 @@ final class Translator {
                 System.setProperty("uc.skipBroken", "true");
             }
             Main.addSharedMod(r.jar);
+        }
+    }
+
+    /** Written by the game (ForcedMixinErrors): mod id, mixin, what happened. */
+    private static final String SKIPPED = ".universalcraft/mixins-skipped.txt";
+
+    private static void atRun(List<Raw> raw, Path gameDir) throws IOException {
+        Path file = gameDir.resolve(SKIPPED);
+        if (!Files.isRegularFile(file)) return;
+        for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+            String[] f = line.split("\t");
+            if (f.length < 3) continue;
+            for (Raw r : raw) {
+                if (r.info.ids().contains(f[0]) || f[0].equals(r.verdict.modId)) r.verdict.atRun.add(f[1] + " (" + f[2] + ")");
+            }
         }
     }
 
@@ -192,7 +211,7 @@ final class Translator {
         StringBuilder found = new StringBuilder(setHash);
         for (Raw r : raw) {
             Verdict v = r.verdict;
-            found.append(v.problems).append(v.canLoad).append(v.missing).append(v.ranges.values()).append(v.leftOut).append(v.optional);
+            found.append(v.problems).append(v.canLoad).append(v.missing).append(v.ranges.values()).append(v.leftOut).append(v.optional).append(v.atRun);
         }
         String key = hash(found.toString());
         Path memory = dir.resolve("popup-answer.txt");
