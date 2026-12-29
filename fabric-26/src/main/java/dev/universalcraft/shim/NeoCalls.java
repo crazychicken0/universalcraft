@@ -389,4 +389,9 @@ public final class NeoCalls {
             }
         };
     }
+
+    /** BlockPosArgument.blockPos(), which now says only that it is some argument type; this is the one it gives. */
+    public static net.minecraft.commands.arguments.coordinates.BlockPosArgument blockPosArgument() {
+        return net.minecraft.commands.arguments.coordinates.BlockPosArgument.INSTANCE;
+    }
 }

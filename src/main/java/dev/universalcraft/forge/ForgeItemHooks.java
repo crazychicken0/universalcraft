@@ -81,10 +81,34 @@ public final class ForgeItemHooks {
                     if (!java.lang.reflect.Modifier.isStatic(m.getModifiers())) return true;
                 } catch (NoSuchMethodException e) {
                     // look further up
+                } catch (NoClassDefFoundError e) {
+                    // Another of its methods names a class that is not on this side, which stops all reflection on it.
+                    if (declares(c, name, parameters)) return true;
                 }
             }
             return false;
         });
+    }
+
+    private static boolean declares(Class<?> type, String name, Class<?>[] parameters) {
+        String prefix = org.objectweb.asm.Type.getMethodDescriptor(org.objectweb.asm.Type.VOID_TYPE,
+                java.util.Arrays.stream(parameters).map(org.objectweb.asm.Type::getType).toArray(org.objectweb.asm.Type[]::new));
+        String arguments = prefix.substring(0, prefix.length() - 1);
+        boolean[] found = new boolean[1];
+        String file = type.getName().replace('.', '/') + ".class";
+        try (var in = type.getClassLoader().getResourceAsStream(file)) {
+            if (in == null) return false;
+            new org.objectweb.asm.ClassReader(in).accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                @Override
+                public org.objectweb.asm.MethodVisitor visitMethod(int access, String method, String desc, String signature, String[] thrown) {
+                    if (method.equals(name) && desc.startsWith(arguments) && (access & org.objectweb.asm.Opcodes.ACC_STATIC) == 0) found[0] = true;
+                    return null;
+                }
+            }, org.objectweb.asm.ClassReader.SKIP_CODE);
+        } catch (java.io.IOException e) {
+            return false;
+        }
+        return found[0];
     }
 
     public static boolean overrides(Item item, String name, Class<?>... parameters) {
