@@ -142,3 +142,5 @@ net/minecraft/client/Minecraft net/minecraft/client/Minecraft ~client/LMinecraft
 net/minecraft/client/entity/EntityPlayerSP net/minecraft/client/player/LocalPlayer
 net/minecraft/client/multiplayer/WorldClient net/minecraft/client/multiplayer/ClientLevel
 net/minecraft/network/NetHandlerPlayServer net/minecraft/server/network/ServerGamePacketListenerImpl ~game/LNet
+org/lwjgl/opengl/GL11 ~client/GL11
+org/lwjgl/input/Keyboard ~client/Keyboard
