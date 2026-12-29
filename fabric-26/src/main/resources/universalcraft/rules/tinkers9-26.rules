@@ -3,6 +3,7 @@
 class net/minecraft/world/level/storage/loot/entries/LootPoolSingletonContainer$Builder dev/universalcraft/shim/T9SingletonBuilder
 class net/minecraft/world/level/storage/loot/entries/LootPoolSingletonContainer$EntryConstructor dev/universalcraft/shim/T9EntryConstructor
 call dev/universalcraft/shim/T6SingletonContainer.simpleBuilder(Ldev/universalcraft/shim/T9EntryConstructor;)Ldev/universalcraft/shim/T9SingletonBuilder; T9Loot26.simpleBuilder
+call net/minecraft/world/level/storage/loot/entries/LootItem.lootTableItem(Lnet/minecraft/world/level/ItemLike;)Ldev/universalcraft/shim/T9SingletonBuilder; T9Loot26.lootTableItem
 # ResourceManager.listResources/listResourceStacks take a Selector instead of a Predicate<Identifier>.
 call net/minecraft/server/packs/resources/ResourceManager.listResources(Ljava/lang/String;Ljava/util/function/Predicate;)Ljava/util/Map; T9Loot26.listResources
 call net/minecraft/server/packs/resources/ResourceManager.listResourceStacks(Ljava/lang/String;Ljava/util/function/Predicate;)Ljava/util/Map; T9Loot26.listResourceStacks

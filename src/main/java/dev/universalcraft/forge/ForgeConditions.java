@@ -88,8 +88,12 @@ public final class ForgeConditions {
 
     /** Whether Forge conditions, a list or a single one, all pass. */
     public static boolean test(JsonElement conditions, ICondition.IContext context) {
-        if (conditions.isJsonArray()) return CraftingHelper.processConditions(conditions.getAsJsonArray(), context);
-        if (conditions.isJsonObject()) return CraftingHelper.getCondition(conditions.getAsJsonObject()).test(context);
+        if (conditions.isJsonArray()) {
+            return CraftingHelper.processConditions(conditions.getAsJsonArray(), context);
+        }
+        if (conditions.isJsonObject()) {
+            return CraftingHelper.getCondition(conditions.getAsJsonObject()).test(context);
+        }
         throw new JsonSyntaxException("Conditions must be an array of JsonObjects");
     }
 
@@ -131,7 +135,7 @@ public final class ForgeConditions {
                 if (recipe.isEmpty()) return DataResult.error(() -> "forge:conditional entry without \"recipe\"");
                 return ForgeConditionHooks.recipeCodec().parse(ops, recipe.get().getValue());
             }
-            return DataResult.error(() -> "forge:conditional: no entry's conditions passed");
+            return DataResult.success(ForgeConditionHooks.disabledRecipe());
         }
 
         @Override

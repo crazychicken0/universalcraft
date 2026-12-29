@@ -113,7 +113,7 @@ final class OldRecipes {
         boolean changed = false;
         if (r.has("conditions")) {
             if (fabricConditions) {
-                ForgeDataConditions.wrapTop(r);
+                ForgeDataConditions.wrapRecipe(r);
                 usedConditions = changed = true;
             } else {
                 problem("Forge conditions");
@@ -123,10 +123,8 @@ final class OldRecipes {
         if (fabricConditions && type.equals("forge:conditional")) {
             for (JsonElement entry : r.getAsJsonArray("recipes")) {
                 JsonObject inner = entry.getAsJsonObject().getAsJsonObject("recipe");
-                if (inner.has("conditions")) problem("Forge conditions inside forge:conditional");
-                else recipe(inner);
+                recipe(inner);
             }
-            ForgeDataConditions.guardConditional(r);
             usedConditions = true;
             return true;
         }

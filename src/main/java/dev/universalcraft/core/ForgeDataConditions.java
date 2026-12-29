@@ -5,9 +5,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 /**
- * Moves Forge's data-loading conditions to Fabric API's "fabric:load_conditions", where UniversalCraft's condition
- * types (dev.universalcraft.forge.ForgeConditionHooks) test them with Forge's condition serializers while the data
- * pack loads. Forge reads top-level "conditions" in recipes and advancements, and "forge:conditional" recipes.
+ * Moves Forge's data-loading conditions into recipe wrappers or Fabric API's "fabric:load_conditions". Recipe
+ * registry entries must always decode so that a false condition can bind an inert recipe to the reserved key.
  */
 final class ForgeDataConditions {
     static final String FABRIC_KEY = "fabric:load_conditions";
@@ -16,7 +15,7 @@ final class ForgeDataConditions {
     private ForgeDataConditions() {
     }
 
-    /** {"conditions": [...], ...} becomes {"fabric:load_conditions": {"condition": "universalcraft:forge", ...}, ...}. */
+    /** An advancement condition becomes a Fabric resource condition. */
     static void wrapTop(JsonObject file) {
         JsonObject condition = new JsonObject();
         condition.addProperty("condition", "universalcraft:forge");
@@ -24,17 +23,17 @@ final class ForgeDataConditions {
         add(file, condition);
     }
 
-    /** A forge:conditional recipe loads only when one of its entries' conditions passes; its serializer picks that one. */
-    static void guardConditional(JsonObject file) {
-        JsonArray alternatives = new JsonArray();
-        for (JsonElement entry : file.getAsJsonArray("recipes")) {
-            JsonObject o = entry.getAsJsonObject();
-            alternatives.add(o.has("conditions") ? o.get("conditions") : new JsonArray());
-        }
-        JsonObject condition = new JsonObject();
-        condition.addProperty("condition", "universalcraft:forge_any");
-        condition.add("alternatives", alternatives);
-        add(file, condition);
+    /** Recipe registry entries must always decode so a false Forge condition can bind an inert recipe to its key. */
+    static void wrapRecipe(JsonObject file) {
+        JsonElement conditions = file.remove("conditions");
+        JsonObject entry = new JsonObject();
+        entry.add("conditions", conditions);
+        JsonObject recipe = file.deepCopy();
+        recipe.remove(FABRIC_KEY);
+        entry.add("recipe", recipe);
+        file.addProperty("type", "forge:conditional");
+        file.add("recipes", new JsonArray());
+        file.getAsJsonArray("recipes").add(entry);
     }
 
     private static void add(JsonObject file, JsonObject condition) {

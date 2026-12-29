@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.resource.conditions.v1.ResourceCondition;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditionType;
 import net.fabricmc.fabric.api.resource.conditions.v1.ResourceConditions;
 import net.fabricmc.loader.api.FabricLoader;
+import io.netty.buffer.ByteBuf;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -13,8 +14,13 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraftforge.common.crafting.conditions.ICondition;
 import org.jetbrains.annotations.Nullable;
 
@@ -22,7 +28,28 @@ import java.util.Optional;
 
 /** Where {@link ForgeConditions} meets this game and Fabric API; fabric-26 has its own copy for 26.4. */
 public final class ForgeConditionHooks {
+    private static final RecipeType<Recipe<?>> DISABLED_TYPE = new RecipeType<>() { };
+    private static final StreamCodec<ByteBuf, Recipe<?>> DISABLED_STREAM = StreamCodec.of((buf, recipe) -> { }, buf -> new DisabledRecipe());
+
     private ForgeConditionHooks() {
+    }
+
+    /** A false Forge recipe condition still binds its holder, but the entry cannot craft or unlock. */
+    public static Recipe<?> disabledRecipe() {
+        return new DisabledRecipe();
+    }
+
+    private static final class DisabledRecipe implements Recipe<RecipeInput> {
+        @Override public boolean matches(RecipeInput input, net.minecraft.world.level.Level level) { return false; }
+        public ItemStack assemble(RecipeInput input, net.minecraft.core.RegistryAccess registries) { return ItemStack.EMPTY; }
+        public ItemStack assemble(RecipeInput input, net.minecraft.core.HolderLookup.Provider registries) { return ItemStack.EMPTY; }
+        @Override public boolean isSpecial() { return true; }
+        @Override public boolean showNotification() { return false; }
+        @Override public String group() { return ""; }
+        @Override @SuppressWarnings("rawtypes") public RecipeSerializer getSerializer() { return BuiltInRegistries.RECIPE_SERIALIZER.getValue(ForgeConditions.CONDITIONAL); }
+        @Override @SuppressWarnings("rawtypes") public RecipeType getType() { return DISABLED_TYPE; }
+        @Override public PlacementInfo placementInfo() { return PlacementInfo.NOT_PLACEABLE; }
+        @Override public net.minecraft.world.item.crafting.RecipeBookCategory recipeBookCategory() { return RecipeBookCategories.CRAFTING_MISC; }
     }
 
     /** The codec of a recipe itself; 26.4 names it differently (tinkers24). */
@@ -51,7 +78,7 @@ public final class ForgeConditionHooks {
             @Override
             @SuppressWarnings("unchecked")
             public StreamCodec<RegistryFriendlyByteBuf, Recipe<?>> streamCodec() {
-                return (StreamCodec<RegistryFriendlyByteBuf, Recipe<?>>) (StreamCodec<?, ?>) ForgeConditions.NO_STREAM;
+                return (StreamCodec<RegistryFriendlyByteBuf, Recipe<?>>) (StreamCodec<?, ?>) DISABLED_STREAM;
             }
         });
         // Without Fabric API's resource conditions the converter keeps Forge conditions as blockers.

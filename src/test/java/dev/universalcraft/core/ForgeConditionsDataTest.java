@@ -52,22 +52,17 @@ class ForgeConditionsDataTest {
     }
 
     @Test
-    void guardConditionalBuildsAlternatives() {
-        JsonObject file = parse("{\"type\":\"forge:conditional\",\"recipes\":["
-                + "{\"conditions\":[{\"type\":\"forge:true\"}],\"recipe\":{\"type\":\"mymod:a\"}},"
-                + "{\"recipe\":{\"type\":\"mymod:b\"}}]}");
+    void wrapRecipeKeepsTheHolderBindableWhenItsConditionFails() {
+        JsonObject file = parse("{\"type\":\"mymod:thing\",\"conditions\":[{\"type\":\"forge:false\"}],\"ingredient\":{}}");
 
-        ForgeDataConditions.guardConditional(file);
+        ForgeDataConditions.wrapRecipe(file);
 
-        JsonObject condition = file.getAsJsonObject(ForgeDataConditions.FABRIC_KEY);
-        assertEquals("universalcraft:forge_any", condition.get("condition").getAsString());
-        JsonArray alternatives = condition.getAsJsonArray("alternatives");
-        assertEquals(2, alternatives.size());
-        assertTrue(alternatives.get(0).isJsonArray());
-        assertEquals(1, alternatives.get(0).getAsJsonArray().size());
-        assertEquals("forge:true", alternatives.get(0).getAsJsonArray().get(0).getAsJsonObject().get("type").getAsString());
-        assertTrue(alternatives.get(1).isJsonArray());
-        assertEquals(0, alternatives.get(1).getAsJsonArray().size());
+        assertEquals("forge:conditional", file.get("type").getAsString());
+        JsonObject entry = file.getAsJsonArray("recipes").get(0).getAsJsonObject();
+        assertEquals("forge:false", entry.getAsJsonArray("conditions").get(0).getAsJsonObject().get("type").getAsString());
+        assertEquals("mymod:thing", entry.getAsJsonObject("recipe").get("type").getAsString());
+        assertFalse(entry.getAsJsonObject("recipe").has("conditions"));
+        assertFalse(file.has(ForgeDataConditions.FABRIC_KEY));
     }
 
     @Test
@@ -83,8 +78,10 @@ class ForgeConditionsDataTest {
         assertTrue(report.blockers.isEmpty(), "blockers: " + report.blockers);
         JsonObject out = Converter.json(files.get("data/mymod/recipe/a.json"));
         assertFalse(out.has("conditions"));
-        JsonObject condition = out.getAsJsonObject(ForgeDataConditions.FABRIC_KEY);
-        assertEquals("universalcraft:forge", condition.get("condition").getAsString());
+        assertEquals("forge:conditional", out.get("type").getAsString());
+        JsonObject entry = out.getAsJsonArray("recipes").get(0).getAsJsonObject();
+        assertEquals("forge:mod_loaded", entry.getAsJsonArray("conditions").get(0).getAsJsonObject().get("type").getAsString());
+        assertEquals("mymod:thing", entry.getAsJsonObject("recipe").get("type").getAsString());
     }
 
     @Test

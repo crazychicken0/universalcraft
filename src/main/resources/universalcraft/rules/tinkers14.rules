@@ -1,6 +1,8 @@
 # tinkers14: advancements before 1.20.2 (Mantle's RemoveRecipesCommand). Shims: T14Advancements.
 # ServerAdvancementManager.getAllAdvancements listed Advancements; it lists AdvancementHolders now (same descriptor)
 <1.20.2 call net/minecraft/class_2989.method_12893()Ljava/util/Collection; T14Advancements.all
+# ServerAdvancementManager.get: the result became an AdvancementHolder with the id.
+<1.20.2 call net/minecraft/server/ServerAdvancementManager.get(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/advancements/Advancement; T14Advancements.get
 # Advancement.getId: the id is on the holder now
 call net/minecraft/class_161.method_688()Lnet/minecraft/class_2960; T14Advancements.id
 # Advancement$Builder.serializeToJson: written with the game's codec now

@@ -47,6 +47,12 @@ public final class W26World {
         return new W26ConfiguredFeature(feature, config);
     }
 
+    /** ConfiguredFeature.config(): the old type moved to its own wrapper since 26.3. */
+    public static W26FeatureConfiguration featureConfig(Feature feature) {
+        // A feature introduced by the 26.3+ game is already its own configuration and has no old config object.
+        return feature instanceof W26ConfiguredFeature configured ? configured.config() : W26FeatureConfiguration.NONE;
+    }
+
     /**
      * BlockStateProvider.getState(random, pos): providers are given the level now. Old code did not have it to give; while
      * an old feature places, it is that feature's level (null elsewhere, which only providers that read it mind).

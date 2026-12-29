@@ -24,6 +24,12 @@ public final class T14Advancements {
         return out;
     }
 
+    /** ServerAdvancementManager.get: old callers received the Advancement instead of its holder. */
+    public static Advancement get(ServerAdvancementManager manager, ResourceLocation id) {
+        AdvancementHolder holder = manager.get(id);
+        return holder == null ? null : holder.value();
+    }
+
     /**
      * Advancement.getId: the id of the holder of this very advancement: the server's (the dedicated server's, or the one
      * in this process in singleplayer), or the one the client received from the server it is on.
