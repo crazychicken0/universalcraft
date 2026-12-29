@@ -343,4 +343,50 @@ public final class NeoCalls {
     public static com.mojang.serialization.Codec<?> advancementPredicateCodec() {
         return net.minecraft.advancements.predicates.entity.EntityPredicate.CODEC;
     }
+
+    /** ItemStack.CODEC without the check that the item has its components yet: see UnboundStackMixin. */
+    public static com.mojang.serialization.Codec<net.minecraft.world.item.ItemStack> itemStackCodec() {
+        return com.mojang.serialization.Codec.lazyInitialized(() -> com.mojang.serialization.codecs.RecordCodecBuilder.create(i -> i.group(
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.holderByNameCodec().fieldOf("id")
+                        .forGetter((net.minecraft.world.item.ItemStack s) -> s.getItem().builtInRegistryHolder()),
+                net.minecraft.util.ExtraCodecs.intRange(1, 99).optionalFieldOf("count", 1)
+                        .forGetter((net.minecraft.world.item.ItemStack s) -> s.getCount()),
+                net.minecraft.core.component.DataComponentPatch.CODEC.optionalFieldOf("components", net.minecraft.core.component.DataComponentPatch.EMPTY)
+                        .forGetter((net.minecraft.world.item.ItemStack s) -> s.getComponentsPatch()))
+                .apply(i, (item, count, patch) -> new net.minecraft.world.item.ItemStack(item, count, patch))));
+    }
+
+    /** ItemPredicate.Builder.of(TagKey) and of(ItemLike...), which now take the registry to look in as well. */
+    public static net.minecraft.advancements.predicates.ItemPredicate.Builder predicateOfTag(
+            net.minecraft.advancements.predicates.ItemPredicate.Builder builder, net.minecraft.tags.TagKey<net.minecraft.world.item.Item> tag) {
+        return builder.of(itemLookup(), tag);
+    }
+
+    public static net.minecraft.advancements.predicates.ItemPredicate.Builder predicateOfItems(
+            net.minecraft.advancements.predicates.ItemPredicate.Builder builder, net.minecraft.world.level.ItemLike[] items) {
+        return builder.of(itemLookup(), items);
+    }
+
+    /** The item registry for looking things up, which also names a tag before tags are loaded, as 1.21.1's did. */
+    private static net.minecraft.core.HolderGetter<net.minecraft.world.item.Item> itemLookup() {
+        var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        return new net.minecraft.core.HolderGetter<net.minecraft.world.item.Item>() {
+            @Override
+            public java.util.Optional<net.minecraft.core.Holder.Reference<net.minecraft.world.item.Item>> get(
+                    net.minecraft.resources.ResourceKey<net.minecraft.world.item.Item> key) {
+                return items.get(key);
+            }
+
+            @Override
+            @SuppressWarnings("unchecked")
+            public java.util.Optional<net.minecraft.core.HolderSet.Named<net.minecraft.world.item.Item>> get(
+                    net.minecraft.tags.TagKey<net.minecraft.world.item.Item> tag) {
+                try {
+                    return ((net.minecraft.core.HolderGetter<net.minecraft.world.item.Item>) items).get(tag);
+                } catch (IllegalStateException early) {
+                    return ((net.minecraft.core.MappedRegistry<net.minecraft.world.item.Item>) (Object) items).createRegistrationLookup().get(tag);
+                }
+            }
+        };
+    }
 }

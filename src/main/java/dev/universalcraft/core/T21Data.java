@@ -40,6 +40,7 @@ public final class T21Data {
     private static final Set<String> ENTITY_KEYS = Set.of("player", "entity", "parent", "partner", "child", "villager",
             "zombie", "source_entity", "projectile", "lightning", "bystander", "shooter");
     private static final Set<String> ITEM_KEYS = Set.of("item", "rod");
+    private static final Pattern ENCHANTMENT = Pattern.compile("data/[^/]+/enchantment/.+\\.json");
     /** A registry entry that does not exist: a predicate holding it fails to load, with the game naming it. */
     static final String REFUSED = "universalcraft:untranslatable";
 
@@ -64,7 +65,8 @@ public final class T21Data {
         data.ownRecipes(files.keySet());
         for (String name : new ArrayList<>(files.keySet())) {
             Matcher m = FILE.matcher(name);
-            if (!m.matches()) continue;
+            boolean enchantment = ENCHANTMENT.matcher(name).matches();
+            if (!enchantment && !m.matches()) continue;
             JsonElement json;
             try {
                 json = JsonParser.parseString(new String(files.get(name), StandardCharsets.UTF_8));
@@ -74,7 +76,7 @@ public final class T21Data {
             data.file = name;
             JsonElement out;
             try {
-                out = data.file(m.group(1), json.deepCopy());
+                out = enchantment ? data.requirements(json.deepCopy()) : data.file(m.group(1), json.deepCopy());
             } catch (RuntimeException e) { // a shape nothing here expects
                 data.problem("a form that cannot be read");
                 continue;
@@ -227,6 +229,21 @@ public final class T21Data {
         return o;
     }
 
+    /** An enchantment (data since 1.21) holds loot conditions under "requirements"; the rest of it is its own format. */
+    private JsonElement requirements(JsonElement e) {
+        if (e.isJsonArray()) {
+            JsonArray out = new JsonArray();
+            for (JsonElement x : e.getAsJsonArray()) out.add(requirements(x));
+            return out;
+        }
+        if (!e.isJsonObject()) return e;
+        JsonObject out = new JsonObject();
+        for (var x : e.getAsJsonObject().entrySet()) {
+            out.add(x.getKey(), x.getKey().equals("requirements") ? any(x.getValue()) : requirements(x.getValue()));
+        }
+        return out;
+    }
+
     // ---- loot ----
 
     /** Anything that may hold loot: tables, pools, entries, and mods' own objects. */
@@ -264,6 +281,11 @@ public final class T21Data {
         }
         if (vanillaOwner && isString(out, "name")) {
             if (path(type).equals("loot_table") && since("1.20.5")) rename(out, "name", "value");
+        // A block without an item drops "air", which 26.3 refuses; the empty entry is the same nothing.
+        if (path(type).equals("item") && since("26.3") && isString(out, "name") && path(out.get("name").getAsString()).equals("air")) {
+            out.addProperty("type", "minecraft:empty");
+            out.remove("name");
+        }
             else if (path(type).equals("tag") && since("26.3")) out.addProperty("items", "#" + out.remove("name").getAsString());
         }
         return out;

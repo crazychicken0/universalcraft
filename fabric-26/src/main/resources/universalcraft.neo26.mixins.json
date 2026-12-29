@@ -2,6 +2,6 @@
   "required": true,
   "package": "dev.universalcraft.mixin.neo26",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["ShapedPatternSizeMixin", "LeverShapeMixin"],
+  "mixins": ["ShapedPatternSizeMixin", "LeverShapeMixin", "UnboundStackMixin"],
   "injectors": { "defaultRequire": 1 }
 }
