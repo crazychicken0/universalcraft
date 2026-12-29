@@ -114,3 +114,5 @@ call net/minecraft/world/entity/vehicle/minecart/AbstractMinecart.createMinecart
 call net/minecraft/advancements/predicates/ItemPredicate$Builder.of(Lnet/minecraft/tags/TagKey;)Lnet/minecraft/advancements/predicates/ItemPredicate$Builder; NeoCalls.predicateOfTag
 call net/minecraft/advancements/predicates/ItemPredicate$Builder.of([Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/advancements/predicates/ItemPredicate$Builder; NeoCalls.predicateOfItems
 call net/minecraft/commands/arguments/coordinates/BlockPosArgument.blockPos()Lnet/minecraft/commands/arguments/coordinates/BlockPosArgument; NeoCalls.blockPosArgument
+get net/minecraft/world/item/crafting/Ingredient.LIST_CODEC:Lcom/mojang/serialization/Codec; NeoCalls.ingredientList
+get net/minecraft/world/item/crafting/Ingredient.LIST_CODEC_NONEMPTY:Lcom/mojang/serialization/Codec; NeoCalls.ingredientListNonEmpty

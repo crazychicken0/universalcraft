@@ -390,8 +390,17 @@ public final class NeoCalls {
         };
     }
 
-    /** BlockPosArgument.blockPos(), which now says only that it is some argument type; this is the one it gives. */
-    public static net.minecraft.commands.arguments.coordinates.BlockPosArgument blockPosArgument() {
-        return net.minecraft.commands.arguments.coordinates.BlockPosArgument.INSTANCE;
+    /** BlockPosArgument.blockPos(), which now says only that it is some argument type. */
+    public static com.mojang.brigadier.arguments.ArgumentType<?> blockPosArgument() {
+        return net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos();
+    }
+
+    /** NeoForge's Ingredient.LIST_CODEC and LIST_CODEC_NONEMPTY. */
+    public static com.mojang.serialization.Codec<java.util.List<net.minecraft.world.item.crafting.Ingredient>> ingredientList() {
+        return net.minecraft.world.item.crafting.Ingredient.CODEC.listOf();
+    }
+
+    public static com.mojang.serialization.Codec<java.util.List<net.minecraft.world.item.crafting.Ingredient>> ingredientListNonEmpty() {
+        return net.minecraft.world.item.crafting.Ingredient.CODEC.listOf(1, Integer.MAX_VALUE);
     }
 }
