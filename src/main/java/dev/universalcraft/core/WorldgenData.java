@@ -177,7 +177,7 @@ public final class WorldgenData {
         });
     }
 
-    /** 26.4: biome carvers are a flat list; the older map grouped them by the air/liquid generation step. */
+    /** 26.3: biome carvers are a flat list; the older map grouped them by the air/liquid generation step. */
     private static JsonElement carvers(JsonElement e) {
         if (e.isJsonArray()) {
             JsonArray out = new JsonArray();
@@ -198,7 +198,7 @@ public final class WorldgenData {
         return out;
     }
 
-    /** 26.4: random_offset became offset, whose axes take the int providers the spreads were: a plain number is that very offset. */
+    /** 26.3: random_offset became offset, whose axes take the int providers the spreads were: a plain number is that very offset. */
     private static JsonElement randomOffsets(JsonElement e) {
         return walk(e, o -> {
             String type = type(o);
