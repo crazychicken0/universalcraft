@@ -50,6 +50,12 @@ public final class T15ItemHooks {
                 return type.getMethod(hook, params).getDeclaringClass() != game;
             } catch (NoSuchMethodException e) {
                 return false;
+            } catch (NoClassDefFoundError e) {
+                // Another of its methods names a class that is not on this side, which stops all reflection on it.
+                for (Class<?> c = type; c != null && c != game; c = c.getSuperclass()) {
+                    if (dev.universalcraft.forge.ForgeItemHooks.declares(c, hook, params)) return true;
+                }
+                return false;
             }
         });
     }

@@ -34,8 +34,10 @@ final class MixinVerifier {
     /** NeoForge patches game code, so what is missing in the original game may still have worked there. */
     private final boolean neoforge;
     private final Report report;
+    private final Universe now;
 
-    MixinVerifier(Game target, MixinGames games, boolean neoforge, Report report) {
+    MixinVerifier(Game target, Universe now, MixinGames games, boolean neoforge, Report report) {
+        this.now = now;
         this.target = target;
         this.games = games;
         this.neoforge = neoforge;
@@ -67,7 +69,7 @@ final class MixinVerifier {
                     && lost(games != null && games.existed(name))) {
                 report.blockers.add("mixin " + mixin.name + " targets missing class " + name);
                 gone = true;
-            } else if (name.startsWith("net/neoforged/") && !Mixins.has(mixin, "Pseudo")) {
+            } else if (name.startsWith("net/neoforged/") && !Mixins.has(mixin, "Pseudo") && !onlyAdds(mixin, name)) {
                 report.blockers.add("mixin " + mixin.name + " targets the NeoForge class " + name);
                 gone = true;
             } else if (name.startsWith(Rules.SHIMS) && !Mixins.has(mixin, "Pseudo")) {
@@ -81,6 +83,26 @@ final class MixinVerifier {
 
         for (FieldNode f : mixin.fields) shadow(mixin, f, targets);
         for (MethodNode m : mixin.methods) method(mixin, m, targets);
+    }
+
+    /**
+     * Whether a mixin into a NeoForge class only adds to it: it hooks and overwrites nothing by annotation, and all it
+     * shadows is in the class as it is provided here. Such a mixin can be left to apply.
+     */
+    private boolean onlyAdds(ClassNode mixin, String name) {
+        if (now == null || now.get(name) == null) return false;
+        for (FieldNode f : mixin.fields) {
+            if (Verifier.find(Verifier.annotations(f), MIXIN + "Shadow;") != null && now.field(name, f.name + ":" + f.desc).member() == null) {
+                return false;
+            }
+        }
+        for (MethodNode m : mixin.methods) {
+            for (AnnotationNode a : Verifier.annotations(m)) {
+                if (Mixins.injector(a) || a.desc.equals(MIXIN + "Overwrite;") || a.desc.startsWith(MIXIN + "gen/")) return false;
+                if (a.desc.equals(MIXIN + "Shadow;") && now.method(name, m.name + m.desc).member() == null) return false;
+            }
+        }
+        return true;
     }
 
     // ---- shadows ----

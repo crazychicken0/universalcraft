@@ -6,6 +6,7 @@ import dev.universalcraft.neo.NeoRegistries;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -34,6 +35,7 @@ public class DeferredRegister<T> {
     private boolean attached;
     private IEventBus bus;
     private Registry<T> own;
+    private boolean seenRegisterEvent;
 
     protected DeferredRegister(ResourceKey<? extends Registry<T>> registryKey, String namespace) {
         this.registryKey = registryKey;
@@ -100,6 +102,12 @@ public class DeferredRegister<T> {
         return Collections.unmodifiableSet(entries.keySet());
     }
 
+    /** The registry the entries go to, looked up when asked: a mod's own may not exist yet. */
+    @SuppressWarnings("unchecked")
+    public Supplier<Registry<T>> getRegistry() {
+        return () -> own != null ? own : (Registry<T>) BuiltInRegistries.REGISTRY.getValue(registryKey.location());
+    }
+
     public ResourceKey<? extends Registry<T>> getRegistryKey() {
         return registryKey;
     }
@@ -114,6 +122,7 @@ public class DeferredRegister<T> {
 
     private void addEntries(RegisterEvent event) {
         if (!event.getRegistryKey().equals(registryKey)) return;
+        seenRegisterEvent = true;
         entries.forEach((holder, sup) -> event.register(registryKey, holder.getId(), () -> sup.get()));
     }
 

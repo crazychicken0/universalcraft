@@ -220,6 +220,41 @@ public final class NeoCalls {
         return net.minecraft.network.codec.ByteBufCodecs.idMapper(ids::byIdOrThrow, ids::getIdOrThrow);
     }
 
+    /** ByteBufCodecs.fromCodec(codec) lost its default quota. */
+    public static <T> net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, T> fromCodec(com.mojang.serialization.Codec<T> codec) {
+        return net.minecraft.network.codec.ByteBufCodecs.fromCodec(codec, net.minecraft.nbt.NbtAccounter::defaultQuota);
+    }
+
+    /** The builder's icon is a template now, and a tab's background makes it the root's own call. */
+    public static net.minecraft.advancements.Advancement.Builder advancementDisplay(net.minecraft.advancements.Advancement.Builder builder,
+            ItemStack icon, net.minecraft.network.chat.Component title, net.minecraft.network.chat.Component description,
+            net.minecraft.resources.Identifier background, net.minecraft.advancements.AdvancementType type, boolean toast,
+            boolean chat, boolean hidden) {
+        net.minecraft.world.item.ItemStackTemplate template = net.minecraft.world.item.ItemStackTemplate.fromNonEmptyStack(icon);
+        return background == null ? builder.display(template, title, description, type, toast, chat, hidden)
+                : builder.rootDisplay(template, title, description, background, type, toast, chat, hidden);
+    }
+
+    /** The trigger for placing a block asks where to look blocks up now. */
+    public static net.minecraft.advancements.triggers.Criterion<?> placedBlock(net.minecraft.world.level.block.Block block) {
+        return net.minecraft.advancements.triggers.ItemUsedOnLocationTrigger.TriggerInstance
+                .placedBlock(net.minecraft.core.registries.BuiltInRegistries.BLOCK, block);
+    }
+
+    /** Tool rules take a set of blocks now. The named set is the one the game fills when tags load. */
+    public static net.minecraft.world.item.component.Tool.Rule overrideSpeed(
+            net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> tag, float speed) {
+        Object blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+        try {
+            var make = net.minecraft.core.MappedRegistry.class.getDeclaredMethod("getOrCreateTagForRegistration", net.minecraft.tags.TagKey.class);
+            make.setAccessible(true);
+            @SuppressWarnings("unchecked")
+            var set = (net.minecraft.core.HolderSet<net.minecraft.world.level.block.Block>) make.invoke(blocks, tag);
+            return net.minecraft.world.item.component.Tool.Rule.overrideSpeed(set, speed);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("No set for the tag " + tag.location(), e);
+        }
+    }
     /** new BlockPos(Vec3i) went. */
     public static net.minecraft.core.BlockPos blockPos(net.minecraft.core.Vec3i v) {
         return new net.minecraft.core.BlockPos(v.getX(), v.getY(), v.getZ());

@@ -33,6 +33,11 @@ public class CrashReportCallables {
         registerCrashCallable(new Callable(label, text, active));
     }
 
+    /** Listed with the other lines: the game's report has no heading of its own to add to. */
+    public static void registerHeader(ICrashReportHeader header) {
+        registerCrashCallable("Header", header::getHeader);
+    }
+
     public static List<ISystemReportExtender> allCrashCallables() {
         return List.copyOf(CALLABLES);
     }

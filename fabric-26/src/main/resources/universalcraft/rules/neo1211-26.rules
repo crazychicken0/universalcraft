@@ -128,3 +128,8 @@ call net/minecraft/commands/arguments/coordinates/RotationArgument.rotation()Lne
 call net/minecraft/commands/arguments/blocks/BlockStateArgument.block(Lnet/minecraft/commands/CommandBuildContext;)Lnet/minecraft/commands/arguments/blocks/BlockStateArgument; NeoArguments.block
 call net/minecraft/commands/arguments/ResourceArgument.resource(Lnet/minecraft/commands/CommandBuildContext;Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/commands/arguments/ResourceArgument; NeoArguments.resource
 new net/minecraft/world/item/crafting/Ingredient(Lnet/neoforged/neoforge/common/crafting/ICustomIngredient;)V NeoIngredients.of
+call net/minecraft/network/codec/ByteBufCodecs.fromCodec(Lcom/mojang/serialization/Codec;)Lnet/minecraft/network/codec/StreamCodec; NeoCalls.fromCodec
+# Advancements built in code
+call net/minecraft/advancements/Advancement$Builder.display(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/Component;Lnet/minecraft/resources/Identifier;Lnet/minecraft/advancements/AdvancementType;ZZZ)Lnet/minecraft/advancements/Advancement$Builder; NeoCalls.advancementDisplay
+call net/minecraft/advancements/triggers/ItemUsedOnLocationTrigger$TriggerInstance.placedBlock(Lnet/minecraft/world/level/block/Block;)Lnet/minecraft/advancements/triggers/Criterion; NeoCalls.placedBlock
+call net/minecraft/world/item/component/Tool$Rule.overrideSpeed(Lnet/minecraft/tags/TagKey;F)Lnet/minecraft/world/item/component/Tool$Rule; NeoCalls.overrideSpeed

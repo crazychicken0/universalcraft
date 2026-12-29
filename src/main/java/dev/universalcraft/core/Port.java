@@ -117,7 +117,7 @@ public final class Port {
             droppedHooks(handwritten, port.lost, System.getProperty("universalcraft.port.dropped"), args[3]);
             // A mixin that does not apply stops the game, and cannot simply be left out: it has to be written anew.
             Report mixins = new Report();
-            MixinVerifier check = new MixinVerifier(to, new MixinGames(from, to, bridge), false, mixins);
+            MixinVerifier check = new MixinVerifier(to, null, new MixinGames(from, to, bridge), false, mixins);
             port.own.values().stream().filter(n -> Mixins.mixin(n) != null).forEach(check::verify);
             if (!mixins.ok()) throw new IOException("Mixins that need a version of their own for " + args[3] + ":\n" + String.join("\n", mixins.blockers));
         }

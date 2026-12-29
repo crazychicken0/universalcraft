@@ -76,7 +76,7 @@ final class Verifier {
             Map<String, String> refmap = refmaps.get(node.name);
             types(node);
             members(node);
-            if (refmap != null) new MixinVerifier(target, games, neoforge, report).verify(node);
+            if (refmap != null) new MixinVerifier(target, now, games, neoforge, report).verify(node);
             else inheritance(node);
         }
         // A class the JVM refuses stops the game, however well it links (tinkers23).

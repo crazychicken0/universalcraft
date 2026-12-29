@@ -90,7 +90,7 @@ public final class ForgeItemHooks {
         });
     }
 
-    private static boolean declares(Class<?> type, String name, Class<?>[] parameters) {
+    public static boolean declares(Class<?> type, String name, Class<?>[] parameters) {
         String prefix = org.objectweb.asm.Type.getMethodDescriptor(org.objectweb.asm.Type.VOID_TYPE,
                 java.util.Arrays.stream(parameters).map(org.objectweb.asm.Type::getType).toArray(org.objectweb.asm.Type[]::new));
         String arguments = prefix.substring(0, prefix.length() - 1);
