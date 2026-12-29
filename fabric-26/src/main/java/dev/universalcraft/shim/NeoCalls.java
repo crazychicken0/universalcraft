@@ -290,6 +290,52 @@ public final class NeoCalls {
 
     public static net.minecraft.world.level.block.state.BlockBehaviour.Properties mapColor(
             net.minecraft.world.level.block.state.BlockBehaviour.Properties properties, net.minecraft.world.item.DyeColor color) {
-        return properties.mapColor(color.getMapColor());
+        // DyeColor no longer says what colour it is on a map; these are the colours it gave.
+        return properties.mapColor(switch (color) {
+            case WHITE -> net.minecraft.world.level.material.MapColor.SNOW;
+            case ORANGE -> net.minecraft.world.level.material.MapColor.COLOR_ORANGE;
+            case MAGENTA -> net.minecraft.world.level.material.MapColor.COLOR_MAGENTA;
+            case LIGHT_BLUE -> net.minecraft.world.level.material.MapColor.COLOR_LIGHT_BLUE;
+            case YELLOW -> net.minecraft.world.level.material.MapColor.COLOR_YELLOW;
+            case LIME -> net.minecraft.world.level.material.MapColor.COLOR_LIGHT_GREEN;
+            case PINK -> net.minecraft.world.level.material.MapColor.COLOR_PINK;
+            case GRAY -> net.minecraft.world.level.material.MapColor.COLOR_GRAY;
+            case LIGHT_GRAY -> net.minecraft.world.level.material.MapColor.COLOR_LIGHT_GRAY;
+            case CYAN -> net.minecraft.world.level.material.MapColor.COLOR_CYAN;
+            case PURPLE -> net.minecraft.world.level.material.MapColor.COLOR_PURPLE;
+            case BLUE -> net.minecraft.world.level.material.MapColor.COLOR_BLUE;
+            case BROWN -> net.minecraft.world.level.material.MapColor.COLOR_BROWN;
+            case GREEN -> net.minecraft.world.level.material.MapColor.COLOR_GREEN;
+            case RED -> net.minecraft.world.level.material.MapColor.COLOR_RED;
+            case BLACK -> net.minecraft.world.level.material.MapColor.COLOR_BLACK;
+        });
+    }
+
+    /** 1.21.1's BlockSetType had a name and a sound type; 26.4's has no name and names a sound set. */
+    public static net.minecraft.world.level.block.state.properties.BlockSetType blockSetType(String name, boolean byHand, boolean byWindCharge,
+            boolean byArrows, net.minecraft.world.level.block.state.properties.BlockSetType.PressurePlateSensitivity sensitivity, OldSoundType sound,
+            net.minecraft.sounds.SoundEvent doorClose, net.minecraft.sounds.SoundEvent doorOpen, net.minecraft.sounds.SoundEvent trapdoorClose,
+            net.minecraft.sounds.SoundEvent trapdoorOpen, net.minecraft.sounds.SoundEvent plateOff, net.minecraft.sounds.SoundEvent plateOn,
+            net.minecraft.sounds.SoundEvent buttonOff, net.minecraft.sounds.SoundEvent buttonOn) {
+        var set = sound.gameKey() != null ? sound.gameKey()
+                : net.minecraft.world.level.block.state.properties.BlockSetType.DEFAULT_WOOD.blockSoundSet();
+        return new net.minecraft.world.level.block.state.properties.BlockSetType(byHand, byWindCharge, byArrows, sensitivity, set,
+                doorClose, doorOpen, trapdoorClose, trapdoorOpen, plateOff, plateOn, buttonOff, buttonOn);
+    }
+
+    /** SwordItem.createAttributes and DiggerItem.createAttributes: the tier's damage added to the item's own. */
+    public static net.minecraft.world.item.component.ItemAttributeModifiers toolAttributes(OldTier tier, int damage, float speed) {
+        return toolAttributes(tier, (float) damage, speed);
+    }
+
+    public static net.minecraft.world.item.component.ItemAttributeModifiers toolAttributes(OldTier tier, float damage, float speed) {
+        var operation = net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE;
+        var hand = net.minecraft.world.entity.EquipmentSlotGroup.MAINHAND;
+        return net.minecraft.world.item.component.ItemAttributeModifiers.builder()
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                        net.minecraft.world.item.Item.BASE_ATTACK_DAMAGE_ID, damage + tier.getAttackDamageBonus(), operation), hand)
+                .add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED, new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                        net.minecraft.world.item.Item.BASE_ATTACK_SPEED_ID, speed, operation), hand)
+                .build();
     }
 }
