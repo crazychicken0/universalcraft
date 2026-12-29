@@ -513,6 +513,8 @@ final class Rules {
         org.objectweb.asm.ClassVisitor out = supertypes.isEmpty() && superclasses.isEmpty() ? w : new org.objectweb.asm.ClassVisitor(Opcodes.ASM9, w) {
             /** The game class an extend rule took away as superclass, and the shim put in its place. */
             private String old, shim;
+            /** Game interfaces an implement rule replaced on this class, mapped to their shim interface. */
+            private Map<String, String> implReplaced;
 
             @Override
             public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
@@ -521,6 +523,8 @@ final class Rules {
                     String to = supertypes.get(listed[i]);
                     if (to != null && !to.equals(name)) {
                         hits.add("implement " + listed[i]);
+                        if (implReplaced == null) implReplaced = new HashMap<>();
+                        implReplaced.put(listed[i], to);
                         listed[i] = to;
                     }
                 }
@@ -555,22 +559,28 @@ final class Rules {
             public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
                 org.objectweb.asm.MethodVisitor mv = super.visitMethod(access, name, desc, signature, exceptions);
                 if (!mixin && !supertypes.isEmpty()) mv = lambdas(mv);
-                if (old == null) return mv;
-                // Super calls, the super constructor call included, go to the shim; constructing a new OLD does not.
+                if (old == null && implReplaced == null) return mv;
+                // Super calls (the super constructor call and interface default super calls included) go to the shim;
+                // constructing a new OLD does not.
                 return new org.objectweb.asm.MethodVisitor(Opcodes.ASM9, mv) {
                     private int fresh;
 
                     @Override
                     public void visitTypeInsn(int opcode, String type) {
-                        if (opcode == Opcodes.NEW && type.equals(old)) fresh++;
+                        if (old != null && opcode == Opcodes.NEW && type.equals(old)) fresh++;
                         super.visitTypeInsn(opcode, type);
                     }
 
                     @Override
                     public void visitMethodInsn(int opcode, String owner, String mname, String mdesc, boolean itf) {
-                        if (opcode == Opcodes.INVOKESPECIAL && owner.equals(old)) {
-                            if (mname.equals("<init>") && fresh > 0) fresh--;
-                            else owner = shim;
+                        if (opcode == Opcodes.INVOKESPECIAL) {
+                            if (old != null && owner.equals(old)) {
+                                if (mname.equals("<init>") && fresh > 0) fresh--;
+                                else owner = shim;
+                            } else if (itf && implReplaced != null) {
+                                String to = implReplaced.get(owner);
+                                if (to != null) owner = to;
+                            }
                         }
                         super.visitMethodInsn(opcode, owner, mname, mdesc, itf);
                     }

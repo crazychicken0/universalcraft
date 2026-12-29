@@ -517,4 +517,126 @@ public final class NeoCalls {
     public static com.mojang.serialization.Codec<java.util.List<net.minecraft.world.item.crafting.Ingredient>> ingredientListNonEmpty() {
         return net.minecraft.world.item.crafting.Ingredient.CODEC.listOf(1, Integer.MAX_VALUE);
     }
+
+    /** Inventory.save(ListTag): encodes non-empty slots with 1.21.1 slot numbering (0-35 main, 100-103 armor, 150 offhand). */
+    public static net.minecraft.nbt.ListTag inventorySave(net.minecraft.world.entity.player.Inventory inv, net.minecraft.nbt.ListTag out) {
+        HolderLookup.Provider regs = registries();
+        com.mojang.serialization.DynamicOps<net.minecraft.nbt.Tag> ops = regs == null
+                ? net.minecraft.nbt.NbtOps.INSTANCE
+                : registryOps(net.minecraft.nbt.NbtOps.INSTANCE, regs);
+        int size = inv.getContainerSize();
+        for (int i = 0; i < size; i++) {
+            ItemStack stack = inv.getItem(i);
+            if (stack.isEmpty()) continue;
+            var encoded = ItemStack.CODEC.encodeStart(ops, stack).result();
+            if (encoded.isEmpty() || !(encoded.get() instanceof net.minecraft.nbt.CompoundTag tag)) continue;
+            int slot = i < 36 ? i : i < 40 ? i - 36 + 100 : i == 40 ? 150 : i;
+            tag.putByte("Slot", (byte) slot);
+            out.add(tag);
+        }
+        return out;
+    }
+
+    /** Inventory.load(ListTag): clears and restores slots from 1.21.1 slot numbering. */
+    public static void inventoryLoad(net.minecraft.world.entity.player.Inventory inv, net.minecraft.nbt.ListTag in) {
+        inv.clearContent();
+        HolderLookup.Provider regs = registries();
+        com.mojang.serialization.DynamicOps<net.minecraft.nbt.Tag> ops = regs == null
+                ? net.minecraft.nbt.NbtOps.INSTANCE
+                : registryOps(net.minecraft.nbt.NbtOps.INSTANCE, regs);
+        for (int idx = 0; idx < in.size(); idx++) {
+            if (!(in.get(idx) instanceof net.minecraft.nbt.CompoundTag tag)) continue;
+            if (!tag.contains("Slot")) continue;
+            int raw = WorldNbt.getByte(tag, "Slot") & 255;
+            int slot = raw < 36 ? raw : (raw >= 100 && raw < 104) ? raw - 100 + 36 : raw == 150 ? 40 : -1;
+            if (slot < 0 || slot >= inv.getContainerSize()) continue;
+            ItemStack.CODEC.parse(ops, tag).result().ifPresent(s -> { if (!s.isEmpty()) inv.setItem(slot, s); });
+        }
+    }
+
+    /** ItemStack.getAttributeModifiers() from 1.21.1 (NeoForge convenience for the component). */
+    public static net.minecraft.world.item.component.ItemAttributeModifiers itemAttributeModifiers(ItemStack stack) {
+        return stack.getOrDefault(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS,
+                net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY);
+    }
+
+    private static final java.util.Map<net.minecraft.world.entity.Entity, java.util.Collection<?>> CAPTURED_DROPS =
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    /** NeoForge's Entity.captureDrops(Collection): swaps the entity's drop-capture list and returns the old one. */
+    public static java.util.Collection<?> captureDrops(net.minecraft.world.entity.Entity entity, java.util.Collection<?> drops) {
+        if (drops == null) return CAPTURED_DROPS.remove(entity);
+        return CAPTURED_DROPS.put(entity, drops);
+    }
+
+    /** CommonHooks.onRightClickBlock: builds, posts and always returns PlayerInteractEvent$RightClickBlock. */
+    public static Object onRightClickBlock(Player player, InteractionHand hand, BlockPos pos,
+            net.minecraft.world.phys.BlockHitResult hit) {
+        return postNeoEvent("net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$RightClickBlock",
+                player, hand, pos, hit);
+    }
+
+    /** CommonHooks.onLeftClickBlock: builds, posts and always returns PlayerInteractEvent$LeftClickBlock. */
+    public static Object onLeftClickBlock(Player player, BlockPos pos, net.minecraft.core.Direction face,
+            net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action action) {
+        try {
+            Class<?> kind = Class.forName("net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$LeftClickBlock$Action",
+                    false, NeoCalls.class.getClassLoader());
+            int index = action == net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK ? 0
+                    : action == net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK ? 1
+                    : action == net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK ? 2 : 3;
+            Object[] constants = kind.getEnumConstants();
+            Object mapped = constants[Math.min(index, constants.length - 1)];
+            return postNeoEvent("net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$LeftClickBlock",
+                    player, pos, face, mapped);
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException("LeftClickBlock$Action missing", e);
+        }
+    }
+
+    /** CommonHooks.onInteractEntity: posts PlayerInteractEvent$EntityInteract and returns cancellation result or null. */
+    public static InteractionResult onInteractEntity(Player player, net.minecraft.world.entity.Entity target, InteractionHand hand) {
+        Object event = postNeoEvent("net.neoforged.neoforge.event.entity.player.PlayerInteractEvent$EntityInteract",
+                player, hand, target);
+        if (event instanceof net.neoforged.bus.api.ICancellableEvent c && c.isCanceled()) {
+            try {
+                Object result = event.getClass().getMethod("getCancellationResult").invoke(event);
+                if (result instanceof InteractionResult ir) return ir;
+            } catch (ReflectiveOperationException ignored) { }
+            return InteractionResult.FAIL;
+        }
+        return null;
+    }
+
+    /** EventHooks.onPlayerDestroyItem: posts PlayerDestroyItemEvent when carried by the NeoForge jar. */
+    public static void onPlayerDestroyItem(Player player, ItemStack stack, InteractionHand hand) {
+        try {
+            Class<?> type = Class.forName("net.neoforged.neoforge.event.entity.player.PlayerDestroyItemEvent",
+                    false, NeoCalls.class.getClassLoader());
+            for (var ctor : type.getConstructors()) {
+                if (ctor.getParameterCount() == 3) {
+                    net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post((net.neoforged.bus.api.Event) ctor.newInstance(player, stack, hand));
+                    return;
+                }
+            }
+        } catch (ClassNotFoundException ignored) {
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("PlayerDestroyItemEvent", e);
+        }
+    }
+
+    private static Object postNeoEvent(String name, Object... args) {
+        try {
+            Class<?> type = Class.forName(name, false, NeoCalls.class.getClassLoader());
+            for (var ctor : type.getConstructors()) {
+                if (ctor.getParameterCount() != args.length) continue;
+                var event = (net.neoforged.bus.api.Event) ctor.newInstance(args);
+                net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
+                return event;
+            }
+            throw new IllegalStateException("no constructor of " + name + " takes " + args.length);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(name, e);
+        }
+    }
 }

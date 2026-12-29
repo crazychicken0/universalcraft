@@ -166,3 +166,12 @@ name net/minecraft/world/level/material/PushReaction.PUSH_ONLY:Lnet/minecraft/wo
 call net/minecraft/client/particle/ParticleEngine.register(Lnet/minecraft/core/particles/ParticleType;Lnet/minecraft/client/particle/ParticleProvider;)V NeoParticles.special
 call net/minecraft/client/particle/ParticleEngine.register(Lnet/minecraft/core/particles/ParticleType;Lnet/minecraft/client/particle/ParticleProvider$Sprite;)V NeoParticles.sprite
 call net/minecraft/client/particle/ParticleEngine.register(Lnet/minecraft/core/particles/ParticleType;Ldev/universalcraft/shim/ClientSpriteRegistration;)V NeoParticles.spriteSet
+# Player inventory NBT helpers removed in 1.21.5, and NeoForge's ItemStack.getAttributeModifiers()
+<1.21.2:neoforge call net/minecraft/world/entity/player/Inventory.save(Lnet/minecraft/nbt/ListTag;)Lnet/minecraft/nbt/ListTag; NeoCalls.inventorySave
+<1.21.2:neoforge call net/minecraft/world/entity/player/Inventory.load(Lnet/minecraft/nbt/ListTag;)V NeoCalls.inventoryLoad
+<1.21.2:neoforge call net/minecraft/world/item/ItemStack.getAttributeModifiers()Lnet/minecraft/world/item/component/ItemAttributeModifiers; NeoCalls.itemAttributeModifiers
+<1.21.2:neoforge call net/minecraft/world/entity/Entity.captureDrops(Ljava/util/Collection;)Ljava/util/Collection; NeoCalls.captureDrops
+<1.21.2:neoforge call net/neoforged/neoforge/common/CommonHooks.onRightClickBlock(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/neoforged/neoforge/event/entity/player/PlayerInteractEvent$RightClickBlock; NeoCalls.onRightClickBlock
+<1.21.2:neoforge call net/neoforged/neoforge/common/CommonHooks.onLeftClickBlock(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action;)Lnet/neoforged/neoforge/event/entity/player/PlayerInteractEvent$LeftClickBlock; NeoCalls.onLeftClickBlock
+<1.21.2:neoforge call net/neoforged/neoforge/common/CommonHooks.onInteractEntity(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult; NeoCalls.onInteractEntity
+<1.21.2:neoforge call net/neoforged/neoforge/event/EventHooks.onPlayerDestroyItem(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/InteractionHand;)V NeoCalls.onPlayerDestroyItem
