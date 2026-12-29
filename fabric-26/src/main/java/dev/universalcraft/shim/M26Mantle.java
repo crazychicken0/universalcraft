@@ -39,7 +39,10 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.io.File;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -224,6 +227,40 @@ public final class M26Mantle {
     public static void addPlant(FlowerPotBlock pot, Identifier plant, Supplier<? extends Block> filled) {
         if (pot != Blocks.FLOWER_POT)
             throw new UnsupportedOperationException("UniversalCraft: Forge flower pots other than the game's empty pot are not translated");
+    }
+
+    /** Forge's empty-pot accessor, which is the built-in flower pot in 26.4 too. */
+    public static FlowerPotBlock emptyPot(FlowerPotBlock pot) {
+        return (FlowerPotBlock) Blocks.FLOWER_POT;
+    }
+
+    /** Forge's view of filled pots, rebuilt from 26.4's registered FlowerPotBlocks. */
+    public static Map<Identifier, Supplier<? extends Block>> fullPotsView(FlowerPotBlock emptyPot) {
+        if (emptyPot != Blocks.FLOWER_POT)
+            throw new UnsupportedOperationException("UniversalCraft: Forge flower pots other than the game's empty pot are not translated");
+        Map<Identifier, Supplier<? extends Block>> pots = new LinkedHashMap<>();
+        for (Block block : net.minecraft.core.registries.BuiltInRegistries.BLOCK) {
+            if (!(block instanceof FlowerPotBlock filled) || filled == emptyPot) continue;
+            Block plant = pottedBlock(filled);
+            if (plant == Blocks.AIR) continue;
+            Identifier id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(plant);
+            pots.put(id, () -> filled);
+        }
+        return pots;
+    }
+
+    private static Block pottedBlock(FlowerPotBlock pot) {
+        for (Field field : FlowerPotBlock.class.getDeclaredFields()) {
+            if (field.getType() != Block.class) continue;
+            try {
+                field.setAccessible(true);
+                Object value = field.get(pot);
+                if (value instanceof Block block && block != Blocks.AIR && block != Blocks.FLOWER_POT) return block;
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                throw new IllegalStateException("Cannot read a potted block from " + pot, e);
+            }
+        }
+        return Blocks.AIR;
     }
 
     /** Properties.dropsLike(block): the block's loot table, which it knows once it is made. */

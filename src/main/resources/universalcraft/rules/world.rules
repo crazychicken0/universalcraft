@@ -1086,6 +1086,8 @@ call net/minecraft/class_155.method_644(Ljava/lang/String;)Ljava/lang/String; Wo
 call net/minecraft/class_1856.method_8106(Lnet/minecraft/class_6862;)Lnet/minecraft/class_1856; WorldMore.ofTag
 # net/minecraft/world/item/crafting/Ingredient.of
 call net/minecraft/class_1856.method_8101([Lnet/minecraft/class_1799;)Lnet/minecraft/class_1856; WorldMore.ofStacks
+# net/minecraft/world/item/crafting/Ingredient.of(Stream) changed the elements it accepts.
+<26.3 call net/minecraft/world/item/crafting/Ingredient.of(Ljava/util/stream/Stream;)Lnet/minecraft/world/item/crafting/Ingredient; WorldMore.ofMixed
 # net/minecraft/world/item/crafting/Ingredient.getItems
 call net/minecraft/class_1856.method_8105()[Lnet/minecraft/class_1799; WorldMore.getItems
 # net/minecraft/world/item/crafting/Recipe.getIngredients

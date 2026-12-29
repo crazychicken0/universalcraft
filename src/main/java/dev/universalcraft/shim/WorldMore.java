@@ -77,6 +77,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** Recipes, ingredients, enchantments, potions and single methods that changed. Used by rules/world.rules. */
 @SuppressWarnings({"unchecked", "rawtypes"})
@@ -93,6 +94,11 @@ public final class WorldMore {
     /** Ingredients made of stacks matched the item only, whatever data the stack had. */
     public static Ingredient ofStacks(ItemStack... stacks) {
         return Ingredient.of(java.util.Arrays.stream(stacks).filter(s -> !s.isEmpty()).map(ItemStack::getItem));
+    }
+
+    /** Older Forge Ingredient.of accepted streams that contain ItemStacks and ItemLikes. */
+    public static Ingredient ofMixed(Stream<?> values) {
+        return Ingredient.of(values.map(value -> value instanceof ItemStack stack ? stack.getItem() : (ItemLike) value));
     }
 
     public static ItemStack[] getItems(Ingredient i) {

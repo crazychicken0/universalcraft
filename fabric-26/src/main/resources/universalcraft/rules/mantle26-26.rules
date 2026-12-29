@@ -35,6 +35,8 @@ adapt net/minecraft/world/level/block/PressurePlateBlock.<init>(Lnet/minecraft/w
 adapt net/minecraft/world/level/block/StairBlock.<init>(Ljava/util/function/Supplier;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V <init>(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V up=M26Mantle.stairState($0),$1
 adapt net/minecraft/world/level/block/FlowerPotBlock.<init>(Ljava/util/function/Supplier;Ljava/util/function/Supplier;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V <init>(Lnet/minecraft/world/level/block/Block;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V up=M26Mantle.potContent($0;$1),$2
 call net/minecraft/world/level/block/FlowerPotBlock.addPlant(Lnet/minecraft/resources/Identifier;Ljava/util/function/Supplier;)V M26Mantle.addPlant
+call net/minecraft/world/level/block/FlowerPotBlock.getEmptyPot()Lnet/minecraft/world/level/block/FlowerPotBlock; M26Mantle.emptyPot
+call net/minecraft/world/level/block/FlowerPotBlock.getFullPotsView()Ljava/util/Map; M26Mantle.fullPotsView
 call net/minecraft/world/level/block/state/BlockBehaviour$Properties.dropsLike(Lnet/minecraft/world/level/block/Block;)Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties; M26Mantle.dropsLike
 # Block entity and entity types
 class net/minecraft/world/level/block/entity/BlockEntityType$Builder dev/universalcraft/shim/M26BlockEntityBuilder

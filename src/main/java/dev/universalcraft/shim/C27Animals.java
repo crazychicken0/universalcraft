@@ -2,6 +2,7 @@ package dev.universalcraft.shim;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.crafting.Ingredient;
 
 import java.util.HashSet;
@@ -15,6 +16,7 @@ public final class C27Animals {
     private static Ingredient chicken;
     private static Ingredient pig;
     private static Ingredient cat;
+    private static Ingredient horse;
     private static final Set<Item> PARROT = new HashSet<>();
 
     private static final Set<Item> VILLAGER = new HashSet<>();
@@ -47,6 +49,20 @@ public final class C27Animals {
         cat = food;
     }
 
+    public static Ingredient horseFood() {
+        if (horse != null) return horse;
+        try {
+            return Ingredient.of(WorldRegistries.getOrCreateTag(net.minecraft.core.registries.BuiltInRegistries.ITEM, ItemTags.HORSE_FOOD));
+        } catch (IllegalStateException unbound) {
+            return Ingredient.of(Items.WHEAT, Items.SUGAR, Items.HAY_BLOCK, Items.APPLE, Items.GOLDEN_CARROT,
+                    Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE);
+        }
+    }
+
+    public static void setHorseFood(Ingredient food) {
+        horse = food;
+    }
+
     public static boolean addedCatFood(net.minecraft.world.item.ItemStack stack) {
         return cat != null && cat.test(stack);
     }
@@ -73,5 +89,9 @@ public final class C27Animals {
 
     public static boolean addedPigFood(net.minecraft.world.item.ItemStack stack) {
         return pig != null && pig.test(stack);
+    }
+
+    public static boolean addedHorseFood(net.minecraft.world.item.ItemStack stack) {
+        return horse != null && horse.test(stack);
     }
 }

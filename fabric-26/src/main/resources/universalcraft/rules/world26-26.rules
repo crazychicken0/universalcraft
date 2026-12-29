@@ -10,6 +10,8 @@ class net/minecraft/world/level/levelgen/feature/HugeFungusConfiguration dev/uni
 <26.3 class net/minecraft/world/level/levelgen/feature/HugeFungusFeature dev/universalcraft/shim/W26HugeFungusFeature
 new net/minecraft/world/level/levelgen/feature/Feature(Ldev/universalcraft/shim/W26Feature;Ldev/universalcraft/shim/W26FeatureConfiguration;)V W26World.configured
 call net/minecraft/world/level/levelgen/feature/Feature.config()Ldev/universalcraft/shim/W26FeatureConfiguration; W26World.featureConfig
+get net/minecraft/world/entity/animal/equine/AbstractHorse.FOOD_ITEMS:Lnet/minecraft/world/item/crafting/Ingredient; C27Animals.horseFood
+put net/minecraft/world/entity/animal/equine/AbstractHorse.FOOD_ITEMS:Lnet/minecraft/world/item/crafting/Ingredient; C27Animals.setHorseFood
 get net/minecraft/core/registries/Registries.CONFIGURED_FEATURE:Lnet/minecraft/resources/ResourceKey; W26World.configuredFeatureKey
 <26.3 get net/minecraft/core/registries/Registries.FEATURE:Lnet/minecraft/resources/ResourceKey; W26World.featureTypeKey
 get net/minecraftforge/registries/ForgeRegistries.FEATURES:Lnet/minecraftforge/registries/IForgeRegistry; W26World.features
