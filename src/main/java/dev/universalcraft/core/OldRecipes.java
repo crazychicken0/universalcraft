@@ -132,7 +132,7 @@ final class OldRecipes {
         }
         if (type.startsWith("forge:")) problem("the recipe type " + type);
         changed |= dyedColors(r);
-        if (type.contains(":") && !type.startsWith("minecraft:")) return codecIngredients && plainIngredients(r) | changed; // read by the mod's own code
+        if (type.contains(":") && !type.startsWith("minecraft:")) return (codecIngredients && plainIngredients(r)) | changed; // read by the mod's own code
         String kind = type.substring(type.indexOf(':') + 1);
         switch (kind) {
             case "crafting_shaped" -> {
