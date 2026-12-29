@@ -250,4 +250,25 @@ public final class NeoCalls {
     public static net.minecraft.resources.ResourceKey<?> itemSubPredicateKey() {
         return net.minecraft.core.registries.Registries.DATA_COMPONENT_PREDICATE_TYPE;
     }
+
+    public static net.minecraft.world.level.saveddata.maps.MapDecorationType mapDecorationType(net.minecraft.resources.Identifier asset,
+            boolean shownOnItemFrame, int mapColor, boolean explorationMapElement, boolean trackCount) {
+        return new net.minecraft.world.level.saveddata.maps.MapDecorationType(asset, shownOnItemFrame, trackCount);
+    }
+
+    public static boolean isFuel(net.minecraft.world.item.ItemStack stack) {
+        return stack.has(net.minecraft.core.component.DataComponents.COOKING_FUEL);
+    }
+
+    private static net.minecraft.network.syncher.EntityDataSerializer<java.util.Optional<java.util.UUID>> optionalUuid;
+
+    /** The serializer of entity data holding an optional UUID, which the game no longer has. */
+    public static synchronized net.minecraft.network.syncher.EntityDataSerializer<java.util.Optional<java.util.UUID>> optionalUuidSerializer() {
+        if (optionalUuid == null) {
+            optionalUuid = net.minecraft.network.syncher.EntityDataSerializer.forValueType(
+                    net.minecraft.network.codec.ByteBufCodecs.optional(net.minecraft.core.UUIDUtil.STREAM_CODEC));
+            net.minecraft.network.syncher.EntityDataSerializers.registerSerializer(optionalUuid);
+        }
+        return optionalUuid;
+    }
 }

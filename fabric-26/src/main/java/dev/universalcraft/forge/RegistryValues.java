@@ -22,6 +22,7 @@ public final class RegistryValues {
         // mantle27: old argument type infos are held as the serializable argument type made for them
         if (value instanceof dev.universalcraft.shim.M27ArgumentTypeInfo<?, ?> info) return dev.universalcraft.shim.M27Arguments.typeOf(info);
         if (value instanceof dev.universalcraft.shim.C27PlacementType<?> type) return dev.universalcraft.shim.C27PlacementType.toGame(type); // client27
+        if (value instanceof dev.universalcraft.shim.NeoPlacementType<?> type) return type.codec();
         return value instanceof OldRecipeSerializer old && registry.key().equals(Registries.RECIPE_SERIALIZER) ? T15Serializers.toGame(old) : value;
     }
 

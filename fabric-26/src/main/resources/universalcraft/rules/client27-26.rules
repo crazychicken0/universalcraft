@@ -106,7 +106,7 @@ put net/minecraft/world/entity/npc/villager/Villager.FOOD_POINTS:Ljava/util/Map;
 # SimpleCraftingRecipeSerializer, PlacementModifierType and BowlFoodItem, gone since.
 class net/minecraft/world/item/crafting/SimpleCraftingRecipeSerializer dev/universalcraft/shim/C27SimpleSerializer
 class net/minecraft/world/item/crafting/SimpleCraftingRecipeSerializer$Factory dev/universalcraft/shim/C27RecipeFactory
-class net/minecraft/world/level/levelgen/placement/PlacementModifierType dev/universalcraft/shim/C27PlacementType
+<1.20.5 class net/minecraft/world/level/levelgen/placement/PlacementModifierType dev/universalcraft/shim/C27PlacementType
 class net/minecraft/world/item/BowlFoodItem dev/universalcraft/shim/C27BowlFoodItem
 # LootDataResolver (loot tables are reloadable registries now) and StemGrownBlock, both gone.
 class net/minecraft/world/level/storage/loot/LootDataResolver dev/universalcraft/shim/C27LootResolver

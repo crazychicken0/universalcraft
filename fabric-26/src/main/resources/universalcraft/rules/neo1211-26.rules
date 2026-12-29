@@ -81,3 +81,7 @@ call net/minecraft/util/RandomSource.createNewThreadLocalInstance()Lnet/minecraf
 call net/minecraft/world/item/ItemStack.isComponentsPatchEmpty()Z NeoCalls.isComponentsPatchEmpty
 call net/minecraft/core/Holder.getKey()Lnet/minecraft/resources/ResourceKey; NeoCalls.holderKey
 get net/minecraft/core/registries/Registries.ITEM_SUB_PREDICATE_TYPE:Lnet/minecraft/resources/ResourceKey; NeoCalls.itemSubPredicateKey
+<1.21.2 class net/minecraft/world/level/levelgen/placement/PlacementModifierType dev/universalcraft/shim/NeoPlacementType
+new net/minecraft/world/level/saveddata/maps/MapDecorationType(Lnet/minecraft/resources/Identifier;ZIZZ)V NeoCalls.mapDecorationType
+get net/minecraft/network/syncher/EntityDataSerializers.OPTIONAL_UUID:Lnet/minecraft/network/syncher/EntityDataSerializer; NeoCalls.optionalUuidSerializer
+call net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.isFuel(Lnet/minecraft/world/item/ItemStack;)Z NeoCalls.isFuel
