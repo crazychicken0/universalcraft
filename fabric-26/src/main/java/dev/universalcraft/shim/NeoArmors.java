@@ -16,4 +16,20 @@ public final class NeoArmors {
         if (registry == null) registry = FabricRegistryBuilder.create(KEY).buildAndRegister();
         return KEY;
     }
+
+    private static net.minecraft.core.Holder<NeoArmorMaterial> netherite;
+
+    /** ArmorMaterials.NETHERITE as it was in 1.21.1, for mods that make armour of it. */
+    public static synchronized net.minecraft.core.Holder<NeoArmorMaterial> netherite() {
+        if (netherite == null) {
+            java.util.Map<OldArmorItem.Type, Integer> defense = new java.util.EnumMap<>(OldArmorItem.Type.class);
+            defense.put(OldArmorItem.Type.HELMET, 3);
+            defense.put(OldArmorItem.Type.CHESTPLATE, 8);
+            defense.put(OldArmorItem.Type.LEGGINGS, 6);
+            defense.put(OldArmorItem.Type.BOOTS, 3);
+            netherite = net.minecraft.core.Holder.direct(new NeoArmorMaterial(defense, 15, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_NETHERITE,
+                    () -> net.minecraft.world.item.crafting.Ingredient.of(net.minecraft.world.item.Items.NETHERITE_INGOT), java.util.List.of(), 3.0F, 0.1F));
+        }
+        return netherite;
+    }
 }

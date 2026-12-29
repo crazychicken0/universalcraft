@@ -13,6 +13,10 @@ import net.minecraft.world.item.crafting.ShapedRecipe;
  * the ShapedRecipe ones are the class's own, the bridges Java makes for the interface's call them, as in 1.20.1.
  */
 public class T15ShapedSerializer implements OldRecipeSerializer<ShapedRecipe> {
+    /** NeoForge 1.21.1's ShapedRecipe.Serializer had the game's codecs as constants. */
+    public static final com.mojang.serialization.MapCodec<ShapedRecipe> CODEC = ShapedRecipe.MAP_CODEC;
+    public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, ShapedRecipe> STREAM_CODEC = ShapedRecipe.STREAM_CODEC;
+
     public T15ShapedSerializer() { }
 
     @Override

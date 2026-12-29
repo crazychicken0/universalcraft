@@ -8,7 +8,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NewRegistryEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.slf4j.Logger;
@@ -20,6 +22,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -63,8 +66,27 @@ public final class NeoRegistries {
             if (!StartFailures.skipping()) throw new IllegalStateException("Could not add NeoForge's registries", e);
             StartFailures.report("neoforge", "adding NeoForge's registries", e);
         }
+        vanillaFluidTypes();
         NeoMods.post(mod -> new NewRegistryEvent());
         NeoMods.post(mod -> new DataPackRegistryEvent.NewRegistry());
+    }
+
+    /**
+     * NeoForge's own mod is not constructed, but mods ask for the fluid types it gives the game's fluids, so those are
+     * registered for it.
+     */
+    private static void vanillaFluidTypes() {
+        try {
+            Field f = Class.forName("net.neoforged.neoforge.common.NeoForgeMod").getDeclaredField("VANILLA_FLUID_TYPES");
+            f.setAccessible(true);
+            DeferredRegister<?> types = (DeferredRegister<?>) f.get(null);
+            NeoMods.containers().values().stream().map(ModContainer::getEventBus).filter(Objects::nonNull).findFirst().ifPresent(types::register);
+        } catch (ClassNotFoundException e) {
+            LOG.debug("No NeoForge classes, so no fluid types", e);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            if (!StartFailures.skipping()) throw new IllegalStateException("Could not add the fluid types of the game's fluids", e);
+            StartFailures.report("neoforge", "adding the fluid types of the game's fluids", e);
+        }
     }
 
     /** Attributes, data components and particles first, then the order in which the game fills its registries. */

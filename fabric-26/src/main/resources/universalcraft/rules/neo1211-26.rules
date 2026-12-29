@@ -7,6 +7,10 @@ adapt net/minecraft/world/item/crafting/Recipe.getSerializer()Ldev/universalcraf
 <1.21.2 class net/minecraft/world/item/ArmorMaterial dev/universalcraft/shim/NeoArmorMaterial
 <1.21.2 class net/minecraft/world/item/ArmorMaterial$Layer dev/universalcraft/shim/NeoArmorMaterial$Layer
 <1.20.5 class net/minecraft/world/item/ArmorMaterial dev/universalcraft/shim/OldArmorMaterial
+# The class under the name it moved to since, which is how it arrives from NeoForge's names.
+<1.21.2 class net/minecraft/world/item/equipment/ArmorMaterial dev/universalcraft/shim/NeoArmorMaterial
+<1.20.5 class net/minecraft/world/item/equipment/ArmorMaterial dev/universalcraft/shim/OldArmorMaterial
+get net/minecraft/world/item/equipment/ArmorMaterials.NETHERITE:Lnet/minecraft/core/Holder; NeoArmors.netherite
 get net/minecraft/core/registries/Registries.ARMOR_MATERIAL:Lnet/minecraft/resources/ResourceKey; NeoArmors.key
 get net/minecraft/world/item/ItemStack.STRICT_CODEC:Lcom/mojang/serialization/Codec; NeoCalls.strictStackCodec
 get net/minecraft/world/level/biome/MobSpawnSettings$SpawnerData.CODEC:Lcom/mojang/serialization/Codec; NeoCalls.spawnerCodec
