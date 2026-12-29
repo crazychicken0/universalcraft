@@ -188,7 +188,7 @@ public abstract class C32Level extends Level implements BlockAndTintGetter {
     }
 
     /** Every clock at the old level data's day time, standing still. */
-    private record FixedClocks(Level level) implements ClockManager {
+    record FixedClocks(Level level) implements ClockManager {
         @Override
         public ClockInstance getInstance(Holder<WorldClock> clock) {
             long time = level.getLevelData() instanceof C32LevelData old ? old.getDayTime() : 0L;

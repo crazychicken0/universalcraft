@@ -140,3 +140,13 @@ call net/minecraft/world/level/block/state/BlockState.isSlimeBlock()Z NeoCalls.i
 call net/minecraft/world/level/Level.markAndNotifyBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/chunk/LevelChunk;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;II)V NeoCalls.markAndNotifyBlock
 # The level no longer says it is the debug world; no converted mod's blocks are placed in one
 call net/minecraft/world/level/Level.isDebug()Z NeoCalls.isDebug
+# Level subclasses keep 1.21.1's constructor and method forms. Forge 1.20.1 mods keep their own stand-in.
+<1.21.2 extend net/minecraft/world/level/Level dev/universalcraft/shim/N21Level
+<1.20.2 extend net/minecraft/world/level/Level dev/universalcraft/shim/C32Level
+call net/minecraft/world/level/Level.getFreeMapId()Lnet/minecraft/world/level/saveddata/maps/MapId; NeoCalls.freeMapId
+call net/minecraft/world/level/Level.getShade(Lnet/minecraft/core/Direction;Z)F NeoCalls.shade
+call net/minecraft/world/level/Level.gatherChunkSourceStats()Ljava/lang/String; NeoCalls.chunkSourceStats
+# PushReaction's constants were renamed; this one, pushed but never pulled, was not carried
+name net/minecraft/world/level/material/PushReaction.PUSH_ONLY:Lnet/minecraft/world/level/material/PushReaction; PUSH
+# Recipe's defaults of 1.21.1
+<1.21.2 implement net/minecraft/world/item/crafting/Recipe dev/universalcraft/shim/NeoRecipe

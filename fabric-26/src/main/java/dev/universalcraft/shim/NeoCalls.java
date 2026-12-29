@@ -300,6 +300,28 @@ public final class NeoCalls {
         return false;
     }
 
+    /** Only a server level gives out map ids now. */
+    public static net.minecraft.world.level.saveddata.maps.MapId freeMapId(net.minecraft.world.level.Level level) {
+        if (level instanceof net.minecraft.server.level.ServerLevel server) return server.getFreeMapId();
+        throw new UnsupportedOperationException("UniversalCraft: no map ids outside a server level");
+    }
+
+    /** The game no longer asks a level how bright a face is: its own factors, which are not used on an unshaded face. */
+    public static float shade(net.minecraft.world.level.Level level, net.minecraft.core.Direction face, boolean shade) {
+        if (!shade) return 1.0F;
+        return switch (face) {
+            case DOWN -> 0.5F;
+            case UP -> 1.0F;
+            case NORTH, SOUTH -> 0.8F;
+            case WEST, EAST -> 0.6F;
+        };
+    }
+
+    /** Debug screen text that levels no longer give. */
+    public static String chunkSourceStats(net.minecraft.world.level.Level level) {
+        return level.getChunkSource().gatherStats();
+    }
+
     /** new BlockPos(Vec3i) went. */
     public static net.minecraft.core.BlockPos blockPos(net.minecraft.core.Vec3i v) {
         return new net.minecraft.core.BlockPos(v.getX(), v.getY(), v.getZ());

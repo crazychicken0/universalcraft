@@ -77,23 +77,28 @@ public final class NeoRegistries {
     }
 
     /**
-     * NeoForge's own mod is not constructed, but mods ask for the fluid types it gives the game's fluids, so those are
-     * registered for it.
+     * NeoForge's own mod is not constructed, but mods ask for the fluid types it gives the game's fluids, and their
+     * recipes name its kinds of item and fluid ingredient, so those are registered for it.
      */
     private static void vanillaFluidTypes() {
         try {
-            Field f = Class.forName("net.neoforged.neoforge.common.NeoForgeMod").getDeclaredField("VANILLA_FLUID_TYPES");
-            f.setAccessible(true);
-            DeferredRegister<?> types = (DeferredRegister<?>) f.get(null);
-            NeoMods.containers().values().stream().map(ModContainer::getEventBus).filter(Objects::nonNull).findFirst().ifPresent(types::register);
+            var bus = NeoMods.containers().values().stream().map(ModContainer::getEventBus).filter(Objects::nonNull).findFirst();
+            for (Field f : Class.forName("net.neoforged.neoforge.common.NeoForgeMod").getDeclaredFields()) {
+                if (!Modifier.isStatic(f.getModifiers()) || !DeferredRegister.class.isAssignableFrom(f.getType())) continue;
+                f.setAccessible(true);
+                DeferredRegister<?> register = (DeferredRegister<?>) f.get(null);
+                if (f.getName().equals("VANILLA_FLUID_TYPES") || register.getRegistryName().getPath().endsWith("ingredient_type")
+                        || register.getRegistryName().getPath().endsWith("ingredient_types")) {
+                    bus.ifPresent(register::register);
+                }
+            }
         } catch (ClassNotFoundException e) {
-            LOG.debug("No NeoForge classes, so no fluid types", e);
+            LOG.debug("No NeoForge classes, so nothing of NeoForge's own to add", e);
         } catch (ReflectiveOperationException | LinkageError e) {
-            if (!StartFailures.skipping()) throw new IllegalStateException("Could not add the fluid types of the game's fluids", e);
-            StartFailures.report("neoforge", "adding the fluid types of the game's fluids", e);
+            if (!StartFailures.skipping()) throw new IllegalStateException("Could not add what NeoForge's own mod registers", e);
+            StartFailures.report("neoforge", "adding what NeoForge's own mod registers", e);
         }
     }
-
     /** Attributes, data components and particles first, then the order in which the game fills its registries. */
     private static Set<ResourceKey<?>> order() {
         Set<ResourceKey<?>> out = new LinkedHashSet<>(List.of(Registries.ATTRIBUTE, Registries.DATA_COMPONENT_TYPE, Registries.PARTICLE_TYPE));

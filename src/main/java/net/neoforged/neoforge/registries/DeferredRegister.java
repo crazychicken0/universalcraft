@@ -35,6 +35,7 @@ public class DeferredRegister<T> {
     private boolean attached;
     private IEventBus bus;
     private Registry<T> own;
+    /** NeoForge's name for it: libraries' mixins shadow it, to refuse late entries. */
     private boolean seenRegisterEvent;
 
     protected DeferredRegister(ResourceKey<? extends Registry<T>> registryKey, String namespace) {
