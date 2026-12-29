@@ -16,7 +16,10 @@ import dev.universalcraft.shim.WorldRegistries;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import org.apache.commons.lang3.tuple.Pair;
+
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -182,6 +185,10 @@ public class SimpleChannel {
         public MessageBuilder<MSG> markAsLoginPacket() {
             LOG.warn("Channel {}: {} is a login message, which is not sent on this version", channel.name, type.getSimpleName());
             return this;
+        }
+
+        public MessageBuilder<MSG> buildLoginPacketList(Function<Boolean, List<Pair<String, MSG>>> packets) {
+            return markAsLoginPacket();
         }
 
         public void add() {

@@ -3,3 +3,10 @@ new net/minecraft/class_1535(II)V Forge50Calls.paintingVariant
 # Dates in packets, gone from the buffer.
 call net/minecraft/network/FriendlyByteBuf.readDate()Ljava/util/Date; Forge50Calls.readDate
 call net/minecraft/network/FriendlyByteBuf.writeDate(Ljava/util/Date;)Lnet/minecraft/network/FriendlyByteBuf; Forge50Calls.writeDate
+# Block hits in packets, and the registry of villager schedules (schedules are not registered things any more).
+call net/minecraft/network/FriendlyByteBuf.readBlockHitResult()Lnet/minecraft/world/phys/BlockHitResult; Forge50Calls.readBlockHit
+call net/minecraft/network/FriendlyByteBuf.writeBlockHitResult(Lnet/minecraft/world/phys/BlockHitResult;)V Forge50Calls.writeBlockHit
+get net/minecraft/core/registries/Registries.SCHEDULE:Lnet/minecraft/resources/ResourceKey; Forge50Calls.scheduleRegistry
+# DataFixerUpper moved Codec.unit.
+call com/mojang/serialization/Codec.unit(Ljava/lang/Object;)Lcom/mojang/serialization/Codec; Forge50Calls.unit
+call com/mojang/serialization/Codec.unit(Ljava/util/function/Supplier;)Lcom/mojang/serialization/Codec; Forge50Calls.unitSupplied
