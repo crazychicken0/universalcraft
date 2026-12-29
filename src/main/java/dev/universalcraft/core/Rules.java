@@ -11,6 +11,7 @@ import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.FrameNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.InsnNode;
 import org.objectweb.asm.tree.InvokeDynamicInsnNode;
@@ -690,12 +691,46 @@ final class Rules {
         // Wrappers for method references are appended while this runs and need translating too.
         for (int k = 0; k < node.methods.size(); k++) changed |= body(node, node.methods.get(k), now);
         for (MethodNode m : node.methods) changed |= instances(m);
+        for (MethodNode m : node.methods) changed |= detached(node, m, now);
         for (MethodNode m : List.copyOf(node.methods)) changed |= override(node, m, now) | reinterpret(node, m, now);
         if (!changed && used.size() == before) return bytes;
         // Only straight-line code is inserted, so existing stack frames stay valid.
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         node.accept(w);
         return w.toByteArray();
+    }
+
+    /** Game classes that were subclasses of another and are not any more: the old class, and the one it left. */
+    private static final Map<String, String> DETACHED = Map.of(
+            "net/minecraft/world/entity/vehicle/boat/ChestBoat", "net/minecraft/world/entity/vehicle/boat/Boat");
+    /** Methods that could not be kept, for the report. */
+    final List<String> stubbed = new ArrayList<>();
+
+    /**
+     * A method that treats an object as the class its class no longer extends does not pass the JVM's checks, which
+     * would stop the whole class. It is replaced by one that says so when it is called.
+     */
+    private boolean detached(ClassNode node, MethodNode m, Universe now) {
+        for (var e : DETACHED.entrySet()) {
+            boolean made = false, expected = false;
+            for (AbstractInsnNode i : m.instructions) {
+                if (i instanceof TypeInsnNode t && t.getOpcode() == Opcodes.NEW) made |= now.ancestors(t.desc).contains(e.getKey());
+                if (i instanceof FrameNode f) expected |= f.stack != null && f.stack.contains(e.getValue()) || f.local != null && f.local.contains(e.getValue());
+            }
+            if (!made || !expected) continue;
+            String why = node.name + "." + m.name + " does not work on this version, since " + e.getKey() + " is no longer a " + e.getValue();
+            stubbed.add(why);
+            m.instructions.clear();
+            m.tryCatchBlocks.clear();
+            m.localVariables = null;
+            m.instructions.add(new TypeInsnNode(Opcodes.NEW, "java/lang/UnsupportedOperationException"));
+            m.instructions.add(new InsnNode(Opcodes.DUP));
+            m.instructions.add(new LdcInsnNode(why));
+            m.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/UnsupportedOperationException", "<init>", "(Ljava/lang/String;)V", false));
+            m.instructions.add(new InsnNode(Opcodes.ATHROW));
+            return true;
+        }
+        return false;
     }
 
     /**

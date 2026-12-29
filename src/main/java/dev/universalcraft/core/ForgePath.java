@@ -384,7 +384,9 @@ final class ForgePath {
         rules.accessors(mods.stream().flatMap(m -> m.out.entrySet().stream()).filter(e -> Converter.isClass(e.getKey())).map(Map.Entry::getValue).toList(), linked);
         for (Mod m : mods) {
             rules.used.clear();
+            rules.stubbed.clear();
             m.out.replaceAll((n, d) -> Converter.isClass(n) ? rules.members(d, linked) : d);
+            rules.stubbed.forEach(m.report.warnings::add);
             if (!rules.used.isEmpty()) m.report.warnings.add("translated " + rules.used.size() + " uses of changed game code");
         }
 

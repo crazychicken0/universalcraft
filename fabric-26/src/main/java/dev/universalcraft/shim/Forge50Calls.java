@@ -81,6 +81,17 @@ public final class Forge50Calls implements net.fabricmc.api.ModInitializer {
         return net.minecraft.sounds.SoundEvents.CHEST_CLOSE;
     }
 
+    /** MappedRegistry.unfreeze(), for mods that add entries after loading; freeze() is still the game's. */
+    public static void unfreeze(net.minecraft.core.MappedRegistry<?> registry) {
+        try {
+            var frozen = net.minecraft.core.MappedRegistry.class.getDeclaredField("frozen");
+            frozen.setAccessible(true);
+            frozen.setBoolean(registry, false);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not unfreeze " + registry, e);
+        }
+    }
+
     // RegistryCodecs.homogeneousList is holderSet now.
     public static <E> com.mojang.serialization.Codec<net.minecraft.core.HolderSet<E>> homogeneousList(
             net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<E>> registry) {
