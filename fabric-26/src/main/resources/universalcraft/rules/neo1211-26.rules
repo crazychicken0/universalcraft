@@ -103,3 +103,5 @@ call net/minecraft/world/item/SwordItem.createAttributes(Ldev/universalcraft/shi
 call net/minecraft/world/item/SwordItem.createAttributes(Ldev/universalcraft/shim/OldTier;FF)Lnet/minecraft/world/item/component/ItemAttributeModifiers; NeoCalls.toolAttributes
 call net/minecraft/world/item/DiggerItem.createAttributes(Ldev/universalcraft/shim/OldTier;IF)Lnet/minecraft/world/item/component/ItemAttributeModifiers; NeoCalls.toolAttributesWhole
 call net/minecraft/world/item/DiggerItem.createAttributes(Ldev/universalcraft/shim/OldTier;FF)Lnet/minecraft/world/item/component/ItemAttributeModifiers; NeoCalls.toolAttributes
+# Swords are ordinary items with components now.
+<1.21.2 class net/minecraft/world/item/SwordItem dev/universalcraft/shim/OldSwordItem
