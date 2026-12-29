@@ -47,6 +47,10 @@ public class OldArmorItem extends Item implements OldItemParts.Answers {
         public EquipmentSlot getSlot() { return slot; }
         public String getName() { return name; }
 
+        public int getDurability(int factor) {
+            return factor * (this == HELMET ? 11 : this == CHESTPLATE ? 16 : this == LEGGINGS ? 15 : 13);
+        }
+
         /** The game's ArmorType for this piece. */
         public ArmorType armorType() { return now; }
     }
@@ -64,6 +68,11 @@ public class OldArmorItem extends Item implements OldItemParts.Answers {
         this.defense = material.getDefenseForType(type);
         this.toughness = material.getToughness();
         this.knockbackResistance = material.getKnockbackResistance();
+    }
+
+    /** ArmorItem as 1.21.1 had it, with a registry entry for its material. */
+    public OldArmorItem(net.minecraft.core.Holder<NeoArmorMaterial> material, Type type, Item.Properties properties) {
+        this(material.value().old(), type, properties);
     }
 
     private static Item.Properties properties(OldArmorMaterial material, Type type, Item.Properties properties) {

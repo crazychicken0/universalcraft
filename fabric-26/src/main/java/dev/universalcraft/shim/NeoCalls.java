@@ -1,0 +1,217 @@
+package dev.universalcraft.shim;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import dev.universalcraft.forge.ForgeMenus;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.cauldron.CauldronInteraction;
+import net.minecraft.core.cauldron.CauldronInteractions;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.codec.RegistryFixedCodec;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.npc.villager.VillagerType;
+import net.minecraft.world.item.Item;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.ShapedRecipePattern;
+import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.biome.MobSpawnSettings;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.util.OptionalInt;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+/** What NeoForge 1.21.1 mods call and 26.4 has in another shape (neo1211-26.rules). */
+public final class NeoCalls {
+    private NeoCalls() { }
+
+    public static Codec<ItemStack> strictStackCodec() {
+        return ItemStack.CODEC;
+    }
+
+    public static Codec<MobSpawnSettings.SpawnerData> spawnerCodec() {
+        return MobSpawnSettings.SpawnerData.CODEC.codec();
+    }
+
+    public static Codec<net.minecraft.world.item.crafting.Ingredient> ingredientCodec() {
+        return net.minecraft.world.item.crafting.Ingredient.CODEC;
+    }
+
+    /** A loot condition's, function's or entry's type is now its codec. */
+    public static <T> MapCodec<T> lootType(MapCodec<T> codec) {
+        return codec;
+    }
+
+    @SuppressWarnings("unchecked")
+    public static Set<Block> validBlocks(BlockEntityType<?> type) {
+        try {
+            Field field = BlockEntityType.class.getDeclaredField("validBlocks");
+            field.setAccessible(true);
+            return (Set<Block>) field.get(type);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public static <E> RegistryFixedCodec<E> fixedCodec(ResourceKey<? extends Registry<E>> registry) {
+        return (RegistryFixedCodec<E>) RegistryFixedCodec.create(registry);
+    }
+
+    public static Codec<BlockBehaviour.Properties> propertiesValueCodec() {
+        return MapCodec.unit(BlockBehaviour.Properties::of).codec();
+    }
+
+    public static TagKey<Item> doorItems() {
+        return TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("doors"));
+    }
+
+    public static TagKey<Item> trapdoorItems() {
+        return TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("trapdoors"));
+    }
+
+    /** VillagerType(name), which holds nothing now. */
+    public static VillagerType villagerType(String name) {
+        return new VillagerType();
+    }
+
+    /** The boat with a chest was one entity type; it is one per wood now, and oak stands for it. */
+    public static EntityType<?> chestBoat() {
+        return EntityTypes.OAK_CHEST_BOAT;
+    }
+
+    /** InteractionResult was an enum of six; the two it no longer has stand with their nearest. */
+    public static InteractionResult[] interactionResults() {
+        return new InteractionResult[] {InteractionResult.SUCCESS, InteractionResult.SUCCESS, InteractionResult.CONSUME,
+                InteractionResult.CONSUME, InteractionResult.PASS, InteractionResult.FAIL};
+    }
+
+    public static int interactionOrdinal(InteractionResult result) {
+        return result == InteractionResult.PASS ? 4 : result == InteractionResult.FAIL ? 5 : result == InteractionResult.CONSUME ? 2 : 0;
+    }
+
+    /** CauldronInteraction.DYED_ITEM: the game's washing of a dyed item, which it keeps to itself now. */
+    public static CauldronInteraction dyedItemWash() {
+        try {
+            Method wash = CauldronInteractions.class.getDeclaredMethod("dyedItemIteration", BlockState.class, Level.class, BlockPos.class,
+                    Player.class, InteractionHand.class, ItemStack.class);
+            wash.setAccessible(true);
+            return (state, level, pos, player, hand, stack) -> {
+                try {
+                    return (InteractionResult) wash.invoke(null, state, level, pos, player, hand, stack);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            };
+        } catch (NoSuchMethodException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+    public static <T extends Recipe<?>> RecipeType<T> recipeType(Identifier name) {
+        return new RecipeType<T>() {
+            @Override
+            public String toString() {
+                return name.toString();
+            }
+        };
+    }
+
+    public static Codec<ItemStack> singleItemCodec() {
+        return ItemStack.CODEC;
+    }
+
+    /** The properties part of a block codec, which nothing reads either. */
+    public static <B> RecordCodecBuilder<B, BlockBehaviour.Properties> propertiesCodec() {
+        return RecordCodecBuilder.of(b -> null, MapCodec.unit(BlockBehaviour.Properties::of));
+    }
+
+    /** Blocks have no codecs any more, so nothing reads this one. */
+    public static <B> MapCodec<B> simpleCodec(Function<?, B> factory) {
+        return MapCodec.unit(() -> {
+            throw new UnsupportedOperationException("block codecs are gone");
+        });
+    }
+
+    public static long dayTime(Level level) {
+        return level.getDefaultClockTime();
+    }
+
+    public static DyedItemColor dyed(int rgb, boolean showInTooltip) {
+        return new DyedItemColor(rgb);
+    }
+
+    /** NeoForge's openMenu with data for the client's side of the menu. */
+    public static OptionalInt openMenu(Player player, MenuProvider provider, Consumer<RegistryFriendlyByteBuf> writer) {
+        if (!(player instanceof ServerPlayer server)) return OptionalInt.empty();
+        AbstractContainerMenu before = server.containerMenu;
+        ForgeMenus.open(server, provider, buf -> writer.accept((RegistryFriendlyByteBuf) buf));
+        return server.containerMenu == before ? OptionalInt.empty() : OptionalInt.of(server.containerMenu.containerId);
+    }
+
+    public static Recipe.CommonInfo commonInfo(boolean showNotification) {
+        return new Recipe.CommonInfo(showNotification);
+    }
+
+    public static Recipe.CommonInfo commonInfoShown() {
+        return new Recipe.CommonInfo(true);
+    }
+
+    public static CraftingRecipe.CraftingBookInfo bookInfo(CraftingBookCategory category, String group) {
+        return new CraftingRecipe.CraftingBookInfo(category, group);
+    }
+
+    public static ItemStackTemplate template(ItemStack stack) {
+        return ItemStackTemplate.fromNonEmptyStack(stack);
+    }
+
+    public static HolderLookup.Provider registries() {
+        return WorldRegistries.current();
+    }
+
+    /** getResultItem, which recipes no longer have: a mod's own recipe is asked, the game's give what they make. */
+    public static ItemStack resultItem(Recipe<?> recipe, HolderLookup.Provider registries) {
+        for (Method m : recipe.getClass().getMethods()) {
+            if (m.getName().equals("getResultItem") && m.getParameterCount() == 1 && m.getReturnType() == ItemStack.class
+                    && m.getParameterTypes()[0] == HolderLookup.Provider.class) {
+                try {
+                    return (ItemStack) m.invoke(recipe, registries);
+                } catch (IllegalAccessException e) {
+                    throw new IllegalStateException(e);
+                } catch (InvocationTargetException e) {
+                    throw e.getCause() instanceof RuntimeException r ? r : new IllegalStateException(e.getCause());
+                }
+            }
+        }
+        if (recipe instanceof ShapedRecipe || recipe instanceof ShapelessRecipe) return T15Recipes26.resultItem(recipe, null);
+        return ItemStack.EMPTY;
+    }
+}

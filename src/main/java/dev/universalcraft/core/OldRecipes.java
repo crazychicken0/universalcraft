@@ -231,6 +231,7 @@ final class OldRecipes {
             if (r.has("count")) out.add("count", r.remove("count"));
         } else {
             JsonObject o = old.getAsJsonObject();
+            if (o.has("id")) return; // the form since 1.20.5
             for (String k : o.keySet()) if (!k.equals("item") && !k.equals("count")) problem("a recipe result with '" + k + "'");
             out.add("id", o.get("item"));
             if (o.has("count")) out.add("count", o.get("count"));

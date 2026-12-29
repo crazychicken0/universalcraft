@@ -56,6 +56,7 @@ public final class NeoBootstrap implements ModInitializer {
         });
         NeoMods.post(FMLConstructModEvent::new);
         NeoRegistries.register(mods.values());
+        NeoCapabilities.register();
         if (FMLEnvironment.dist.isClient()) NeoConfigs.load(ModConfig.Type.CLIENT);
         NeoConfigs.load(ModConfig.Type.COMMON);
         NeoForge.EVENT_BUS.start();

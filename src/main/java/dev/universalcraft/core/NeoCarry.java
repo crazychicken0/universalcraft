@@ -33,7 +33,7 @@ final class NeoCarry {
     private final Predicate<String> ours;
 
     NeoCarry(byte[] jar) throws IOException {
-        this(Game.unzip(jar), top -> NeoCarry.class.getClassLoader().getResource(top + ".class") != null);
+        this(Game.unzip(jar), name -> NeoCarry.class.getClassLoader().getResource(name + ".class") != null);
     }
 
     NeoCarry(Map<String, byte[]> files, Predicate<String> ours) throws IOException {
@@ -43,6 +43,18 @@ final class NeoCarry {
         if (toml == null) throw new IOException("not a NeoForge jar: it has no META-INF/neoforge.mods.toml");
         this.version = ForgePath.version(files, Toml.parse(new String(toml, StandardCharsets.UTF_8)).tables("mods").get(0));
         this.game = gameOf(version);
+    }
+
+    private final Set<String> libraries = new TreeSet<>();
+
+    /** Takes the classes of a library NeoForge brings along (night-config), from the jar given, the same way. */
+    void addLibrary(byte[] jar) throws IOException {
+        for (var e : Game.unzip(jar).entrySet()) {
+            String name = e.getKey();
+            if (name.startsWith("com/electronwill/") && name.endsWith(".class") && files.putIfAbsent(name, e.getValue()) == null) {
+                libraries.add(name.substring(0, name.length() - 6));
+            }
+        }
     }
 
     /** NeoForge 21.1.x is for Minecraft 1.21.1, 21.0.x for 1.21; from 26.1 on the first two numbers are the game's. */
@@ -59,10 +71,10 @@ final class NeoCarry {
     }
 
     private boolean available(String name) {
+        if (libraries.contains(name)) return !ours.test(name);
         if (!name.startsWith("net/neoforged/") || name.startsWith("net/neoforged/neoforge/mixins/")) return false;
-        int nested = name.indexOf('$');
-        String top = nested < 0 ? name : name.substring(0, nested);
-        return files.containsKey(name + ".class") && !ours.test(top);
+        // Class by class: a nested class our own class lacks can come from NeoForge (an event among the events we have).
+        return files.containsKey(name + ".class") && !ours.test(name);
     }
 
     private static Set<String> names(byte[] bytes) {
@@ -92,14 +104,14 @@ final class NeoCarry {
 
     /**
      * The files of the carried library: every class that may be taken, so that it is the same whichever mods asked, and
-     * NeoForge's data (its tags). Only {@link #needed} classes are checked.
+     * NeoForge's tags (its other data is written for its own formats). Only {@link #needed} classes are checked.
      */
     Map<String, byte[]> library() {
         Map<String, byte[]> out = new LinkedHashMap<>();
         for (var e : files.entrySet()) {
             String name = e.getKey();
             if (name.endsWith(".class") ? available(name.substring(0, name.length() - 6))
-                    : name.startsWith("data/") || name.startsWith("assets/")) out.put(name, e.getValue());
+                    : name.startsWith("data/") && name.contains("/tags/") || name.startsWith("data/neoforge/damage_type/") || name.startsWith("assets/")) out.put(name, e.getValue());
         }
         return out;
     }

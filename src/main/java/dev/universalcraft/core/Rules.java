@@ -861,7 +861,8 @@ final class Rules {
         boolean ctor = i.name.equals("<init>");
         String factory = ctor ? factories.get(i.owner + i.desc) : null;
         if (factory == null && !calls.containsKey(key) && !adapts.containsKey(key)) return false;
-        if (i.name.equals("values") && i.desc.startsWith("()[") && switchTable(node, m)) return false;
+        // InteractionResult stopped being an enum, so its switch tables need the shim's values() (neo1211-26.rules).
+        if (i.name.equals("values") && i.desc.startsWith("()[") && switchTable(node, m) && !i.owner.equals("net/minecraft/world/InteractionResult")) return false;
         if (!gone(now.method(i.owner, key), i.getOpcode() == Opcodes.INVOKESTATIC, node.name, now)
                 && changed(key, i.owner, now) == null) return false;
 

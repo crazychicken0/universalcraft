@@ -21,6 +21,8 @@ public final class Cli {
               --with <path>       a jar, or folder of jars, that will also be installed (e.g. Fabric API); repeatable
               --cache <folder>    download cache (default: ~/.universalcraft)
               --neoforge <jar>    a NeoForge jar to take missing NeoForge classes from, for mods of its game version
+              --neoforge-library <jar>
+                                  a library NeoForge includes (night-config), with --neoforge; may be repeated
               --force             write the jar even if problems were found; expect crashes""";
 
     public static void main(String[] args) throws IOException {
@@ -29,9 +31,10 @@ public final class Cli {
         Path cache = Path.of(System.getProperty("user.home"), ".universalcraft");
         boolean force = false;
         Path neoforge = null;
+        List<Path> libraries = new ArrayList<>();
         List<Path> with = new ArrayList<>(), inputs = new ArrayList<>();
         for (int i = 0; i < args.length; i++) {
-            boolean takesValue = Set.of("--target", "--out", "--cache", "--with", "--neoforge").contains(args[i]);
+            boolean takesValue = Set.of("--target", "--out", "--cache", "--with", "--neoforge", "--neoforge-library").contains(args[i]);
             if (takesValue && i + 1 == args.length) usage(args[i] + " needs a value");
             switch (args[i]) {
                 case "--target" -> target = args[++i];
@@ -39,6 +42,7 @@ public final class Cli {
                 case "--cache" -> cache = Path.of(args[++i]);
                 case "--with" -> with.addAll(jars(Path.of(args[++i])));
                 case "--neoforge" -> neoforge = Path.of(args[++i]);
+                case "--neoforge-library" -> libraries.add(Path.of(args[++i]));
                 case "--force" -> force = true;
                 default -> {
                     if (args[i].startsWith("-")) usage("unknown option " + args[i]);
@@ -52,7 +56,10 @@ public final class Cli {
         List<byte[]> provided = new ArrayList<>();
         for (Path p : with) provided.add(Files.readAllBytes(p));
         Converter converter = new Converter(target, cache, Set.of(), provided);
-        if (neoforge != null) converter.carryNeoForge(Files.readAllBytes(neoforge));
+        if (neoforge != null) {
+            converter.carryNeoForge(Files.readAllBytes(neoforge));
+            for (Path library : libraries) converter.carryNeoForgeLibrary(Files.readAllBytes(library));
+        }
         Files.createDirectories(out);
         boolean allOk = true;
         Map<String, byte[]> jars = new LinkedHashMap<>();

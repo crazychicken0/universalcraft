@@ -2,3 +2,56 @@
 # final record with the same two parts: mods keep an interface, and NeoRecipes makes the record where mod and game meet.
 <1.21.2 class net/minecraft/world/item/crafting/RecipeSerializer dev/universalcraft/shim/NeoRecipeSerializer
 adapt net/minecraft/world/item/crafting/Recipe.getSerializer()Ldev/universalcraft/shim/NeoRecipeSerializer; getSerializer()Lnet/minecraft/world/item/crafting/RecipeSerializer; up= down= ret=NeoRecipes.toMod back=NeoRecipes.toGame
+
+# Registry, codec and helper changes
+<1.21.2 class net/minecraft/world/item/ArmorMaterial dev/universalcraft/shim/NeoArmorMaterial
+<1.21.2 class net/minecraft/world/item/ArmorMaterial$Layer dev/universalcraft/shim/NeoArmorMaterial$Layer
+<1.20.5 class net/minecraft/world/item/ArmorMaterial dev/universalcraft/shim/OldArmorMaterial
+get net/minecraft/core/registries/Registries.ARMOR_MATERIAL:Lnet/minecraft/resources/ResourceKey; NeoArmors.key
+get net/minecraft/world/item/ItemStack.STRICT_CODEC:Lcom/mojang/serialization/Codec; NeoCalls.strictStackCodec
+get net/minecraft/world/level/biome/MobSpawnSettings$SpawnerData.CODEC:Lcom/mojang/serialization/Codec; NeoCalls.spawnerCodec
+get net/minecraft/world/item/crafting/Ingredient.CODEC_NONEMPTY:Lcom/mojang/serialization/Codec; NeoCalls.ingredientCodec
+call net/minecraft/world/item/crafting/RecipeType.simple(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/world/item/crafting/RecipeType; NeoCalls.recipeType
+call net/minecraft/world/level/block/state/BlockBehaviour.simpleCodec(Ljava/util/function/Function;)Lcom/mojang/serialization/MapCodec; NeoCalls.simpleCodec
+class net/minecraft/core/cauldron/CauldronInteraction$InteractionMap dev/universalcraft/shim/NeoInteractionMap
+get net/minecraft/core/cauldron/CauldronInteraction.EMPTY:Ldev/universalcraft/shim/NeoInteractionMap; NeoInteractionMap.empty
+get net/minecraft/core/cauldron/CauldronInteraction.WATER:Ldev/universalcraft/shim/NeoInteractionMap; NeoInteractionMap.water
+get net/minecraft/core/cauldron/CauldronInteraction.LAVA:Ldev/universalcraft/shim/NeoInteractionMap; NeoInteractionMap.lava
+get net/minecraft/core/cauldron/CauldronInteraction.POWDER_SNOW:Ldev/universalcraft/shim/NeoInteractionMap; NeoInteractionMap.powderSnow
+call net/minecraft/world/level/Level.getDayTime()J NeoCalls.dayTime
+new net/minecraft/world/item/component/DyedItemColor(IZ)V NeoCalls.dyed
+call net/minecraft/world/entity/player/Player.openMenu(Lnet/minecraft/world/MenuProvider;Ljava/util/function/Consumer;)Ljava/util/OptionalInt; NeoCalls.openMenu
+
+# Recipes: no registries argument, no getResultItem, and shaped and shapeless ones are made from other parts
+adapt net/minecraft/world/item/crafting/Recipe.assemble(Lnet/minecraft/world/item/crafting/RecipeInput;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/item/ItemStack; assemble(Lnet/minecraft/world/item/crafting/RecipeInput;)Lnet/minecraft/world/item/ItemStack; up=$0 down=$0,NeoCalls.registries()
+call net/minecraft/world/item/crafting/Recipe.getResultItem(Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/world/item/ItemStack; NeoCalls.resultItem
+adapt net/minecraft/world/item/crafting/ShapedRecipe.<init>(Ljava/lang/String;Lnet/minecraft/world/item/crafting/CraftingBookCategory;Lnet/minecraft/world/item/crafting/ShapedRecipePattern;Lnet/minecraft/world/item/ItemStack;Z)V <init>(Lnet/minecraft/world/item/crafting/Recipe$CommonInfo;Lnet/minecraft/world/item/crafting/CraftingRecipe$CraftingBookInfo;Lnet/minecraft/world/item/crafting/ShapedRecipePattern;Lnet/minecraft/world/item/ItemStackTemplate;)V up=NeoCalls.commonInfo($4),NeoCalls.bookInfo($1;$0),$2,NeoCalls.template($3)
+adapt net/minecraft/world/item/crafting/ShapedRecipe.<init>(Ljava/lang/String;Lnet/minecraft/world/item/crafting/CraftingBookCategory;Lnet/minecraft/world/item/crafting/ShapedRecipePattern;Lnet/minecraft/world/item/ItemStack;)V <init>(Lnet/minecraft/world/item/crafting/Recipe$CommonInfo;Lnet/minecraft/world/item/crafting/CraftingRecipe$CraftingBookInfo;Lnet/minecraft/world/item/crafting/ShapedRecipePattern;Lnet/minecraft/world/item/ItemStackTemplate;)V up=NeoCalls.commonInfoShown(),NeoCalls.bookInfo($1;$0),$2,NeoCalls.template($3)
+adapt net/minecraft/world/item/crafting/ShapelessRecipe.<init>(Ljava/lang/String;Lnet/minecraft/world/item/crafting/CraftingBookCategory;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/core/NonNullList;)V <init>(Lnet/minecraft/world/item/crafting/Recipe$CommonInfo;Lnet/minecraft/world/item/crafting/CraftingRecipe$CraftingBookInfo;Lnet/minecraft/world/item/ItemStackTemplate;Ljava/util/List;)V up=NeoCalls.commonInfoShown(),NeoCalls.bookInfo($1;$0),NeoCalls.template($2),$3
+
+# Capability getters. Level covers ServerLevel, Entity every entity.
+call net/minecraft/world/level/Level.getCapability(Lnet/neoforged/neoforge/capabilities/BlockCapability;Lnet/minecraft/core/BlockPos;Ljava/lang/Object;)Ljava/lang/Object; NeoCaps.block
+call net/minecraft/world/level/Level.getCapability(Lnet/neoforged/neoforge/capabilities/BlockCapability;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/BlockEntity;Ljava/lang/Object;)Ljava/lang/Object; NeoCaps.blockAt
+call net/minecraft/world/level/Level.getCapability(Lnet/neoforged/neoforge/capabilities/BlockCapability;Lnet/minecraft/core/BlockPos;)Ljava/lang/Object; NeoCaps.blockVoid
+call net/minecraft/world/level/Level.getCapability(Lnet/neoforged/neoforge/capabilities/BlockCapability;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/BlockEntity;)Ljava/lang/Object; NeoCaps.blockAtVoid
+call net/minecraft/world/entity/Entity.getCapability(Lnet/neoforged/neoforge/capabilities/EntityCapability;Ljava/lang/Object;)Ljava/lang/Object; NeoCaps.entity
+call net/minecraft/world/entity/Entity.getCapability(Lnet/neoforged/neoforge/capabilities/EntityCapability;)Ljava/lang/Object; NeoCaps.entityVoid
+call net/minecraft/world/item/ItemStack.getCapability(Lnet/neoforged/neoforge/capabilities/ItemCapability;Ljava/lang/Object;)Ljava/lang/Object; NeoCaps.stack
+call net/minecraft/world/item/ItemStack.getCapability(Lnet/neoforged/neoforge/capabilities/ItemCapability;)Ljava/lang/Object; NeoCaps.stackVoid
+call net/minecraft/world/level/Level.invalidateCapabilities(Lnet/minecraft/core/BlockPos;)V NeoCaps.invalidateAt
+call net/minecraft/world/level/block/entity/BlockEntity.invalidateCapabilities()V NeoCaps.invalidate
+
+class net/minecraft/util/random/Weight dev/universalcraft/shim/NeoWeight
+get net/minecraft/world/item/ItemStack.SINGLE_ITEM_CODEC:Lcom/mojang/serialization/Codec; NeoCalls.singleItemCodec
+call net/minecraft/world/level/block/state/BlockBehaviour.propertiesCodec()Lcom/mojang/serialization/codecs/RecordCodecBuilder; NeoCalls.propertiesCodec
+new com/mojang/serialization/MapCodec(Lcom/mojang/serialization/MapCodec;)V NeoCalls.lootType
+call net/minecraft/world/level/block/entity/BlockEntityType.getValidBlocks()Ljava/util/Set; NeoCalls.validBlocks
+call net/minecraft/core/registries/codec/RegistryFixedCodec.create(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/core/registries/codec/RegistryFixedCodec; NeoCalls.fixedCodec
+get net/minecraft/world/level/block/state/BlockBehaviour$Properties.CODEC:Lcom/mojang/serialization/Codec; NeoCalls.propertiesValueCodec
+get net/minecraft/tags/ItemTags.DOORS:Lnet/minecraft/tags/TagKey; NeoCalls.doorItems
+get net/minecraft/world/entity/EntityType.CHEST_BOAT:Lnet/minecraft/world/entity/EntityType; NeoCalls.chestBoat
+call net/minecraft/world/InteractionResult.values()[Lnet/minecraft/world/InteractionResult; NeoCalls.interactionResults
+get net/minecraft/tags/ItemTags.TRAPDOORS:Lnet/minecraft/tags/TagKey; NeoCalls.trapdoorItems
+new net/minecraft/world/entity/npc/villager/VillagerType(Ljava/lang/String;)V NeoCalls.villagerType
+call net/minecraft/world/InteractionResult.ordinal()I NeoCalls.interactionOrdinal
+get net/minecraft/core/cauldron/CauldronInteraction.DYED_ITEM:Lnet/minecraft/core/cauldron/CauldronInteraction; NeoCalls.dyedItemWash

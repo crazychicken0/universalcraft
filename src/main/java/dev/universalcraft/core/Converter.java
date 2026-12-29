@@ -87,6 +87,11 @@ public final class Converter {
         neoCarry = new NeoCarry(jar);
     }
 
+    /** A library of NeoForge's, after {@link #carryNeoForge}. */
+    public void carryNeoForgeLibrary(byte[] jar) throws IOException {
+        neoCarry.addLibrary(jar);
+    }
+
     private static String builtFor() {
         try (var in = Converter.class.getResourceAsStream("/universalcraft/target.txt")) {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8).strip();

@@ -32,9 +32,10 @@ class NeoCarryTest {
         files.put(p + "event/Ticked.class", type(p + "event/Ticked", "net/neoforged/bus/api/Event"));
         files.put(p + "common/Ours.class", type(p + "common/Ours", "java/lang/Object"));
         files.put(p + "common/Ours$Inner.class", type(p + "common/Ours$Inner", "java/lang/Object"));
+        files.put(p + "common/Ours$Extra.class", type(p + "common/Ours$Extra", "java/lang/Object"));
         files.put(p + "items/Unused.class", type(p + "items/Unused", "java/lang/Object"));
         files.put(p + "mixins/Accessor.class", type(p + "mixins/Accessor", "java/lang/Object"));
-        return new NeoCarry(files, (p + "common/Ours")::equals);
+        return new NeoCarry(files, Set.of(p + "common/Ours", p + "common/Ours$Inner")::contains);
     }
 
     @Test
@@ -54,9 +55,10 @@ class NeoCarryTest {
         String p = "net/neoforged/neoforge/";
         byte[] mod = type("example/Mod", p + "items/Stack");
         byte[] other = type("example/Other", p + "common/Ours$Inner");
+        byte[] nested = type("example/Nested", p + "common/Ours$Extra");
         byte[] third = type("example/Third", p + "event/Ticked");
-        Set<String> needed = carry.needed(List.of(mod, other, third));
-        assertEquals(Set.of(p + "items/Stack", p + "items/Base", p + "event/Ticked"), needed);
+        Set<String> needed = carry.needed(List.of(mod, other, nested, third));
+        assertEquals(Set.of(p + "items/Stack", p + "items/Base", p + "event/Ticked", p + "common/Ours$Extra"), needed);
         Map<String, byte[]> library = carry.library();
         assertTrue(library.containsKey(p + "items/Unused.class"));
         assertFalse(library.containsKey(p + "common/Ours.class"));
