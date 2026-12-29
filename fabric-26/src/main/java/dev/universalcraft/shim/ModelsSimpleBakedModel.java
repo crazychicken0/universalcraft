@@ -1,6 +1,9 @@
 package dev.universalcraft.shim;
 
+import dev.universalcraft.models.ModelsRenderTypes;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.cuboid.ItemTransforms;
 import net.minecraft.core.Direction;
@@ -13,8 +16,10 @@ import net.minecraftforge.client.model.data.ModelData;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** SimpleBakedModel of mods made before 1.21.2, with Forge's render types: fixed quads, culled by side. */
 public class ModelsSimpleBakedModel implements ModelsBakedModel {
@@ -57,6 +62,40 @@ public class ModelsSimpleBakedModel implements ModelsBakedModel {
     }
 
     @Override
+    public List<ModelsBakedQuad> getQuads(BlockState state, Direction side, RandomSource random, ModelData data, RenderType renderType) {
+        List<ModelsBakedQuad> list = getQuads(state, side, random);
+        ChunkSectionLayer wanted = ModelsRenderTypes.layer(renderType);
+        if (wanted == null || list.isEmpty()) return list;
+        List<ModelsBakedQuad> out = new ArrayList<>();
+        for (ModelsBakedQuad q : list) {
+            if (layerOf(q) == wanted) out.add(q);
+        }
+        return out;
+    }
+
+    private static ChunkSectionLayer layerOf(ModelsBakedQuad q) {
+        TextureAtlasSprite sprite = q.getSprite();
+        return sprite == null ? ChunkSectionLayer.SOLID : ChunkSectionLayer.byTransparency(sprite.contents().transparency());
+    }
+
+    private static RenderType renderTypeOf(ChunkSectionLayer layer) {
+        return switch (layer) {
+            case CUTOUT -> RenderTypes.cutoutMovingBlock();
+            case TRANSLUCENT -> RenderTypes.translucentMovingBlock();
+            default -> RenderTypes.solidMovingBlock();
+        };
+    }
+
+    private ChunkRenderTypeSet computeBlockRenderTypes() {
+        Set<RenderType> types = new LinkedHashSet<>();
+        for (ModelsBakedQuad q : unculledFaces) types.add(renderTypeOf(layerOf(q)));
+        for (List<ModelsBakedQuad> list : culledFaces.values()) {
+            for (ModelsBakedQuad q : list) types.add(renderTypeOf(layerOf(q)));
+        }
+        return types.isEmpty() ? ChunkRenderTypeSet.of(RenderTypes.solidMovingBlock()) : ChunkRenderTypeSet.of(types);
+    }
+
+    @Override
     public boolean useAmbientOcclusion() {
         return hasAmbientOcclusion;
     }
@@ -93,7 +132,7 @@ public class ModelsSimpleBakedModel implements ModelsBakedModel {
 
     @Override
     public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource random, ModelData data) {
-        return blockRenderTypes != null ? blockRenderTypes : ModelsBakedModel.super.getRenderTypes(state, random, data);
+        return blockRenderTypes != null ? blockRenderTypes : computeBlockRenderTypes();
     }
 
     @Override

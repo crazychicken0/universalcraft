@@ -35,6 +35,11 @@ public interface RenderOldBlockEntity5<T extends BlockEntity> extends BlockEntit
         return false;
     }
 
+    /** NeoForge's getRenderBoundingBox(BlockEntity), which the game no longer has. */
+    default net.minecraft.world.phys.AABB getRenderBoundingBox(BlockEntity blockEntity) {
+        return new net.minecraft.world.phys.AABB(blockEntity.getBlockPos());
+    }
+
     /** The state: the block entity and how far the frame is between ticks. */
     class State extends BlockEntityRenderState {
         public BlockEntity blockEntity;

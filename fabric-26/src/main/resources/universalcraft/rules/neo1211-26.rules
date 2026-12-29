@@ -175,3 +175,37 @@ call net/minecraft/client/particle/ParticleEngine.register(Lnet/minecraft/core/p
 <1.21.2:neoforge call net/neoforged/neoforge/common/CommonHooks.onLeftClickBlock(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Lnet/minecraft/network/protocol/game/ServerboundPlayerActionPacket$Action;)Lnet/neoforged/neoforge/event/entity/player/PlayerInteractEvent$LeftClickBlock; NeoCalls.onLeftClickBlock
 <1.21.2:neoforge call net/neoforged/neoforge/common/CommonHooks.onInteractEntity(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult; NeoCalls.onInteractEntity
 <1.21.2:neoforge call net/neoforged/neoforge/event/EventHooks.onPlayerDestroyItem(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/InteractionHand;)V NeoCalls.onPlayerDestroyItem
+# Client rendering APIs removed in 26.x (RenderShape, ItemBlockRenderTypes, RenderCall, TitleScreen.CUBE_MAP)
+name net/minecraft/world/level/block/RenderShape.ENTITYBLOCK_ANIMATED:Lnet/minecraft/world/level/block/RenderShape; INVISIBLE
+call net/minecraft/client/renderer/ItemBlockRenderTypes.setRenderLayer(Lnet/minecraft/world/level/block/Block;Lnet/minecraft/client/renderer/rendertype/RenderType;)V C27Render.setRenderLayerBlock
+call net/minecraft/client/renderer/ItemBlockRenderTypes.setRenderLayer(Lnet/minecraft/world/level/block/Block;Ljava/util/function/Predicate;)V C27Render.setRenderLayerBlockPredicate
+class com/mojang/blaze3d/pipeline/RenderCall dev/universalcraft/shim/NeoRenderCall
+call com/mojang/blaze3d/systems/RenderSystem.recordRenderCall(Ldev/universalcraft/shim/NeoRenderCall;)V NeoClientCalls.recordRenderCall
+get net/minecraft/client/gui/screens/TitleScreen.CUBE_MAP:Lnet/minecraft/client/renderer/CubeMap; NeoClientCalls.cubeMap
+call net/minecraft/client/renderer/blockentity/BlockEntityRenderers.register(Lnet/minecraft/world/level/block/entity/BlockEntityType;Lnet/minecraft/client/renderer/blockentity/BlockEntityRendererProvider;)V NeoClientCalls.registerBlockEntityRenderer
+call net/minecraft/client/renderer/entity/EntityRenderers.register(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/client/renderer/entity/EntityRendererProvider;)V NeoClientCalls.registerEntityRenderer
+<1.21.2:neoforge extend com/mojang/blaze3d/pipeline/RenderTarget dev/universalcraft/shim/OldRenderTarget
+<1.21.2:neoforge call com/mojang/blaze3d/pipeline/RenderTarget.enableStencil()V NeoClientCalls.enableStencil
+get net/minecraft/client/particle/ParticleEngine.providers:Ljava/util/Map; NeoClientCalls.particleProviders
+call net/minecraft/client/renderer/rendertype/RenderType.bufferSize()I NeoClientCalls.bufferSize
+<1.21.2:neoforge class net/neoforged/neoforge/client/ChunkRenderTypeSet net/minecraftforge/client/ChunkRenderTypeSet
+<1.21.2:neoforge class net/neoforged/neoforge/client/model/data/ModelData net/minecraftforge/client/model/data/ModelData
+<1.21.2:neoforge class net/neoforged/neoforge/client/model/data/ModelData$Builder net/minecraftforge/client/model/data/ModelData$Builder
+<1.21.2:neoforge class net/neoforged/neoforge/client/model/data/ModelProperty net/minecraftforge/client/model/data/ModelProperty
+<1.21.2:neoforge call net/minecraft/world/level/block/entity/BlockEntity.getModelData()Lnet/minecraftforge/client/model/data/ModelData; NeoClientCalls.modelData
+<1.21.2:neoforge call net/minecraft/client/renderer/block/BlockAndTintGetter.getModelData(Lnet/minecraft/core/BlockPos;)Lnet/minecraftforge/client/model/data/ModelData; NeoClientCalls.levelModelData
+call net/minecraft/client/renderer/block/BlockAndTintGetter.getShade(Lnet/minecraft/core/Direction;Z)F NeoClientCalls.shade
+call net/minecraft/client/renderer/Sheets.solidBlockSheet()Lnet/minecraft/client/renderer/rendertype/RenderType; NeoClientCalls.solidBlockSheet
+call net/minecraft/client/renderer/Sheets.translucentCullBlockSheet()Lnet/minecraft/client/renderer/rendertype/RenderType; NeoClientCalls.translucentCullBlockSheet
+call net/minecraft/client/renderer/rendertype/RenderType.entityNoOutline(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType; NeoClientCalls.entityNoOutline
+call net/minecraft/client/renderer/rendertype/RenderType.entitySmoothCutout(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/client/renderer/rendertype/RenderType; NeoClientCalls.entitySmoothCutout
+call net/minecraft/client/renderer/rendertype/RenderType.armorEntityGlint()Lnet/minecraft/client/renderer/rendertype/RenderType; NeoClientCalls.armorEntityGlint
+call net/minecraft/client/renderer/block/ModelBlockRenderer.enableCaching()V NeoClientCalls.enableCaching
+call net/minecraft/client/renderer/block/ModelBlockRenderer.clearCache()V NeoClientCalls.clearCache
+call net/minecraft/client/renderer/LevelRenderer.getLightColor(Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)I NeoClientCalls.lightColor
+<1.21.2:neoforge call net/minecraft/network/RegistryFriendlyByteBuf.registryAccess()Lnet/minecraft/core/RegistryAccess; NeoCalls.bufRegistryAccess
+<1.21.2:neoforge call net/minecraft/resources/Identifier.standalone(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/resources/Identifier; NeoClientCalls.standaloneModel
+<1.21.2:neoforge call net/minecraft/resources/Identifier.getVariant()Ljava/lang/String; NeoClientCalls.modelVariant
+<1.21.2:neoforge call net/minecraft/resources/Identifier.id()Lnet/minecraft/resources/Identifier; NeoClientCalls.modelId
+<1.21.2:neoforge call com/mojang/blaze3d/vertex/MeshData$DrawState.format()Lcom/mojang/blaze3d/vertex/VertexFormat; NeoClientCalls.drawStateFormat
+<1.21.2:neoforge call net/minecraft/client/Minecraft.getTimer()Lnet/minecraft/client/DeltaTracker; NeoClientCalls.timer

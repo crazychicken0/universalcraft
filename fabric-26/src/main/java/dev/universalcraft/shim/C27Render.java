@@ -338,6 +338,14 @@ public final class C27Render {
         once("layer", "render layers are chosen from the textures since 26.1; a mod's own choice is not used");
     }
 
+    public static void setRenderLayerBlock(net.minecraft.world.level.block.Block block, RenderType type) {
+        once("layer", "render layers are chosen from the textures since 26.1; a mod's own choice is not used");
+    }
+
+    public static void setRenderLayerBlockPredicate(net.minecraft.world.level.block.Block block, java.util.function.Predicate<RenderType> types) {
+        once("layer", "render layers are chosen from the textures since 26.1; a mod's own choice is not used");
+    }
+
     public static <T> Codec<T> validate(Codec<T> codec, Function<T, DataResult<T>> check) {
         return codec.validate(check);
     }

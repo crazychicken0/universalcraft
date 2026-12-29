@@ -212,7 +212,8 @@ final class MixinRetarget {
                 || Type.getReturnType(m.desc) == Type.VOID_TYPE) return false;
         String t = targets.get(0);
         FieldNode old = MixinVerifier.field(games.before(t), List.of(name), desc);
-        if (old == null || (old.access & Opcodes.ACC_STATIC) != 0 || !rules.covers(t, name + ":" + desc, now)) return false;
+        boolean covered = rules.covers(t, name + ":" + desc, now);
+        if (!covered || (old == null ? !neoforge : (old.access & Opcodes.ACC_STATIC) != 0)) return false;
         reads.put(c.name + "." + m.name + m.desc, new String[] {t, name, desc});
         note("accessor " + c.name + "." + m.name, name, t + "." + name, "read through a get rule");
         return c.methods.remove(m);

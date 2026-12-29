@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.cuboid.ItemTransforms;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
@@ -22,11 +23,15 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.client.ChunkRenderTypeSet;
+import net.minecraftforge.client.model.data.ModelData;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Between quads of old vertex data and 26.4's: as game quads, and into Fabric's quad emitters. */
 public final class ModelsEmit {
@@ -123,14 +128,53 @@ public final class ModelsEmit {
         return new From26(model);
     }
 
+    private static final Direction[] ALL_SIDES = {Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, null};
+
+    private static ChunkSectionLayer layerOf(BakedQuad q) {
+        TextureAtlasSprite sprite = q.materialInfo().sprite();
+        return sprite == null ? ChunkSectionLayer.SOLID : ChunkSectionLayer.byTransparency(sprite.contents().transparency());
+    }
+
+    private static RenderType renderTypeOf(ChunkSectionLayer layer) {
+        return switch (layer) {
+            case CUTOUT -> RenderTypes.cutoutMovingBlock();
+            case TRANSLUCENT -> RenderTypes.translucentMovingBlock();
+            default -> RenderTypes.solidMovingBlock();
+        };
+    }
+
     private record From26(BlockStateModel model) implements ModelsBakedModel {
         @Override
         public List<ModelsBakedQuad> getQuads(BlockState state, Direction side, RandomSource random) {
+            return getQuads(state, side, random, ModelData.EMPTY, null);
+        }
+
+        @Override
+        public List<ModelsBakedQuad> getQuads(BlockState state, Direction side, RandomSource random, ModelData data, RenderType renderType) {
+            ChunkSectionLayer wanted = ModelsRenderTypes.layer(renderType);
             List<BlockStateModelPart> parts = new ArrayList<>();
             model.collectParts(random != null ? random : RandomSource.create(42L), parts);
             List<ModelsBakedQuad> out = new ArrayList<>();
-            for (BlockStateModelPart part : parts) for (BakedQuad q : part.getQuads(side)) out.add(fromVanilla(q));
+            for (BlockStateModelPart part : parts) {
+                for (BakedQuad q : part.getQuads(side)) {
+                    if (wanted != null && layerOf(q) != wanted) continue;
+                    out.add(fromVanilla(q));
+                }
+            }
             return out;
+        }
+
+        @Override
+        public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource random, ModelData data) {
+            List<BlockStateModelPart> parts = new ArrayList<>();
+            model.collectParts(random != null ? random : RandomSource.create(42L), parts);
+            Set<RenderType> types = new LinkedHashSet<>();
+            for (BlockStateModelPart part : parts) {
+                for (Direction side : ALL_SIDES) {
+                    for (BakedQuad q : part.getQuads(side)) types.add(renderTypeOf(layerOf(q)));
+                }
+            }
+            return types.isEmpty() ? ChunkRenderTypeSet.of(RenderTypes.solidMovingBlock()) : ChunkRenderTypeSet.of(types);
         }
 
         @Override

@@ -10,8 +10,42 @@ public final class NeoClientBootstrap implements ClientModInitializer {
         if (NeoMods.converted().isEmpty()) return;
         NeoMods.post(mod -> new net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent());
         registerParticles();
+        registerMenuScreens();
         NeoMods.post(FMLClientSetupEvent::new);
         NeoBootstrap.finish();
+    }
+
+    /** NeoForge's RegisterMenuScreensEvent, when the carried library has it; registers into 26.4's client menu registry. */
+    private static void registerMenuScreens() {
+        try {
+            Class<?> eventClass = Class.forName("net.neoforged.neoforge.client.event.RegisterMenuScreensEvent");
+            var ctor = eventClass.getConstructor(java.util.Map.class);
+            java.util.Map<Object, Object> screens = new java.util.LinkedHashMap<>();
+            NeoMods.post(mod -> {
+                try {
+                    return (net.neoforged.bus.api.Event & net.neoforged.fml.event.IModBusEvent) ctor.newInstance(screens);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            if (screens.isEmpty()) return;
+            var guiScreens = Class.forName("dev.universalcraft.shim.GuiScreens");
+            java.lang.reflect.Method register = null;
+            for (var m : guiScreens.getMethods()) {
+                if (m.getName().equals("registerMenuScreen") && m.getParameterCount() == 2) {
+                    register = m;
+                    break;
+                }
+            }
+            if (register == null) return;
+            for (var e : screens.entrySet()) {
+                register.invoke(null, e.getKey(), e.getValue());
+            }
+        } catch (ClassNotFoundException e) {
+            // no mod asked for it
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** NeoForge's own event, when the carried library has it; its engine argument is only passed on to our shim. */

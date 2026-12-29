@@ -1,0 +1,168 @@
+package dev.universalcraft.shim;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.renderer.CubeMap;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import com.mojang.blaze3d.systems.RenderSystem;
+
+import java.lang.reflect.Modifier;
+
+/** Client-side helpers for NeoForge 1.21.1 mods on 26.4 (neo1211-26.rules). */
+public final class NeoClientCalls {
+    private static volatile CubeMap cubeMap;
+
+    private NeoClientCalls() { }
+
+    /** RenderSystem.recordRenderCall(RenderCall): runs immediately on the client thread, or queues it otherwise. */
+    public static void recordRenderCall(NeoRenderCall call) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null || mc.isSameThread()) call.execute();
+        else mc.execute(call::execute);
+    }
+
+    /** TitleScreen.CUBE_MAP (removed in 26.x): returns TitleScreen's cube map or a fresh one once GPU is ready. */
+    public static CubeMap cubeMap() {
+        CubeMap cached = cubeMap;
+        if (cached != null) return cached;
+        for (var f : TitleScreen.class.getDeclaredFields()) {
+            if (Modifier.isStatic(f.getModifiers()) && f.getType() == CubeMap.class) {
+                try {
+                    f.setAccessible(true);
+                    if (f.get(null) instanceof CubeMap found) {
+                        cubeMap = found;
+                        return found;
+                    }
+                } catch (ReflectiveOperationException ignored) { }
+            }
+        }
+        if (RenderSystem.tryGetDevice() == null) return null;
+        CubeMap created = new CubeMap(Identifier.withDefaultNamespace("textures/gui/title/background/panorama"));
+        cubeMap = created;
+        return created;
+    }
+
+    /** BlockEntityRenderers.register (removed in 26.x): registers into BuiltInClientRegistries via S33Renderers. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static <T extends BlockEntity> void registerBlockEntityRenderer(BlockEntityType<? extends T> type,
+            BlockEntityRendererProvider<T, ?> provider) {
+        Identifier id = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type);
+        BlockEntityRendererProvider raw = provider;
+        BlockEntityRendererProvider own = context -> S33Renderers.blockEntity(id, raw, context);
+        Registry.register((Registry) BuiltInClientRegistries.BLOCK_ENTITY_RENDERER,
+                ResourceKey.create(ClientRegistries.BLOCK_ENTITY_RENDERER, id), own);
+    }
+
+    /** EntityRenderers.register (removed in 26.x): registers into BuiltInClientRegistries via S33Renderers. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static <T extends Entity> void registerEntityRenderer(EntityType<? extends T> type,
+            EntityRendererProvider<T> provider) {
+        Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+        EntityRendererProvider<T> own = context -> S33Renderers.entity(id, provider, context);
+        Registry.register((Registry) BuiltInClientRegistries.ENTITY_RENDERER,
+                ResourceKey.create(ClientRegistries.ENTITY_RENDERER, id), own);
+    }
+
+    /** ParticleEngine.providers (moved/removed in 26.x): returns a fresh map when the field is absent. */
+    public static java.util.Map<?, ?> particleProviders(net.minecraft.client.particle.ParticleEngine engine) {
+        return new java.util.HashMap<>();
+    }
+
+    /** NeoForge's RenderTarget.enableStencil(): no-op on 26.4 where stencil is part of the target format. */
+    public static void enableStencil(com.mojang.blaze3d.pipeline.RenderTarget target) {
+    }
+
+    /** RenderType.bufferSize() (removed in 26.x): default ByteBufferBuilder capacity. */
+    public static int bufferSize(net.minecraft.client.renderer.rendertype.RenderType type) {
+        return 256;
+    }
+
+    /** BlockEntity.getModelData() and BlockAndTintGetter.getModelData(BlockPos): empty model data on 26.4. */
+    public static net.minecraftforge.client.model.data.ModelData modelData(net.minecraft.world.level.block.entity.BlockEntity be) {
+        return net.minecraftforge.client.model.data.ModelData.EMPTY;
+    }
+
+    public static net.minecraftforge.client.model.data.ModelData levelModelData(
+            net.minecraft.client.renderer.block.BlockAndTintGetter level, net.minecraft.core.BlockPos pos) {
+        return net.minecraftforge.client.model.data.ModelData.EMPTY;
+    }
+
+    /** BlockAndTintGetter.getShade(Direction, boolean): standard directional shading when not a full Level. */
+    public static float shade(net.minecraft.client.renderer.block.BlockAndTintGetter level,
+            net.minecraft.core.Direction direction, boolean shade) {
+        if (!shade) return 1.0F;
+        return switch (direction) {
+            case DOWN -> 0.5F;
+            case UP -> 1.0F;
+            case NORTH, SOUTH -> 0.8F;
+            case WEST, EAST -> 0.6F;
+        };
+    }
+
+    /** Sheets.solidBlockSheet() / translucentCullBlockSheet() -> 26.4 moving-block render types. */
+    public static net.minecraft.client.renderer.rendertype.RenderType solidBlockSheet() {
+        return net.minecraft.client.renderer.rendertype.RenderTypes.solidMovingBlock();
+    }
+
+    public static net.minecraft.client.renderer.rendertype.RenderType translucentCullBlockSheet() {
+        return net.minecraft.client.renderer.rendertype.RenderTypes.translucentMovingBlock();
+    }
+
+    /** RenderType factory methods moved to RenderTypes in 26.x. */
+    public static net.minecraft.client.renderer.rendertype.RenderType entityNoOutline(Identifier texture) {
+        return net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(texture, false);
+    }
+
+    public static net.minecraft.client.renderer.rendertype.RenderType entitySmoothCutout(Identifier texture) {
+        return net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(texture);
+    }
+
+    public static net.minecraft.client.renderer.rendertype.RenderType armorEntityGlint() {
+        return net.minecraft.client.renderer.Sheets.translucentBlockItemGlintSheet();
+    }
+
+    /** ModelBlockRenderer.enableCaching() / clearCache(): removed in 26.x. */
+    public static void enableCaching() { }
+
+    public static void clearCache() { }
+
+    /** LevelRenderer.getLightColor(BlockAndTintGetter, BlockState, BlockPos) -> LightCoordsUtil. */
+    public static int lightColor(net.minecraft.client.renderer.block.BlockAndTintGetter level,
+            net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos) {
+        return net.minecraft.util.LightCoordsUtil.getLightCoords(level, pos);
+    }
+
+    /** ModelResourceLocation.standalone(Identifier) / getVariant() / id() -> Identifier has no variants in 26.4. */
+    public static Identifier standaloneModel(Identifier id) {
+        return id;
+    }
+
+    public static String modelVariant(Identifier id) {
+        return "standalone";
+    }
+
+    public static Identifier modelId(Identifier id) {
+        return id;
+    }
+
+    /** MeshData.DrawState.format() (removed in 26.x): returns DefaultVertexFormat.BLOCK. */
+    public static com.mojang.blaze3d.vertex.VertexFormat drawStateFormat(com.mojang.blaze3d.vertex.MeshData.DrawState state) {
+        return com.mojang.blaze3d.vertex.DefaultVertexFormat.BLOCK;
+    }
+
+    /** Minecraft.getTimer() (renamed to getDeltaTracker() in 26.x). */
+    public static net.minecraft.client.DeltaTracker timer(Minecraft mc) {
+        return mc.getDeltaTracker();
+    }
+}

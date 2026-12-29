@@ -139,7 +139,7 @@ public final class NeoMods {
     }
 
     /** Posts a lifecycle event to every converted mod in load order, then runs the work the listeners queued. */
-    static <T extends Event & IModBusEvent> void post(Function<ModContainer, T> event) {
+    public static <T extends Event & IModBusEvent> void post(Function<ModContainer, T> event) {
         for (ModContainer mod : List.copyOf(containers().values())) if (mod.getEventBus() != null) mod.acceptEvent(event.apply(mod));
         for (Runnable r; ; r.run()) {
             synchronized (LATER) {

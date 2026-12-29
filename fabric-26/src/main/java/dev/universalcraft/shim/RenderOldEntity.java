@@ -49,6 +49,17 @@ public abstract class RenderOldEntity<T extends Entity> extends EntityRenderer<T
         return Vec3.ZERO;
     }
 
+    /** shouldRender(entity, frustum, x, y, z) for subclasses written before 1.21.2 (e.g. ContraptionEntityRenderer). */
+    @SuppressWarnings("unchecked")
+    public boolean shouldRender(Entity entity, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {
+        return super.shouldRender((T) entity, frustum, x, y, z, 0.0F);
+    }
+
+    @Override
+    public boolean shouldRender(T entity, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z, float partialTick) {
+        return shouldRender(entity, frustum, x, y, z);
+    }
+
     @Override
     public State createRenderState() {
         return new State();

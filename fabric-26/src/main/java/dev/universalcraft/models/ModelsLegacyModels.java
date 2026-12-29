@@ -127,4 +127,8 @@ public final class ModelsLegacyModels {
     public static ModelsBakedModel baked(Identifier id) {
         return BAKED.get(id);
     }
+
+    public static Map<Identifier, ModelsBakedModel> bakedMap() {
+        return java.util.Collections.unmodifiableMap(BAKED);
+    }
 }

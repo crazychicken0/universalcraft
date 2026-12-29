@@ -57,8 +57,52 @@ public final class ModelsLoadingPlugin implements PreparableModelLoadingPlugin<M
             }
             Set<Identifier> additional = new LinkedHashSet<>();
             ForgeMods.post(mod -> new ModelEvent.RegisterAdditional(additional));
+            postNeoRegisterAdditional(additional);
             return new Data(files, additional);
         }, executor);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void postNeoRegisterAdditional(Set<Identifier> additional) {
+        if (dev.universalcraft.neo.NeoMods.converted().isEmpty()) return;
+        try {
+            Class<?> eventClass = Class.forName("net.neoforged.neoforge.client.event.ModelEvent$RegisterAdditional");
+            var ctor = eventClass.getConstructor(Set.class);
+            dev.universalcraft.neo.NeoMods.post(mod -> {
+                try {
+                    return (net.neoforged.bus.api.Event & net.neoforged.fml.event.IModBusEvent) ctor.newInstance(additional);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            LOG.info("UniversalCraft: NeoForge mods registered {} additional models", additional.size());
+        } catch (ClassNotFoundException ignored) {
+        } catch (ReflectiveOperationException e) {
+            LOG.warn("UniversalCraft: NeoForge RegisterAdditional failed: {}", e.toString());
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void postNeoBakingCompleted() {
+        if (dev.universalcraft.neo.NeoMods.converted().isEmpty()) return;
+        try {
+            Class<?> eventClass = Class.forName("net.neoforged.neoforge.client.event.ModelEvent$BakingCompleted");
+            var ctor = eventClass.getConstructors()[0];
+            var mc = net.minecraft.client.Minecraft.getInstance();
+            var manager = mc == null ? null : mc.getModelManager();
+            var baked = ModelsLegacyModels.bakedMap();
+            dev.universalcraft.neo.NeoMods.post(mod -> {
+                try {
+                    return (net.neoforged.bus.api.Event & net.neoforged.fml.event.IModBusEvent) ctor.newInstance(manager, baked, null);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+            LOG.info("UniversalCraft: NeoForge BakingCompleted fired with {} baked models", baked.size());
+        } catch (ClassNotFoundException ignored) {
+        } catch (Throwable t) {
+            LOG.warn("UniversalCraft: NeoForge BakingCompleted failed: {}", t.toString());
+        }
     }
 
     @Override
@@ -76,8 +120,12 @@ public final class ModelsLoadingPlugin implements PreparableModelLoadingPlugin<M
             return new ModelsItemModel26(u.model(), model, ctx.transformation());
         });
         // Models mods asked for by name, baked so that ModelManager.getModel finds them.
+        var remaining = new java.util.concurrent.atomic.AtomicInteger(data.additional().size());
+        if (data.additional().isEmpty()) {
+            postNeoBakingCompleted();
+        }
         for (Identifier id : data.additional()) {
-            context.addModel(ExtraModelKey.create(id::toString), new Extra(id));
+            context.addModel(ExtraModelKey.create(id::toString), new Extra(id, remaining));
         }
     }
 
@@ -97,7 +145,7 @@ public final class ModelsLoadingPlugin implements PreparableModelLoadingPlugin<M
     }
 
     /** An extra model of a mod, baked the old way. */
-    private record Extra(Identifier id) implements UnbakedExtraModel<Object> {
+    private record Extra(Identifier id, java.util.concurrent.atomic.AtomicInteger remaining) implements UnbakedExtraModel<Object> {
         @Override
         public void resolveDependencies(ResolvableModel.Resolver resolver) {
         }
@@ -107,11 +155,13 @@ public final class ModelsLoadingPlugin implements PreparableModelLoadingPlugin<M
             try {
                 ModelsBaker26 legacy = new ModelsBaker26(baker, id::toString);
                 var model = legacy.bake(id, dev.universalcraft.shim.ModelsModelStates.of(null));
-                ModelsLegacyModels.baked(id, model);
+                if (model != null) ModelsLegacyModels.baked(id, model);
                 return model;
             } catch (RuntimeException | LinkageError e) {
                 LOG.error("Could not bake extra model {}", id, e);
                 return null;
+            } finally {
+                if (remaining.decrementAndGet() == 0) postNeoBakingCompleted();
             }
         }
     }

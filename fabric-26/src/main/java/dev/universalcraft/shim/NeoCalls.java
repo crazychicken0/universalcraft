@@ -199,6 +199,13 @@ public final class NeoCalls {
         return WorldRegistries.current();
     }
 
+    /** RegistryFriendlyByteBuf.registryAccess() (renamed to registries() returning HolderGetter.Provider in 26.x). */
+    public static net.minecraft.core.RegistryAccess bufRegistryAccess(RegistryFriendlyByteBuf buf) {
+        if (buf != null && buf.registries() instanceof net.minecraft.core.RegistryAccess ra) return ra;
+        if (WorldRegistries.current() instanceof net.minecraft.core.RegistryAccess ra) return ra;
+        return net.minecraft.core.RegistryAccess.EMPTY;
+    }
+
     /** getResultItem, which recipes no longer have: a mod's own recipe is asked, the game's give what they make. */
     public static ItemStack resultItem(Recipe<?> recipe, HolderLookup.Provider registries) {
         for (Method m : recipe.getClass().getMethods()) {
