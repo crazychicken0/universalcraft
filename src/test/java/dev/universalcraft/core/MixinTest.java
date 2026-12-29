@@ -417,7 +417,7 @@ class MixinTest {
     /** What a forced conversion does about each kind of broken mixin, found by the real check. */
     private Map<String, byte[]> forced(byte[] mixin, Report report) throws IOException {
         Game old = game("1", "(I)V", "()I"), now = game("2", "(IZ)V", "()V");
-        new MixinVerifier(now, new MixinGames(old, now, new Remapper() { }), false, report).verify(node(mixin));
+        new MixinVerifier(now, null, new MixinGames(old, now, new Remapper() { }), false, report).verify(node(mixin));
         Map<String, byte[]> files = new HashMap<>(Map.of("mod/M.class", mixin,
                 "fabric.mod.json", "{\"mixins\":[\"m.json\"]}".getBytes(StandardCharsets.UTF_8),
                 "m.json", "{\"package\":\"mod\",\"mixins\":[\"M\"],\"client\":[\"Other\"]}".getBytes(StandardCharsets.UTF_8)));
