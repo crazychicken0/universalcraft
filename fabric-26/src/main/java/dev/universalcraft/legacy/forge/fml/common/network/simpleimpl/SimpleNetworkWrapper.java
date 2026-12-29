@@ -1,24 +1,36 @@
 package dev.universalcraft.legacy.forge.fml.common.network.simpleimpl;
 
-import dev.universalcraft.legacy.Legacy;
+import dev.universalcraft.legacy.Net;
 import dev.universalcraft.legacy.forge.fml.common.network.NetworkRegistry;
 import dev.universalcraft.legacy.forge.fml.relauncher.Side;
 import net.minecraft.server.level.ServerPlayer;
 
-/** Messages are not carried yet. */
+/** A mod's channel, carried by {@link Net}. */
 public class SimpleNetworkWrapper {
+    private final String channel;
+
+    public SimpleNetworkWrapper(String channel) {
+        this.channel = channel;
+    }
+
+    /** {@code side} is the side that receives. */
     public void registerMessage(Class<?> handler, Class<?> message, int id, Side side) {
+        Net.register(channel, id, side, handler, message);
     }
 
     public void sendToServer(IMessage message) {
-        Legacy.unsupported("network messages");
+        Net.toServer(channel, message);
     }
 
     public void sendTo(IMessage message, ServerPlayer player) {
-        Legacy.unsupported("network messages");
+        Net.toPlayer(channel, message, player);
+    }
+
+    public void sendToAll(IMessage message) {
+        Net.around(channel, message, null);
     }
 
     public void sendToAllAround(IMessage message, NetworkRegistry.TargetPoint point) {
-        Legacy.unsupported("network messages");
+        Net.around(channel, message, point);
     }
 }

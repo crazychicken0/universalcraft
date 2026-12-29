@@ -1,6 +1,10 @@
 package dev.universalcraft.legacy.client;
 
 import dev.universalcraft.legacy.Gui;
+import dev.universalcraft.legacy.Net;
+import dev.universalcraft.legacy.forge.fml.common.network.simpleimpl.MessageContext;
+import dev.universalcraft.legacy.forge.fml.relauncher.Side;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import dev.universalcraft.legacy.PeerMenu;
 import net.fabricmc.api.ClientModInitializer;
 
@@ -14,6 +18,11 @@ public final class LegacyClient implements ClientModInitializer {
                     GuiContainer old = menu.old.screen instanceof GuiContainer screen ? screen : new Slots(menu.old);
                     return new PeerScreens.Contained(menu, inventory, title, old);
                 });
+        Net.toServerThrough(ClientPlayNetworking::send);
+        ClientPlayNetworking.registerGlobalReceiver(Net.Message.TYPE, (payload, context) -> {
+            Net.Message reply = Net.receive(payload, Side.CLIENT, new MessageContext(Side.CLIENT, null));
+            if (reply != null) ClientPlayNetworking.send(reply);
+        });
         Gui.screens(element -> {
             if (element instanceof GuiScreen screen && !(element instanceof GuiContainer)) PeerScreens.open(screen);
         });

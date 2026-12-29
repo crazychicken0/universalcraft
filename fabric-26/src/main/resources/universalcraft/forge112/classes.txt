@@ -141,3 +141,4 @@ net/minecraft/client/resources/I18n ~client/I18n
 net/minecraft/client/Minecraft net/minecraft/client/Minecraft ~client/LMinecraft
 net/minecraft/client/entity/EntityPlayerSP net/minecraft/client/player/LocalPlayer
 net/minecraft/client/multiplayer/WorldClient net/minecraft/client/multiplayer/ClientLevel
+net/minecraft/network/NetHandlerPlayServer net/minecraft/server/network/ServerGamePacketListenerImpl ~game/LNet

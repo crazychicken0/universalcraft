@@ -85,6 +85,7 @@ public final class Legacy implements ModInitializer {
         if (found.isEmpty()) return;
         Components.register();
         PeerMenu.register();
+        Net.start();
         ServerLifecycleEvents.SERVER_STARTING.register(s -> server = s);
         ServerLifecycleEvents.SERVER_STOPPED.register(s -> server = null);
         // one type for every tile entity; a set of valid blocks would be copied while still empty, so it is asked instead
