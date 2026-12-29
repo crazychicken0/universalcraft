@@ -327,7 +327,7 @@ final class NeoPath {
 
         List<Jar> changed = jars.stream().filter(NeoPath::concerned).toList();
         // Rules for old versions only apply to mods made for one, and moved mixin hooks must already see them.
-        rules.source(source);
+        rules.sourceNeoForge(source);
         for (Jar j : changed) j.out.replaceAll((n, d) -> Converter.isClass(n) ? rules.classes(d, target.classes) : d);
         MixinGames games = new MixinGames(from, target, rules.after(bridge, target.classes));
         Universe unlinked = new Universe(List.of(all(jars), target.classes, converter.provided));

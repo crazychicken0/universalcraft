@@ -108,6 +108,9 @@ import java.util.regex.Matcher;
  *     Any of the version-prefixed rules, holding only for Forge mods: for a class of the game that Forge mods used one
  *     way and Fabric or NeoForge mods' mixins name as the game had it. A class rule so prefixed also holds for other
  *     mods' own classes, but not for their mixins, nor for the targets their mixins name.
+ * &lt;VERSION:neoforge RULE
+ *     Any of the version-prefixed rules, holding only for mods read as NeoForge mods. A version alone cannot tell
+ *     them from Forge 1.20.1 mods, whose classes look alike, so NeoForge's own rules are written this way.
  * called OWNER.name(desc)ret
  *     A mod's overrides of this method, which the target lacks, are still called: the call rule's shim for it calls
  *     them (tinkers9). The verifier then does not report them as overrides no longer called.
@@ -192,15 +195,31 @@ final class Rules {
 
     /** Whether the mods being translated are Forge mods (rules prefixed "&lt;VERSION:forge" hold only for them). */
     private boolean forge;
+    /** Whether they are read as NeoForge mods (rules prefixed "&lt;VERSION:neoforge" hold only for them). */
+    private boolean neoforge;
 
     void source(String version) {
         source(version, false);
     }
 
     void source(String version, boolean forgeMods) {
-        if (java.util.Objects.equals(source, version) && forge == forgeMods) return;
+        source(version, forgeMods, false);
+    }
+
+    /** The class a class rule in force turns {@code old} into, or null. */
+    String classRule(String old) {
+        return classes.get(old);
+    }
+
+    void sourceNeoForge(String version) {
+        source(version, false, true);
+    }
+
+    private void source(String version, boolean forgeMods, boolean neoForgeMods) {
+        if (java.util.Objects.equals(source, version) && forge == forgeMods && neoforge == neoForgeMods) return;
         source = version;
         forge = forgeMods;
+        neoforge = neoForgeMods;
         for (Map<?, ?> m : List.of(classes, calls, gets, puts, adapts, moved, factories, changed, supertypes, superclasses, instances)) m.clear();
         forced.clear();
         ownOnly.clear();
@@ -213,12 +232,13 @@ final class Rules {
         return changed.containsKey(key) ? match(changed, key, owner, now) : null;
     }
 
-    private void add(String[] line) {
+    void add(String[] line) {
         if (line[0].startsWith("<")) {
             // Otherwise a mistake would show only once a mod of such a version is converted.
             Rules probe = new Rules();
             probe.source = "0";
             probe.forge = true;
+            probe.neoforge = true;
             probe.parse(line);
         }
         parse(line);
@@ -278,6 +298,9 @@ final class Rules {
         if (version.endsWith(":forge")) {
             if (!forge) return false;
             version = version.substring(0, version.length() - ":forge".length());
+        } else if (version.endsWith(":neoforge")) {
+            if (!neoforge) return false;
+            version = version.substring(0, version.length() - ":neoforge".length());
         }
         return source != null && Converter.compare(source, version) < 0;
     }

@@ -14,6 +14,8 @@ public final class RuleCheck {
         // Again with the rules for old versions in place of the general ones.
         rules.source("1.0", true);
         for (String s : rules.check(target.classes)) if (!out.contains(s)) out.add(s);
+        rules.sourceNeoForge("1.0");
+        for (String s : rules.check(target.classes)) if (!out.contains(s)) out.add(s);
         return out;
     }
 }

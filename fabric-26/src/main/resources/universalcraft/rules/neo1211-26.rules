@@ -1,14 +1,14 @@
 # NeoForge 1.21.1 -> 26.4 (Mojang names). RecipeSerializer was an interface with codec() and streamCodec() and is a
 # final record with the same two parts: mods keep an interface, and NeoRecipes makes the record where mod and game meet.
-<1.21.2 class net/minecraft/world/item/crafting/RecipeSerializer dev/universalcraft/shim/NeoRecipeSerializer
+<1.21.2:neoforge class net/minecraft/world/item/crafting/RecipeSerializer dev/universalcraft/shim/NeoRecipeSerializer
 adapt net/minecraft/world/item/crafting/Recipe.getSerializer()Ldev/universalcraft/shim/NeoRecipeSerializer; getSerializer()Lnet/minecraft/world/item/crafting/RecipeSerializer; up= down= ret=NeoRecipes.toMod back=NeoRecipes.toGame
 
 # Registry, codec and helper changes
-<1.21.2 class net/minecraft/world/item/ArmorMaterial dev/universalcraft/shim/NeoArmorMaterial
-<1.21.2 class net/minecraft/world/item/ArmorMaterial$Layer dev/universalcraft/shim/NeoArmorMaterial$Layer
+<1.21.2:neoforge class net/minecraft/world/item/ArmorMaterial dev/universalcraft/shim/NeoArmorMaterial
+<1.21.2:neoforge class net/minecraft/world/item/ArmorMaterial$Layer dev/universalcraft/shim/NeoArmorMaterial$Layer
 <1.20.5 class net/minecraft/world/item/ArmorMaterial dev/universalcraft/shim/OldArmorMaterial
 # The class under the name it moved to since, which is how it arrives from NeoForge's names.
-<1.21.2 class net/minecraft/world/item/equipment/ArmorMaterial dev/universalcraft/shim/NeoArmorMaterial
+<1.21.2:neoforge class net/minecraft/world/item/equipment/ArmorMaterial dev/universalcraft/shim/NeoArmorMaterial
 <1.20.5 class net/minecraft/world/item/equipment/ArmorMaterial dev/universalcraft/shim/OldArmorMaterial
 get net/minecraft/world/item/equipment/ArmorMaterials.NETHERITE:Lnet/minecraft/core/Holder; NeoArmors.netherite
 get net/minecraft/core/registries/Registries.ARMOR_MATERIAL:Lnet/minecraft/resources/ResourceKey; NeoArmors.key
@@ -61,12 +61,12 @@ call net/minecraft/world/InteractionResult.ordinal()I NeoCalls.interactionOrdina
 get net/minecraft/core/cauldron/CauldronInteraction.DYED_ITEM:Lnet/minecraft/core/cauldron/CauldronInteraction; NeoCalls.dyedItemWash
 adapt net/minecraft/world/item/crafting/CustomRecipe.<init>(Lnet/minecraft/world/item/crafting/CraftingBookCategory;)V <init>()V up=
 
-<1.21.2 class net/minecraft/world/item/crafting/SimpleCraftingRecipeSerializer dev/universalcraft/shim/NeoSimpleSerializer
-<1.21.2 class net/minecraft/world/item/crafting/SimpleCraftingRecipeSerializer$Factory dev/universalcraft/shim/NeoRecipeFactory
+<1.21.2:neoforge class net/minecraft/world/item/crafting/SimpleCraftingRecipeSerializer dev/universalcraft/shim/NeoSimpleSerializer
+<1.21.2:neoforge class net/minecraft/world/item/crafting/SimpleCraftingRecipeSerializer$Factory dev/universalcraft/shim/NeoRecipeFactory
 <1.20.2 class net/minecraft/world/item/crafting/SimpleCraftingRecipeSerializer dev/universalcraft/shim/C27SimpleSerializer
 <1.20.2 class net/minecraft/world/item/crafting/SimpleCraftingRecipeSerializer$Factory dev/universalcraft/shim/C27RecipeFactory
-<1.21.2 implement net/minecraft/world/level/storage/loot/predicates/LootItemCondition dev/universalcraft/shim/NeoLootCondition
-<1.21.2 implement net/minecraft/world/level/storage/loot/functions/LootItemFunction dev/universalcraft/shim/NeoLootFunction
+<1.21.2:neoforge implement net/minecraft/world/level/storage/loot/predicates/LootItemCondition dev/universalcraft/shim/NeoLootCondition
+<1.21.2:neoforge implement net/minecraft/world/level/storage/loot/functions/LootItemFunction dev/universalcraft/shim/NeoLootFunction
 
 # Container locks
 call net/minecraft/world/LockCode.addToTag(Lnet/minecraft/nbt/CompoundTag;)V NeoLocks.addToTag
@@ -84,7 +84,7 @@ call net/minecraft/util/RandomSource.createNewThreadLocalInstance()Lnet/minecraf
 call net/minecraft/world/item/ItemStack.isComponentsPatchEmpty()Z NeoCalls.isComponentsPatchEmpty
 call net/minecraft/core/Holder.getKey()Lnet/minecraft/resources/ResourceKey; NeoCalls.holderKey
 get net/minecraft/core/registries/Registries.ITEM_SUB_PREDICATE_TYPE:Lnet/minecraft/resources/ResourceKey; NeoCalls.itemSubPredicateKey
-<1.21.2 class net/minecraft/world/level/levelgen/placement/PlacementModifierType dev/universalcraft/shim/NeoPlacementType
+<1.21.2:neoforge class net/minecraft/world/level/levelgen/placement/PlacementModifierType dev/universalcraft/shim/NeoPlacementType
 new net/minecraft/world/level/saveddata/maps/MapDecorationType(Lnet/minecraft/resources/Identifier;ZIZZ)V NeoCalls.mapDecorationType
 get net/minecraft/network/syncher/EntityDataSerializers.OPTIONAL_UUID:Lnet/minecraft/network/syncher/EntityDataSerializer; NeoCalls.optionalUuidSerializer
 call net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.isFuel(Lnet/minecraft/world/item/ItemStack;)Z NeoCalls.isFuel
@@ -93,7 +93,7 @@ call net/minecraft/world/level/block/entity/AbstractFurnaceBlockEntity.isFuel(Ln
 # The dummy states mods make to mean something of their own.
 new net/minecraft/world/level/block/state/BlockState(Lnet/minecraft/world/level/block/Block;Lit/unimi/dsi/fastutil/objects/Reference2ObjectArrayMap;Lcom/mojang/serialization/MapCodec;)V NeoCalls.blockState
 # An ore's targets: the same two parts, now their own record.
-<1.21.2 class net/minecraft/world/level/levelgen/feature/configurations/OreConfiguration$TargetBlockState net/minecraft/world/level/levelgen/feature/BlockReplacement
+<1.21.2:neoforge class net/minecraft/world/level/levelgen/feature/configurations/OreConfiguration$TargetBlockState net/minecraft/world/level/levelgen/feature/BlockReplacement
 get net/minecraft/world/level/levelgen/feature/BlockReplacement.target:Lnet/minecraft/world/level/levelgen/structure/templatesystem/RuleTest; NeoCalls.replacementTarget
 get net/minecraft/world/level/levelgen/feature/BlockReplacement.state:Lnet/minecraft/world/level/block/state/BlockState; NeoCalls.replacementState
 call net/minecraft/world/level/block/state/BlockBehaviour$Properties.mapColor(Lnet/minecraft/world/item/DyeColor;)Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties; NeoCalls.mapColor
@@ -103,13 +103,13 @@ call net/minecraft/world/item/SwordItem.createAttributes(Ldev/universalcraft/shi
 call net/minecraft/world/item/DiggerItem.createAttributes(Ldev/universalcraft/shim/OldTier;IF)Lnet/minecraft/world/item/component/ItemAttributeModifiers; NeoCalls.toolAttributesWhole
 call net/minecraft/world/item/DiggerItem.createAttributes(Ldev/universalcraft/shim/OldTier;FF)Lnet/minecraft/world/item/component/ItemAttributeModifiers; NeoCalls.toolAttributes
 # Swords are ordinary items with components now.
-<1.21.2 class net/minecraft/world/item/SwordItem dev/universalcraft/shim/OldSwordItem
+<1.21.2:neoforge class net/minecraft/world/item/SwordItem dev/universalcraft/shim/OldSwordItem
 get net/minecraft/advancements/predicates/entity/EntityPredicate.ADVANCEMENT_CODEC:Lcom/mojang/serialization/Codec; NeoCalls.advancementPredicateCodec
 # Minecart types are entity types now.
-<1.21.2 class net/minecraft/world/entity/vehicle/AbstractMinecart$Type dev/universalcraft/shim/NeoMinecartType
+<1.21.2:neoforge class net/minecraft/world/entity/vehicle/AbstractMinecart$Type dev/universalcraft/shim/NeoMinecartType
 call net/minecraft/world/entity/vehicle/minecart/AbstractMinecart.getMinecartType()Ldev/universalcraft/shim/NeoMinecartType; NeoMinecartType.of
 call net/minecraft/world/entity/vehicle/minecart/AbstractMinecart.createMinecart(Lnet/minecraft/server/level/ServerLevel;DDDLdev/universalcraft/shim/NeoMinecartType;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/player/Player;)Lnet/minecraft/world/entity/vehicle/minecart/AbstractMinecart; NeoMinecartType.create
-<26.1 get net/minecraft/world/item/ItemStack.CODEC:Lcom/mojang/serialization/Codec; NeoCalls.itemStackCodec
+<26.1:neoforge get net/minecraft/world/item/ItemStack.CODEC:Lcom/mojang/serialization/Codec; NeoCalls.itemStackCodec
 call net/minecraft/advancements/predicates/ItemPredicate$Builder.of(Lnet/minecraft/tags/TagKey;)Lnet/minecraft/advancements/predicates/ItemPredicate$Builder; NeoCalls.predicateOfTag
 call net/minecraft/advancements/predicates/ItemPredicate$Builder.of([Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/advancements/predicates/ItemPredicate$Builder; NeoCalls.predicateOfItems
 get net/minecraft/world/item/crafting/Ingredient.LIST_CODEC:Lcom/mojang/serialization/Codec; NeoCalls.ingredientList
@@ -140,15 +140,12 @@ call net/minecraft/world/level/block/state/BlockState.isSlimeBlock()Z NeoCalls.i
 call net/minecraft/world/level/Level.markAndNotifyBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/chunk/LevelChunk;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/state/BlockState;II)V NeoCalls.markAndNotifyBlock
 # The level no longer says it is the debug world; no converted mod's blocks are placed in one
 call net/minecraft/world/level/Level.isDebug()Z NeoCalls.isDebug
-# Level subclasses keep 1.21.1's constructor and method forms. Forge 1.20.1 mods keep their own stand-in.
-<1.21.2 extend net/minecraft/world/level/Level dev/universalcraft/shim/N21Level
-<1.20.2 extend net/minecraft/world/level/Level dev/universalcraft/shim/C32Level
+# Level subclasses keep 1.21.1's constructor and method forms.
+<1.21.2:neoforge extend net/minecraft/world/level/Level dev/universalcraft/shim/N21Level
 call net/minecraft/world/level/Level.getFreeMapId()Lnet/minecraft/world/level/saveddata/maps/MapId; NeoCalls.freeMapId
 call net/minecraft/world/level/Level.getShade(Lnet/minecraft/core/Direction;Z)F NeoCalls.shade
 call net/minecraft/world/level/Level.gatherChunkSourceStats()Ljava/lang/String; NeoCalls.chunkSourceStats
 # PushReaction's constants were renamed; this one, pushed but never pulled, was not carried
 name net/minecraft/world/level/material/PushReaction.PUSH_ONLY:Lnet/minecraft/world/level/material/PushReaction; PUSH
 # Recipe's defaults of 1.21.1
-<1.21.2 implement net/minecraft/world/item/crafting/Recipe dev/universalcraft/shim/NeoRecipe
-# Forge 1.20.1 mods keep their own stand-in (tinkers3.rules).
-<1.20.2 implement net/minecraft/world/item/crafting/Recipe dev/universalcraft/shim/OldRecipe
+<1.21.2:neoforge implement net/minecraft/world/item/crafting/Recipe dev/universalcraft/shim/NeoRecipe
