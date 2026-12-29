@@ -62,6 +62,7 @@ public final class T21Data {
         T21Data data = new T21Data(source, target);
         data.renamedIds(files);
         data.renamedTags(files);
+        data.boatTags(files);
         data.ownRecipes(files.keySet());
         for (String name : new ArrayList<>(files.keySet())) {
             Matcher m = FILE.matcher(name);
@@ -184,6 +185,48 @@ public final class T21Data {
         }
     }
 
+    private static final Pattern ENTITY_TAG = Pattern.compile("data/[^/]+/tags/entity_type/.+\\.json");
+    /** The chest boats of 26.4, by their entity types (the items of its chest_boats tag). */
+    private static final String[] CHEST_BOATS = {"oak_chest_boat", "spruce_chest_boat", "birch_chest_boat", "jungle_chest_boat",
+            "acacia_chest_boat", "dark_oak_chest_boat", "pale_oak_chest_boat", "mangrove_chest_boat", "bamboo_chest_raft",
+            "cherry_chest_boat", "poplar_chest_boat"};
+
+    /**
+     * 1.21.2 split the boat and chest boat entities per wood kind. An entity tag's "minecraft:boat" becomes the game's
+     * boat tag, and "minecraft:chest_boat" each of the chest boats; the other entries stay (NeoForge's c:boats).
+     */
+    private void boatTags(Map<String, byte[]> files) {
+        if (!since("1.21.2")) return;
+        files.replaceAll((name, data) -> {
+            if (!ENTITY_TAG.matcher(name).matches()) return data;
+            JsonElement json;
+            try {
+                json = JsonParser.parseString(new String(data, StandardCharsets.UTF_8));
+            } catch (RuntimeException e) {
+                return data;
+            }
+            if (!json.isJsonObject() || !json.getAsJsonObject().has("values") || !json.getAsJsonObject().get("values").isJsonArray()) return data;
+            JsonArray values = new JsonArray();
+            boolean changed = false;
+            for (JsonElement v : json.getAsJsonObject().getAsJsonArray("values")) {
+                String id = v.isJsonPrimitive() && v.getAsJsonPrimitive().isString() ? v.getAsString() : "";
+                if (id.equals("minecraft:boat")) {
+                    values.add("#minecraft:boat");
+                    changed = true;
+                } else if (id.equals("minecraft:chest_boat")) {
+                    for (String kind : CHEST_BOATS) values.add("minecraft:" + kind);
+                    changed = true;
+                } else {
+                    values.add(v);
+                }
+            }
+            if (!changed) return data;
+            JsonObject out = json.getAsJsonObject().deepCopy();
+            out.add("values", values);
+            return new com.google.gson.GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(out).getBytes(StandardCharsets.UTF_8);
+        });
+    }
+
     private boolean since(String version) {
         return Converter.compare(source, version) < 0 && Converter.compare(target, version) >= 0;
     }
@@ -211,6 +254,7 @@ public final class T21Data {
         if (since("26.4")) {
             renamed.put("\"minecraft:flowing_water\"", "\"minecraft:water\""); // one fluid each since 26.4
             renamed.put("\"minecraft:flowing_lava\"", "\"minecraft:lava\"");
+            renamed.put("\"#minecraft:enchantable/sword\"", "\"#minecraft:swords\""); // 1.21.1's sword tag, by its items
         }
         if (renamed.isEmpty()) return;
         files.replaceAll((name, data) -> {

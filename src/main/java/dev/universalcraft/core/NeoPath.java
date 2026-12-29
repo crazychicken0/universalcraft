@@ -51,6 +51,8 @@ final class NeoPath {
         AccessTransformer access;
         /** Set when the jar could be processed at all. */
         Map<String, byte[]> out;
+        /** NeoForge's classes carried for this game version: their data is translated as a mod's is. */
+        boolean carried;
 
         Jar(String fileName, Map<String, byte[]> files, Report report) {
             this.fileName = fileName;
@@ -261,6 +263,7 @@ final class NeoPath {
                 library = new Jar("universalcraft-neoforge-" + carry.version + ".jar", carry.library(), own);
                 library.id = "universalcraft_neoforge_classes";
                 library.version = carry.version;
+                library.carried = true;
                 jars.add(library);
             }
         }
@@ -439,7 +442,7 @@ final class NeoPath {
         j.out.put("fabric.mod.json", Converter.bytes(meta));
         // Only mods have data packs to update.
         j.out = j.toml == null ? converter.resources(j.out, null) : converter.resources(j.out, source);
-        if (j.toml != null) T21Data.convert(j.out, source, converter.target.version, j.report); // tinkers21
+        if (j.toml != null || j.carried) T21Data.convert(j.out, source, converter.target.version, j.report); // tinkers21
             NeoDataConditions.convert(j.out, j.report);
             // Ingredients became strings in 1.21.2.
             if (j.toml != null && Converter.compare(source, "1.21.2") < 0 && Converter.compare(converter.target.version, "1.21.2") >= 0) {

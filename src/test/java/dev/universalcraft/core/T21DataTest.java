@@ -1,5 +1,6 @@
 package dev.universalcraft.core;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,29 @@ class T21DataTest {
 
     private static JsonElement json(String s) {
         return JsonParser.parseString(s);
+    }
+
+    /** NeoForge's own tags, carried into a converted mod, name 1.21.1 ids that 26.4 renamed or split. */
+    @Test
+    void carriedNeoForgeTagsGetTheNamesOf264() {
+        Map<String, byte[]> files = new LinkedHashMap<>();
+        files.put("data/c/tags/item/enchantables.json", "{\"values\": [\"#minecraft:enchantable/sword\", \"#minecraft:enchantable/bow\"]}".getBytes(StandardCharsets.UTF_8));
+        files.put("data/c/tags/entity_type/boats.json", "{\"values\": [\"minecraft:boat\", \"minecraft:chest_boat\", {\"id\": \"#forge:boats\", \"required\": false}]}".getBytes(StandardCharsets.UTF_8));
+        files.put("data/c/tags/fluid/water.json", "{\"values\": [\"minecraft:water\", \"minecraft:flowing_water\"]}".getBytes(StandardCharsets.UTF_8));
+        files.put("data/c/tags/item/chains.json", "{\"values\": [\"minecraft:chain\"]}".getBytes(StandardCharsets.UTF_8));
+        T21Data.convert(files, "1.21.1", "26.4", null);
+        assertEquals(json("{\"values\": [\"#minecraft:swords\", \"#minecraft:enchantable/bow\"]}"),
+                json(new String(files.get("data/c/tags/item/enchantables.json"), StandardCharsets.UTF_8)));
+        JsonArray boats = json(new String(files.get("data/c/tags/entity_type/boats.json"), StandardCharsets.UTF_8))
+                .getAsJsonObject().getAsJsonArray("values");
+        assertEquals(13, boats.size(), boats.toString());
+        assertEquals("#minecraft:boat", boats.get(0).getAsString());
+        assertEquals("minecraft:oak_chest_boat", boats.get(1).getAsString());
+        assertEquals("#forge:boats", boats.get(12).getAsJsonObject().get("id").getAsString());
+        String water = new String(files.get("data/c/tags/fluid/water.json"), StandardCharsets.UTF_8);
+        assertTrue(water.contains("minecraft:water") && !water.contains("flowing_water"), water);
+        assertEquals(json("{\"values\": [\"minecraft:iron_chain\"]}"),
+                json(new String(files.get("data/c/tags/item/chains.json"), StandardCharsets.UTF_8)));
     }
 
     @Test
