@@ -42,10 +42,5 @@ field net/minecraft/world/level/material/PushReaction.DESTROY:Lnet/minecraft/wor
 field net/minecraft/world/level/material/PushReaction.BLOCK:Lnet/minecraft/world/level/material/PushReaction; net/minecraft/world/level/material/PushReaction.IMMOVEABLE:Lnet/minecraft/world/level/material/PushReaction;
 field net/minecraft/world/level/material/PushReaction.IGNORE:Lnet/minecraft/world/level/material/PushReaction; net/minecraft/world/level/material/PushReaction.IGNORE_ENTITY:Lnet/minecraft/world/level/material/PushReaction;
 field net/minecraft/world/level/material/PushReaction.PUSH_ONLY:Lnet/minecraft/world/level/material/PushReaction; net/minecraft/world/level/material/PushReaction.PUSH:Lnet/minecraft/world/level/material/PushReaction;
-field net/minecraft/world/item/equipment/ArmorMaterials.LEATHER:Lnet/minecraft/world/item/equipment/ArmorMaterials; net/minecraft/world/item/equipment/ArmorMaterials.LEATHER:Lnet/minecraft/world/item/equipment/ArmorMaterial;
-field net/minecraft/world/item/equipment/ArmorMaterials.CHAIN:Lnet/minecraft/world/item/equipment/ArmorMaterials; net/minecraft/world/item/equipment/ArmorMaterials.CHAINMAIL:Lnet/minecraft/world/item/equipment/ArmorMaterial;
-field net/minecraft/world/item/equipment/ArmorMaterials.IRON:Lnet/minecraft/world/item/equipment/ArmorMaterials; net/minecraft/world/item/equipment/ArmorMaterials.IRON:Lnet/minecraft/world/item/equipment/ArmorMaterial;
-field net/minecraft/world/item/equipment/ArmorMaterials.GOLD:Lnet/minecraft/world/item/equipment/ArmorMaterials; net/minecraft/world/item/equipment/ArmorMaterials.GOLD:Lnet/minecraft/world/item/equipment/ArmorMaterial;
-field net/minecraft/world/item/equipment/ArmorMaterials.DIAMOND:Lnet/minecraft/world/item/equipment/ArmorMaterials; net/minecraft/world/item/equipment/ArmorMaterials.DIAMOND:Lnet/minecraft/world/item/equipment/ArmorMaterial;
-field net/minecraft/world/item/equipment/ArmorMaterials.TURTLE:Lnet/minecraft/world/item/equipment/ArmorMaterials; net/minecraft/world/item/equipment/ArmorMaterials.TURTLE_SCUTE:Lnet/minecraft/world/item/equipment/ArmorMaterial;
-field net/minecraft/world/item/equipment/ArmorMaterials.NETHERITE:Lnet/minecraft/world/item/equipment/ArmorMaterials; net/minecraft/world/item/equipment/ArmorMaterials.NETHERITE:Lnet/minecraft/world/item/equipment/ArmorMaterial;
+<1.20.5 class net/minecraft/world/item/DyeableArmorItem dev/universalcraft/shim/OldDyeableArmorItem
+<1.20.5 class net/minecraft/world/item/equipment/ArmorMaterials dev/universalcraft/shim/VanillaArmor50

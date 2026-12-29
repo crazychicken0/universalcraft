@@ -58,6 +58,11 @@ public final class ForgeRegistration {
     @SuppressWarnings("unchecked")
     public static <T> T register(Registry<T> registry, ResourceLocation id, Supplier<? extends T> value, boolean named) {
         ResourceKey<T> key = ResourceKey.create(registry.key(), id);
+        // Forge lets a mod replace a vanilla entry by registering its name again; this game does not.
+        if (id.getNamespace().equals("minecraft") && registry.containsKey(id)) {
+            org.slf4j.LoggerFactory.getLogger("universalcraft").warn("A mod's replacement of {} is left out: the vanilla one stays", key);
+            return registry.getValue(id);
+        }
         ResourceKey<?> outer = CURRENT.get();
         if (named) CURRENT.set(key);
         T made;
@@ -75,8 +80,21 @@ public final class ForgeRegistration {
                 state.initCache();
             }
         }
-        if (made instanceof BlockItem item) item.registerBlocks(Item.BY_BLOCK, item);
+        if (made instanceof BlockItem item) {
+            // A mod's own registerBlocks may ask for other mods' blocks, which are not all there yet.
+            if (ownRegisterBlocks(item.getClass())) onComplete(() -> item.registerBlocks(Item.BY_BLOCK, item));
+            else item.registerBlocks(Item.BY_BLOCK, item);
+        }
         return made;
+    }
+
+    private static boolean ownRegisterBlocks(Class<?> type) {
+        for (Class<?> c = type; c != null && !c.getName().startsWith("net.minecraft."); c = c.getSuperclass()) {
+            for (java.lang.reflect.Method m : c.getDeclaredMethods()) {
+                if (m.getName().equals("registerBlocks") && m.getParameterCount() == 2) return true;
+            }
+        }
+        return false;
     }
 
     /** Adds a check to run once every registry has had its turn. */
