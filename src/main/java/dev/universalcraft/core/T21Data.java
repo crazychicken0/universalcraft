@@ -291,7 +291,7 @@ public final class T21Data {
         return out;
     }
 
-    /** A number where the game takes a provider: from 26.3 {"min", "max"} alone is not read as a uniform one. */
+    /** A number where the game takes a provider: since 26.3, {"min", "max"} needs its uniform type. */
     private JsonElement provider(JsonElement v) {
         if (!since("26.3") || !v.isJsonObject()) return any(v);
         JsonObject o = any(v).getAsJsonObject(), out = new JsonObject();
@@ -480,6 +480,7 @@ public final class T21Data {
                 if (since("1.21")) {
                     o.addProperty(key, "minecraft:enchanted_count_increase");
                     o.addProperty("enchantment", "minecraft:looting");
+                    provider(o, "count");
                 }
             }
             case "enchant_randomly" -> {

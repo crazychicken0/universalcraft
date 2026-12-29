@@ -80,6 +80,17 @@ class WorldgenDataTest {
     }
 
     @Test
+    void for26_4RenamedVanillaPlacedFeatureReferencesAreUpdated() {
+        String oldId = "minecraft:trees_birch_and_oak";
+        String newId = "minecraft:trees_birch_and_oak_leaf_litter";
+        String path = "data/t/worldgen/biome/b.json";
+        JsonElement oldBiome = json("{\"features\":[[\"" + oldId + "\"]]}");
+        assertEquals(json("{\"features\":[[\"" + newId + "\"]]}"),
+                WorldgenData.convert(path, oldBiome, "1.20.1", "26.4"));
+        assertEquals(oldBiome, WorldgenData.convert(path, oldBiome, "1.20.1", "1.21.10"));
+    }
+
+    @Test
     void filesAreMovedAndOthersLeftAlone() {
         Map<String, byte[]> files = new LinkedHashMap<>();
         files.put("data/t/worldgen/configured_feature/g.json", GEODE.getBytes(StandardCharsets.UTF_8));

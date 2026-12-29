@@ -125,6 +125,22 @@ class T21DataTest {
                 && out.contains("\"functions\":[\"a:f\"]"), out);
     }
 
+    @Test
+    void uniformLootProvidersGainATypeIn26_3AndKeepTheirBounds() {
+        JsonElement old = json("{\"pools\":[{\"rolls\":{\"min\":1,\"max\":3},\"entries\":[]}]}");
+        assertEquals(json("{\"pools\":[{\"rolls\":{\"type\":\"minecraft:uniform\",\"min\":1,\"max\":3},\"entries\":[]}]}"),
+                T21Data.translate("loot_table", old, "1.20.1", "26.4"));
+        assertEquals(json("{\"pools\":[{\"rolls\":{\"type\":\"minecraft:uniform\",\"min\":1,\"max\":3},\"entries\":[]}]}"),
+                T21Data.translate("loot_table", old, "1.20.1", "26.3"));
+    }
+
+    @Test
+    void lootingCountProviderGets26_3TypeAfterFunctionRename() {
+        JsonElement old = json("{\"pools\":[{\"rolls\":1,\"entries\":[{\"type\":\"minecraft:item\",\"name\":\"minecraft:stone\",\"functions\":[{\"function\":\"minecraft:looting_enchant\",\"count\":{\"min\":0,\"max\":2}}]}]}]}");
+        JsonElement out = T21Data.translate("loot_table", old, "1.20.1", "26.4");
+        assertTrue(out.toString().contains("\"type\":\"minecraft:enchanted_count_increase\",\"count\":{\"type\":\"minecraft:uniform\",\"min\":0,\"max\":2}"), out.toString());
+    }
+
     /** tinkers24: since 26.3 one bad file stops the server, so it goes, and so does whatever names it. */
     @Test
     void untranslatableFilesAndTheirUsersAreLeftOut() {

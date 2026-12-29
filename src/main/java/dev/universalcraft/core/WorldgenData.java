@@ -35,6 +35,9 @@ public final class WorldgenData {
             "noise_threshold_provider", "noise_threshold", "noise_provider", "noise", "dual_noise_provider", "dual_noise",
             "rotated_block_provider", "rotated", "randomized_int_state_provider", "randomized_int",
             "rule_based_state_provider", "rule_based");
+    /** 26.4 renamed the vanilla mixed oak/birch forest placed feature when adding leaf litter. */
+    private static final Map<String, String> FEATURE_IDS_26_4 = Map.of(
+            "minecraft:trees_birch_and_oak", "minecraft:trees_birch_and_oak_leaf_litter");
     /**
      * biomes26: what the old trees kept below their trunk unless force_dirt was set, the blocks of #minecraft:dirt
      * other than grass and mycelium (TrunkPlacer.isDirt). 26.1 left only dirt, coarse dirt and rooted dirt in the tag;
@@ -84,6 +87,7 @@ public final class WorldgenData {
             out = spawns(out);
             out = carvers(out);
             out = randomOffsets(out);
+            if (since(source, target, "26.4")) out = renamedFeatureIds(out);
             if (path.contains("/worldgen/feature/") || path.contains("/worldgen/placed_feature/")) out = inline(out);
         }
         return out;
@@ -215,6 +219,24 @@ public final class WorldgenData {
         out.addProperty("min_inclusive", min);
         out.addProperty("max_inclusive", max);
         return out;
+    }
+
+    private static JsonElement renamedFeatureIds(JsonElement e) {
+        if (e.isJsonArray()) {
+            JsonArray out = new JsonArray();
+            e.getAsJsonArray().forEach(x -> out.add(renamedFeatureIds(x)));
+            return out;
+        }
+        if (e.isJsonObject()) {
+            JsonObject out = new JsonObject();
+            e.getAsJsonObject().entrySet().forEach(x -> out.add(x.getKey(), renamedFeatureIds(x.getValue())));
+            return out;
+        }
+        if (e.isJsonPrimitive() && e.getAsJsonPrimitive().isString()) {
+            String replacement = FEATURE_IDS_26_4.get(e.getAsString());
+            if (replacement != null) return new com.google.gson.JsonPrimitive(replacement);
+        }
+        return e;
     }
 
     /**
