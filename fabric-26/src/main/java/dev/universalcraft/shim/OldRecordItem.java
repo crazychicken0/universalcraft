@@ -27,6 +27,10 @@ public class OldRecordItem extends Item {
         }
     }
 
+    public OldRecordItem(int analogOutput, SoundEvent sound, Item.Properties properties, int lengthInTicks) {
+        this(analogOutput, () -> sound, properties, lengthInTicks);
+    }
+
     public int getAnalogOutput() {
         return analogOutput;
     }
