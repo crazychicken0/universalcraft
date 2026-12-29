@@ -21,7 +21,6 @@ call net/minecraft/core/registries/codec/RegistryCodecs.homogeneousList(Lnet/min
 class net/minecraft/world/item/RecordItem dev/universalcraft/shim/OldRecordItem
 field net/minecraft/util/ExtraCodecs.COMPONENT:Lcom/mojang/serialization/Codec; net/minecraft/network/chat/ComponentSerialization.CODEC:Lcom/mojang/serialization/Codec;
 field net/minecraft/util/ExtraCodecs.FLAT_COMPONENT:Lcom/mojang/serialization/Codec; net/minecraft/network/chat/ComponentSerialization.FLAT_CODEC:Lcom/mojang/serialization/Codec;
-call net/minecraft/world/level/block/state/BlockBehaviour$Properties.mapColor(Lnet/minecraft/world/item/DyeColor;)Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties; Forge50Calls.mapColor
 call net/minecraft/world/level/block/state/BlockBehaviour$Properties.emissiveRendering(Lnet/minecraft/world/level/block/state/BlockBehaviour$StatePredicate;)Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties; Forge50Calls.emissiveRendering
 call net/minecraft/world/level/block/state/BlockBehaviour$Properties.hasPostProcess(Lnet/minecraft/world/level/block/state/BlockBehaviour$StatePredicate;)Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties; Forge50Calls.hasPostProcess
 adapt net/minecraft/world/level/block/ChestBlock.<init>(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;Ljava/util/function/Supplier;)V <init>(Ljava/util/function/Supplier;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/sounds/SoundEvent;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V up=$1,Forge50Calls.chestOpenSound(),Forge50Calls.chestCloseSound(),$0
@@ -29,12 +28,17 @@ call net/minecraft/core/MappedRegistry.unfreeze()V Forge50Calls.unfreeze
 class net/minecraft/world/level/block/GravelBlock dev/universalcraft/shim/OldGravelBlock
 class net/minecraft/world/level/block/SandBlock dev/universalcraft/shim/OldSandBlock
 <1.21 call net/minecraft/core/MappedRegistry.freeze()Lnet/minecraft/core/Registry; Forge50Calls.freeze
-new net/minecraft/world/level/levelgen/feature/trunkplacers/TrunkPlacerType.<init>(Lcom/mojang/serialization/Codec;)V Forge50Calls.trunkPlacerType
-new net/minecraft/world/level/levelgen/feature/foliageplacers/FoliagePlacerType.<init>(Lcom/mojang/serialization/Codec;)V Forge50Calls.foliagePlacerType
-new net/minecraft/world/level/levelgen/feature/treedecorators/TreeDecoratorType.<init>(Lcom/mojang/serialization/Codec;)V Forge50Calls.treeDecoratorType
+new net/minecraft/world/level/levelgen/feature/trunkplacers/TrunkPlacerType(Lcom/mojang/serialization/Codec;)V Forge50Calls.trunkPlacerType
+new net/minecraft/world/level/levelgen/feature/foliageplacers/FoliagePlacerType(Lcom/mojang/serialization/Codec;)V Forge50Calls.foliagePlacerType
+new net/minecraft/world/level/levelgen/feature/treedecorators/TreeDecoratorType(Lcom/mojang/serialization/Codec;)V Forge50Calls.treeDecoratorType
 get net/minecraft/world/level/block/FenceGateBlock.Z_SHAPE:Lnet/minecraft/world/phys/shapes/VoxelShape; Forge50Calls.gateZShape
 get net/minecraft/world/level/block/FenceGateBlock.X_SHAPE:Lnet/minecraft/world/phys/shapes/VoxelShape; Forge50Calls.gateXShape
 get net/minecraft/world/level/block/FenceGateBlock.Z_SHAPE_LOW:Lnet/minecraft/world/phys/shapes/VoxelShape; Forge50Calls.gateZShapeLow
 get net/minecraft/world/level/block/FenceGateBlock.X_SHAPE_LOW:Lnet/minecraft/world/phys/shapes/VoxelShape; Forge50Calls.gateXShapeLow
 get net/minecraft/world/level/block/FenceGateBlock.Z_COLLISION_SHAPE:Lnet/minecraft/world/phys/shapes/VoxelShape; Forge50Calls.gateZCollisionShape
 get net/minecraft/world/level/block/FenceGateBlock.X_COLLISION_SHAPE:Lnet/minecraft/world/phys/shapes/VoxelShape; Forge50Calls.gateXCollisionShape
+field net/minecraft/world/level/material/PushReaction.NORMAL:Lnet/minecraft/world/level/material/PushReaction; net/minecraft/world/level/material/PushReaction.PUSH_PULL:Lnet/minecraft/world/level/material/PushReaction;
+field net/minecraft/world/level/material/PushReaction.DESTROY:Lnet/minecraft/world/level/material/PushReaction; net/minecraft/world/level/material/PushReaction.POPPED:Lnet/minecraft/world/level/material/PushReaction;
+field net/minecraft/world/level/material/PushReaction.BLOCK:Lnet/minecraft/world/level/material/PushReaction; net/minecraft/world/level/material/PushReaction.IMMOVEABLE:Lnet/minecraft/world/level/material/PushReaction;
+field net/minecraft/world/level/material/PushReaction.IGNORE:Lnet/minecraft/world/level/material/PushReaction; net/minecraft/world/level/material/PushReaction.IGNORE_ENTITY:Lnet/minecraft/world/level/material/PushReaction;
+field net/minecraft/world/level/material/PushReaction.PUSH_ONLY:Lnet/minecraft/world/level/material/PushReaction; net/minecraft/world/level/material/PushReaction.PUSH:Lnet/minecraft/world/level/material/PushReaction;

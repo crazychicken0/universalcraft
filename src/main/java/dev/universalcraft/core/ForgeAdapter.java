@@ -279,7 +279,6 @@ final class ForgeAdapter {
         }
     }
 
-    /** The instruction whose result a local variable holds, if it is only assigned once. */
     /** What was put into the variable that is loaded here: the store just before in the same branch, else the only one. */
     private static AbstractInsnNode assigned(MethodNode m, VarInsnNode load) {
         int var = load.var;

@@ -99,8 +99,9 @@ final class ForgePath {
     }
 
     /**
-     * Mods that need each other are read with the same names when they were made for patches of one release: a library
-     * saying "1.20" and a mod on it saying "1.20.1" must see each other's classes, so both are read as the newer one.
+     * Mods that need each other, or work together when both are there, are read with the same names when their versions
+     * share them: a library saying "1.20" and a mod on it saying "1.20.1" must see each other's classes, so both are
+     * read as the newer one. Optional dependencies count too, since both mods are in this run.
      */
     private static void agree(List<Mod> mods) {
         Map<String, Mod> byId = new HashMap<>();
@@ -110,7 +111,7 @@ final class ForgePath {
             for (Mod m : mods) {
                 for (Map<String, String> dep : dependencies(m)) {
                     Mod other = byId.get(dep.get("modId"));
-                    if (other == null || other.source.equals(m.source) || !release(other.source).equals(release(m.source))) continue;
+                    if (other == null || other.source.equals(m.source) || !sameNames(m.source, other.source)) continue;
                     String newer = Converter.compare(m.source, other.source) > 0 ? m.source : other.source;
                     m.source = other.source = newer;
                     changed = true;
@@ -119,11 +120,13 @@ final class ForgePath {
         }
     }
 
-    private static String release(String version) {
-        String[] parts = version.split("\\.");
-        return parts.length < 2 ? version : parts[0] + "." + parts[1];
+    /**
+     * Whether two game versions have the same names and API, so that mods for them can be read alike. Only 1.20.1,
+     * a fix release of 1.20, is known to: 1.20.2 and later changed both.
+     */
+    static boolean sameNames(String a, String b) {
+        return a.equals(b) || Set.of("1.20", "1.20.1").containsAll(List.of(a, b));
     }
-
     // ---- mods.toml ----
 
     private boolean describe(Mod m) {

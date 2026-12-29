@@ -53,11 +53,6 @@ public final class Forge50Calls implements net.fabricmc.api.ModInitializer {
     }
 
     // Block settings: a dye no longer passes as a map colour, and glowing is told by the state alone.
-    public static net.minecraft.world.level.block.state.BlockBehaviour.Properties mapColor(
-            net.minecraft.world.level.block.state.BlockBehaviour.Properties properties, net.minecraft.world.item.DyeColor dye) {
-        return properties.mapColor(T17Shims26.dyeMapColor(dye));
-    }
-
     /** The old test was also given the level and position; it gets an empty level here. */
     public static net.minecraft.world.level.block.state.BlockBehaviour.Properties emissiveRendering(
             net.minecraft.world.level.block.state.BlockBehaviour.Properties properties,
