@@ -74,3 +74,10 @@ call net/minecraft/commands/arguments/UuidArgument.uuid()Lnet/minecraft/commands
 call net/minecraft/server/level/ServerLevel.registerCapabilityListener(Lnet/minecraft/core/BlockPos;Lnet/neoforged/neoforge/capabilities/ICapabilityInvalidationListener;)V NeoCaps.listen
 # NeoForge's larger shaped recipes
 call net/minecraft/world/item/crafting/ShapedRecipePattern.setCraftingSize(II)V NeoCraftingSize.setCraftingSize
+call net/minecraft/network/codec/ByteBufCodecs.idMapper(Lnet/minecraft/core/IdMap;)Lnet/minecraft/network/codec/StreamCodec; NeoCalls.idMapper
+new net/minecraft/core/BlockPos(Lnet/minecraft/core/Vec3i;)V NeoCalls.blockPos
+call net/minecraft/resources/RegistryOps.create(Lcom/mojang/serialization/DynamicOps;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/resources/RegistryOps; NeoCalls.registryOps
+call net/minecraft/util/RandomSource.createNewThreadLocalInstance()Lnet/minecraft/util/RandomSource; NeoCalls.threadLocalRandom
+call net/minecraft/world/item/ItemStack.isComponentsPatchEmpty()Z NeoCalls.isComponentsPatchEmpty
+call net/minecraft/core/Holder.getKey()Lnet/minecraft/resources/ResourceKey; NeoCalls.holderKey
+get net/minecraft/core/registries/Registries.ITEM_SUB_PREDICATE_TYPE:Lnet/minecraft/resources/ResourceKey; NeoCalls.itemSubPredicateKey

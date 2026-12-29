@@ -218,4 +218,36 @@ public final class NeoCalls {
     public static net.minecraft.commands.arguments.UuidArgument uuidArgument() {
         return net.minecraft.commands.arguments.UuidArgument.INSTANCE;
     }
+
+    /** ByteBufCodecs.idMapper took the id map itself; it now takes the two lookups. */
+    public static <T> net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, T> idMapper(net.minecraft.core.IdMap<T> ids) {
+        return net.minecraft.network.codec.ByteBufCodecs.idMapper(ids::byIdOrThrow, ids::getIdOrThrow);
+    }
+
+    /** new BlockPos(Vec3i) went. */
+    public static net.minecraft.core.BlockPos blockPos(net.minecraft.core.Vec3i v) {
+        return new net.minecraft.core.BlockPos(v.getX(), v.getY(), v.getZ());
+    }
+
+    public static <T> net.minecraft.resources.RegistryOps<T> registryOps(com.mojang.serialization.DynamicOps<T> ops, net.minecraft.core.HolderLookup.Provider registries) {
+        return registries.createSerializationContext(ops);
+    }
+
+    public static net.minecraft.util.RandomSource threadLocalRandom() {
+        return net.minecraft.util.RandomSource.createThreadLocalInstance();
+    }
+
+    public static boolean isComponentsPatchEmpty(net.minecraft.world.item.ItemStack stack) {
+        return stack.getComponentsPatch().isEmpty();
+    }
+
+    /** NeoForge's Holder.getKey: the key, or null for a holder that has none. */
+    public static <T> net.minecraft.resources.ResourceKey<T> holderKey(net.minecraft.core.Holder<T> holder) {
+        return holder.unwrapKey().orElse(null);
+    }
+
+    /** Item sub-predicates became data component predicates. */
+    public static net.minecraft.resources.ResourceKey<?> itemSubPredicateKey() {
+        return net.minecraft.core.registries.Registries.DATA_COMPONENT_PREDICATE_TYPE;
+    }
 }

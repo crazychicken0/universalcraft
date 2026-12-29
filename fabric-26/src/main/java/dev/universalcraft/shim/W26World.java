@@ -28,6 +28,10 @@ public final class W26World {
     }
 
     /** Registries.FEATURE as old mods meant it: the feature types, which are the registry FEATURE_TYPE now. */
+    public static net.minecraft.core.Registry<?> featureTypeRegistry() {
+        return net.minecraft.core.registries.BuiltInRegistries.FEATURE_TYPE;
+    }
+
     public static ResourceKey<?> featureTypeKey() {
         return Registries.FEATURE_TYPE;
     }
