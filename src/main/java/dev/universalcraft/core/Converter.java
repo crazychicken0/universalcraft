@@ -31,7 +31,7 @@ import java.util.zip.ZipOutputStream;
 /** Converts one mod jar to Fabric on the target version, or explains why it cannot. */
 public final class Converter {
     /** Stored in converted jars, so an unchanged input is not converted again. Bump when output changes. */
-    public static final String REVISION = "5";
+    public static final String REVISION = "6";
     public static final String MARKER = "universalcraft:source";
 
     /** The version whose intermediary names rules may use besides those of the source. */
@@ -85,11 +85,6 @@ public final class Converter {
     /** Fills gaps of the NeoForge layer from this NeoForge jar, for mods made for its game version. Never downloaded. */
     public void carryNeoForge(byte[] jar) throws IOException {
         neoCarry = new NeoCarry(jar);
-    }
-
-    /** A library of NeoForge's, after {@link #carryNeoForge}. */
-    public void carryNeoForgeLibrary(byte[] jar) throws IOException {
-        neoCarry.addLibrary(jar);
     }
 
     private static String builtFor() {

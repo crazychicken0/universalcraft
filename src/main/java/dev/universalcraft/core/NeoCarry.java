@@ -45,18 +45,6 @@ final class NeoCarry {
         this.game = gameOf(version);
     }
 
-    private final Set<String> libraries = new TreeSet<>();
-
-    /** Takes the classes of a library NeoForge brings along (night-config), from the jar given, the same way. */
-    void addLibrary(byte[] jar) throws IOException {
-        for (var e : Game.unzip(jar).entrySet()) {
-            String name = e.getKey();
-            if (name.startsWith("com/electronwill/") && name.endsWith(".class") && files.putIfAbsent(name, e.getValue()) == null) {
-                libraries.add(name.substring(0, name.length() - 6));
-            }
-        }
-    }
-
     /** NeoForge 21.1.x is for Minecraft 1.21.1, 21.0.x for 1.21; from 26.1 on the first two numbers are the game's. */
     static String gameOf(String version) {
         String[] n = version.split("[.\\-+]");
@@ -71,7 +59,6 @@ final class NeoCarry {
     }
 
     private boolean available(String name) {
-        if (libraries.contains(name)) return !ours.test(name);
         if (!name.startsWith("net/neoforged/") || name.startsWith("net/neoforged/neoforge/mixins/")) return false;
         // Class by class: a nested class our own class lacks can come from NeoForge (an event among the events we have).
         return files.containsKey(name + ".class") && !ours.test(name);
