@@ -1192,13 +1192,25 @@ final class Rules {
         return true;
     }
 
-    /** A game constant that was an id and is a registry key now, such as a built-in loot table: its id is taken. */
+    /**
+     * A game constant that holds the same thing wrapped differently now: an id that is a registry key (a built-in loot
+     * table), or a key that is a holder (a point of interest type). The old value is taken out of the new one.
+     */
     private boolean keyed(ClassNode node, MethodNode m, FieldInsnNode i, String key, Universe now) {
-        String id = "Lnet/minecraft/resources/Identifier;", keys = "Lnet/minecraft/resources/ResourceKey;";
-        if (i.getOpcode() != Opcodes.GETSTATIC || !i.desc.equals(id) || !i.owner.startsWith("net/minecraft/")) return false;
-        if (!gone(now.field(i.owner, key), true, node.name, now) || gone(now.field(i.owner, i.name + ":" + keys), true, node.name, now)) return false;
-        i.desc = keys;
-        m.instructions.insert(i, new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/resources/ResourceKey", "identifier", "()" + id, false));
+        String id = "Lnet/minecraft/resources/Identifier;", keys = "Lnet/minecraft/resources/ResourceKey;", held = "Lnet/minecraft/core/Holder;";
+        if (i.getOpcode() != Opcodes.GETSTATIC || !(i.desc.equals(id) || i.desc.equals(keys)) || !i.owner.startsWith("net/minecraft/")) return false;
+        String next = i.desc.equals(id) ? keys : held;
+        if (!gone(now.field(i.owner, key), true, node.name, now) || gone(now.field(i.owner, i.name + ":" + next), true, node.name, now)) return false;
+        InsnList code = new InsnList();
+        if (i.desc.equals(id)) {
+            code.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/resources/ResourceKey", "identifier", "()" + id, false));
+        } else {
+            code.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "net/minecraft/core/Holder", "unwrapKey", "()Ljava/util/Optional;", true));
+            code.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/Optional", "orElseThrow", "()Ljava/lang/Object;", false));
+            code.add(new TypeInsnNode(Opcodes.CHECKCAST, "net/minecraft/resources/ResourceKey"));
+        }
+        i.desc = next;
+        m.instructions.insert(i, code);
         used.add("get " + key);
         return true;
     }

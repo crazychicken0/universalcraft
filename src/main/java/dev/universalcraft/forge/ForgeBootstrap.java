@@ -68,6 +68,7 @@ public final class ForgeBootstrap implements ModInitializer {
         ForgeMods.post(FMLConstructModEvent::new);
         ForgeMods.post(mod -> new net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent());
         ForgeConditionHooks.register();
+        StartFailures.step("Forge layer", "data pack registries", () -> ForgeMods.post(mod -> new net.minecraftforge.registries.DataPackRegistryEvent.NewRegistry()));
         StartFailures.step("Forge layer", "registration", ForgeBootstrap::register);
         net.minecraftforge.fml.ModLoader.completed("CREATE_REGISTRIES", "OBJECT_HOLDERS", "INJECT_CAPABILITIES", "UNFREEZE_DATA", "LOAD_REGISTRIES");
         StartFailures.step("Forge layer", "entity attributes", T13ForgeAttributes::addToBuiltTypes); // tinkers13

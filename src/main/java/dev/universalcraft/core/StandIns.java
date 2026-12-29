@@ -47,6 +47,24 @@ final class StandIns {
                 || name.startsWith("net/minecraftforge/") || name.startsWith("net/neoforged/");
     }
 
+    /**
+     * Classes that every side had and only the client has now. Code both sides run still names them, so on a server
+     * they need to exist, if empty.
+     */
+    static void moved(Map<String, byte[]> files) {
+        String moved = "net/minecraft/client/renderer/block/BlockAndTintGetter";
+        for (Map.Entry<String, byte[]> e : files.entrySet()) {
+            if (!e.getKey().endsWith(".class") || !new String(e.getValue(), java.nio.charset.StandardCharsets.ISO_8859_1).contains(moved)) continue;
+            org.objectweb.asm.ClassWriter out = new org.objectweb.asm.ClassWriter(0);
+            out.visit(org.objectweb.asm.Opcodes.V17, org.objectweb.asm.Opcodes.ACC_PUBLIC | org.objectweb.asm.Opcodes.ACC_ABSTRACT
+                    | org.objectweb.asm.Opcodes.ACC_INTERFACE, moved, null, "java/lang/Object",
+                    new String[] {"net/minecraft/world/level/BlockAndLightGetter"});
+            out.visitEnd();
+            files.put(FOLDER + moved + ".class", out.toByteArray());
+            return;
+        }
+    }
+
     /** Adds the stand-ins to the jar; {@code now} is what the mod can link against, {@code before} the game it was built for. */
     static void apply(Map<String, byte[]> files, Universe now, Universe before) throws IOException {
         if (now == null) return;

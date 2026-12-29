@@ -203,6 +203,7 @@ public final class Converter {
 
     private Result finish(Map<String, byte[]> out, byte[] input, Report report, boolean force) throws IOException {
         if (out == null || report.missingMod || !report.ok() && !force) return new Result(null, report);
+        StandIns.moved(out);
         if (!report.ok()) {
             ForcedMixins.apply(out, report);
             ForcedMixins.optional(out, report);
