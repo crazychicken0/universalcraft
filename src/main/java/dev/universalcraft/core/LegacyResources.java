@@ -158,7 +158,7 @@ final class LegacyResources {
 
     /** The dye colour 1.12.2 called silver is light_gray. */
     private static String stateKey(String key) {
-        return key.replaceAll("\\bcolor=silver\\b", "color=light_gray");
+        return key.replaceAll("\\b(colou?r)=silver\\b", "$1=light_gray");
     }
 
     private static JsonObject first(JsonElement oneOrList) {
