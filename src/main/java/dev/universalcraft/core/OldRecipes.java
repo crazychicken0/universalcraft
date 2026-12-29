@@ -121,7 +121,8 @@ final class OldRecipes {
             return true;
         }
         if (type.startsWith("forge:")) problem("the recipe type " + type);
-        if (type.contains(":") && !type.startsWith("minecraft:")) return changed; // read by the mod's own code
+        changed |= dyedColors(r);
+        if (type.contains(":") && !type.startsWith("minecraft:")) return plainIngredients(r) | changed; // read by the mod's own code
         String kind = type.substring(type.indexOf(':') + 1);
         switch (kind) {
             case "crafting_shaped" -> {
@@ -153,6 +154,60 @@ final class OldRecipes {
             }
         }
         return true;
+    }
+
+    /** A mod's own recipe type reads its ingredients with the game's codec: plain ones take the game's new form. */
+    private boolean plainIngredients(JsonObject r) {
+        boolean changed = false;
+        for (String field : new String[] {"ingredient", "ingredients", "key"}) {
+            JsonElement value = r.get(field);
+            if (value == null) continue;
+            if (field.equals("key") && value.isJsonObject()) {
+                for (var e : value.getAsJsonObject().entrySet()) {
+                    JsonElement now = plain(e.getValue());
+                    changed |= now != e.getValue();
+                    e.setValue(now);
+                }
+            } else if (field.equals("ingredients") && value.isJsonArray()) {
+                JsonArray list = value.getAsJsonArray();
+                for (int i = 0; i < list.size(); i++) {
+                    JsonElement now = plain(list.get(i));
+                    changed |= now != list.get(i);
+                    list.set(i, now);
+                }
+            } else {
+                JsonElement now = plain(value);
+                changed |= now != value;
+                r.add(field, now);
+            }
+        }
+        return changed;
+    }
+
+    /** {"item": x} as "x" and {"tag": t} as "#t"; anything else as it is. */
+    private static JsonElement plain(JsonElement old) {
+        if (!old.isJsonObject()) return old;
+        JsonObject o = old.getAsJsonObject();
+        if (o.size() != 1) return old;
+        if (o.has("item") && o.get("item").isJsonPrimitive()) return o.get("item");
+        return o.has("tag") && o.get("tag").isJsonPrimitive() ? new com.google.gson.JsonPrimitive("#" + o.get("tag").getAsString()) : old;
+    }
+
+    /** minecraft:dyed_color was {rgb, show_in_tooltip} and is the number. */
+    private static boolean dyedColors(JsonElement e) {
+        boolean changed = false;
+        if (e.isJsonArray()) {
+            for (JsonElement c : e.getAsJsonArray()) changed |= dyedColors(c);
+        } else if (e.isJsonObject()) {
+            JsonObject o = e.getAsJsonObject();
+            JsonElement dyed = o.get("minecraft:dyed_color");
+            if (dyed != null && dyed.isJsonObject() && dyed.getAsJsonObject().has("rgb")) {
+                o.add("minecraft:dyed_color", dyed.getAsJsonObject().get("rgb"));
+                changed = true;
+            }
+            for (var c : o.entrySet()) changed |= dyedColors(c.getValue());
+        }
+        return changed;
     }
 
     private void ingredient(JsonObject holder, String key) {

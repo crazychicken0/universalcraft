@@ -55,3 +55,11 @@ get net/minecraft/tags/ItemTags.TRAPDOORS:Lnet/minecraft/tags/TagKey; NeoCalls.t
 new net/minecraft/world/entity/npc/villager/VillagerType(Ljava/lang/String;)V NeoCalls.villagerType
 call net/minecraft/world/InteractionResult.ordinal()I NeoCalls.interactionOrdinal
 get net/minecraft/core/cauldron/CauldronInteraction.DYED_ITEM:Lnet/minecraft/core/cauldron/CauldronInteraction; NeoCalls.dyedItemWash
+adapt net/minecraft/world/item/crafting/CustomRecipe.<init>(Lnet/minecraft/world/item/crafting/CraftingBookCategory;)V <init>()V up=
+
+<1.21.2 class net/minecraft/world/item/crafting/SimpleCraftingRecipeSerializer dev/universalcraft/shim/NeoSimpleSerializer
+<1.21.2 class net/minecraft/world/item/crafting/SimpleCraftingRecipeSerializer$Factory dev/universalcraft/shim/NeoRecipeFactory
+<1.20.2 class net/minecraft/world/item/crafting/SimpleCraftingRecipeSerializer dev/universalcraft/shim/C27SimpleSerializer
+<1.20.2 class net/minecraft/world/item/crafting/SimpleCraftingRecipeSerializer$Factory dev/universalcraft/shim/C27RecipeFactory
+<1.21.2 implement net/minecraft/world/level/storage/loot/predicates/LootItemCondition dev/universalcraft/shim/NeoLootCondition
+<1.21.2 implement net/minecraft/world/level/storage/loot/functions/LootItemFunction dev/universalcraft/shim/NeoLootFunction

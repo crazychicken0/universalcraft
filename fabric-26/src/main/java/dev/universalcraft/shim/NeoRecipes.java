@@ -1,10 +1,22 @@
 package dev.universalcraft.shim;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.MapLike;
+import com.mojang.serialization.RecordBuilder;
+import dev.universalcraft.recipes26.R26Recipes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /** The game's RecipeSerializer record for a mod's serializer, one for the other, always the same object. */
 public final class NeoRecipes {
@@ -19,11 +31,41 @@ public final class NeoRecipes {
         if (mods instanceof View view) return view.game;
         RecipeSerializer game = (RecipeSerializer) GAME.get(mods);
         if (game == null) {
-            game = new RecipeSerializer(mods.codec(), mods.streamCodec());
+            RecipeSerializer[] made = new RecipeSerializer[1];
+            game = made[0] = new RecipeSerializer(deferred(mods.codec(), made), mods.streamCodec());
             GAME.put(mods, game);
             MODS.put(game, mods);
         }
         return game;
+    }
+
+    /**
+     * A mod's recipe may make item stacks while it is read, and items have no components yet while the game reads
+     * recipe files, so it is read once they have (R26Recipes, as for old serializers).
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static MapCodec deferred(MapCodec codec, RecipeSerializer[] self) {
+        return new MapCodec() {
+            @Override
+            public Stream keys(DynamicOps ops) {
+                return codec.keys(ops);
+            }
+
+            @Override
+            public DataResult decode(DynamicOps ops, MapLike input) {
+                Identifier id = T15Serializers.current();
+                if (id == null || !R26Recipes.deferring()) return codec.decode(ops, input);
+                JsonObject json = new JsonObject();
+                ((Stream<Pair>) input.entries()).forEach(e -> json.add((String) ops.getStringValue(e.getFirst()).getOrThrow(),
+                        (JsonElement) ops.convertTo(JsonOps.INSTANCE, e.getSecond())));
+                return DataResult.success(R26Recipes.pending(self[0], id, json));
+            }
+
+            @Override
+            public RecordBuilder encode(Object value, DynamicOps ops, RecordBuilder prefix) {
+                return codec.encode(value, ops, prefix);
+            }
+        };
     }
 
     /** The mod's own serializer, or for one of the game's a view of it. */

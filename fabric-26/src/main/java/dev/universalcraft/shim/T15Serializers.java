@@ -44,6 +44,10 @@ public final class T15Serializers {
         READING.set(id);
     }
 
+    static Identifier current() {
+        return READING.get();
+    }
+
     /** The game's record for an old serializer. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static RecipeSerializer toGame(OldRecipeSerializer s) {
