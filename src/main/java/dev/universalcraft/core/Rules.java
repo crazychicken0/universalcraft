@@ -715,6 +715,7 @@ final class Rules {
         for (int k = 0; k < node.methods.size(); k++) changed |= body(node, node.methods.get(k), now);
         for (MethodNode m : node.methods) changed |= instances(m);
         for (MethodNode m : node.methods) changed |= detached(node, m, now);
+        changed |= Records.translate(node, now, stubbed);
         for (MethodNode m : List.copyOf(node.methods)) changed |= override(node, m, now) | reinterpret(node, m, now);
         if (!changed && used.size() == before) return bytes;
         // Only straight-line code is inserted, so existing stack frames stay valid.
