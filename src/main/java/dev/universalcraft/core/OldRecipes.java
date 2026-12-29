@@ -166,43 +166,54 @@ final class OldRecipes {
         return true;
     }
 
-    /** A mod's own recipe type that reads its ingredients with the game's codec: plain ones take the game's new form. */
+    /**
+     * A mod's own recipe type that reads its ingredients with the game's codec: plain ones take the game's new form.
+     * In the usual ingredient fields, lists included, both items and tags; elsewhere only {"item": x}, which is nothing
+     * but an ingredient ({"tag": t} may be a fluid's there). Results are left alone.
+     */
     private boolean plainIngredients(JsonObject r) {
         boolean changed = false;
-        for (String field : new String[] {"ingredient", "ingredients", "key"}) {
-            JsonElement value = r.get(field);
-            if (value == null) continue;
-            if (field.equals("key") && value.isJsonObject()) {
-                for (var e : value.getAsJsonObject().entrySet()) {
-                    JsonElement now = plain(e.getValue());
-                    changed |= now != e.getValue();
-                    e.setValue(now);
-                }
-            } else if (field.equals("ingredients") && value.isJsonArray()) {
-                JsonArray list = value.getAsJsonArray();
-                for (int i = 0; i < list.size(); i++) {
-                    JsonElement now = plain(list.get(i));
-                    changed |= now != list.get(i);
-                    list.set(i, now);
-                }
-            } else {
-                JsonElement now = plain(value);
-                changed |= now != value;
-                r.add(field, now);
+        for (var e : r.entrySet()) {
+            String field = e.getKey();
+            if (field.equals("result") || field.equals("results")) continue;
+            JsonElement now = switch (field) {
+                case "ingredient", "ingredients" -> plain(e.getValue(), true);
+                case "key" -> e.getValue().isJsonObject() ? keys(e.getValue().getAsJsonObject()) : plain(e.getValue(), true);
+                default -> plain(e.getValue(), false);
+            };
+            if (!now.equals(e.getValue())) {
+                e.setValue(now);
+                changed = true;
             }
         }
         return changed;
     }
 
-    /** {"item": x} as "x" and {"tag": t} as "#t"; anything else as it is. */
-    private static JsonElement plain(JsonElement old) {
-        if (!old.isJsonObject()) return old;
-        JsonObject o = old.getAsJsonObject();
-        if (o.size() != 1) return old;
-        if (o.has("item") && o.get("item").isJsonPrimitive()) return o.get("item");
-        return o.has("tag") && o.get("tag").isJsonPrimitive() ? new com.google.gson.JsonPrimitive("#" + o.get("tag").getAsString()) : old;
+    private static JsonElement keys(JsonObject key) {
+        JsonObject out = new JsonObject();
+        for (var e : key.entrySet()) out.add(e.getKey(), plain(e.getValue(), true));
+        return out;
     }
 
+    /** {"item": x} as "x" and, where an ingredient is expected, {"tag": t} as "#t"; inside lists and objects too. */
+    private static JsonElement plain(JsonElement old, boolean ingredient) {
+        if (old.isJsonArray()) {
+            JsonArray out = new JsonArray();
+            for (JsonElement e : old.getAsJsonArray()) out.add(plain(e, ingredient));
+            return out;
+        }
+        if (!old.isJsonObject()) return old;
+        JsonObject o = old.getAsJsonObject();
+        if (o.size() == 1 && o.has("item") && o.get("item").isJsonPrimitive()) return o.get("item");
+        if (ingredient && o.size() == 1 && o.has("tag") && o.get("tag").isJsonPrimitive()) {
+            return new com.google.gson.JsonPrimitive("#" + o.get("tag").getAsString());
+        }
+        JsonObject out = new JsonObject();
+        for (var e : o.entrySet()) {
+            out.add(e.getKey(), e.getKey().equals("result") || e.getKey().equals("results") ? e.getValue() : plain(e.getValue(), false));
+        }
+        return out;
+    }
     /** minecraft:dyed_color was {rgb, show_in_tooltip} and is the number. */
     private static boolean dyedColors(JsonElement e) {
         boolean changed = false;

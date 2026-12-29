@@ -8,11 +8,11 @@ import java.util.function.Function;
 
 /**
  * Reads and writes the TOML that Forge configs use: nested tables, strings, numbers, booleans and lists. Anything else
- * (dates, inline tables, arrays of tables) is an error rather than a silent loss of the user's settings.
+ * (dates, arrays of tables) is an error rather than a silent loss of the user's settings.
  */
 public final class ConfigFile {
     private final String text;
-    /** Whether tables may be written inline or in arrays, which only files that are never written back may do. */
+    /** Whether there may be arrays of tables, which only files that are never written back may do. */
     private final boolean tables;
     private int pos;
 
@@ -117,7 +117,7 @@ public final class ConfigFile {
                 else if (peek() != ']') throw error("expected ',' or ']'");
             }
         }
-        if (c == '{' && tables) {
+        if (c == '{') {
             pos++;
             Map<String, Object> out = new LinkedHashMap<>();
             while (true) {
@@ -138,7 +138,7 @@ public final class ConfigFile {
             }
         }
         int start = pos;
-        while (pos < text.length() && (" \t\n,]#".indexOf(peek()) < 0 && !(tables && peek() == '}'))) pos++;
+        while (pos < text.length() && (" \t\n,]#".indexOf(peek()) < 0 && peek() != '}')) pos++;
         String word = text.substring(start, pos);
         if (word.equals("true") || word.equals("false")) return word.equals("true");
         String number = word.replace("_", "");

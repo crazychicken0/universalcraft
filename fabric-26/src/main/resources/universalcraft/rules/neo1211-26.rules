@@ -63,3 +63,7 @@ adapt net/minecraft/world/item/crafting/CustomRecipe.<init>(Lnet/minecraft/world
 <1.20.2 class net/minecraft/world/item/crafting/SimpleCraftingRecipeSerializer$Factory dev/universalcraft/shim/C27RecipeFactory
 <1.21.2 implement net/minecraft/world/level/storage/loot/predicates/LootItemCondition dev/universalcraft/shim/NeoLootCondition
 <1.21.2 implement net/minecraft/world/level/storage/loot/functions/LootItemFunction dev/universalcraft/shim/NeoLootFunction
+
+# Container locks
+call net/minecraft/world/LockCode.addToTag(Lnet/minecraft/nbt/CompoundTag;)V NeoLocks.addToTag
+call net/minecraft/world/LockCode.fromTag(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/LockCode; NeoLocks.fromTag

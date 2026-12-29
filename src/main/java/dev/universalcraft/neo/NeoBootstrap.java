@@ -2,6 +2,9 @@ package dev.universalcraft.neo;
 
 import dev.universalcraft.forge.ForgeBootstrap;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.loader.api.metadata.CustomValue;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -17,6 +20,11 @@ import net.neoforged.fml.event.lifecycle.InterModProcessEvent;
 import net.neoforged.fml.javafmlmod.FMLModContainer;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -60,12 +68,26 @@ public final class NeoBootstrap implements ModInitializer {
         if (FMLEnvironment.dist.isClient()) NeoConfigs.load(ModConfig.Type.CLIENT);
         NeoConfigs.load(ModConfig.Type.COMMON);
         NeoForge.EVENT_BUS.start();
+        serverEvents();
         NeoMods.post(FMLCommonSetupEvent::new);
         if (!FMLEnvironment.dist.isClient()) {
             NeoMods.post(FMLDedicatedServerSetupEvent::new);
             finish();
         }
         LOG.info("Started converted NeoForge mods {}", mods.keySet());
+    }
+
+    /** NeoForge posts these around the server's life; its starting event comes once the worlds are there. */
+    private static void serverEvents() {
+        CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) ->
+                NeoHooks.post(RegisterCommandsEvent.class, () -> new RegisterCommandsEvent(dispatcher, selection, context)));
+        ServerLifecycleEvents.SERVER_STARTING.register(s -> NeoHooks.post(ServerAboutToStartEvent.class, () -> new ServerAboutToStartEvent(s)));
+        ServerLifecycleEvents.SERVER_STARTED.register(s -> {
+            NeoHooks.post(ServerStartingEvent.class, () -> new ServerStartingEvent(s));
+            NeoHooks.post(ServerStartedEvent.class, () -> new ServerStartedEvent(s));
+        });
+        ServerLifecycleEvents.SERVER_STOPPING.register(s -> NeoHooks.post(ServerStoppingEvent.class, () -> new ServerStoppingEvent(s)));
+        ServerLifecycleEvents.SERVER_STOPPED.register(s -> NeoHooks.post(ServerStoppedEvent.class, () -> new ServerStoppedEvent(s)));
     }
 
     /** The rest of loading. On a client this waits for client setup. */
