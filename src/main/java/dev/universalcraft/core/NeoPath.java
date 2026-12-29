@@ -438,7 +438,7 @@ final class NeoPath {
         if (j.toml != null) T21Data.convert(j.out, source, converter.target.version, j.report); // tinkers21
             // Ingredients became strings in 1.21.2.
             if (j.toml != null && Converter.compare(source, "1.21.2") < 0 && Converter.compare(converter.target.version, "1.21.2") >= 0) {
-                new OldRecipes(new java.util.TreeSet<>()).convert(j.out, j.report);
+                new OldRecipes(new java.util.TreeSet<>()).codecIngredients(Converter.compare(source, "1.20.2") >= 0).convert(j.out, j.report);
             }
     }
 

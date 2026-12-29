@@ -23,6 +23,7 @@ final class OldRecipes {
     private final Map<String, Integer> problems = new TreeMap<>();
     private static final Pattern ADVANCEMENT = Pattern.compile("data/[^/]+/advancements?/.+\\.json");
     private boolean fabricConditions;
+    private boolean codecIngredients;
     /** forge: item tags that neither the mods nor Forge define: empty on Forge too, unless another mod fills them. */
     private final Set<String> unfilled = new java.util.TreeSet<>();
     private boolean usedConditions;
@@ -30,6 +31,15 @@ final class OldRecipes {
     /** Moves Forge conditions to Fabric API's resource conditions instead of reporting them; needs Fabric API. */
     OldRecipes fabricConditions(boolean on) {
         fabricConditions = on;
+        return this;
+    }
+
+    /**
+     * For mods whose own recipe types read ingredients with the game's codec (NeoForge since 1.20.2). Forge mods read
+     * them with their own serializers, which expect the objects they were written as.
+     */
+    OldRecipes codecIngredients(boolean on) {
+        codecIngredients = on;
         return this;
     }
 
@@ -122,7 +132,7 @@ final class OldRecipes {
         }
         if (type.startsWith("forge:")) problem("the recipe type " + type);
         changed |= dyedColors(r);
-        if (type.contains(":") && !type.startsWith("minecraft:")) return plainIngredients(r) | changed; // read by the mod's own code
+        if (type.contains(":") && !type.startsWith("minecraft:")) return codecIngredients && plainIngredients(r) | changed; // read by the mod's own code
         String kind = type.substring(type.indexOf(':') + 1);
         switch (kind) {
             case "crafting_shaped" -> {
@@ -156,7 +166,7 @@ final class OldRecipes {
         return true;
     }
 
-    /** A mod's own recipe type reads its ingredients with the game's codec: plain ones take the game's new form. */
+    /** A mod's own recipe type that reads its ingredients with the game's codec: plain ones take the game's new form. */
     private boolean plainIngredients(JsonObject r) {
         boolean changed = false;
         for (String field : new String[] {"ingredient", "ingredients", "key"}) {
