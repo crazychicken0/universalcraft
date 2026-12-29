@@ -261,6 +261,9 @@ public final class ConfigFile {
     }
 
     private static String value(Object v) {
+        // A table inside a list is written inline.
+        if (v instanceof com.electronwill.nightconfig.core.UnmodifiableConfig c) return value(c.valueMap());
+        if (v instanceof Map<?, ?> m) return "{" + String.join(", ", m.entrySet().stream().map(e -> key(String.valueOf(e.getKey())) + " = " + value(e.getValue())).toList()) + "}";
         if (v instanceof List<?> l) return "[" + String.join(", ", l.stream().map(ConfigFile::value).toList()) + "]";
         if (v instanceof Double || v instanceof Float) {
             double d = ((Number) v).doubleValue();
