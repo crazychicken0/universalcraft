@@ -215,10 +215,6 @@ public final class NeoCalls {
         return ItemStack.EMPTY;
     }
 
-    public static net.minecraft.commands.arguments.UuidArgument uuidArgument() {
-        return net.minecraft.commands.arguments.UuidArgument.INSTANCE;
-    }
-
     /** ByteBufCodecs.idMapper took the id map itself; it now takes the two lookups. */
     public static <T> net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, T> idMapper(net.minecraft.core.IdMap<T> ids) {
         return net.minecraft.network.codec.ByteBufCodecs.idMapper(ids::byIdOrThrow, ids::getIdOrThrow);
@@ -388,11 +384,6 @@ public final class NeoCalls {
                 }
             }
         };
-    }
-
-    /** BlockPosArgument.blockPos(), which now says only that it is some argument type. */
-    public static com.mojang.brigadier.arguments.ArgumentType<?> blockPosArgument() {
-        return net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos();
     }
 
     /** NeoForge's Ingredient.LIST_CODEC and LIST_CODEC_NONEMPTY. */

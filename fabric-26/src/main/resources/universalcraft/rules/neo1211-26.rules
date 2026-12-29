@@ -73,7 +73,6 @@ call net/minecraft/world/LockCode.addToTag(Lnet/minecraft/nbt/CompoundTag;)V Neo
 call net/minecraft/world/LockCode.fromTag(Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/LockCode; NeoLocks.fromTag
 
 # Argument types' factories now return the plain ArgumentType
-call net/minecraft/commands/arguments/UuidArgument.uuid()Lnet/minecraft/commands/arguments/UuidArgument; NeoCalls.uuidArgument
 # The listener for a position's capabilities
 call net/minecraft/server/level/ServerLevel.registerCapabilityListener(Lnet/minecraft/core/BlockPos;Lnet/neoforged/neoforge/capabilities/ICapabilityInvalidationListener;)V NeoCaps.listen
 # NeoForge's larger shaped recipes
@@ -113,6 +112,19 @@ call net/minecraft/world/entity/vehicle/minecart/AbstractMinecart.createMinecart
 <26.1 get net/minecraft/world/item/ItemStack.CODEC:Lcom/mojang/serialization/Codec; NeoCalls.itemStackCodec
 call net/minecraft/advancements/predicates/ItemPredicate$Builder.of(Lnet/minecraft/tags/TagKey;)Lnet/minecraft/advancements/predicates/ItemPredicate$Builder; NeoCalls.predicateOfTag
 call net/minecraft/advancements/predicates/ItemPredicate$Builder.of([Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/advancements/predicates/ItemPredicate$Builder; NeoCalls.predicateOfItems
-call net/minecraft/commands/arguments/coordinates/BlockPosArgument.blockPos()Lnet/minecraft/commands/arguments/coordinates/BlockPosArgument; NeoCalls.blockPosArgument
 get net/minecraft/world/item/crafting/Ingredient.LIST_CODEC:Lcom/mojang/serialization/Codec; NeoCalls.ingredientList
 get net/minecraft/world/item/crafting/Ingredient.LIST_CODEC_NONEMPTY:Lcom/mojang/serialization/Codec; NeoCalls.ingredientListNonEmpty
+# Argument factories: see NeoArguments.
+call net/minecraft/commands/arguments/UuidArgument.uuid()Lnet/minecraft/commands/arguments/UuidArgument; NeoArguments.uuid
+call net/minecraft/commands/arguments/EntityArgument.entity()Lnet/minecraft/commands/arguments/EntityArgument; NeoArguments.entity
+call net/minecraft/commands/arguments/EntityArgument.entities()Lnet/minecraft/commands/arguments/EntityArgument; NeoArguments.entities
+call net/minecraft/commands/arguments/EntityArgument.player()Lnet/minecraft/commands/arguments/EntityArgument; NeoArguments.player
+call net/minecraft/commands/arguments/EntityArgument.players()Lnet/minecraft/commands/arguments/EntityArgument; NeoArguments.players
+call net/minecraft/commands/arguments/IdentifierArgument.id()Lnet/minecraft/commands/arguments/IdentifierArgument; NeoArguments.id
+call net/minecraft/commands/arguments/coordinates/BlockPosArgument.blockPos()Lnet/minecraft/commands/arguments/coordinates/BlockPosArgument; NeoArguments.blockPos
+call net/minecraft/commands/arguments/coordinates/Vec3Argument.vec3()Lnet/minecraft/commands/arguments/coordinates/Vec3Argument; NeoArguments.vec3
+call net/minecraft/commands/arguments/coordinates/Vec3Argument.vec3(Z)Lnet/minecraft/commands/arguments/coordinates/Vec3Argument; NeoArguments.vec3Centred
+call net/minecraft/commands/arguments/coordinates/RotationArgument.rotation()Lnet/minecraft/commands/arguments/coordinates/RotationArgument; NeoArguments.rotation
+call net/minecraft/commands/arguments/blocks/BlockStateArgument.block(Lnet/minecraft/commands/CommandBuildContext;)Lnet/minecraft/commands/arguments/blocks/BlockStateArgument; NeoArguments.block
+call net/minecraft/commands/arguments/ResourceArgument.resource(Lnet/minecraft/commands/CommandBuildContext;Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/commands/arguments/ResourceArgument; NeoArguments.resource
+new net/minecraft/world/item/crafting/Ingredient(Lnet/neoforged/neoforge/common/crafting/ICustomIngredient;)V NeoIngredients.of
