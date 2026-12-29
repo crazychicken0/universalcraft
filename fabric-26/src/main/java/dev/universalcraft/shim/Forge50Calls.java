@@ -81,17 +81,68 @@ public final class Forge50Calls implements net.fabricmc.api.ModInitializer {
         return net.minecraft.sounds.SoundEvents.CHEST_CLOSE;
     }
 
-    /** MappedRegistry.unfreeze(), for mods that add entries after loading; freeze() is still the game's. */
-    public static void unfreeze(net.minecraft.core.MappedRegistry<?> registry) {
+    private static final java.util.Set<Object> UNFROZEN = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+
+    /** MappedRegistry.unfreeze(), for mods that add entries after loading. */
+    public static synchronized void unfreeze(net.minecraft.core.MappedRegistry<?> registry) {
+        setFrozen(registry, false);
+        UNFROZEN.add(registry);
+    }
+
+    /**
+     * MappedRegistry.freeze(). The game's refuses a registry whose tags are bound, which one opened again has: that is
+     * closed here, and the added entries get no tags.
+     */
+    @SuppressWarnings("unchecked")
+    public static synchronized <T> net.minecraft.core.Registry<T> freeze(net.minecraft.core.MappedRegistry<T> registry) {
+        if (!UNFROZEN.remove(registry)) return registry.freeze();
+        setFrozen(registry, true);
+        try {
+            var tags = net.minecraft.core.Holder.Reference.class.getDeclaredField("tags");
+            var bind = net.minecraft.core.Holder.Reference.class.getDeclaredMethod("bindTags", java.util.Collection.class);
+            tags.setAccessible(true);
+            bind.setAccessible(true);
+            for (var holder : registry.listElements().toList()) {
+                if (tags.get(holder) == null) bind.invoke(holder, java.util.List.of());
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not close " + registry + " again", e);
+        }
+        return registry;
+    }
+
+    private static void setFrozen(net.minecraft.core.MappedRegistry<?> registry, boolean value) {
         try {
             var frozen = net.minecraft.core.MappedRegistry.class.getDeclaredField("frozen");
             frozen.setAccessible(true);
-            frozen.setBoolean(registry, false);
+            frozen.setBoolean(registry, value);
         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Could not unfreeze " + registry, e);
+            throw new IllegalStateException("Could not change " + registry, e);
         }
     }
 
+    // The placer and decorator types' constructors, which mods opened with an access transformer, take a MapCodec now.
+    public static net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType<?> trunkPlacerType(com.mojang.serialization.Codec<?> codec) {
+        return made(net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType.class, codec);
+    }
+
+    public static net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType<?> foliagePlacerType(com.mojang.serialization.Codec<?> codec) {
+        return made(net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType.class, codec);
+    }
+
+    public static net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType<?> treeDecoratorType(com.mojang.serialization.Codec<?> codec) {
+        return made(net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType.class, codec);
+    }
+
+    private static <T> T made(Class<T> type, com.mojang.serialization.Codec<?> codec) {
+        try {
+            var constructor = type.getDeclaredConstructor(com.mojang.serialization.MapCodec.class);
+            constructor.setAccessible(true);
+            return constructor.newInstance(com.mojang.serialization.MapCodec.assumeMapUnsafe(codec));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not make a " + type.getSimpleName(), e);
+        }
+    }
     // RegistryCodecs.homogeneousList is holderSet now.
     public static <E> com.mojang.serialization.Codec<net.minecraft.core.HolderSet<E>> homogeneousList(
             net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<E>> registry) {

@@ -28,3 +28,7 @@ adapt net/minecraft/world/level/block/ChestBlock.<init>(Lnet/minecraft/world/lev
 call net/minecraft/core/MappedRegistry.unfreeze()V Forge50Calls.unfreeze
 class net/minecraft/world/level/block/GravelBlock dev/universalcraft/shim/OldGravelBlock
 class net/minecraft/world/level/block/SandBlock dev/universalcraft/shim/OldSandBlock
+call net/minecraft/core/MappedRegistry.freeze()Lnet/minecraft/core/Registry; Forge50Calls.freeze
+new net/minecraft/world/level/levelgen/feature/trunkplacers/TrunkPlacerType.<init>(Lcom/mojang/serialization/Codec;)V Forge50Calls.trunkPlacerType
+new net/minecraft/world/level/levelgen/feature/foliageplacers/FoliagePlacerType.<init>(Lcom/mojang/serialization/Codec;)V Forge50Calls.foliagePlacerType
+new net/minecraft/world/level/levelgen/feature/treedecorators/TreeDecoratorType.<init>(Lcom/mojang/serialization/Codec;)V Forge50Calls.treeDecoratorType
