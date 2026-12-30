@@ -90,6 +90,23 @@ final class Translator {
         for (Path p : all) shas.append(sha256(p));
         String setHash = hash(shas.toString());
 
+        Path neo = findNeoforge(cli, cache);
+        List<Raw> missingNeo = new ArrayList<>();
+        List<String> missingNeoNames = new ArrayList<>();
+        if (neo == null) {
+            for (Raw r : raw) {
+                if ("NeoForge".equals(r.info.loader())) {
+                    missingNeo.add(r);
+                    missingNeoNames.add(r.name());
+                }
+            }
+            if (!missingNeo.isEmpty()) {
+                error(missingNeoforgeMessage(missingNeoNames, cli, cache));
+                raw.removeAll(missingNeo);
+                if (raw.isEmpty()) return;
+            }
+        }
+
         boolean hit = true;
         for (Raw r : raw) {
             r.key = r.sha + "-" + uc + "-mc" + version;
@@ -97,7 +114,7 @@ final class Translator {
         }
         if (!hit) {
             Files.deleteIfExists(gameDir.resolve(SKIPPED)); // what it lists was about other jars
-            convert(raw, cache, cli, game, version, files, force, setHash);
+            convert(raw, cache, cli, neo, game, version, files, force, setHash);
         }
         else for (Raw r : raw) log("cache HIT " + r.name() + (r.jar == null ? " (not convertible)" : " -> " + r.jar.getFileName()));
 
@@ -160,19 +177,33 @@ final class Translator {
         return true;
     }
 
-    private static void convert(List<Raw> raw, Path cache, Path cli, Path game, String version, ClientFiles files, boolean force, String setHash)
+    static Path findNeoforge(Path cli, Path cache) {
+        return findNeoforge(cli, cache, System.getProperty("uc.neoforge"));
+    }
+
+    static Path findNeoforge(Path cli, Path cache, String explicit) {
+        if (explicit != null && !explicit.isEmpty()) {
+            Path p = Paths.get(explicit);
+            if (Files.isRegularFile(p)) return p;
+        }
+        Path beside = cli.toAbsolutePath().resolveSibling("neoforge.jar");
+        if (Files.isRegularFile(beside)) return beside;
+        Path cached = cache.resolve("neoforge.jar");
+        return Files.isRegularFile(cached) ? cached : null;
+    }
+
+    static String missingNeoforgeMessage(List<String> mods, Path cli, Path cache) {
+        return "missing neoforge.jar required by NeoForge mod(s) " + String.join(", ", mods)
+                + "; place neoforge.jar beside " + cli.getFileName() + " or in " + cache
+                + ", or pass -Duc.neoforge=<path>. Skipping them to avoid a startup crash.";
+    }
+
+    private static void convert(List<Raw> raw, Path cache, Path cli, Path neo, Path game, String version, ClientFiles files, boolean force, String setHash)
             throws IOException, InterruptedException {
         Path out = Files.createDirectories(cache.resolve("tmp-" + System.nanoTime()));
         List<String> cmd = new ArrayList<>(List.of(Paths.get(System.getProperty("java.home"), "bin", "java").toString(),
                 "-Xmx1200M", "-XX:+UseSerialGC", "-Djava.awt.headless=true", "-jar", cli.toString(), "--cache", game.toString(), "--target", version, "--out", out.toString()));
         if (force) cmd.add("--force");
-        String neoProp = System.getProperty("uc.neoforge");
-        Path neo = neoProp != null ? Paths.get(neoProp) : null;
-        if (neo == null || !Files.isRegularFile(neo)) {
-            Path beside = cli.toAbsolutePath().resolveSibling("neoforge.jar");
-            Path cached = cache.resolve("neoforge.jar");
-            neo = Files.isRegularFile(beside) ? beside : Files.isRegularFile(cached) ? cached : null;
-        }
         if (neo != null && Files.isRegularFile(neo)) { cmd.add("--neoforge"); cmd.add(neo.toAbsolutePath().toString()); }
         for (Path w : files.fabricApi()) { cmd.add("--with"); cmd.add(w.toAbsolutePath().toString()); }
         for (Raw r : raw) cmd.add(r.file.toAbsolutePath().toString());
