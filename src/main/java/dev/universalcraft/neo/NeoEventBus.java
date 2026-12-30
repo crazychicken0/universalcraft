@@ -188,12 +188,11 @@ public final class NeoEventBus implements IEventBus {
             if (phase != null && l.priority != phase) continue;
             if (!l.receiveCanceled && event instanceof ICancellableEvent c && c.isCanceled()) continue;
             try {
-                l.action.accept(event);
+                NeoMods.withWorldDataOwner(l, () -> l.action.accept(event));
             } catch (RuntimeException | Error e) {
                 if (event instanceof FMLCommonSetupEvent && worldDataUnavailable(e)) {
                     var mod = ModLoadingContext.get().current();
-                    NeoMods.deferWorldData(mod, () -> l.action.accept(event));
-                    continue;
+                    if (NeoMods.deferWorldData(mod, l, () -> l.action.accept(event))) continue;
                 }
                 if (!mod && e instanceof LinkageError) {
                     // The mod asks for something UniversalCraft lacks: its listener does nothing, but the world goes on.

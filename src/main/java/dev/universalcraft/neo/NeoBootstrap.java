@@ -80,8 +80,12 @@ public final class NeoBootstrap implements ModInitializer {
         LOG.info("Started converted NeoForge mods {}", mods.keySet());
     }
 
-    /** NeoForge posts these around the server's life; its starting event comes once the worlds are there. */
+    /** NeoForge posts these around the server's life; connected clients also become world-data ready on join. */
     private static void serverEvents() {
+        if (FMLEnvironment.dist.isClient()) {
+            net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register((handler, sender, client) ->
+                    NeoMods.worldDataReady());
+        }
         ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((entity, level) -> NeoCaps.invalidateAt(level, entity.getBlockPos()));
         ServerBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((entity, level) -> NeoCaps.invalidateAt(level, entity.getBlockPos()));
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) ->
