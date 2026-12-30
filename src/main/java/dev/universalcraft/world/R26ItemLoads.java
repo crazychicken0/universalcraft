@@ -27,6 +27,11 @@ public final class R26ItemLoads {
         void universalcraft$verifyTagAfterLoad(CompoundTag tag);
     }
 
+    /** Adapts 1.21.1's Item field to 26.4's ItemStackTemplate field. */
+    public interface CraftingRemainder {
+        Item universalcraft$craftingRemainingItem();
+    }
+
     private static final ThreadLocal<int[]> NOT_LOADING = ThreadLocal.withInitial(() -> new int[1]);
 
     /** A stack is being made by a network read or a copy (no load in 1.20.1's terms), until {@link #notLoadingDone}. */

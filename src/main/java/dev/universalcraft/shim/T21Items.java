@@ -2,6 +2,7 @@ package dev.universalcraft.shim;
 
 import dev.universalcraft.forge.T21ItemEntityHook;
 import dev.universalcraft.forge.T21ItemHook;
+import dev.universalcraft.world.R26ItemLoads;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -21,5 +22,10 @@ public final class T21Items {
 
     public static void setLifespan(ItemEntity entity, int ticks) {
         ((T21ItemEntityHook) entity).universalcraft$lifespan(ticks);
+    }
+
+    /** Item.craftingRemainingItem was replaced by an ItemStackTemplate on 26.4. */
+    public static Item craftingRemainingItem(Item item) {
+        return ((R26ItemLoads.CraftingRemainder) item).universalcraft$craftingRemainingItem();
     }
 }
