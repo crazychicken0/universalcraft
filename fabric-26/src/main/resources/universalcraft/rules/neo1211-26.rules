@@ -224,3 +224,6 @@ call net/minecraft/world/level/chunk/HashMapPalette.idFor(Ljava/lang/Object;)I N
 <1.21.2:neoforge class net/minecraft/client/renderer/texture/AbstractTexture dev/universalcraft/shim/NeoAbstractTexture
 <1.21.2:neoforge call net/minecraft/client/renderer/texture/TextureManager.getTexture(Lnet/minecraft/resources/Identifier;)Ldev/universalcraft/shim/NeoAbstractTexture; NeoClientCalls.getTexture
 call net/minecraft/world/level/Level.getProfilerSupplier()Ljava/util/function/Supplier; NeoCalls.profilerSupplier
+call com/mojang/blaze3d/systems/RenderSystem.enableCull()V NeoClientCalls.enableCull
+call com/mojang/blaze3d/systems/RenderSystem.disableCull()V NeoClientCalls.disableCull
+call com/mojang/blaze3d/platform/Lighting.setupForFlatItems()V NeoClientCalls.setupForFlatItems

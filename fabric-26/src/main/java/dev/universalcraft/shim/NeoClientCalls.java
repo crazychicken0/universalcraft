@@ -202,6 +202,19 @@ public final class NeoClientCalls {
         }
     }
 
+    /** Lighting.setupForFlatItems() (replaced by GameRenderer.lighting().setupFor(ITEMS_FLAT) in 26.x). */
+    public static void setupForFlatItems() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && mc.gameRenderer != null && mc.gameRenderer.lighting() != null) {
+            mc.gameRenderer.lighting().setupFor(com.mojang.blaze3d.platform.Lighting.Entry.ITEMS_FLAT);
+        }
+    }
+
+    /** RenderSystem.enableCull() / disableCull() (removed in 26.x): culling is part of the render pipeline. */
+    public static void enableCull() { }
+
+    public static void disableCull() { }
+
     /** FirstPersonHandsAndItemsRenderer.offHandItem / mainHandItem (moved to render state in 26.x). */
     public static net.minecraft.world.item.ItemStack offHandItem(net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer renderer) {
         var player = Minecraft.getInstance().player;
