@@ -1,6 +1,8 @@
 package dev.universalcraft.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
@@ -59,6 +61,62 @@ class OldRecipesTest {
         var ingredient = Converter.json(files.get(PATH)).getAsJsonObject().getAsJsonArray("ingredients").get(0).getAsJsonObject();
         assertEquals("neoforge:block_tag", ingredient.get("fabric:type").getAsString());
         assertEquals("minecraft:convertable_to_mud", ingredient.get("tag").getAsString());
+    }
+
+    @Test
+    void smithingTrimConvertsIngredientsAndInfersModPatternFromTrimPatternData() {
+        Map<String, byte[]> files = new HashMap<>();
+        files.put("data/example/trim_pattern/stripes.json", ("{\"template_item\":\"example:stripes_template\"}")
+                .getBytes(StandardCharsets.UTF_8));
+        files.put("data/example/recipe/trim.json", ("{\"type\":\"minecraft:smithing_trim\","
+                + "\"template\":{\"item\":\"example:stripes_template\"},"
+                + "\"base\":{\"tag\":\"minecraft:trimmable_armor\"},"
+                + "\"addition\":{\"item\":\"minecraft:amethyst_shard\"}}")
+                .getBytes(StandardCharsets.UTF_8));
+
+        Report report = new Report();
+        new OldRecipes(new TreeSet<>()).requireTrimPattern(true).convert(files, report);
+
+        var recipe = Converter.json(files.get("data/example/recipe/trim.json"));
+        assertEquals("example:stripes", recipe.get("pattern").getAsString());
+        assertEquals("example:stripes_template", recipe.get("template").getAsString());
+        assertEquals("#minecraft:trimmable_armor", recipe.get("base").getAsString());
+        assertEquals("minecraft:amethyst_shard", recipe.get("addition").getAsString());
+        assertFalse(recipe.has("result"));
+        assertTrue(report.blockers.isEmpty(), report.blockers.toString());
+    }
+
+    @Test
+    void smithingTrimInfersVanillaPatternFromTemplateNameWithoutRewritingModernIngredients() {
+        Map<String, byte[]> files = new HashMap<>();
+        files.put("data/minecraft/recipe/coast_armor_trim_smithing_template.json", ("{\"type\":\"minecraft:smithing_trim\","
+                + "\"template\":\"minecraft:coast_armor_trim_smithing_template\","
+                + "\"base\":\"#minecraft:trimmable_armor\",\"addition\":\"minecraft:iron_ingot\"}")
+                .getBytes(StandardCharsets.UTF_8));
+
+        new OldRecipes(new TreeSet<>()).trimPatternsOnly().convert(files, new Report());
+
+        var recipe = Converter.json(files.get("data/minecraft/recipe/coast_armor_trim_smithing_template.json"));
+        assertEquals("minecraft:coast", recipe.get("pattern").getAsString());
+        assertEquals("minecraft:coast_armor_trim_smithing_template", recipe.get("template").getAsString());
+        assertEquals("#minecraft:trimmable_armor", recipe.get("base").getAsString());
+        assertEquals("minecraft:iron_ingot", recipe.get("addition").getAsString());
+    }
+
+    @Test
+    void conditionWrappedVanillaRecipeStillConvertsItsIngredientsAndResult() {
+        Map<String, byte[]> files = new HashMap<>();
+        files.put(PATH, ("{\"type\":\"minecraft:crafting_shapeless\",\"conditions\":[{\"type\":\"forge:true\"}],"
+                + "\"ingredients\":[{\"item\":\"minecraft:gravel\"}],\"result\":{\"item\":\"minecraft:flint\"}}")
+                .getBytes(StandardCharsets.UTF_8));
+
+        new OldRecipes(new TreeSet<>()).fabricConditions(true).convert(files, new Report());
+
+        var wrapped = Converter.json(files.get(PATH));
+        assertEquals("forge:conditional", wrapped.get("type").getAsString());
+        var recipe = wrapped.getAsJsonArray("recipes").get(0).getAsJsonObject().getAsJsonObject("recipe");
+        assertEquals("minecraft:gravel", recipe.getAsJsonArray("ingredients").get(0).getAsString());
+        assertEquals("minecraft:flint", recipe.getAsJsonObject("result").get("id").getAsString());
     }
 
     /** A Forge mod's serializer parses its ingredients itself and needs the objects. */

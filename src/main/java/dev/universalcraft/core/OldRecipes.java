@@ -16,6 +16,7 @@ import java.util.regex.Pattern;
  */
 final class OldRecipes {
     private static final Pattern RECIPE = Pattern.compile("data/([^/]+)/recipe/(.+)\\.json");
+    private static final Pattern TRIM_PATTERN = Pattern.compile("data/([^/]+)/trim_pattern/(.+)\\.json");
     private static final Pattern OTHER = Pattern.compile("data/[^/]+/(advancement|loot_table|worldgen|predicate|item_modifier)/.+\\.json");
     private static final Set<String> COOKING = Set.of("smelting", "blasting", "smoking", "campfire_cooking");
 
@@ -25,6 +26,10 @@ final class OldRecipes {
     private boolean fabricConditions;
     private boolean codecIngredients;
     private boolean fabricIngredients = true;
+    private boolean trimPatternsOnly;
+    private boolean convertLegacyIngredients = true;
+    private boolean requireTrimPattern;
+    private final Map<String, String> trimPatternsByTemplate = new TreeMap<>();
     /** forge: item tags that neither the mods nor Forge define: empty on Forge too, unless another mod fills them. */
     private final Set<String> unfilled = new java.util.TreeSet<>();
     private boolean usedConditions;
@@ -50,6 +55,19 @@ final class OldRecipes {
         return this;
     }
 
+    /** Backfills 1.21.5's required smithing_trim pattern without rewriting already-modern ingredients. */
+    OldRecipes trimPatternsOnly() {
+        trimPatternsOnly = true;
+        convertLegacyIngredients = false;
+        requireTrimPattern = true;
+        return this;
+    }
+
+    OldRecipes requireTrimPattern(boolean on) {
+        requireTrimPattern = on;
+        return this;
+    }
+
     /** Whether any file's conditions now need Fabric API's resource conditions. */
     boolean usedConditions() {
         return usedConditions;
@@ -70,6 +88,7 @@ final class OldRecipes {
     }
 
     void convert(Map<String, byte[]> files, Report report) {
+        readTrimPatterns(files);
         int unchecked = 0;
         for (var e : files.entrySet()) {
             String name = e.getKey();
@@ -92,6 +111,20 @@ final class OldRecipes {
         if (!unfilled.isEmpty()) report.warnings.add("recipes use " + unfilled.size() + " forge: tags that neither the supplied mods nor Forge define; they stay empty "
                 + "unless another installed mod fills them: " + String.join(", ", unfilled));
         if (unchecked > 0) report.warnings.add(unchecked + " advancement, loot table, worldgen or predicate files: the game's own parts were translated; parts of mods' own types were not checked");
+    }
+
+    private void readTrimPatterns(Map<String, byte[]> files) {
+        for (var e : files.entrySet()) {
+            Matcher m = TRIM_PATTERN.matcher(e.getKey());
+            if (!m.matches()) continue;
+            try {
+                JsonObject pattern = Converter.json(e.getValue());
+                String template = templateItem(pattern.get("template_item"));
+                if (template != null) trimPatternsByTemplate.put(template, m.group(1) + ":" + m.group(2));
+            } catch (RuntimeException ignored) {
+                // Malformed trim patterns are left for the game's own data loader to report.
+            }
+        }
     }
 
     private void problem(String what) {
@@ -117,6 +150,8 @@ final class OldRecipes {
 
     /** Returns whether the recipe was changed. */
     private boolean recipe(JsonObject r) {
+        String type = r.has("type") ? r.get("type").getAsString() : "";
+        if (trimPatternsOnly && !type.equals("minecraft:smithing_trim")) return false;
         boolean changed = false;
         boolean wrappedTopLevel = false;
         if (r.has("conditions")) {
@@ -127,7 +162,7 @@ final class OldRecipes {
                 problem("Forge conditions");
             }
         }
-        String type = r.has("type") ? r.get("type").getAsString() : "";
+        type = r.has("type") ? r.get("type").getAsString() : "";
         if (fabricConditions && type.equals("forge:conditional")) {
             for (JsonElement entry : r.getAsJsonArray("recipes")) {
                 JsonObject inner = entry.getAsJsonObject().getAsJsonObject("recipe");
@@ -158,6 +193,16 @@ final class OldRecipes {
                 for (String part : Set.of("template", "base", "addition")) if (r.has(part)) ingredient(r, part);
                 result(r);
             }
+            case "smithing_trim" -> {
+                if (convertLegacyIngredients) {
+                    for (String part : Set.of("template", "base", "addition")) if (r.has(part)) ingredient(r, part);
+                }
+                if (requireTrimPattern && !r.has("pattern")) {
+                    String pattern = trimPattern(r.get("template"));
+                    if (pattern == null) problem("a smithing_trim recipe whose pattern cannot be inferred");
+                    else r.addProperty("pattern", pattern);
+                }
+            }
             case "stonecutting" -> {
                 ingredient(r, "ingredient");
                 result(r);
@@ -172,6 +217,28 @@ final class OldRecipes {
             }
         }
         return true;
+    }
+
+    private String trimPattern(JsonElement template) {
+        String item = templateItem(template);
+        if (item == null) return null;
+        String mapped = trimPatternsByTemplate.get(item);
+        if (mapped != null) return mapped;
+        String prefix = "minecraft:";
+        String suffix = "_armor_trim_smithing_template";
+        if (item.startsWith(prefix) && item.endsWith(suffix)) {
+            return prefix + item.substring(prefix.length(), item.length() - suffix.length());
+        }
+        return null;
+    }
+
+    private static String templateItem(JsonElement value) {
+        if (value == null || value.isJsonNull()) return null;
+        if (value.isJsonPrimitive()) return value.getAsString();
+        if (!value.isJsonObject()) return null;
+        JsonObject object = value.getAsJsonObject();
+        JsonElement item = object.get("item");
+        return item != null && item.isJsonPrimitive() ? item.getAsString() : null;
     }
 
     /**

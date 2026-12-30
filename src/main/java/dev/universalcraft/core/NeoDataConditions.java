@@ -13,7 +13,7 @@ import java.util.TreeSet;
 
 /**
  * NeoForge leaves a data file out unless its {@code neoforge:conditions} hold, which is how a mod ships recipes for mods
- * that may not be there. The same conditions are written as Fabric's {@code fabric:load_conditions}.
+ * that may not be there. Their translated forms join any existing Fabric {@code fabric:load_conditions}.
  */
 final class NeoDataConditions {
     private static final String KEY = "neoforge:conditions", FABRIC_KEY = "fabric:load_conditions";
@@ -26,19 +26,38 @@ final class NeoDataConditions {
             if (!text.contains(KEY)) continue;
             try {
                 JsonObject file = JsonParser.parseString(text).getAsJsonObject();
-                if (!file.has(KEY) || file.has(FABRIC_KEY)) continue;
+                if (!file.has(KEY)) continue;
                 JsonArray all = new JsonArray();
-                for (JsonElement one : file.getAsJsonArray(KEY)) all.add(translate(one.getAsJsonObject(), unknown));
+                JsonElement existing = file.get(FABRIC_KEY);
+                if (existing != null) {
+                    if (existing.isJsonArray()) all.addAll(existing.getAsJsonArray());
+                    else if (existing.isJsonObject()) all.add(existing);
+                    else throw new IllegalArgumentException("fabric:load_conditions is not an object or array");
+                }
+                JsonElement neo = file.get(KEY);
+                JsonArray translated = neo.isJsonArray() ? neo.getAsJsonArray() : list(neo);
+                for (JsonElement one : translated) {
+                    JsonElement converted = translate(one.getAsJsonObject(), unknown);
+                    if (!all.contains(converted)) all.add(converted);
+                }
                 file.remove(KEY);
                 if (all.size() > 0) file.add(FABRIC_KEY, all);
                 files.put(name, new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(file)
                         .getBytes(StandardCharsets.UTF_8));
-            } catch (RuntimeException e) { // another shape, or a condition of the mod's own: the whole file stays as written
+            } catch (RuntimeException e) { // another shape, or a condition of the mod's own
+                try {
+                    JsonObject file = JsonParser.parseString(text).getAsJsonObject();
+                    file.remove(KEY);
+                    files.put(name, new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(file)
+                            .getBytes(StandardCharsets.UTF_8));
+                } catch (RuntimeException ignored) {
+                    // Preserve malformed input for the game's data loader.
+                }
                 unread.add(name);
             }
         }
-        if (report != null && !unread.isEmpty()) report.warnings.add(unread.size() + " data files keep their NeoForge load conditions untranslated, "
-                + "so they load without any condition applied, those that could be translated included"
+        if (report != null && !unread.isEmpty()) report.warnings.add(unread.size() + " data files had unreadable NeoForge load conditions, "
+                + "which were dropped; any existing Fabric conditions were kept"
                 + (unknown.isEmpty() ? "" : " (no translation for " + String.join(", ", unknown) + ")") + ": " + String.join(", ", unread));
     }
 

@@ -444,9 +444,17 @@ final class NeoPath {
         j.out = j.toml == null ? converter.resources(j.out, null) : converter.resources(j.out, source);
         if (j.toml != null || j.carried) T21Data.convert(j.out, source, converter.target.version, j.report); // tinkers21
             NeoDataConditions.convert(j.out, j.report);
-            // Ingredients became strings in 1.21.2.
-            if (j.toml != null && Converter.compare(source, "1.21.2") < 0 && Converter.compare(converter.target.version, "1.21.2") >= 0) {
-                new OldRecipes(new java.util.TreeSet<>()).codecIngredients(Converter.compare(source, "1.20.2") >= 0).fabricIngredients(converter.hasFabricApi).convert(j.out, j.report);
+            // Ingredients became strings in 1.21.2; smithing_trim gained its required pattern field in 1.21.5.
+            if (j.toml != null) {
+                boolean oldIngredients = Converter.compare(source, "1.21.2") < 0 && Converter.compare(converter.target.version, "1.21.2") >= 0;
+                boolean oldTrimPatterns = Converter.compare(source, "1.21.5") < 0 && Converter.compare(converter.target.version, "1.21.5") >= 0;
+                if (oldIngredients || oldTrimPatterns) {
+                    OldRecipes recipes = new OldRecipes(new java.util.TreeSet<>());
+                    if (oldIngredients) recipes.codecIngredients(Converter.compare(source, "1.20.2") >= 0).fabricIngredients(converter.hasFabricApi)
+                            .requireTrimPattern(oldTrimPatterns);
+                    else recipes.trimPatternsOnly();
+                    recipes.convert(j.out, j.report);
+                }
             }
     }
 
