@@ -110,4 +110,31 @@ class Forge112Test {
         assertEquals("getDimension", calls.get(1).name);
         assertEquals("dev/universalcraft/legacy/DimensionType", layer.map("net/minecraft/world/DimensionType"));
     }
+
+    @Test
+    void serverPlayerAdvancementsGoThroughShim() {
+        int stat = Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC;
+        String shimName = "dev/universalcraft/legacy/game/LServerPlayer";
+        List<String> table = List.of(
+                "net/minecraft/entity/player/EntityPlayerMP net/minecraft/server/level/ServerPlayer ~game/LServerPlayer",
+                "net/minecraft/advancements/PlayerAdvancements net/minecraft/server/PlayerAdvancements ~game/LPlayerAdvancements");
+        ClassInfo shim = ClassInfo.read(type(shimName, w ->
+                method(w, stat, "func_192039_O", "(Lnet/minecraft/server/level/ServerPlayer;)Lnet/minecraft/server/PlayerAdvancements;", m -> {
+                    m.visitInsn(Opcodes.ACONST_NULL);
+                    m.visitInsn(Opcodes.ARETURN);
+                })));
+        Forge112 layer = new Forge112(table, Map.of(shimName, shim)::get);
+        byte[] mod = type("demo/Trigger", w -> method(w, stat, "fire", "(Lnet/minecraft/entity/player/EntityPlayerMP;)Lnet/minecraft/advancements/PlayerAdvancements;", m -> {
+            m.visitVarInsn(Opcodes.ALOAD, 0);
+            m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "net/minecraft/entity/player/EntityPlayerMP", "func_192039_O", "()Lnet/minecraft/advancements/PlayerAdvancements;", false);
+            m.visitInsn(Opcodes.ARETURN);
+        }));
+        ClassNode node = layer.rename(mod);
+        layer.rewrite(node);
+        var call = Arrays.stream(node.methods.getFirst().instructions.toArray())
+                .filter(MethodInsnNode.class::isInstance).map(MethodInsnNode.class::cast).findFirst().orElseThrow();
+        assertEquals(shimName, call.owner);
+        assertEquals("func_192039_O", call.name);
+        assertEquals(Opcodes.INVOKESTATIC, call.getOpcode());
+    }
 }

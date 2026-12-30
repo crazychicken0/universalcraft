@@ -117,7 +117,7 @@ net/minecraft/init/PotionTypes ~game/PotionTypes
 net/minecraft/inventory/EntityEquipmentSlot net/minecraft/world/entity/EquipmentSlot ~game/LSlotType
 net/minecraft/advancements/ICriterionTrigger ~ICriterionTrigger
 net/minecraft/advancements/ICriterionInstance ~ICriterionInstance
-net/minecraft/advancements/PlayerAdvancements net/minecraft/server/PlayerAdvancements
+net/minecraft/advancements/PlayerAdvancements net/minecraft/server/PlayerAdvancements ~game/LPlayerAdvancements
 net/minecraft/advancements/critereon/AbstractCriterionInstance ~AbstractCriterionInstance
 net/minecraft/advancements/critereon/PlacedBlockTrigger ~PlacedBlockTrigger
 net/minecraft/advancements/CriteriaTriggers ~game/CriteriaTriggers
