@@ -48,6 +48,15 @@ public class ModConfigSpec implements IConfigSpec {
         return inner.isLoaded();
     }
 
+    public com.electronwill.nightconfig.core.CommentedConfig loadedConfig() {
+        return inner.loadedConfig();
+    }
+
+    public void acceptConfig(com.electronwill.nightconfig.core.CommentedConfig config) {
+        inner.acceptConfig(config);
+        afterReload();
+    }
+
     public void afterReload() {
         resetCaches(RestartType.NONE);
     }

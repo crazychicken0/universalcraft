@@ -57,6 +57,7 @@ public final class ForgeRegistration {
     /** @param named whether to tell the entry its id, which only mods from before 1.21.2 need */
     @SuppressWarnings("unchecked")
     public static <T> T register(Registry<T> registry, ResourceLocation id, Supplier<? extends T> value, boolean named) {
+        removeDanglingAlias(registry, id);
         ResourceKey<T> key = ResourceKey.create(registry.key(), id);
         // Forge lets a mod replace a vanilla entry by registering its name again; this game does not.
         if (id.getNamespace().equals("minecraft") && registry.containsKey(id)) {
@@ -86,6 +87,26 @@ public final class ForgeRegistration {
             else item.registerBlocks(Item.BY_BLOCK, item);
         }
         return made;
+    }
+
+    /** An alias to a removed vanilla entry must not reserve the mod id that replaces that entry. */
+    private static void removeDanglingAlias(Registry<?> registry, ResourceLocation id) {
+        for (Class<?> type = registry.getClass(); type != null; type = type.getSuperclass()) {
+            for (java.lang.reflect.Field field : type.getDeclaredFields()) {
+                if (!java.util.Map.class.isAssignableFrom(field.getType())) continue;
+                try {
+                    field.setAccessible(true);
+                    Object value = field.get(registry);
+                    if (!(value instanceof java.util.Map<?, ?> map)) continue;
+                    Object target = map.get(id);
+                    ResourceLocation targetId = target instanceof ResourceLocation location ? location
+                            : target instanceof ResourceKey<?> key ? key.location() : null;
+                    if (targetId != null && !registry.containsKey(targetId)) map.remove(id);
+                } catch (ReflectiveOperationException | RuntimeException ignored) {
+                    // Only a dangling alias map is changed; inaccessible unrelated registry state is ignored.
+                }
+            }
+        }
     }
 
     private static boolean ownRegisterBlocks(Class<?> type) {

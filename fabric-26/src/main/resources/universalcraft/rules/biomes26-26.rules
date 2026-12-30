@@ -13,3 +13,5 @@ name net/minecraft/core/registries/codec/RegistryCodecs.homogeneousList(Lnet/min
 name net/minecraft/core/registries/codec/RegistryCodecs.homogeneousList(Lnet/minecraft/resources/ResourceKey;Lcom/mojang/serialization/Codec;Z)Lcom/mojang/serialization/Codec; holderSet
 # 26.4 kept only RegistryFileCodec.create(key, codec, allowInline); the old two-argument form allowed inline values.
 call net/minecraft/core/registries/codec/RegistryFileCodec.create(Lnet/minecraft/resources/ResourceKey;Lcom/mojang/serialization/Codec;)Lnet/minecraft/core/registries/codec/RegistryFileCodec; B26Codecs.create
+# 1.21.1's three-argument form was removed; retain the caller's allowInline choice through the 26.4 factory.
+call net/minecraft/core/registries/codec/RegistryFileCodec.create(Lnet/minecraft/resources/ResourceKey;Lcom/mojang/serialization/Codec;Z)Lnet/minecraft/core/registries/codec/RegistryFileCodec; B26Codecs.createWithInline

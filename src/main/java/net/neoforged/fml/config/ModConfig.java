@@ -9,6 +9,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import java.nio.file.Path;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import java.util.Locale;
+import java.util.function.Function;
 
 public final class ModConfig {
     public enum Type {
@@ -44,6 +45,22 @@ public final class ModConfig {
 
     public IConfigSpec getSpec() {
         return spec;
+    }
+
+    public IConfigSpec.ILoadedConfig getLoadedConfig() {
+        if (file == null || !(spec instanceof ModConfigSpec loaded) || !loaded.isLoaded()) return null;
+        return new LoadedConfig(loaded.loadedConfig(), file, this);
+    }
+
+    /** Applies the parsed editable config while retaining this config's file lifecycle. */
+    @SuppressWarnings("rawtypes")
+    public void setConfig(LoadedConfig loaded, Function transform) {
+        Object value = transform.apply(loaded);
+        if (value instanceof IConfigSpec.ILoadedConfig next && spec instanceof ModConfigSpec target) {
+            target.acceptConfig(next.config());
+        } else if (spec instanceof ModConfigSpec target) {
+            target.acceptConfig(loaded.config());
+        }
     }
 
     public String getModId() {

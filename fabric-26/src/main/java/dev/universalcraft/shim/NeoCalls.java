@@ -21,6 +21,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.npc.villager.VillagerType;
 import net.minecraft.world.item.Item;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -435,6 +437,25 @@ public final class NeoCalls {
                 .add(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED, new net.minecraft.world.entity.ai.attributes.AttributeModifier(
                         net.minecraft.world.item.Item.BASE_ATTACK_SPEED_ID, speed, operation), hand)
                 .build();
+    }
+
+    /** 1.21.1's boolean FIRE_RESISTANT component is now represented by Item.Properties.fireResistant(). */
+    public static DataComponentType<?> fireResistantComponent() {
+        return DataComponents.DAMAGE_RESISTANT;
+    }
+
+    /** Keeps ordinary component writes intact while translating the old boolean fire-resistance component. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static Item.Properties itemComponent(Item.Properties properties, DataComponentType type, Object value) {
+        if (type == DataComponents.DAMAGE_RESISTANT) return Boolean.TRUE.equals(value) ? properties.fireResistant() : properties;
+        return properties.component(type, value);
+    }
+
+    /** Fabric aliases cannot point at a missing registry value because the alias name becomes unregistrable. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static void registryAlias(Registry registry, net.minecraft.resources.Identifier from,
+            net.minecraft.resources.Identifier to) {
+        if (registry.containsKey(to)) ((net.fabricmc.fabric.api.event.registry.FabricRegistry) registry).addAlias(from, to);
     }
 
     /** EntityPredicate.ADVANCEMENT_CODEC: the predicate an advancement's trigger names the player with. */

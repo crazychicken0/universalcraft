@@ -4,6 +4,8 @@ import dev.universalcraft.neo.NeoConfigs;
 import net.neoforged.fml.ModContainer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import java.nio.file.Path;
+import java.util.function.Function;
 
 /**
  * FML's tracker of config files. UniversalCraft loads configs itself (NeoConfigs); this takes a registration, and
@@ -17,5 +19,15 @@ public class ConfigTracker {
         ModConfig config = new ModConfig(type, spec, container, fileName);
         NeoConfigs.add(config);
         return config;
+    }
+
+    @SuppressWarnings("rawtypes")
+    public void loadConfig(ModConfig config, Path path, Function transform) {
+        config.load(path);
+        if (transform != null) transform.apply(config);
+    }
+
+    public void loadConfigs(ModConfig.Type type, Path directory) {
+        NeoConfigs.loadConfigs(type, directory);
     }
 }

@@ -6,17 +6,33 @@ import dev.universalcraft.forge.VanillaRegistry;
 import java.lang.reflect.Constructor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderOwner;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.InclusiveRange;
+import net.minecraft.server.packs.metadata.pack.PackFormat;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.JukeboxPlayable;
+import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.placement.PlacementContext;
 import net.minecraft.world.level.levelgen.feature.rootplacers.RootPlacerType;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
 import net.minecraftforge.registries.IForgeRegistry;
+import java.util.Optional;
 
 /** World generation of 26.2 and older on 26.3 and later (world26; see W26Feature). */
 public final class W26World {
@@ -25,6 +41,92 @@ public final class W26World {
     /** Registries.CONFIGURED_FEATURE: the configured features are the registry FEATURE now. */
     public static ResourceKey<?> configuredFeatureKey() {
         return Registries.FEATURE;
+    }
+
+    /** Spawn eggs now get their entity type and colours from item data rather than constructor arguments. */
+    public static SpawnEggItem spawnEgg(EntityType<?> type, int background, int highlight, Item.Properties properties) {
+        return new SpawnEggItem(spawnEggProperties(type, properties));
+    }
+
+    /** 26.4 moved the default entity type from SpawnEggItem's constructor onto the item's properties. */
+    public static Item.Properties spawnEggProperties(EntityType<?> type, Item.Properties properties) {
+        return type == null ? properties : properties.spawns(type);
+    }
+
+    /** The pack format is now a supported PackFormat range instead of a version number and optional integer range. */
+    public static InclusiveRange<PackFormat> packFormats(int packFormat, Optional<InclusiveRange<Integer>> supported) {
+        if (supported.isPresent()) {
+            InclusiveRange<Integer> range = supported.get();
+            return new InclusiveRange<>(PackFormat.of(range.minInclusive()), PackFormat.of(range.maxInclusive()));
+        }
+        return new InclusiveRange<>(PackFormat.of(packFormat));
+    }
+
+    /** EitherHolder and the tooltip flag were removed; the component now holds a song holder directly. */
+    @SuppressWarnings("unchecked")
+    public static JukeboxPlayable jukeboxPlayable(Object eitherHolder, boolean showInTooltip) {
+        if (eitherHolder instanceof Holder<?> holder) return new JukeboxPlayable((Holder<JukeboxSong>) holder);
+        if (eitherHolder instanceof Optional<?> optional && optional.orElse(null) instanceof Holder<?> holder)
+            return new JukeboxPlayable((Holder<JukeboxSong>) holder);
+        if (eitherHolder instanceof JukeboxSong song) return new JukeboxPlayable(Holder.direct(song));
+        try {
+            Object possibleHolder = null;
+            ResourceKey<JukeboxSong> key = null;
+            java.lang.reflect.Field[] fields = eitherHolder.getClass().getDeclaredFields();
+            for (java.lang.reflect.Field field : fields) {
+                field.setAccessible(true);
+                Object value = field.get(eitherHolder);
+                if (value instanceof Optional<?>) possibleHolder = value;
+                else if (value instanceof Holder<?>) possibleHolder = Optional.of(value);
+                else if (value instanceof ResourceKey<?>) key = (ResourceKey<JukeboxSong>) value;
+                else if (value instanceof net.minecraft.resources.Identifier identifier)
+                    key = ResourceKey.create(Registries.JUKEBOX_SONG, identifier);
+            }
+            if (possibleHolder instanceof Optional<?> optional && optional.isPresent())
+                return new JukeboxPlayable((Holder<JukeboxSong>) optional.get());
+            if (eitherHolder instanceof ResourceKey<?> resourceKey) key = (ResourceKey<JukeboxSong>) resourceKey;
+            if (key == null) throw new IllegalArgumentException("Legacy jukebox song carrier " + eitherHolder.getClass().getName()
+                    + " has no holder or key; fields=" + java.util.Arrays.stream(fields)
+                    .map(f -> f.getName() + ":" + f.getType().getName()).toList());
+            net.minecraft.core.Registry<JukeboxSong> songs = (net.minecraft.core.Registry<JukeboxSong>)
+                    BuiltInRegistries.REGISTRY.getValue(Registries.JUKEBOX_SONG.registry());
+            if (songs != null) {
+                Optional<Holder.Reference<JukeboxSong>> registered = songs.get(key);
+                if (registered.isPresent()) return new JukeboxPlayable(registered.get());
+            }
+            // Jukebox songs are a datapack registry, so their holders do not exist yet while deferred item
+            // registrations are being drained. Keep the registry key in an unbound holder; registry-aware
+            // component codecs resolve it after the server has loaded its registries.
+            Holder.Reference<JukeboxSong> pending = Holder.Reference.createStandAlone(new HolderOwner<>() {
+                @Override public boolean canSerializeIn(HolderOwner<JukeboxSong> owner) { return true; }
+            }, key);
+            return new JukeboxPlayable(pending);
+        } catch (IllegalAccessException e) {
+            throw new IllegalArgumentException("Cannot read a legacy jukebox song holder", e);
+        }
+    }
+
+    /** BlockStateParser now asks for the narrower HolderGetter API. */
+    @SuppressWarnings("unchecked")
+    public static BlockStateParser.BlockResult parseForBlock(Object lookup, StringReader reader, boolean allowNbt)
+            throws CommandSyntaxException {
+        return BlockStateParser.parseForBlock((HolderGetter<Block>) lookup, reader, allowNbt);
+    }
+
+    @SuppressWarnings("unchecked")
+    public static BlockStateParser.BlockResult parseForBlockString(Object lookup, String input, boolean allowNbt)
+            throws CommandSyntaxException {
+        return BlockStateParser.parseForBlock((HolderGetter<Block>) lookup, input, allowNbt);
+    }
+
+    /** 26.4 derives block description ids from the id set on its properties at registration time. */
+    public static void setBlockDescriptionId(Object block, String descriptionId) { }
+
+    /** VerticalAnchor.resolveY(PlacementContext): placement contexts now carry the anchor context directly. */
+    public static int resolveAnchorY(VerticalAnchor anchor, Object context) {
+        if (context instanceof PlacementContext placement) return anchor.resolveY(placement.verticalAnchorContext());
+        if (context instanceof VerticalAnchor.Context anchorContext) return anchor.resolveY(anchorContext);
+        throw new IllegalArgumentException("Cannot resolve a vertical anchor from " + context);
     }
 
     /** Registries.FEATURE as old mods meant it: the feature types, which are the registry FEATURE_TYPE now. */
@@ -77,6 +179,11 @@ public final class W26World {
     /** The map form of a codec, as the type registries want it: the codec's own if it has one. */
     static <T> MapCodec<T> map(Codec<T> codec) {
         return codec instanceof MapCodec.MapCodecCodec<T> m ? m.codec() : MapCodec.assumeMapUnsafe(codec);
+    }
+
+    /** DFU's MapCodec.codec() bridge was removed; retain the codec wrapper older mods expect. */
+    public static <T> Codec<T> mapCodec(MapCodec<T> codec) {
+        return new MapCodec.MapCodecCodec<>(codec);
     }
 
     /** new RootPlacerType(codec): the constructor is private on 26.4 and takes the map codec. */

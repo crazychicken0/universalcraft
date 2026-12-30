@@ -102,7 +102,14 @@ public final class WorldMore {
     }
 
     public static ItemStack[] getItems(Ingredient i) {
-        return i.items().map(h -> new ItemStack((Holder<Item>) h)).toArray(ItemStack[]::new);
+        try {
+            return i.items().map(h -> new ItemStack((Holder<Item>) h)).toArray(ItemStack[]::new);
+        } catch (IllegalStateException unbound) {
+            // 1.20.1 Forge exposed the vanilla horse foods as a built-in Ingredient. On 26.4 that tag can be
+            // absent altogether, so Moonlight's registerHorseFood cannot enumerate it before a world is loaded.
+            if (unbound.getMessage() == null || !unbound.getMessage().contains("minecraft:horse_food")) throw unbound;
+            return C27Animals.defaultHorseFood().items().map(h -> new ItemStack((Holder<Item>) h)).toArray(ItemStack[]::new);
+        }
     }
 
     /** Without the empty places a shaped recipe used to list: ingredients cannot be empty any more. */

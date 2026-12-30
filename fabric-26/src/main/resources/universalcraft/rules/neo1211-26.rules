@@ -4,6 +4,8 @@
 adapt net/minecraft/world/item/crafting/Recipe.getSerializer()Ldev/universalcraft/shim/NeoRecipeSerializer; getSerializer()Lnet/minecraft/world/item/crafting/RecipeSerializer; up= down= ret=NeoRecipes.toMod back=NeoRecipes.toGame
 
 # Registry, codec and helper changes
+<1.21.2:neoforge class net/minecraft/advancements/critereon/ContextAwarePredicate net/minecraft/core/Holder
+<1.21.2:neoforge get net/minecraft/advancements/critereon/ContextAwarePredicate.CODEC:Lcom/mojang/serialization/Codec; net/minecraft/world/level/storage/loot/predicates/LootItemCondition.DIRECT_CODEC
 <1.21.2:neoforge class net/minecraft/world/item/ArmorMaterial dev/universalcraft/shim/NeoArmorMaterial
 <1.21.2:neoforge class net/minecraft/world/item/ArmorMaterial$Layer dev/universalcraft/shim/NeoArmorMaterial$Layer
 <1.20.5 class net/minecraft/world/item/ArmorMaterial dev/universalcraft/shim/OldArmorMaterial
@@ -11,6 +13,7 @@ adapt net/minecraft/world/item/crafting/Recipe.getSerializer()Ldev/universalcraf
 <1.21.2:neoforge class net/minecraft/world/item/equipment/ArmorMaterial dev/universalcraft/shim/NeoArmorMaterial
 <1.20.5 class net/minecraft/world/item/equipment/ArmorMaterial dev/universalcraft/shim/OldArmorMaterial
 get net/minecraft/world/item/equipment/ArmorMaterials.NETHERITE:Lnet/minecraft/core/Holder; NeoArmors.netherite
+get net/minecraft/world/item/equipment/ArmorMaterials.LEATHER:Lnet/minecraft/core/Holder; NeoArmors.leather
 get net/minecraft/core/registries/Registries.ARMOR_MATERIAL:Lnet/minecraft/resources/ResourceKey; NeoArmors.key
 get net/minecraft/world/item/ItemStack.STRICT_CODEC:Lcom/mojang/serialization/Codec; NeoCalls.strictStackCodec
 get net/minecraft/world/level/biome/MobSpawnSettings$SpawnerData.CODEC:Lcom/mojang/serialization/Codec; NeoCalls.spawnerCodec
@@ -102,6 +105,16 @@ call net/minecraft/world/item/SwordItem.createAttributes(Ldev/universalcraft/shi
 call net/minecraft/world/item/SwordItem.createAttributes(Ldev/universalcraft/shim/OldTier;FF)Lnet/minecraft/world/item/component/ItemAttributeModifiers; NeoCalls.toolAttributes
 call net/minecraft/world/item/DiggerItem.createAttributes(Ldev/universalcraft/shim/OldTier;IF)Lnet/minecraft/world/item/component/ItemAttributeModifiers; NeoCalls.toolAttributesWhole
 call net/minecraft/world/item/DiggerItem.createAttributes(Ldev/universalcraft/shim/OldTier;FF)Lnet/minecraft/world/item/component/ItemAttributeModifiers; NeoCalls.toolAttributes
+call net/minecraft/world/item/AxeItem.createAttributes(Ldev/universalcraft/shim/OldTier;IF)Lnet/minecraft/world/item/component/ItemAttributeModifiers; NeoCalls.toolAttributesWhole
+call net/minecraft/world/item/AxeItem.createAttributes(Ldev/universalcraft/shim/OldTier;FF)Lnet/minecraft/world/item/component/ItemAttributeModifiers; NeoCalls.toolAttributes
+# FIRE_RESISTANT became the DamageResistant component, configured through Item.Properties.fireResistant().
+get net/minecraft/core/component/DataComponents.FIRE_RESISTANT:Lnet/minecraft/core/component/DataComponentType; NeoCalls.fireResistantComponent
+# The target method remains but the meanings differ; force those writes through the adapter for 1.21.1 NeoForge.
+<1.21.2:neoforge call net/minecraft/world/item/Item$Properties.component(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Lnet/minecraft/world/item/Item$Properties; NeoCalls.itemComponent
+<1.21.2:neoforge call net/minecraft/core/Registry.addAlias(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;)V NeoCalls.registryAlias
+<1.21.2:neoforge call net/minecraft/core/MappedRegistry.addAlias(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;)V NeoCalls.registryAlias
+<1.21.2:neoforge call net/neoforged/neoforge/registries/BaseMappedRegistry.addAlias(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;)V NeoCalls.registryAlias
+put net/minecraft/world/level/block/Block.descriptionId:Ljava/lang/String; W26World.setBlockDescriptionId
 # Swords are ordinary items with components now.
 <1.21.2:neoforge class net/minecraft/world/item/SwordItem dev/universalcraft/shim/OldSwordItem
 get net/minecraft/advancements/predicates/entity/EntityPredicate.ADVANCEMENT_CODEC:Lcom/mojang/serialization/Codec; NeoCalls.advancementPredicateCodec

@@ -59,7 +59,7 @@ final class MixinRetarget {
     void apply(Map<String, byte[]> files, Set<String> listed) {
         this.files = files;
         for (String m : listed) files.computeIfPresent(m + ".class", (n, b) -> Mixins.edit(b, this::mixin));
-        if (renamed.isEmpty() && exposed.isEmpty() && reads.isEmpty() && invokes.isEmpty()) return;
+        if (renamed.isEmpty() && exposed.isEmpty() && reads.isEmpty() && writes.isEmpty() && invokes.isEmpty()) return;
         files.replaceAll((n, b) -> n.endsWith(".class") && !n.startsWith("META-INF/") ? Mixins.edit(b, this::finish) : b);
     }
 
@@ -192,7 +192,7 @@ final class MixinRetarget {
             } else {
                 if (MixinVerifier.field(games.now(t), List.of(name), desc) != null) return false;
                 FieldNode to = field(t, name, desc);
-                if (to == null) return read(c, m, targets, name, desc);
+                if (to == null) return write(c, m, targets, name, desc) || read(c, m, targets, name, desc);
                 found.add(to.name);
             }
         }
@@ -218,6 +218,18 @@ final class MixinRetarget {
         return c.methods.remove(m);
     }
 
+    /** A setter accessor of an instance field that is gone but that a "put" rule translates. */
+    private boolean write(ClassNode c, MethodNode m, List<String> targets, String name, String desc) {
+        if (targets.size() != 1 || (m.access & Opcodes.ACC_STATIC) != 0 || Type.getArgumentTypes(m.desc).length != 1
+                || Type.getReturnType(m.desc) != Type.VOID_TYPE) return false;
+        String t = targets.get(0);
+        FieldNode old = MixinVerifier.field(games.before(t), List.of(name), desc);
+        if (old == null || (old.access & Opcodes.ACC_STATIC) != 0 || !rules.coversWrite(t, name + ":" + desc, now)) return false;
+        writes.put(c.name + "." + m.name + m.desc, new String[] {t, name, desc});
+        note("accessor " + c.name + "." + m.name, name, t + "." + name, "write through a put rule");
+        return c.methods.remove(m);
+    }
+
     /**
      * client27: an invoker of an instance method that is gone but that a "call" rule answers: the invoker is removed and
      * its calls become calls of the method (after a cast to the target), which the rule then turns into its shim.
@@ -240,6 +252,9 @@ final class MixinRetarget {
     /** Getter accessors whose calls become field reads, "mixin.method desc" to {target, field, desc}. */
     private final Map<String, String[]> reads = new HashMap<>();
 
+    /** Setter accessors whose calls become field writes, "mixin.method desc" to {target, field, desc}. */
+    private final Map<String, String[]> writes = new HashMap<>();
+
     /** Follows renamed and rule-translated shadows into every class that uses them, such as a mixin's inner classes. */
     private boolean finish(ClassNode c) {
         boolean changed = false;
@@ -249,6 +264,13 @@ final class MixinRetarget {
                     String[] r = reads.get(x.owner + "." + x.name + x.desc);
                     m.instructions.insertBefore(x, new TypeInsnNode(Opcodes.CHECKCAST, r[0]));
                     m.instructions.set(x, new FieldInsnNode(Opcodes.GETFIELD, r[0], r[1], r[2]));
+                    changed = true;
+                } else if (i instanceof MethodInsnNode x && writes.containsKey(x.owner + "." + x.name + x.desc)) {
+                    String[] r = writes.get(x.owner + "." + x.name + x.desc);
+                    m.instructions.insertBefore(x, new InsnNode(Opcodes.SWAP));
+                    m.instructions.insertBefore(x, new TypeInsnNode(Opcodes.CHECKCAST, r[0]));
+                    m.instructions.insertBefore(x, new InsnNode(Opcodes.SWAP));
+                    m.instructions.set(x, new FieldInsnNode(Opcodes.PUTFIELD, r[0], r[1], r[2]));
                     changed = true;
                 } else if (i instanceof MethodInsnNode x && invokes.containsKey(x.owner + "." + x.name + x.desc)) {
                     String[] r = invokes.get(x.owner + "." + x.name + x.desc);

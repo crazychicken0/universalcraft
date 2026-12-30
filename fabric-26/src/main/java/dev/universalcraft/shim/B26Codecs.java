@@ -15,4 +15,9 @@ public final class B26Codecs {
     public static <E> RegistryFileCodec<E> create(ResourceKey<? extends Registry<E>> key, Codec<E> codec) {
         return (RegistryFileCodec<E>) RegistryFileCodec.create(key, codec, true);
     }
+
+    /** Keeps the 1.21.1 overload's inline policy when adapting it to 26.4. */
+    public static <E> RegistryFileCodec<E> createWithInline(ResourceKey<? extends Registry<E>> key, Codec<E> codec, boolean allowInline) {
+        return (RegistryFileCodec<E>) RegistryFileCodec.create(key, codec, allowInline);
+    }
 }

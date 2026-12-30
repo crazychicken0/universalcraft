@@ -31,6 +31,11 @@ public final class T15Eggs {
         return TypedEntityData.getType(new ItemStack(egg));
     }
 
+    /** The removed SpawnEggItem.getType(ItemStack), now carried by the item's typed entity data component. */
+    public static EntityType<?> typeFromStack(SpawnEggItem egg, ItemStack stack) {
+        return TypedEntityData.getType(stack);
+    }
+
     /** SpawnEggItem.byId(EntityType): the egg for this type, or null if there is none. */
     public static SpawnEggItem eggFor(EntityType<?> type) {
         return SpawnEggItem.byId(type).map(Holder::value).filter(i -> i instanceof SpawnEggItem).map(i -> (SpawnEggItem) i).orElse(null);

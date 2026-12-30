@@ -18,6 +18,21 @@ public final class NeoArmors {
     }
 
     private static net.minecraft.core.Holder<NeoArmorMaterial> netherite;
+    private static net.minecraft.core.Holder<NeoArmorMaterial> leather;
+
+    /** ArmorMaterials.LEATHER as it was in 1.21.1, for mods that make armour of it. */
+    public static synchronized net.minecraft.core.Holder<NeoArmorMaterial> leather() {
+        if (leather == null) {
+            java.util.Map<OldArmorItem.Type, Integer> defense = new java.util.EnumMap<>(OldArmorItem.Type.class);
+            defense.put(OldArmorItem.Type.HELMET, 1);
+            defense.put(OldArmorItem.Type.CHESTPLATE, 3);
+            defense.put(OldArmorItem.Type.LEGGINGS, 2);
+            defense.put(OldArmorItem.Type.BOOTS, 1);
+            leather = net.minecraft.core.Holder.direct(new NeoArmorMaterial(defense, 15, net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER,
+                    () -> net.minecraft.world.item.crafting.Ingredient.of(net.minecraft.world.item.Items.LEATHER), java.util.List.of(), 0.0F, 0.0F));
+        }
+        return leather;
+    }
 
     /** ArmorMaterials.NETHERITE as it was in 1.21.1, for mods that make armour of it. */
     public static synchronized net.minecraft.core.Holder<NeoArmorMaterial> netherite() {

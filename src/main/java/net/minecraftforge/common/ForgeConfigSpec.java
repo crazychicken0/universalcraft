@@ -61,6 +61,12 @@ public class ForgeConfigSpec implements IConfigSpec<ForgeConfigSpec> {
         return data != null;
     }
 
+    /** Commented view used by NeoForge's editable-config bridge. */
+    public com.electronwill.nightconfig.core.CommentedConfig loadedConfig() {
+        if (data == null) throw new IllegalStateException("Config has not been loaded");
+        return table(data);
+    }
+
     public void afterReload() {
         values.forEach(ConfigValue::clearCache);
     }

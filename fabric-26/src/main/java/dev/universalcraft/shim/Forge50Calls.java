@@ -52,6 +52,12 @@ public final class Forge50Calls implements net.fabricmc.api.ModInitializer {
         return com.mojang.serialization.MapCodec.unit(value).codec();
     }
 
+    /** Smithing trim template details are now fixed by data on the item rather than a constructor factory. */
+    public static net.minecraft.world.item.SmithingTemplateItem armorTrimTemplate(
+            net.minecraft.resources.ResourceKey<net.minecraft.world.item.Item> pattern, net.minecraft.world.flag.FeatureFlag[] flags) {
+        return net.minecraft.world.item.SmithingTemplateItem.createArmorTrimTemplate(itemProperties());
+    }
+
     // Block settings: a dye no longer passes as a map colour, and glowing is told by the state alone.
     /** The old test was also given the level and position; it gets an empty level here. */
     public static net.minecraft.world.level.block.state.BlockBehaviour.Properties emissiveRendering(

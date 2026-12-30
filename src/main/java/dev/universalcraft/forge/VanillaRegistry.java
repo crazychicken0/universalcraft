@@ -39,6 +39,9 @@ public final class VanillaRegistry<V> extends net.minecraftforge.registries.Forg
 
     @Override
     public void addAlias(ResourceLocation from, ResourceLocation to) {
+        // Fabric can retain an alias even if its target has no entry. A later mod registration under from then fails;
+        // Forge registries with removed vanilla targets instead leave that name available to the mod.
+        if (!registry.containsKey(to)) return;
         ((net.fabricmc.fabric.api.event.registry.FabricRegistry) registry).addAlias(from, to);
     }
 

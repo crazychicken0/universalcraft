@@ -40,6 +40,13 @@ public final class T11Dispense26 {
             }
 
             @Override
+            public T11DispenseItemBehavior put(Item item, T11DispenseItemBehavior behavior) {
+                T11DispenseItemBehavior previous = get(item);
+                CODE.put(item, List.of(new Code(behavior)));
+                return previous;
+            }
+
+            @Override
             public java.util.Set<Entry<Item, T11DispenseItemBehavior>> entrySet() {
                 var entries = new java.util.HashSet<Entry<Item, T11DispenseItemBehavior>>();
                 CODE.forEach((item, code) -> entries.add(Map.entry(item, ((Code) code.get(0)).old())));

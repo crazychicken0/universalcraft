@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-/** Advancement API expected by mods made before 1.20.2. */
+/** Advancement API expected by mods made before 1.21.2. */
 public final class T14Advancements {
     private T14Advancements() { }
 

@@ -12,6 +12,22 @@ new net/minecraft/world/level/levelgen/feature/Feature(Ldev/universalcraft/shim/
 call net/minecraft/world/level/levelgen/feature/Feature.config()Ldev/universalcraft/shim/W26FeatureConfiguration; W26World.featureConfig
 get net/minecraft/world/entity/animal/equine/AbstractHorse.FOOD_ITEMS:Lnet/minecraft/world/item/crafting/Ingredient; C27Animals.horseFood
 put net/minecraft/world/entity/animal/equine/AbstractHorse.FOOD_ITEMS:Lnet/minecraft/world/item/crafting/Ingredient; C27Animals.setHorseFood
+# 1.21.1's Quark registers a custom data component from this codec; 26.4 renamed the codec field.
+<26.4 get net/minecraft/world/item/component/CustomData.CODEC_WITH_ID:Lcom/mojang/serialization/Codec; C26CustomData.codec
+new net/minecraft/world/level/block/grower/TreeGrower(Ljava/lang/String;Ljava/util/Optional;Ljava/util/Optional;Ljava/util/Optional;)V W26TreeGrowers.create
+new net/minecraft/world/item/SpawnEggItem(Lnet/minecraft/world/entity/EntityType;IILnet/minecraft/world/item/Item$Properties;)V W26World.spawnEgg
+# NeoForge's DeferredSpawnEggItem calls the old constructor as super(...), so preserve its entity type in properties.
+adapt net/minecraft/world/item/SpawnEggItem.<init>(Lnet/minecraft/world/entity/EntityType;IILnet/minecraft/world/item/Item$Properties;)V <init>(Lnet/minecraft/world/item/Item$Properties;)V up=W26World.spawnEggProperties($0;$3)
+call net/minecraft/world/item/SpawnEggItem.getType(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/entity/EntityType; T15Eggs.typeFromStack
+# 26.4 replaced a pack version plus optional integer range with one range of PackFormat values.
+adapt net/minecraft/server/packs/metadata/pack/PackMetadataSection.<init>(Lnet/minecraft/network/chat/Component;ILjava/util/Optional;)V <init>(Lnet/minecraft/network/chat/Component;Lnet/minecraft/util/InclusiveRange;)V up=$0,W26World.packFormats($1;$2)
+class net/minecraft/world/item/EitherHolder dev/universalcraft/shim/OldEitherHolder
+new net/minecraft/world/item/JukeboxPlayable(Lnet/minecraft/world/item/EitherHolder;Z)V W26World.jukeboxPlayable
+new net/minecraft/world/item/JukeboxPlayable(Ldev/universalcraft/shim/OldEitherHolder;Z)V W26World.jukeboxPlayable
+<1.21.2:neoforge call net/minecraft/commands/arguments/blocks/BlockStateParser.parseForBlock(Lnet/minecraft/core/HolderLookup;Lcom/mojang/brigadier/StringReader;Z)Lnet/minecraft/commands/arguments/blocks/BlockStateParser$BlockResult; W26World.parseForBlock
+<1.21.2:neoforge call net/minecraft/commands/arguments/blocks/BlockStateParser.parseForBlock(Lnet/minecraft/core/HolderLookup;Ljava/lang/String;Z)Lnet/minecraft/commands/arguments/blocks/BlockStateParser$BlockResult; W26World.parseForBlockString
+<26.4 call net/minecraft/world/level/levelgen/VerticalAnchor.resolveY(Lnet/minecraft/world/level/levelgen/WorldGenerationContext;)I W26World.resolveAnchorY
+<26.4 call com/mojang/serialization/MapCodec.codec()Lcom/mojang/serialization/Codec; W26World.mapCodec
 get net/minecraft/core/registries/Registries.CONFIGURED_FEATURE:Lnet/minecraft/resources/ResourceKey; W26World.configuredFeatureKey
 <26.3 get net/minecraft/core/registries/Registries.FEATURE:Lnet/minecraft/resources/ResourceKey; W26World.featureTypeKey
 get net/minecraftforge/registries/ForgeRegistries.FEATURES:Lnet/minecraftforge/registries/IForgeRegistry; W26World.features

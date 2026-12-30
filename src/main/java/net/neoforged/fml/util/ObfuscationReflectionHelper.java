@@ -4,6 +4,7 @@ import net.minecraftforge.fml.util.ObfuscationReflectionHelper.UnableToFindField
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Constructor;
 
 /** NeoForge's access to private members by name. Only a member that has the same name here can be found. */
 public final class ObfuscationReflectionHelper {
@@ -12,6 +13,16 @@ public final class ObfuscationReflectionHelper {
 
     public static Method findMethod(Class<?> type, String name, Class<?>... parameters) {
         return net.minecraftforge.fml.util.ObfuscationReflectionHelper.findMethod(type, name, parameters);
+    }
+
+    public static <T> Constructor<T> findConstructor(Class<T> type, Class<?>... parameters) {
+        try {
+            Constructor<T> constructor = type.getDeclaredConstructor(parameters);
+            constructor.setAccessible(true);
+            return constructor;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not find constructor of " + type.getName(), e);
+        }
     }
 
     public static <T> Field findField(Class<? super T> type, String name) {

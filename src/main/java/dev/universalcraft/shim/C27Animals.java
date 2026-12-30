@@ -54,9 +54,13 @@ public final class C27Animals {
         try {
             return Ingredient.of(WorldRegistries.getOrCreateTag(net.minecraft.core.registries.BuiltInRegistries.ITEM, ItemTags.HORSE_FOOD));
         } catch (IllegalStateException unbound) {
-            return Ingredient.of(Items.WHEAT, Items.SUGAR, Items.HAY_BLOCK, Items.APPLE, Items.GOLDEN_CARROT,
-                    Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE);
+            return defaultHorseFood();
         }
+    }
+
+    static Ingredient defaultHorseFood() {
+        return Ingredient.of(Items.WHEAT, Items.SUGAR, Items.HAY_BLOCK, Items.APPLE, Items.GOLDEN_CARROT,
+                Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE);
     }
 
     public static void setHorseFood(Ingredient food) {

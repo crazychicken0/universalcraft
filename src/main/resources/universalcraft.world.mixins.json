@@ -4,7 +4,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "ArrowAccess", "BlockBehaviourMixin", "CustomDataAccess", "CustomDataMixin", "EntityDataBuilderMixin", "FoodDataAccess",
-    "ItemMixin", "ItemStackMixin", "LevelChunkMixin", "MultiNeighborUpdateMixin", "TagInputAccess", "TagOutputAccess"
+    "ItemMixin", "ItemStackMixin", "LevelChunkMixin", "MapCodecCompatMixin", "MultiNeighborUpdateMixin", "TagInputAccess", "TagOutputAccess"
   ],
   "injectors": { "defaultRequire": 1 }
 }

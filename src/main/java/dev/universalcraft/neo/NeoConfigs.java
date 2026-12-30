@@ -37,6 +37,14 @@ public final class NeoConfigs {
         for (ModConfig c : all()) if (c.getType() == type) load(c, null);
     }
 
+    public static synchronized void loadConfigs(ModConfig.Type type, Path directory) {
+        for (ModConfig c : all()) {
+            if (c.getType() != type) continue;
+            if (c.getSpec() instanceof net.neoforged.neoforge.common.ModConfigSpec spec && spec.isLoaded()) continue;
+            load(c, directory);
+        }
+    }
+
     /** Server configs live with the others, unless the world has a copy of its own. */
     public static void worldStarting(Path world) {
         for (ModConfig c : all()) if (c.getType() == ModConfig.Type.SERVER) load(c, world.resolve("serverconfig"));

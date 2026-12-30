@@ -119,10 +119,16 @@ public final class T7Registries {
             try {
                 target = real.get();
             } catch (IllegalStateException unavailable) {
-                if (key.equals(Registries.ENCHANTMENT) && name.equals("getValue") && n == 1) {
-                    if (args[0] instanceof ResourceLocation id) return WorldMore.enchantment(ResourceKey.create(Registries.ENCHANTMENT, id));
+                if (key.equals(Registries.ENCHANTMENT) && n == 1) {
+                    ResourceKey<Enchantment> enchantmentKey = null;
+                    if (args[0] instanceof ResourceLocation id) enchantmentKey = ResourceKey.create(Registries.ENCHANTMENT, id);
                     if (args[0] instanceof ResourceKey<?> registryKey && registryKey.isFor(Registries.ENCHANTMENT)) {
-                        return WorldMore.enchantment(ResourceKey.create(Registries.ENCHANTMENT, registryKey.location()));
+                        enchantmentKey = ResourceKey.create(Registries.ENCHANTMENT, registryKey.location());
+                    }
+                    if (enchantmentKey != null) {
+                        Enchantment enchantment = WorldMore.enchantment(enchantmentKey);
+                        if (name.equals("getValue")) return enchantment;
+                        if (name.equals("getOptional")) return Optional.of(enchantment);
                     }
                 }
                 throw unavailable;
