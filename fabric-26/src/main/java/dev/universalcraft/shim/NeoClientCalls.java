@@ -242,4 +242,9 @@ public final class NeoClientCalls {
     public static net.minecraft.client.DeltaTracker timer(Minecraft mc) {
         return mc.getDeltaTracker();
     }
+
+    /** AbstractWidget.isHoveredOrFocused() (removed in 26.x). */
+    public static boolean isHoveredOrFocused(net.minecraft.client.gui.components.AbstractWidget widget) {
+        return widget.isHovered() || widget.isFocused();
+    }
 }
