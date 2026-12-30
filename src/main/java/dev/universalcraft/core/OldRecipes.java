@@ -30,6 +30,7 @@ final class OldRecipes {
     private boolean convertLegacyIngredients = true;
     private boolean requireTrimPattern;
     private final Map<String, String> trimPatternsByTemplate = new TreeMap<>();
+    private final Map<String, Set<String>> populatedTagsByRecipe = new TreeMap<>();
     /** forge: item tags that neither the mods nor Forge define: empty on Forge too, unless another mod fills them. */
     private final Set<String> unfilled = new java.util.TreeSet<>();
     private boolean usedConditions;
@@ -95,18 +96,25 @@ final class OldRecipes {
             if (OTHER.matcher(name).matches()) unchecked++;
             // loot_modifiers are read by Forge's LootModifierManager (tinkers8), biome_modifier by ForgeBiomes (biomes26).
             if (name.matches("data/[^/]+/forge/(?!biome_).*_modifier/.+\\.json")) problem("a Forge data file kind (" + name.split("/")[2] + ")");
-            if (ADVANCEMENT.matcher(name).matches()) {
-                advancement(e);
-                continue;
-            }
-            if (!RECIPE.matcher(name).matches()) continue;
+            Matcher path = RECIPE.matcher(name);
+            if (!path.matches()) continue;
             try {
                 JsonObject recipe = Converter.json(e.getValue());
-                if (recipe(recipe)) e.setValue(Converter.bytes(recipe));
+                if (recipe(recipe)) {
+                    if (fabricConditions) {
+                        Set<String> populated = requiredTags(recipe);
+                        if (!populated.isEmpty()) {
+                            addPopulatedTags(recipe, populated);
+                            populatedTagsByRecipe.put(path.group(1) + ":" + path.group(2), populated);
+                        }
+                    }
+                    e.setValue(Converter.bytes(recipe));
+                }
             } catch (RuntimeException bad) { // malformed in any way
                 problem("a recipe that cannot be read");
             }
         }
+        for (var e : files.entrySet()) if (ADVANCEMENT.matcher(e.getKey()).matches()) advancement(e);
         problems.forEach((what, n) -> report.blockers.add(n + " data files use " + what + ", which nothing here reads"));
         if (!unfilled.isEmpty()) report.warnings.add("recipes use " + unfilled.size() + " forge: tags that neither the supplied mods nor Forge define; they stay empty "
                 + "unless another installed mod fills them: " + String.join(", ", unfilled));
@@ -138,13 +146,25 @@ final class OldRecipes {
         } catch (RuntimeException bad) { // malformed; passed on as before, and the game reports it
             return;
         }
-        if (!a.has("conditions")) return;
-        if (!fabricConditions) {
-            problem("Forge conditions");
-            return;
+        if (a.has("conditions")) {
+            if (!fabricConditions) {
+                problem("Forge conditions");
+                return;
+            }
+            ForgeDataConditions.wrapTop(a);
+            usedConditions = true;
         }
-        ForgeDataConditions.wrapTop(a);
-        usedConditions = true;
+        if (fabricConditions) {
+            Set<String> populated = new java.util.TreeSet<>();
+            JsonObject rewards = a.has("rewards") && a.get("rewards").isJsonObject() ? a.getAsJsonObject("rewards") : null;
+            JsonArray unlocked = rewards != null && rewards.has("recipes") && rewards.get("recipes").isJsonArray()
+                    ? rewards.getAsJsonArray("recipes") : new JsonArray();
+            for (JsonElement recipe : unlocked) {
+                Set<String> tags = populatedTagsByRecipe.get(recipe.getAsString());
+                if (tags != null) populated.addAll(tags);
+            }
+            if (!populated.isEmpty()) addPopulatedTags(a, populated);
+        }
         e.setValue(Converter.bytes(a));
     }
 
@@ -217,6 +237,54 @@ final class OldRecipes {
             }
         }
         return true;
+    }
+
+    /** Empty item tags make the 26.4 ingredient codec fail; a data pack may populate the tag later. */
+    private Set<String> requiredTags(JsonObject recipe) {
+        Set<String> tags = new java.util.TreeSet<>();
+        collectRecipeTags(recipe, tags);
+        return tags;
+    }
+
+    private static void addPopulatedTags(JsonObject file, Set<String> tags) {
+        JsonArray conditions = new JsonArray();
+        JsonElement existing = file.get(ForgeDataConditions.FABRIC_KEY);
+        if (existing != null) {
+            if (existing.isJsonArray()) conditions.addAll(existing.getAsJsonArray());
+            else if (existing.isJsonObject()) conditions.add(existing);
+        }
+        JsonObject populated = new JsonObject();
+        populated.addProperty("condition", "fabric:tags_populated");
+        JsonArray values = new JsonArray();
+        tags.forEach(values::add);
+        populated.add("values", values);
+        if (!conditions.contains(populated)) conditions.add(populated);
+        file.add(ForgeDataConditions.FABRIC_KEY, conditions);
+    }
+
+    private static void collectRecipeTags(JsonObject recipe, Set<String> tags) {
+        JsonElement ingredient = recipe.get("ingredient");
+        if (ingredient != null) collectIngredientTag(ingredient, tags);
+        JsonElement ingredients = recipe.get("ingredients");
+        if (ingredients != null) {
+            if (ingredients.isJsonArray()) ingredients.getAsJsonArray().forEach(one -> collectIngredientTag(one, tags));
+            else collectIngredientTag(ingredients, tags);
+        }
+        JsonElement key = recipe.get("key");
+        if (key != null && key.isJsonObject()) key.getAsJsonObject().entrySet().forEach(e -> collectIngredientTag(e.getValue(), tags));
+        JsonElement sequence = recipe.get("sequence");
+        if (sequence != null && sequence.isJsonArray()) {
+            for (JsonElement step : sequence.getAsJsonArray()) if (step.isJsonObject()) collectRecipeTags(step.getAsJsonObject(), tags);
+        }
+    }
+
+    private static void collectIngredientTag(JsonElement ingredient, Set<String> tags) {
+        if (ingredient.isJsonPrimitive() && ingredient.getAsJsonPrimitive().isString()) {
+            String value = ingredient.getAsString();
+            if (value.startsWith("#")) tags.add(value.substring(1));
+        } else if (ingredient.isJsonArray() && ingredient.getAsJsonArray().size() == 1) {
+            collectIngredientTag(ingredient.getAsJsonArray().get(0), tags);
+        }
     }
 
     private String trimPattern(JsonElement template) {

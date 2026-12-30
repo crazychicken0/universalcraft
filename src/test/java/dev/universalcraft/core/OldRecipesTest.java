@@ -119,6 +119,30 @@ class OldRecipesTest {
         assertEquals("minecraft:flint", recipe.getAsJsonObject("result").get("id").getAsString());
     }
 
+    @Test
+    void emptyTagIngredientsAreGuardedByFabricResourceConditions() {
+        Map<String, byte[]> files = new HashMap<>();
+        files.put(PATH, ("{\"type\":\"minecraft:crafting_shapeless\","
+                + "\"fabric:load_conditions\":[{\"condition\":\"fabric:true\"}],"
+                + "\"ingredients\":[{\"tag\":\"quark:revertable_chests\"}],"
+                + "\"result\":{\"item\":\"minecraft:chest\"}}")
+                .getBytes(StandardCharsets.UTF_8));
+        String advancementPath = "data/mymod/advancement/chest_revert.json";
+        files.put(advancementPath, "{\"rewards\":{\"recipes\":[\"mymod:cooking/soup\"]}}"
+                .getBytes(StandardCharsets.UTF_8));
+
+        new OldRecipes(new TreeSet<>()).fabricConditions(true).convert(files, new Report());
+
+        var recipe = Converter.json(files.get(PATH));
+        var conditions = recipe.getAsJsonArray("fabric:load_conditions");
+        assertEquals("fabric:true", conditions.get(0).getAsJsonObject().get("condition").getAsString());
+        assertEquals("fabric:tags_populated", conditions.get(1).getAsJsonObject().get("condition").getAsString());
+        assertEquals("quark:revertable_chests", conditions.get(1).getAsJsonObject().getAsJsonArray("values").get(0).getAsString());
+        var unlockConditions = Converter.json(files.get(advancementPath)).getAsJsonArray("fabric:load_conditions");
+        assertEquals("fabric:tags_populated", unlockConditions.get(0).getAsJsonObject().get("condition").getAsString());
+        assertEquals("quark:revertable_chests", unlockConditions.get(0).getAsJsonObject().getAsJsonArray("values").get(0).getAsString());
+    }
+
     /** A Forge mod's serializer parses its ingredients itself and needs the objects. */
     @Test
     void ownRecipeTypeKeepsIngredientObjects() {

@@ -456,7 +456,8 @@ final class NeoPath {
                 boolean oldTrimPatterns = Converter.compare(source, "1.21.5") < 0 && Converter.compare(converter.target.version, "1.21.5") >= 0;
                 if (oldIngredients || oldTrimPatterns) {
                     OldRecipes recipes = new OldRecipes(new java.util.TreeSet<>());
-                    if (oldIngredients) recipes.codecIngredients(Converter.compare(source, "1.20.2") >= 0).fabricIngredients(converter.hasFabricApi)
+                    if (oldIngredients) recipes.codecIngredients(Converter.compare(source, "1.20.2") >= 0)
+                            .fabricConditions(converter.hasFabricApi).fabricIngredients(converter.hasFabricApi)
                             .requireTrimPattern(oldTrimPatterns);
                     else recipes.trimPatternsOnly();
                     recipes.convert(j.out, j.report);
