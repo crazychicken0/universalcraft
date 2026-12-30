@@ -208,6 +208,11 @@ public final class NeoClientCalls {
         return OLD_BLOCK_FORMAT;
     }
 
+    /** DefaultVertexFormat.BLOCK for pre-26.x mods: 32 bytes (8 ints/vertex), matching ModelsVertices.STRIDE. */
+    public static com.mojang.blaze3d.vertex.VertexFormat blockFormat() {
+        return OLD_BLOCK_FORMAT;
+    }
+
     /** MeshData.vertexBuffer(): adapts 26.4's 28-byte BLOCK buffer to 1.21.1's 32-byte layout for older mods. */
     public static java.nio.ByteBuffer meshVertexBuffer(com.mojang.blaze3d.vertex.MeshData meshData) {
         return dev.universalcraft.neo.BlockVertexLayout.convertBlock28To32(
