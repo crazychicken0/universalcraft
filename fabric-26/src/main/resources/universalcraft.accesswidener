@@ -30,3 +30,4 @@ accessible field net/minecraft/world/level/block/state/BlockBehaviour$BlockState
 # forge112: one menu type serves every 1.12.2 container.
 accessible class net/minecraft/world/inventory/MenuType$MenuSupplier
 accessible method net/minecraft/world/inventory/MenuType <init> (Lnet/minecraft/world/inventory/MenuType$MenuSupplier;Lnet/minecraft/world/flag/FeatureFlagSet;)V
+accessible class net/minecraft/world/item/CreativeModeTab$Output
