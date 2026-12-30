@@ -156,9 +156,43 @@ public final class NeoClientCalls {
         return id;
     }
 
-    /** MeshData.DrawState.format() (removed in 26.x): returns DefaultVertexFormat.BLOCK. */
+    private static final com.mojang.blaze3d.vertex.VertexFormat OLD_BLOCK_FORMAT =
+            com.mojang.blaze3d.vertex.VertexFormat.builder(0)
+                    .addAttribute("Position", com.mojang.renderpearl.api.GpuFormat.RGB32_FLOAT)
+                    .addAttribute("Color", com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM)
+                    .addAttribute("UV0", com.mojang.renderpearl.api.GpuFormat.RG32_FLOAT)
+                    .addAttribute("UV2", com.mojang.renderpearl.api.GpuFormat.RG16_SINT)
+                    .addAttribute("Normal", com.mojang.renderpearl.api.GpuFormat.RGBA8_SNORM)
+                    .build();
+
+    /** MeshData.DrawState.format() (removed in 26.x): returns 1.21.1's 32-byte BLOCK layout. */
     public static com.mojang.blaze3d.vertex.VertexFormat drawStateFormat(com.mojang.blaze3d.vertex.MeshData.DrawState state) {
-        return com.mojang.blaze3d.vertex.DefaultVertexFormat.BLOCK;
+        return OLD_BLOCK_FORMAT;
+    }
+
+    /** MeshData.vertexBuffer(): adapts 26.4's 28-byte BLOCK buffer to 1.21.1's 32-byte layout for older mods. */
+    public static java.nio.ByteBuffer meshVertexBuffer(com.mojang.blaze3d.vertex.MeshData meshData) {
+        return dev.universalcraft.neo.BlockVertexLayout.convertBlock28To32(
+                meshData.vertexBuffer(), meshData.drawState().vertexCount());
+    }
+
+    /** Lighting.setupFor3DItems() (replaced by GameRenderer.lighting().setupFor(ITEMS_3D) in 26.x). */
+    public static void setupFor3DItems() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && mc.gameRenderer != null && mc.gameRenderer.lighting() != null) {
+            mc.gameRenderer.lighting().setupFor(com.mojang.blaze3d.platform.Lighting.Entry.ITEMS_3D);
+        }
+    }
+
+    /** FirstPersonHandsAndItemsRenderer.offHandItem / mainHandItem (moved to render state in 26.x). */
+    public static net.minecraft.world.item.ItemStack offHandItem(net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer renderer) {
+        var player = Minecraft.getInstance().player;
+        return player != null ? player.getOffhandItem() : net.minecraft.world.item.ItemStack.EMPTY;
+    }
+
+    public static net.minecraft.world.item.ItemStack mainHandItem(net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer renderer) {
+        var player = Minecraft.getInstance().player;
+        return player != null ? player.getMainHandItem() : net.minecraft.world.item.ItemStack.EMPTY;
     }
 
     /** Minecraft.getTimer() (renamed to getDeltaTracker() in 26.x). */

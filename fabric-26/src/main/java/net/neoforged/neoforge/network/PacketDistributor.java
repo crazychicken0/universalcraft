@@ -1,6 +1,10 @@
 package net.neoforged.neoforge.network;
 
+import dev.universalcraft.neo.NeoPayloadFabric;
+import dev.universalcraft.neo.NeoPayloadFabricClient;
+import dev.universalcraft.neo.NeoPayloadRegistry;
 import net.fabricmc.api.EnvType;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -13,17 +17,13 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-
 /**
- * NeoForge's PacketDistributor over Fabric networking. Registered payloads are sent normally; payloads whose
- * RegisterPayloadHandlersEvent handler is not yet wired to Fabric are skipped with a one-time warning instead of
- * failing Netty's encoder with ClassCastException (DiscardedPayload) and disconnecting the player.
+ * NeoForge's PacketDistributor over Fabric networking. Payloads registered via {@code RegisterPayloadHandlersEvent}
+ * are sent normally; payloads that a mod never registered are skipped with a one-time warning instead of failing
+ * Netty's encoder with ClassCastException (DiscardedPayload) and disconnecting the player.
  */
 public final class PacketDistributor {
     private static final Logger LOG = LoggerFactory.getLogger("UniversalCraft");
-    private static final Set<Identifier> WARNED = ConcurrentHashMap.newKeySet();
 
     private PacketDistributor() { }
 
@@ -51,28 +51,32 @@ public final class PacketDistributor {
     }
 
     public static void sendToPlayersTrackingEntity(Entity entity, CustomPacketPayload message, CustomPacketPayload... payloads) {
-        if (entity.level() instanceof ServerLevel level) {
-            for (ServerPlayer player : level.players()) {
-                if (player != entity) sendToPlayer(player, message, payloads);
-            }
+        if (!(entity.level() instanceof ServerLevel)) return;
+        ServerPlayer self = entity instanceof ServerPlayer sp ? sp : null;
+        for (ServerPlayer player : NeoPayloadRegistry.trackingRecipients(PlayerLookup.tracking(entity), self, false)) {
+            sendToPlayer(player, message, payloads);
         }
     }
 
     public static void sendToPlayersTrackingEntityAndSelf(Entity entity, CustomPacketPayload message, CustomPacketPayload... payloads) {
-        if (entity.level() instanceof ServerLevel level) {
-            for (ServerPlayer player : level.players()) sendToPlayer(player, message, payloads);
+        if (!(entity.level() instanceof ServerLevel)) return;
+        ServerPlayer self = entity instanceof ServerPlayer sp ? sp : null;
+        for (ServerPlayer player : NeoPayloadRegistry.trackingRecipients(PlayerLookup.tracking(entity), self, true)) {
+            sendToPlayer(player, message, payloads);
         }
     }
 
     public static void sendToPlayersTrackingChunk(ServerLevel level, ChunkPos chunkPos, CustomPacketPayload message,
             CustomPacketPayload... payloads) {
-        for (ServerPlayer player : level.players()) sendToPlayer(player, message, payloads);
+        for (ServerPlayer player : PlayerLookup.tracking(level, chunkPos)) {
+            sendToPlayer(player, message, payloads);
+        }
     }
 
     public static void sendToServer(CustomPacketPayload message, CustomPacketPayload... payloads) {
         if (FabricLoader.getInstance().getEnvironmentType() != EnvType.CLIENT) return;
-        warnUnwired(message);
-        for (CustomPacketPayload p : payloads) warnUnwired(p);
+        NeoPayloadFabricClient.sendToServer(message);
+        for (CustomPacketPayload p : payloads) NeoPayloadFabricClient.sendToServer(p);
     }
 
     private static void sendOne(ServerPlayer player, CustomPacketPayload payload) {
@@ -80,10 +84,11 @@ public final class PacketDistributor {
         try {
             if (ServerPlayNetworking.canSend(player, payload.type())) {
                 ServerPlayNetworking.send(player, payload);
+                NeoPayloadFabric.logSend("server", payload);
                 return;
             }
         } catch (IllegalArgumentException ignored) {
-            // Payload type is not registered with Fabric's PayloadTypeRegistry yet.
+            // Payload type is not registered with Fabric's PayloadTypeRegistry.
         }
         warnUnwired(payload);
     }
@@ -91,7 +96,7 @@ public final class PacketDistributor {
     private static void warnUnwired(CustomPacketPayload payload) {
         if (payload == null) return;
         Identifier id = payload.type().id();
-        if (WARNED.add(id)) {
+        if (NeoPayloadRegistry.shouldWarnUnwired(id.toString())) {
             LOG.warn("UniversalCraft: NeoForge payload {} is not registered with Fabric networking yet; skipped", id);
         }
     }

@@ -8,6 +8,7 @@ public final class NeoClientBootstrap implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         if (NeoMods.converted().isEmpty()) return;
+        NeoPayloadRegistry.registerClient();
         NeoMods.post(mod -> new net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent());
         registerParticles();
         registerMenuScreens();

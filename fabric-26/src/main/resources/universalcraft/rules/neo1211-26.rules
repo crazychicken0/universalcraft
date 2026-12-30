@@ -208,4 +208,8 @@ call net/minecraft/client/renderer/LevelRenderer.getLightColor(Lnet/minecraft/cl
 <1.21.2:neoforge call net/minecraft/resources/Identifier.getVariant()Ljava/lang/String; NeoClientCalls.modelVariant
 <1.21.2:neoforge call net/minecraft/resources/Identifier.id()Lnet/minecraft/resources/Identifier; NeoClientCalls.modelId
 <1.21.2:neoforge call com/mojang/blaze3d/vertex/MeshData$DrawState.format()Lcom/mojang/blaze3d/vertex/VertexFormat; NeoClientCalls.drawStateFormat
+<1.21.2:neoforge call com/mojang/blaze3d/vertex/MeshData.vertexBuffer()Ljava/nio/ByteBuffer; NeoClientCalls.meshVertexBuffer
+call com/mojang/blaze3d/platform/Lighting.setupFor3DItems()V NeoClientCalls.setupFor3DItems
+get net/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer.offHandItem:Lnet/minecraft/world/item/ItemStack; NeoClientCalls.offHandItem
+get net/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer.mainHandItem:Lnet/minecraft/world/item/ItemStack; NeoClientCalls.mainHandItem
 <1.21.2:neoforge call net/minecraft/client/Minecraft.getTimer()Lnet/minecraft/client/DeltaTracker; NeoClientCalls.timer
