@@ -30,7 +30,8 @@ final class ForgeLayerMixins {
             "/universalcraft.tinkers4.mixins.json", "/universalcraft.tinkers4-26.mixins.json", "/universalcraft.tinkers5.mixins.json",
             "/universalcraft.client27.mixins.json", "/universalcraft.fluids26-26.mixins.json", "/universalcraft.tinkers13.mixins.json",
             "/universalcraft.hooks26.mixins.json", "/universalcraft.screens33.mixins.json",
-            "/universalcraft.visual37.mixins.json", "/universalcraft.tinkers14.mixins.json", "/universalcraft.delight41.mixins.json");
+            "/universalcraft.visual37.mixins.json", "/universalcraft.tinkers14.mixins.json", "/universalcraft.delight41.mixins.json",
+            "/universalcraft.attachments.mixins.json");
     private static final Set<String> NOT_ADDED = Set.of("Lorg/spongepowered/asm/mixin/Shadow;", "Lorg/spongepowered/asm/mixin/Unique;",
             "Lorg/spongepowered/asm/mixin/Overwrite;", "Lorg/spongepowered/asm/mixin/injection/Inject;",
             "Lorg/spongepowered/asm/mixin/injection/Redirect;", "Lorg/spongepowered/asm/mixin/injection/ModifyArg;",

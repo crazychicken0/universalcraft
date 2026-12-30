@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.universalcraft.neo.attach.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["AttachEntityMixin", "AttachBlockEntityMixin", "AttachLevelMixin", "AttachChunkMixin", "AttachLevelChunkMixin", "AttachChunkDataMixin", "AttachPlayerMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

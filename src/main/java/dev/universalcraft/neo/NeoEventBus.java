@@ -29,6 +29,9 @@ import java.util.function.Consumer;
 public final class NeoEventBus implements IEventBus {
     private record Listener(Object owner, Class<?> type, EventPriority priority, boolean receiveCanceled, Consumer<Event> action) { }
 
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("UniversalCraft/NeoForge");
+    private static final java.util.Set<String> FAILED = ConcurrentHashMap.newKeySet();
+
     private final List<Listener> listeners = new CopyOnWriteArrayList<>();
     private final Map<Class<?>, Listener[]> byEvent = new ConcurrentHashMap<>();
     private final boolean mod;
@@ -190,6 +193,11 @@ public final class NeoEventBus implements IEventBus {
                 if (event instanceof FMLCommonSetupEvent && worldDataUnavailable(e)) {
                     var mod = ModLoadingContext.get().current();
                     NeoMods.deferWorldData(mod, () -> l.action.accept(event));
+                    continue;
+                }
+                if (!mod && e instanceof LinkageError) {
+                    // The mod asks for something UniversalCraft lacks: its listener does nothing, but the world goes on.
+                    if (FAILED.add(event.getClass().getName() + " " + e.getMessage())) LOG.error("A NeoForge mod's listener for {} cannot run", event.getClass().getName(), e);
                     continue;
                 }
                 String name = event.getClass().getName();
