@@ -29,6 +29,7 @@ new net/minecraft/world/item/JukeboxPlayable(Ldev/universalcraft/shim/OldEitherH
 <26.4 call net/minecraft/world/level/levelgen/VerticalAnchor.resolveY(Lnet/minecraft/world/level/levelgen/WorldGenerationContext;)I W26World.resolveAnchorY
 <26.4 call com/mojang/serialization/MapCodec.codec()Lcom/mojang/serialization/Codec; W26World.mapCodec
 <26.4 call com/mojang/serialization/MapCodec.codec()Lcom/mojang/serialization/MapCodec; W26World.mapCodecValue
+<26.4 call net/minecraft/world/level/storage/SavedDataStorage.readTagFromDisk(Ljava/lang/String;Lnet/minecraft/util/datafix/DataFixTypes;I)Lnet/minecraft/nbt/CompoundTag; W26World.readTagFromDisk
 get net/minecraft/core/registries/Registries.CONFIGURED_FEATURE:Lnet/minecraft/resources/ResourceKey; W26World.configuredFeatureKey
 <26.3 get net/minecraft/core/registries/Registries.FEATURE:Lnet/minecraft/resources/ResourceKey; W26World.featureTypeKey
 get net/minecraftforge/registries/ForgeRegistries.FEATURES:Lnet/minecraftforge/registries/IForgeRegistry; W26World.features

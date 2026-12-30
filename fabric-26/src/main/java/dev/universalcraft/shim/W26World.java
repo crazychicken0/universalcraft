@@ -2,6 +2,10 @@ package dev.universalcraft.shim;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import dev.universalcraft.world.mixin26.W26SavedDataStorageAccess;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Optional;
 import dev.universalcraft.forge.VanillaRegistry;
 import dev.universalcraft.world.BlockDescriptionAccess;
 import java.lang.reflect.Constructor;
@@ -33,7 +37,8 @@ import net.minecraft.world.level.levelgen.feature.rootplacers.RootPlacerType;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
 import net.minecraftforge.registries.IForgeRegistry;
-import java.util.Optional;
+import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.level.storage.SavedDataStorage;
 
 /** World generation of 26.2 and older on 26.3 and later (world26; see W26Feature). */
 public final class W26World {
@@ -180,6 +185,13 @@ public final class W26World {
     /** The map form of a codec, as the type registries want it: the codec's own if it has one. */
     public static <T> MapCodec<T> map(Codec<T> codec) {
         return codec instanceof MapCodec.MapCodecCodec<T> m ? m.codec() : MapCodec.assumeMapUnsafe(codec);
+    }
+
+    /** 26.4 takes the saved-data path where older versions took its name. */
+    public static net.minecraft.nbt.CompoundTag readTagFromDisk(SavedDataStorage storage, String name, DataFixTypes type, int version)
+            throws IOException {
+        Path dataFile = ((W26SavedDataStorageAccess) storage).universalcraft$dataFolder().resolve(name + ".dat");
+        return storage.readTagFromDisk(dataFile, type, version);
     }
 
     /** DFU's MapCodec.codec() bridge was removed; retain the codec wrapper older mods expect. */
