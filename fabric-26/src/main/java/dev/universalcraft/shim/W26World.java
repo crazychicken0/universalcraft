@@ -3,6 +3,7 @@ package dev.universalcraft.shim;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import dev.universalcraft.forge.VanillaRegistry;
+import dev.universalcraft.world.BlockDescriptionAccess;
 import java.lang.reflect.Constructor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -117,8 +118,10 @@ public final class W26World {
         return BlockStateParser.parseForBlock((HolderGetter<Block>) lookup, input, allowNbt);
     }
 
-    /** 26.4 derives block description ids from the id set on its properties at registration time. */
-    public static void setBlockDescriptionId(Object block, String descriptionId) { }
+    /** NameChanger writes the old Block description field after construction; 26.4 stores it on BlockBehaviour. */
+    public static void setBlockDescriptionId(Object block, String descriptionId) {
+        ((BlockDescriptionAccess) block).universalcraft$setDescriptionId(descriptionId);
+    }
 
     /** VerticalAnchor.resolveY(PlacementContext): placement contexts now carry the anchor context directly. */
     public static int resolveAnchorY(VerticalAnchor anchor, Object context) {
@@ -182,6 +185,11 @@ public final class W26World {
     /** DFU's MapCodec.codec() bridge was removed; retain the codec wrapper older mods expect. */
     public static <T> Codec<T> mapCodec(MapCodec<T> codec) {
         return new MapCodec.MapCodecCodec<>(codec);
+    }
+
+    /** Some carried DFU call sites return MapCodec directly; 26.4 removed that identity method too. */
+    public static <T> MapCodec<T> mapCodecValue(MapCodec<T> codec) {
+        return codec;
     }
 
     /** new RootPlacerType(codec): the constructor is private on 26.4 and takes the map codec. */

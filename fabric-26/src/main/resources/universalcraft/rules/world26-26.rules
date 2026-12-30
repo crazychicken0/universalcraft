@@ -28,6 +28,7 @@ new net/minecraft/world/item/JukeboxPlayable(Ldev/universalcraft/shim/OldEitherH
 <1.21.2:neoforge call net/minecraft/commands/arguments/blocks/BlockStateParser.parseForBlock(Lnet/minecraft/core/HolderLookup;Ljava/lang/String;Z)Lnet/minecraft/commands/arguments/blocks/BlockStateParser$BlockResult; W26World.parseForBlockString
 <26.4 call net/minecraft/world/level/levelgen/VerticalAnchor.resolveY(Lnet/minecraft/world/level/levelgen/WorldGenerationContext;)I W26World.resolveAnchorY
 <26.4 call com/mojang/serialization/MapCodec.codec()Lcom/mojang/serialization/Codec; W26World.mapCodec
+<26.4 call com/mojang/serialization/MapCodec.codec()Lcom/mojang/serialization/MapCodec; W26World.mapCodecValue
 get net/minecraft/core/registries/Registries.CONFIGURED_FEATURE:Lnet/minecraft/resources/ResourceKey; W26World.configuredFeatureKey
 <26.3 get net/minecraft/core/registries/Registries.FEATURE:Lnet/minecraft/resources/ResourceKey; W26World.featureTypeKey
 get net/minecraftforge/registries/ForgeRegistries.FEATURES:Lnet/minecraftforge/registries/IForgeRegistry; W26World.features

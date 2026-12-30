@@ -89,6 +89,7 @@ public final class ForgeBootstrap implements ModInitializer {
         ForgeMods.post(InterModEnqueueEvent::new);
         ForgeMods.post(InterModProcessEvent::new);
         ForgeMods.post(FMLLoadCompleteEvent::new);
+        VanillaRegistry.resolvePendingAliases();
         ForgeMods.finished();
     }
 

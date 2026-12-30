@@ -9,6 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.registries.IForgeRegistry;
 
 import java.util.Collection;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +19,8 @@ import java.util.Set;
 
 /** One of the game's own registries, seen through Forge's interface. */
 public final class VanillaRegistry<V> extends net.minecraftforge.registries.ForgeRegistry<V> {
+    private static final Map<Registry<?>, Map<ResourceLocation, ResourceLocation>> PENDING_ALIASES =
+            Collections.synchronizedMap(new IdentityHashMap<>());
     private final Registry<V> registry;
 
     public VanillaRegistry(Registry<V> registry) {
@@ -39,10 +43,37 @@ public final class VanillaRegistry<V> extends net.minecraftforge.registries.Forg
 
     @Override
     public void addAlias(ResourceLocation from, ResourceLocation to) {
-        // Fabric can retain an alias even if its target has no entry. A later mod registration under from then fails;
-        // Forge registries with removed vanilla targets instead leave that name available to the mod.
-        if (!registry.containsKey(to)) return;
-        ((net.fabricmc.fabric.api.event.registry.FabricRegistry) registry).addAlias(from, to);
+        synchronized (PENDING_ALIASES) {
+            PENDING_ALIASES.computeIfAbsent(registry, ignored -> new java.util.LinkedHashMap<>()).put(from, to);
+        }
+    }
+
+    /** Forge aliases may name an entry another mod registers later in this registry pass. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static void addAlias(Registry<?> registry, String from, String to) {
+        new VanillaRegistry((Registry) registry).addAlias(ResourceLocation.parse(from), ResourceLocation.parse(to));
+    }
+
+    /** Applies aliases after all mod registrations have run, leaving aliases for genuinely removed entries unused. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static void resolvePendingAliases() {
+        synchronized (PENDING_ALIASES) {
+            Iterator<Map.Entry<Registry<?>, Map<ResourceLocation, ResourceLocation>>> registries = PENDING_ALIASES.entrySet().iterator();
+            while (registries.hasNext()) {
+                Map.Entry<Registry<?>, Map<ResourceLocation, ResourceLocation>> pending = registries.next();
+                Registry registry = pending.getKey();
+                Iterator<Map.Entry<ResourceLocation, ResourceLocation>> aliases = pending.getValue().entrySet().iterator();
+                while (aliases.hasNext()) {
+                    Map.Entry<ResourceLocation, ResourceLocation> alias = aliases.next();
+                    if (!registry.containsKey(alias.getValue())) continue;
+                    if (!registry.containsKey(alias.getKey())) {
+                        ((net.fabricmc.fabric.api.event.registry.FabricRegistry) registry).addAlias(alias.getKey(), alias.getValue());
+                    }
+                    aliases.remove();
+                }
+                if (pending.getValue().isEmpty()) registries.remove();
+            }
+        }
     }
 
     @Override

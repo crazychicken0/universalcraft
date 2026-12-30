@@ -429,7 +429,8 @@ final class ForgePath {
             T21Data.convert(m.out, source, converter.target.version, m.report); // tinkers21
             if (Converter.compare(source, "1.21") < 0) PaintingData.convert(m.out, m.report);
             if (Converter.compare(source, "1.20.5") < 0) {
-                OldRecipes recipes = new OldRecipes(tags).fabricConditions(converter.hasFabricApi);
+                OldRecipes recipes = new OldRecipes(tags).fabricConditions(converter.hasFabricApi)
+                        .requireTrimPattern(Converter.compare(converter.target.version, "1.21.5") >= 0);
                 recipes.convert(m.out, m.report);
                 if (recipes.usedConditions()) {
                     meta.getAsJsonObject("depends").addProperty(ForgeDataConditions.DEPENDENCY, "*");

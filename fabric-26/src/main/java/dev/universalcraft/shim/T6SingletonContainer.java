@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.level.storage.loot.entries.SingleEntryContainerBase;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import java.util.List;
 
@@ -41,7 +42,7 @@ public abstract class T6SingletonContainer extends SingleEntryContainerBase {
                 Codec.INT.optionalFieldOf("quality", 0).forGetter(entry -> ((T6SingletonContainer) entry).universalcraft$quality()),
                 LootItemCondition.DIRECT_CODEC.listOf().optionalFieldOf("conditions", List.of())
                         .forGetter(entry -> List.of(((T6SingletonContainer) entry).universalcraft$conditions())),
-                LootItemFunction.DIRECT_CODEC.listOf().optionalFieldOf("functions", List.of())
+                LootItemFunctions.DIRECT_CODEC.listOf().optionalFieldOf("functions", List.of())
                         .forGetter(entry -> List.of(((T6SingletonContainer) entry).universalcraft$functions())));
     }
 

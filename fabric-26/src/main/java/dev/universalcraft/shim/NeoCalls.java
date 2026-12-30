@@ -462,7 +462,7 @@ public final class NeoCalls {
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static void registryAlias(Registry registry, net.minecraft.resources.Identifier from,
             net.minecraft.resources.Identifier to) {
-        if (registry.containsKey(to)) ((net.fabricmc.fabric.api.event.registry.FabricRegistry) registry).addAlias(from, to);
+        dev.universalcraft.forge.VanillaRegistry.addAlias(registry, from.toString(), to.toString());
     }
 
     /** EntityPredicate.ADVANCEMENT_CODEC: the predicate an advancement's trigger names the player with. */
