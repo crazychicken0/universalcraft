@@ -79,6 +79,14 @@ public final class NeoClientCalls {
         return new java.util.HashMap<>();
     }
 
+    /** RenderSystem.shaderLightDirections (removed in 26.x): the level's two light directions, Lighting.DIFFUSE_LIGHT_0 and 1. */
+    public static org.joml.Vector3f[] shaderLightDirections() {
+        return new org.joml.Vector3f[] {
+                new org.joml.Vector3f(0.2F, 1.0F, -0.7F).normalize(),
+                new org.joml.Vector3f(-0.2F, 1.0F, 0.7F).normalize()
+        };
+    }
+
     /** NeoForge's RenderTarget.enableStencil(): no-op on 26.4 where stencil is part of the target format. */
     public static void enableStencil(com.mojang.blaze3d.pipeline.RenderTarget target) {
     }

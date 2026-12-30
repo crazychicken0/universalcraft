@@ -34,9 +34,13 @@ class MixinRetargetNeoRuleTest {
     Path cache;
 
     private Game fakeGame(String version, String target, String field, String desc, boolean named) throws Exception {
+        return fakeGame(version, target, field, desc, named, Opcodes.ACC_PRIVATE);
+    }
+
+    private Game fakeGame(String version, String target, String field, String desc, boolean named, int flags) throws Exception {
         ClassWriter w = new ClassWriter(0);
         w.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, target, null, "java/lang/Object", null);
-        if (field != null) w.visitField(Opcodes.ACC_PRIVATE, field, desc, null, null).visitEnd();
+        if (field != null) w.visitField(flags, field, desc, null, null).visitEnd();
         w.visitEnd();
         try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(cache.resolve(version + "-client.jar")))) {
             zip.putNextEntry(new ZipEntry(target + ".class"));
@@ -113,5 +117,72 @@ class MixinRetargetNeoRuleTest {
             }
         }
         assertEquals(List.of(target + ".providers:Ljava/util/Map;"), gets);
+    }
+
+    private static byte[] staticAccessorMixin(String target, String name, String field, String desc) {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V17, Opcodes.ACC_PUBLIC | Opcodes.ACC_INTERFACE | Opcodes.ACC_ABSTRACT, name, null, "java/lang/Object", null);
+        var mx = w.visitAnnotation("Lorg/spongepowered/asm/mixin/Mixin;", false);
+        var values = mx.visitArray("value");
+        values.visit(null, org.objectweb.asm.Type.getObjectType(target));
+        values.visitEnd();
+        mx.visitEnd();
+        MethodVisitor m = w.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "getField", "()" + desc, null, null);
+        var acc = m.visitAnnotation("Lorg/spongepowered/asm/mixin/gen/Accessor;", false);
+        acc.visit("value", field);
+        acc.visitEnd();
+        m.visitCode();
+        m.visitInsn(Opcodes.ACONST_NULL);
+        m.visitInsn(Opcodes.ARETURN);
+        m.visitMaxs(0, 0);
+        m.visitEnd();
+        w.visitEnd();
+        return w.toByteArray();
+    }
+
+    private static byte[] staticCaller(String accessor, String desc) {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, "mod/CallerStatic", null, "java/lang/Object", null);
+        MethodVisitor m = w.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "call", "()" + desc, null, null);
+        m.visitCode();
+        m.visitMethodInsn(Opcodes.INVOKESTATIC, accessor, "getField", "()" + desc, true);
+        m.visitInsn(Opcodes.ARETURN);
+        m.visitMaxs(0, 0);
+        m.visitEnd();
+        w.visitEnd();
+        return w.toByteArray();
+    }
+
+    @Test
+    void neoforgeStaticAccessorUsesGetRule() throws Exception {
+        String target = "com/mojang/blaze3d/systems/RenderSystem";
+        String accessor = "mod/mixin/RenderSystemAccessor";
+        String desc = "[Lorg/joml/Vector3f;";
+        Game before = fakeGame("1.21.1", target, "shaderLightDirections", desc, false, Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC);
+        Game after = fakeGame("26.4", target, null, null, true);
+        Rules rules = Rules.of("get " + target + ".shaderLightDirections:" + desc + " Client31Frames.mapRenderer");
+        MixinGames games = new MixinGames(before, after, new Remapper() { });
+        Universe now = new Universe(List.of(after.classes));
+
+        Map<String, byte[]> files = new LinkedHashMap<>();
+        files.put(accessor + ".class", staticAccessorMixin(target, accessor, "shaderLightDirections", desc));
+        files.put("mod/CallerStatic.class", staticCaller(accessor, desc));
+
+        Report report = new Report();
+        new MixinRetarget(games, rules, now, true, report).apply(files, Set.of(accessor));
+
+        ClassNode accNode = new ClassNode();
+        new ClassReader(files.get(accessor + ".class")).accept(accNode, 0);
+        assertTrue(accNode.methods.isEmpty(), "static accessor method should be removed");
+
+        ClassNode callerNode = new ClassNode();
+        new ClassReader(files.get("mod/CallerStatic.class")).accept(callerNode, 0);
+        List<String> gets = new ArrayList<>();
+        for (MethodNode mn : callerNode.methods) {
+            for (AbstractInsnNode i : mn.instructions) {
+                if (i instanceof FieldInsnNode f && f.getOpcode() == Opcodes.GETSTATIC) gets.add(f.owner + "." + f.name + ":" + f.desc);
+            }
+        }
+        assertEquals(List.of(target + ".shaderLightDirections:" + desc), gets);
     }
 }

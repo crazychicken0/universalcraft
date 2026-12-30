@@ -187,6 +187,7 @@ call net/minecraft/client/renderer/entity/EntityRenderers.register(Lnet/minecraf
 <1.21.2:neoforge extend com/mojang/blaze3d/pipeline/RenderTarget dev/universalcraft/shim/OldRenderTarget
 <1.21.2:neoforge call com/mojang/blaze3d/pipeline/RenderTarget.enableStencil()V NeoClientCalls.enableStencil
 get net/minecraft/client/particle/ParticleEngine.providers:Ljava/util/Map; NeoClientCalls.particleProviders
+get com/mojang/blaze3d/systems/RenderSystem.shaderLightDirections:[Lorg/joml/Vector3f; NeoClientCalls.shaderLightDirections
 call net/minecraft/client/renderer/rendertype/RenderType.bufferSize()I NeoClientCalls.bufferSize
 <1.21.2:neoforge class net/neoforged/neoforge/client/ChunkRenderTypeSet net/minecraftforge/client/ChunkRenderTypeSet
 <1.21.2:neoforge class net/neoforged/neoforge/client/model/data/ModelData net/minecraftforge/client/model/data/ModelData

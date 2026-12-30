@@ -204,16 +204,20 @@ final class MixinRetarget {
     }
 
     /**
-     * A getter accessor of an instance field that is gone but that a "get" rule translates: the accessor is removed and
-     * its calls become reads of the field (after a cast to the target), which the rule then turns into its shim.
+     * A getter accessor of an instance or static field that is gone but that a "get" rule translates: the accessor is
+     * removed and its calls become reads of the field (after a cast to the target, for an instance field), which the
+     * rule then turns into its shim.
      */
     private boolean read(ClassNode c, MethodNode m, List<String> targets, String name, String desc) {
-        if (targets.size() != 1 || (m.access & Opcodes.ACC_STATIC) != 0 || Type.getArgumentTypes(m.desc).length != 0
+        if (targets.size() != 1 || Type.getArgumentTypes(m.desc).length != 0
                 || Type.getReturnType(m.desc) == Type.VOID_TYPE) return false;
         String t = targets.get(0);
         FieldNode old = MixinVerifier.field(games.before(t), List.of(name), desc);
+        boolean isStatic = (m.access & Opcodes.ACC_STATIC) != 0;
         boolean covered = rules.covers(t, name + ":" + desc, now);
-        if (!covered || (old == null ? !neoforge : (old.access & Opcodes.ACC_STATIC) != 0)) return false;
+        // A class the game never had is a stand-in; a get rule for one of its fields is evidence enough.
+        if (!covered || (old == null ? (games.exists(t) || games.existed(t)) && !neoforge
+                : ((old.access & Opcodes.ACC_STATIC) != 0) != isStatic)) return false;
         reads.put(c.name + "." + m.name + m.desc, new String[] {t, name, desc});
         note("accessor " + c.name + "." + m.name, name, t + "." + name, "read through a get rule");
         return c.methods.remove(m);
@@ -263,8 +267,12 @@ final class MixinRetarget {
             for (AbstractInsnNode i : m.instructions.toArray()) {
                 if (i instanceof MethodInsnNode x && reads.containsKey(x.owner + "." + x.name + x.desc)) {
                     String[] r = reads.get(x.owner + "." + x.name + x.desc);
-                    m.instructions.insertBefore(x, new TypeInsnNode(Opcodes.CHECKCAST, r[0]));
-                    m.instructions.set(x, new FieldInsnNode(Opcodes.GETFIELD, r[0], r[1], r[2]));
+                    if (x.getOpcode() == Opcodes.INVOKESTATIC) {
+                        m.instructions.set(x, new FieldInsnNode(Opcodes.GETSTATIC, r[0], r[1], r[2]));
+                    } else {
+                        m.instructions.insertBefore(x, new TypeInsnNode(Opcodes.CHECKCAST, r[0]));
+                        m.instructions.set(x, new FieldInsnNode(Opcodes.GETFIELD, r[0], r[1], r[2]));
+                    }
                     changed = true;
                 } else if (i instanceof MethodInsnNode x && writes.containsKey(x.owner + "." + x.name + x.desc)) {
                     String[] r = writes.get(x.owner + "." + x.name + x.desc);
