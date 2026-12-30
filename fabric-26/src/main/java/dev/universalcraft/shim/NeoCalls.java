@@ -653,6 +653,12 @@ public final class NeoCalls {
         return net.minecraft.util.profiling.Profiler::get;
     }
 
+    /** LevelChunkSection(Registry<Biome>) -> LevelChunkSection(PalettedContainerFactory) in 26.x. */
+    public static net.minecraft.world.level.chunk.PalettedContainerFactory palettedContainerFactory(
+            net.minecraft.core.Registry<net.minecraft.world.level.biome.Biome> biomes) {
+        return net.minecraft.world.level.chunk.PalettedContainerFactory.create(biomes);
+    }
+
     private static Object postNeoEvent(String name, Object... args) {
         try {
             Class<?> type = Class.forName(name, false, NeoCalls.class.getClassLoader());

@@ -215,6 +215,11 @@ public final class NeoClientCalls {
 
     public static void disableCull() { }
 
+    /** Minecraft.renderBuffers() moved to GameRenderer.renderBuffers() in 26.x. */
+    public static net.minecraft.client.renderer.RenderBuffers renderBuffers(Minecraft mc) {
+        return mc.gameRenderer.renderBuffers();
+    }
+
     /** FirstPersonHandsAndItemsRenderer.offHandItem / mainHandItem (moved to render state in 26.x). */
     public static net.minecraft.world.item.ItemStack offHandItem(net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer renderer) {
         var player = Minecraft.getInstance().player;
