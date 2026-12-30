@@ -659,6 +659,28 @@ public final class NeoCalls {
         return net.minecraft.world.level.chunk.PalettedContainerFactory.create(biomes);
     }
 
+    /** NeoForge 1.21.1 ItemStack.getEnchantmentLevel(Holder<Enchantment>). */
+    public static int enchantmentLevel(ItemStack stack,
+            net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> enchantment) {
+        return enchantment == null ? 0 : stack.getEnchantments().getLevel(enchantment);
+    }
+
+    /** NeoForge 1.21.1 ItemStack.supportsEnchantment(Holder<Enchantment>). */
+    public static boolean supportsEnchantment(ItemStack stack,
+            net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> enchantment) {
+        return enchantment != null && enchantment.value().isSupportedItem(stack);
+    }
+
+    /** NeoForge 1.21.1 ItemStack.getTags(). */
+    public static java.util.stream.Stream<TagKey<Item>> stackTags(ItemStack stack) {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.wrapAsHolder(stack.getItem()).tags();
+    }
+
+    /** NeoForge 1.21.1 ItemStack.getBurnTime(RecipeType). */
+    public static int burnTime(ItemStack stack, RecipeType<?> recipeType) {
+        return dev.universalcraft.forge.ForgeFuel.burnTime(stack, recipeType);
+    }
+
     private static Object postNeoEvent(String name, Object... args) {
         try {
             Class<?> type = Class.forName(name, false, NeoCalls.class.getClassLoader());
