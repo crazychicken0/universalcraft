@@ -49,7 +49,7 @@ class World26FrequencyReductionRulesTest {
         List<String> fields = new ArrayList<>();
         for (MethodNode method : converted.methods) {
             for (AbstractInsnNode instruction : method.instructions) {
-                if (instruction instanceof FieldInsnNode field) fields.add(field.owner + "." + field.name + field.desc);
+                if (instruction instanceof FieldInsnNode field) fields.add(field.owner + "." + field.name + ":" + field.desc);
             }
         }
         assertTrue(fields.contains("net/minecraft/world/level/levelgen/structure/placement/AbstractSpreadingStructurePlacement$FrequencyReductionMethod.CODEC:Lcom/mojang/serialization/Codec;"),
