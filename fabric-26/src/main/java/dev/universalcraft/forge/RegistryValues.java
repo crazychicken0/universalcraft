@@ -4,12 +4,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import dev.universalcraft.shim.OldRecipeSerializer;
 import dev.universalcraft.shim.T15Serializers;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.world.item.crafting.RecipeSerializer;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Map;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 
 /**
  * tinkers15, the copy for 26.4 (see the 1.21.10 copy): recipe serializers of mods made before 1.20.2 are
