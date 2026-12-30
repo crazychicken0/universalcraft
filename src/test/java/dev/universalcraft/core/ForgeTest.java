@@ -148,6 +148,22 @@ class ForgeTest {
     }
 
     @Test
+    void forgePathInfersSmithingTrimPatternForOldSourceAnd26Target() {
+        Map<String, byte[]> files = new TreeMap<>();
+        files.put("data/example/trim_pattern/stripes.json", "{\"template_item\":\"example:stripes_template\"}".getBytes(StandardCharsets.UTF_8));
+        files.put("data/example/recipe/trim.json", ("{\"type\":\"minecraft:smithing_trim\","
+                + "\"template\":{\"item\":\"example:stripes_template\"},\"base\":{\"item\":\"minecraft:iron_chestplate\"},"
+                + "\"addition\":{\"item\":\"minecraft:amethyst_shard\"}}")
+                .getBytes(StandardCharsets.UTF_8));
+
+        Report report = new Report();
+        ForgePath.oldRecipes(Set.of(), true, "1.20.1", "26.4").convert(files, report);
+
+        assertEquals("example:stripes", Converter.json(files.get("data/example/recipe/trim.json")).get("pattern").getAsString());
+        assertTrue(report.blockers.isEmpty(), () -> report.blockers.toString());
+    }
+
+    @Test
     void absentLibraryParentsDoNotHideMissingGameMembers() {
         ClassInfo registry = new ClassInfo("net/minecraft/class_1", 1537, "java/lang/Object", List.of("absent/Library"));
         ClassInfo mine = new ClassInfo("m/Mine", 1, "absent/OtherMod", List.of());

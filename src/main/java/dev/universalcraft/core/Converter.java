@@ -539,7 +539,14 @@ public final class Converter {
         mod.files.put("fabric.mod.json", bytes(mod.meta));
         Map<String, byte[]> out = resources(mod.files, source);
         T21Data.convert(out, source, target.version, report); // tinkers21
+        fabricTrimPatterns(out, source, target.version, report);
         return out;
+    }
+
+    static void fabricTrimPatterns(Map<String, byte[]> files, String source, String target, Report report) {
+        if (OldRecipes.needsTrimPattern(source, target)) {
+            new OldRecipes(Set.of()).trimPatternsOnly().convert(files, report);
+        }
     }
 
     private void retarget(JsonObject meta) {

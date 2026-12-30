@@ -104,6 +104,22 @@ class OldRecipesTest {
     }
 
     @Test
+    void fabricPackInfersSmithingTrimPatternForPre1215Source() {
+        Map<String, byte[]> files = new HashMap<>();
+        files.put("data/example/trim_pattern/stripes.json", "{\"template_item\":\"example:stripes_template\"}".getBytes(StandardCharsets.UTF_8));
+        files.put("data/example/recipe/trim.json", ("{\"type\":\"minecraft:smithing_trim\","
+                + "\"template\":\"example:stripes_template\",\"base\":\"minecraft:iron_chestplate\","
+                + "\"addition\":\"minecraft:amethyst_shard\"}")
+                .getBytes(StandardCharsets.UTF_8));
+
+        Report report = new Report();
+        Converter.fabricTrimPatterns(files, "1.21.4", "26.4", report);
+
+        assertEquals("example:stripes", Converter.json(files.get("data/example/recipe/trim.json")).get("pattern").getAsString());
+        assertTrue(report.blockers.isEmpty(), () -> report.blockers.toString());
+    }
+
+    @Test
     void conditionWrappedVanillaRecipeStillConvertsItsIngredientsAndResult() {
         Map<String, byte[]> files = new HashMap<>();
         files.put(PATH, ("{\"type\":\"minecraft:crafting_shapeless\",\"conditions\":[{\"type\":\"forge:true\"}],"

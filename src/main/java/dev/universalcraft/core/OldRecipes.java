@@ -69,6 +69,10 @@ final class OldRecipes {
         return this;
     }
 
+    static boolean needsTrimPattern(String source, String target) {
+        return source != null && Converter.compare(source, "1.21.5") < 0 && Converter.compare(target, "1.21.5") >= 0;
+    }
+
     /** Whether any file's conditions now need Fabric API's resource conditions. */
     boolean usedConditions() {
         return usedConditions;

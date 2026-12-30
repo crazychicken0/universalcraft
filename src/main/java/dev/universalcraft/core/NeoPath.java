@@ -453,7 +453,7 @@ final class NeoPath {
             // Ingredients became strings in 1.21.2; smithing_trim gained its required pattern field in 1.21.5.
             if (j.toml != null) {
                 boolean oldIngredients = Converter.compare(source, "1.21.2") < 0 && Converter.compare(converter.target.version, "1.21.2") >= 0;
-                boolean oldTrimPatterns = Converter.compare(source, "1.21.5") < 0 && Converter.compare(converter.target.version, "1.21.5") >= 0;
+                boolean oldTrimPatterns = OldRecipes.needsTrimPattern(source, converter.target.version);
                 if (oldIngredients || oldTrimPatterns) {
                     OldRecipes recipes = new OldRecipes(new java.util.TreeSet<>());
                     if (oldIngredients) recipes.codecIngredients(Converter.compare(source, "1.20.2") >= 0)
