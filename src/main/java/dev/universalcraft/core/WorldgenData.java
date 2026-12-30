@@ -55,18 +55,64 @@ public final class WorldgenData {
         for (String name : new ArrayList<>(files.keySet())) {
             Matcher m = WORLDGEN.matcher(name);
             if (!m.matches()) continue;
+            String text = new String(files.get(name), StandardCharsets.UTF_8);
+            String withoutComments = commentsRemoved(text);
             JsonElement json;
             try {
-                json = JsonParser.parseString(new String(files.get(name), StandardCharsets.UTF_8));
+                json = JsonParser.parseString(withoutComments);
             } catch (RuntimeException e) {
                 continue; // not ours to judge; the game reports it as it would have
             }
             String now = path(name, source, target);
             JsonElement out = convert(now, json, source, target);
-            if (now.equals(name) && out.equals(json)) continue;
+            if (now.equals(name) && out.equals(json) && withoutComments.equals(text)) continue;
             files.remove(name);
             files.put(now, GSON.toJson(out).getBytes(StandardCharsets.UTF_8));
         }
+    }
+
+    /** Old worldgen JSON accepts comments; 26.4's resource parser does not. Keep comment markers inside strings. */
+    private static String commentsRemoved(String source) {
+        StringBuilder out = new StringBuilder(source.length());
+        boolean string = false, escaped = false, lineComment = false, blockComment = false;
+        for (int i = 0; i < source.length(); i++) {
+            char c = source.charAt(i), next = i + 1 < source.length() ? source.charAt(i + 1) : '\0';
+            if (lineComment) {
+                if (c == '\n' || c == '\r') {
+                    out.append(c);
+                    lineComment = false;
+                } else out.append(' ');
+                continue;
+            }
+            if (blockComment) {
+                if (c == '*' && next == '/') {
+                    out.append("  ");
+                    i++;
+                    blockComment = false;
+                } else out.append(c == '\n' || c == '\r' ? c : ' ');
+                continue;
+            }
+            if (string) {
+                out.append(c);
+                if (escaped) escaped = false;
+                else if (c == '\\') escaped = true;
+                else if (c == '"') string = false;
+                continue;
+            }
+            if (c == '"') {
+                string = true;
+                out.append(c);
+            } else if (c == '/' && next == '/') {
+                out.append("  ");
+                i++;
+                lineComment = true;
+            } else if (c == '/' && next == '*') {
+                out.append("  ");
+                i++;
+                blockComment = true;
+            } else out.append(c);
+        }
+        return blockComment ? source : out.toString();
     }
 
     /** Where a data file goes on the target. */

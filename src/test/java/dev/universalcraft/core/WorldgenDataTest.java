@@ -116,4 +116,19 @@ class WorldgenDataTest {
         assertTrue(files.containsKey("data/t/worldgen/feature/g.json"));
         assertEquals("{\"Name\": \"x\"}", new String(files.get("data/t/recipe/r.json"), StandardCharsets.UTF_8));
     }
+
+    @Test
+    void worldgenCommentsAreRemovedWithoutChangingStringValues() {
+        String source = "{\n  // lenient worldgen comment\n  \"name\": \"supplementaries:road_sign/https://example.invalid/a//b\",\n"
+                + "  \"elements\": []\n}";
+        Map<String, byte[]> files = new LinkedHashMap<>();
+        String path = "data/supplementaries/worldgen/template_pool/road_sign/feature_pool.json";
+        files.put(path, source.getBytes(StandardCharsets.UTF_8));
+
+        WorldgenData.convert(files, "1.21.1", "26.4");
+
+        String converted = new String(files.get(path), StandardCharsets.UTF_8);
+        assertEquals("supplementaries:road_sign/https://example.invalid/a//b", JsonParser.parseString(converted).getAsJsonObject().get("name").getAsString());
+        assertFalse(converted.contains("lenient worldgen comment"));
+    }
 }
