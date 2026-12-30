@@ -32,8 +32,7 @@ public class OldArmorItem extends Item implements OldItemParts.Answers {
         HELMET(EquipmentSlot.HEAD, "helmet", ArmorType.HELMET),
         CHESTPLATE(EquipmentSlot.CHEST, "chestplate", ArmorType.CHESTPLATE),
         LEGGINGS(EquipmentSlot.LEGS, "leggings", ArmorType.LEGGINGS),
-        BOOTS(EquipmentSlot.FEET, "boots", ArmorType.BOOTS),
-        BODY(EquipmentSlot.BODY, "body", ArmorType.BODY);
+        BOOTS(EquipmentSlot.FEET, "boots", ArmorType.BOOTS);
 
         public static final Type field_41934 = HELMET;
         public static final Type field_41935 = CHESTPLATE;
