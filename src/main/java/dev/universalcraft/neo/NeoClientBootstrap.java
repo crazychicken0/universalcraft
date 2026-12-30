@@ -15,6 +15,8 @@ public final class NeoClientBootstrap implements ClientModInitializer {
         registerMenuScreens();
         NeoMods.post(FMLClientSetupEvent::new);
         NeoBootstrap.finish();
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents.ENTITY_LOAD.register(
+                (entity, level) -> NeoGameEvents.postEntityJoin(entity, level, false));
     }
 
     /** NeoForge's EntityRenderersEvent.RegisterRenderers, when the carried library has it. */

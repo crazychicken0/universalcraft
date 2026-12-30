@@ -41,6 +41,11 @@ public final class NeoGameEvents implements ModInitializer {
                 u -> post(LEVEL + (u.loading() ? "Load" : "Unload"), u.level()));
     }
 
+    /** Posts NeoForge's EntityJoinLevelEvent when a client loads an entity (U1EntityJoinMixin only runs on the server). */
+    public static void postEntityJoin(Entity entity, net.minecraft.world.level.Level level, boolean loaded) {
+        post(JOIN, entity, level, loaded);
+    }
+
     private static void interact(UInteractEvent u) {
         InteractionHand hand = u.offHand() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
         Object player = u.player(), pos = u.pos();
