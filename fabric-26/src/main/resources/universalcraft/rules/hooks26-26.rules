@@ -7,5 +7,4 @@ adapt net/minecraft/world/level/block/BonemealableBlock.performBonemeal(Lnet/min
 adapt net/minecraft/world/level/block/BonemealableBlock.isValidBonemealTarget(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)Z isValidBonemealTarget(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/BonemealSource;)Z up=$0,$1,$2,H26Bonemeal.interaction($0) down=$0,$1,$2,0
 # Item.getDescriptionId() became final in 26.4; Item.getName(ItemStack) asks overrides through universalcraft$getDescriptionId().
 adapt net/minecraft/world/item/Item.getDescriptionId()Ljava/lang/String; universalcraft$getDescriptionId()Ljava/lang/String; down=
-call net/minecraft/world/item/Item.getDescriptionId()Ljava/lang/String; H26Items.plainDescriptionId
 call net/minecraft/world/item/Item.getOrCreateDescriptionId()Ljava/lang/String; H26Items.orCreateDescriptionId

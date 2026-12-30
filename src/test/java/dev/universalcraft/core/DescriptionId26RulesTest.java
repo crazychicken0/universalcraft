@@ -54,7 +54,14 @@ class DescriptionId26RulesTest {
         rules.source("1.21.1", true);
 
         ClassWriter iw = new ClassWriter(0);
-        iw.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, ITEM, null, "java/lang/Object", null);
+        iw.visit(Opcodes.V17, Opcodes.ACC_PUBLIC | Opcodes.ACC_ABSTRACT, ITEM, null, "java/lang/Object", null);
+        // as in 26.4: the method is still there, but final
+        MethodVisitor id = iw.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, "getDescriptionId", "()Ljava/lang/String;", null, null);
+        id.visitCode();
+        id.visitInsn(Opcodes.ACONST_NULL);
+        id.visitInsn(Opcodes.ARETURN);
+        id.visitMaxs(1, 1);
+        id.visitEnd();
         iw.visitEnd();
         ClassWriter bw = new ClassWriter(0);
         bw.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, BLOCK_ITEM, null, ITEM, null);
@@ -79,6 +86,7 @@ class DescriptionId26RulesTest {
             }
         }
         assertTrue(calls.contains("dev/universalcraft/shim/Item26TestShim.orCreateDescriptionId"), calls.toString());
-        assertTrue(calls.contains("dev/universalcraft/shim/Item26TestShim.plainDescriptionId"), calls.toString());
+        // the super call stays one: a shim would reach the mod's own override again
+        assertTrue(calls.contains(BLOCK_ITEM + ".getDescriptionId"), calls.toString());
     }
 }

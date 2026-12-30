@@ -21,16 +21,10 @@ public final class H26Items {
         return item.getDescriptionId();
     }
 
-    /** Item.getDescriptionId(): returns the item's description id (for super calls after adapt). */
-    public static String plainDescriptionId(Item item) {
-        return item.getDescriptionId();
-    }
-
-    /** Item.getOrCreateDescriptionId(): item.<namespace>.<path> for registered items, else getDescriptionId(). */
+    /** Item.getOrCreateDescriptionId(): item.namespace.path. Never asks the item: a mod's override calls this for its answer. */
     public static String orCreateDescriptionId(Item item) {
-        return BuiltInRegistries.ITEM.getResourceKey(item)
-                .map(k -> "item." + k.identifier().getNamespace() + "." + k.identifier().getPath())
-                .orElseGet(item::getDescriptionId);
+        var id = BuiltInRegistries.ITEM.getKey(item);
+        return "item." + id.getNamespace() + "." + id.getPath().replace('/', '.');
     }
 
     /** Item.getDefaultAttributeModifiers(EquipmentSlot): the item's own modifiers for the slot. */

@@ -11,8 +11,6 @@ import java.util.stream.Stream;
 public final class Item26TestShim {
     private Item26TestShim() { }
 
-    public static String plainDescriptionId(Item item) { return ""; }
-
     public static String orCreateDescriptionId(Item item) { return ""; }
 
     public static Stream<ItemStack> containerStream(ItemContainerContents contents) { return Stream.empty(); }

@@ -1334,7 +1334,9 @@ final class Rules {
     private boolean override(ClassNode node, MethodNode m, Universe now) {
         String key = m.name + m.desc;
         if (m.name.startsWith("<") || (m.access & (Opcodes.ACC_STATIC | Opcodes.ACC_PRIVATE)) != 0 || !adapts.containsKey(key)) return false;
-        if (now.inherited(node.name, key).member() != null && isGameMember(now.inherited(node.name, key))) return false;
+        // The game still asks the old method, unless it made it final: then nothing asks overrides any more.
+        Universe.Found still = now.inherited(node.name, key);
+        if (still.member() != null && isGameMember(still) && !still.member().is(Opcodes.ACC_FINAL)) return false;
         Adapt a = match(adapts, key, node.name, now);
         if (a == null || a.down == null) return false;
         if (node.methods.stream().anyMatch(x -> x.name.equals(a.newName) && x.desc.equals(a.newDesc))) return false;
