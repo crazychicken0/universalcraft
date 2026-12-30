@@ -51,7 +51,7 @@ class PopupTest {
         check(Popup.remembered("k\tLOAD_ANYWAY", "other") == null && Popup.remembered("k\tQUIT", "k") == null, "forgotten");
 
         Popup.Mod warned = mod("neo.jar", "neo", "problems|1", "canLoad|true");
-        warned.verdict.warnings.add("optional neoforge.jar not found for NeoForge mod(s) neo.jar; they may be missing parts.");
+        warned.verdict().warnings.add("optional neoforge.jar not found for NeoForge mod(s) neo.jar; they may be missing parts.");
         String warnedText = String.join("\n", Popup.model(List.of(warned), List.of()).lines());
         check(warnedText.contains("optional neoforge.jar not found") && warnedText.contains("may be missing parts"), "loader warning shown in popup");
     }
