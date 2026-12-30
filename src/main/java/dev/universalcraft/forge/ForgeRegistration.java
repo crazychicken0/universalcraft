@@ -63,6 +63,8 @@ public final class ForgeRegistration {
             org.slf4j.LoggerFactory.getLogger("universalcraft").warn("A mod's replacement of {} is left out: the vanilla one stays", key);
             return registry.getValue(id);
         }
+        T aliasTarget = registeredAlias(registry, id);
+        if (aliasTarget != null) return aliasTarget;
         ResourceKey<?> outer = CURRENT.get();
         if (named) CURRENT.set(key);
         T made;
@@ -72,6 +74,12 @@ public final class ForgeRegistration {
             CURRENT.set(outer);
         }
         if (made == null) throw new NullPointerException("Null value registered as " + key);
+        ResourceLocation existing = registry.getResourceKey(made).map(ResourceKey::location).orElse(null);
+        if (existing != null && !existing.equals(id)) {
+            if (registry.containsKey(id)) return registry.getValue(id);
+            ((net.fabricmc.fabric.api.event.registry.FabricRegistry) registry).addAlias(id, existing);
+            return made;
+        }
         Registry.register(registry, key, (T) RegistryValues.toGame(registry, made)); // tinkers15: 26.4's recipe serializers
         // The game does this for its own blocks and items only.
         if (made instanceof Block block) {
@@ -86,6 +94,14 @@ public final class ForgeRegistration {
             else item.registerBlocks(Item.BY_BLOCK, item);
         }
         return made;
+    }
+
+    /** An alias already names the vanilla entry; registering another value at that id would collide with it. */
+    static <T> T registeredAlias(Registry<T> registry, ResourceLocation id) {
+        if (!registry.containsKey(id)) return null;
+        T value = registry.getValue(id);
+        ResourceLocation registered = registry.getResourceKey(value).map(ResourceKey::location).orElse(null);
+        return id.equals(registered) ? null : value;
     }
 
     private static boolean ownRegisterBlocks(Class<?> type) {

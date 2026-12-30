@@ -2,6 +2,7 @@ package dev.universalcraft.neo;
 
 import dev.universalcraft.forge.ForgeRegistration;
 import dev.universalcraft.forge.StartFailures;
+import dev.universalcraft.forge.VanillaRegistry;
 import net.fabricmc.loader.api.metadata.CustomValue;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -53,6 +54,7 @@ public final class NeoRegistries {
         } finally {
             NeoStateCaches.end();
         }
+        VanillaRegistry.resolvePendingAliases();
         done = true;
         NewRegistryEvent.runBakes();
     }
