@@ -43,7 +43,8 @@ public final class NeoEventBus implements IEventBus {
     }
 
     private void add(Object owner, Class<?> type, EventPriority priority, boolean receiveCanceled, Consumer<Event> action) {
-        if (type != Event.class && mod != IModBusEvent.class.isAssignableFrom(type)) {
+        if (type != Event.class && !UnknownBusEvent.class.isAssignableFrom(type)
+                && mod != IModBusEvent.class.isAssignableFrom(type)) {
             throw new IllegalArgumentException("Listener for " + type + " is on the wrong bus: this one is for " + (mod ? "mod" : "game") + " events");
         }
         listeners.add(new Listener(owner, type, priority, receiveCanceled, action));

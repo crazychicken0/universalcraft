@@ -145,11 +145,20 @@ final class NeoAdapter {
         if (!indy.desc.endsWith(")" + CONSUMER) || indy.bsmArgs.length < 3 || !(indy.bsmArgs[2] instanceof Type t)
                 || t.getSort() != Type.METHOD || t.getArgumentCount() != 1) return false;
         Type event = t.getArgumentTypes()[0];
-        if (event.getSort() != Type.OBJECT || !universe.ancestors(event.getInternalName()).contains(EVENT)) return false;
+        if (event.getSort() != Type.OBJECT || !isEventType(event.getInternalName(), universe)) return false;
         InsnList add = new InsnList();
         add.add(new LdcInsnNode(event));
         add.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "dev/universalcraft/forge/TypedListener", "of", "(" + CONSUMER + "Ljava/lang/Class;)" + CONSUMER, false));
         m.instructions.insert(indy, add);
         return true;
+    }
+
+    /** Missing NeoForge event classes get an Event stand-in later in the conversion pipeline. */
+    static boolean isEventType(String name, Universe universe) {
+        if (universe.ancestors(name).contains(EVENT)) return true;
+        if (!name.startsWith("net/neoforged/") || !name.endsWith("Event")) return false;
+        ClassInfo info = universe.get(name);
+        return info == null || EVENT.equals(info.superName) || info.interfaces.contains(EVENT)
+                || (info.superName != null && universe.get(info.superName) == null);
     }
 }
