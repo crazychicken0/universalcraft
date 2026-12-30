@@ -119,12 +119,12 @@ final class PeerScreens {
 
         @Override
         public boolean mouseClicked(MouseButtonEvent event, boolean again) {
-            return !passes(old, "a click", () -> old.func_73864_a((int) event.x(), (int) event.y(), event.button())) || super.mouseClicked(event, again);
+            return !passes(old, "a click", () -> old.func_73864_a((int) event.x(), (int) event.y(), dev.universalcraft.shim.InputKeys.mouseButton(event))) || super.mouseClicked(event, again);
         }
 
         @Override
         public boolean mouseReleased(MouseButtonEvent event) {
-            return !passes(old, "a click", () -> old.func_146286_b((int) event.x(), (int) event.y(), event.button())) || super.mouseReleased(event);
+            return !passes(old, "a click", () -> old.func_146286_b((int) event.x(), (int) event.y(), dev.universalcraft.shim.InputKeys.mouseButton(event))) || super.mouseReleased(event);
         }
 
         @Override
@@ -182,13 +182,13 @@ final class PeerScreens {
 
         @Override
         public boolean mouseClicked(MouseButtonEvent event, boolean again) {
-            guard(old, "a click", () -> old.func_73864_a((int) event.x(), (int) event.y(), event.button()));
+            guard(old, "a click", () -> old.func_73864_a((int) event.x(), (int) event.y(), dev.universalcraft.shim.InputKeys.mouseButton(event)));
             return true;
         }
 
         @Override
         public boolean mouseReleased(MouseButtonEvent event) {
-            guard(old, "a click", () -> old.func_146286_b((int) event.x(), (int) event.y(), event.button()));
+            guard(old, "a click", () -> old.func_146286_b((int) event.x(), (int) event.y(), dev.universalcraft.shim.InputKeys.mouseButton(event)));
             return true;
         }
 
