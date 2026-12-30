@@ -54,7 +54,7 @@ class ItemContainerContents26RulesTest {
         for (String line : Files.readAllLines(Path.of("fabric-26/src/main/resources/universalcraft/rules/neo1211-26.rules"))) {
             if (line.contains("ItemContainerContents.")) rules.add(line.strip().replace("NeoCalls.", "Item26TestShim.").split("\\s+"));
         }
-        rules.source("1.21.1", true);
+        rules.sourceNeoForge("1.21.1");
         ClassWriter target = new ClassWriter(0);
         target.visit(Opcodes.V17, Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, OWNER, null, "java/lang/Object", null);
         target.visitEnd();
