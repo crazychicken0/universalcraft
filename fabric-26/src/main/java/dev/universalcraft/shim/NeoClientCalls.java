@@ -25,6 +25,11 @@ public final class NeoClientCalls {
 
     private NeoClientCalls() { }
 
+    /** LocalPlayer.clientLevel (gone in 26.4): the level the player is in, which on the client is always one of these. */
+    public static net.minecraft.client.multiplayer.ClientLevel clientLevel(net.minecraft.client.player.LocalPlayer player) {
+        return (net.minecraft.client.multiplayer.ClientLevel) player.level();
+    }
+
     /** RenderSystem.recordRenderCall(RenderCall): runs immediately on the client thread, or queues it otherwise. */
     public static void recordRenderCall(NeoRenderCall call) {
         Minecraft mc = Minecraft.getInstance();
