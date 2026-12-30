@@ -166,6 +166,14 @@ final class Translator {
         List<String> cmd = new ArrayList<>(List.of(Paths.get(System.getProperty("java.home"), "bin", "java").toString(),
                 "-Xmx1200M", "-XX:+UseSerialGC", "-Djava.awt.headless=true", "-jar", cli.toString(), "--cache", game.toString(), "--target", version, "--out", out.toString()));
         if (force) cmd.add("--force");
+        String neoProp = System.getProperty("uc.neoforge");
+        Path neo = neoProp != null ? Paths.get(neoProp) : null;
+        if (neo == null || !Files.isRegularFile(neo)) {
+            Path beside = cli.toAbsolutePath().resolveSibling("neoforge.jar");
+            Path cached = cache.resolve("neoforge.jar");
+            neo = Files.isRegularFile(beside) ? beside : Files.isRegularFile(cached) ? cached : null;
+        }
+        if (neo != null && Files.isRegularFile(neo)) { cmd.add("--neoforge"); cmd.add(neo.toAbsolutePath().toString()); }
         for (Path w : files.fabricApi()) { cmd.add("--with"); cmd.add(w.toAbsolutePath().toString()); }
         for (Raw r : raw) cmd.add(r.file.toAbsolutePath().toString());
         Path report = cache.resolve("convert-" + System.currentTimeMillis() + ".txt");
