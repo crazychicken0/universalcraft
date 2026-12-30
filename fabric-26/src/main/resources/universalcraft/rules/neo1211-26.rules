@@ -218,3 +218,5 @@ get net/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer.mainHandItem:
 # HashMapPalette dropped its registry and resize callback from the constructor and takes the resize callback in idFor.
 new net/minecraft/world/level/chunk/HashMapPalette(Lnet/minecraft/core/IdMap;ILnet/minecraft/world/level/chunk/PaletteResize;)V NeoCalls.hashMapPalette
 call net/minecraft/world/level/chunk/HashMapPalette.idFor(Ljava/lang/Object;)I NeoCalls.hashMapPaletteIdFor
+# 26.4 passes HolderGetter.Provider to getUpdateTag; without this, 1.21.1 overrides like SyncedBlockEntity are never called.
+<1.21.2:neoforge adapt net/minecraft/world/level/block/entity/BlockEntity.getUpdateTag(Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/nbt/CompoundTag; getUpdateTag(Lnet/minecraft/core/HolderGetter$Provider;)Lnet/minecraft/nbt/CompoundTag; up=$0 down=NeoCalls.lookupProvider($0)

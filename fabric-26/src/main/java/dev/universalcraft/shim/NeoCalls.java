@@ -643,6 +643,11 @@ public final class NeoCalls {
         return palette.idFor(state, net.minecraft.world.level.chunk.PaletteResize.noResizeExpected());
     }
 
+    /** Turns 26.4's HolderGetter.Provider back into a HolderLookup.Provider for overrides from 1.21.x. */
+    public static HolderLookup.Provider lookupProvider(net.minecraft.core.HolderGetter.Provider registries) {
+        return registries instanceof HolderLookup.Provider p ? p : WorldRegistries.current();
+    }
+
     private static Object postNeoEvent(String name, Object... args) {
         try {
             Class<?> type = Class.forName(name, false, NeoCalls.class.getClassLoader());
