@@ -77,6 +77,20 @@ class WorldgenDataTest {
                 """), placed.getAsJsonObject().getAsJsonArray("placement").get(0));
     }
 
+    @Test
+    void for26_3StructureSpawnsWrapSpawnerDataUnderData() {
+        JsonElement structure = WorldgenData.convert("data/supplementaries/worldgen/structure/galleon.json", json("""
+                {"spawn_overrides":{"monster":{"bounding_box":"piece","spawns":[
+                  {"type":"minecraft:pillager","weight":5,"minCount":1,"maxCount":2},
+                  {"type":"supplementaries:plunderer","weight":7,"minCount":1,"maxCount":1}]}}}
+                """), "1.21.1", "26.4");
+        assertEquals(json("""
+                {"spawn_overrides":{"monster":{"bounding_box":"piece","spawns":[
+                  {"weight":5,"data":{"type":"minecraft:pillager","count":{"type":"minecraft:uniform","min_inclusive":1,"max_inclusive":2}}},
+                  {"weight":7,"data":{"type":"supplementaries:plunderer","count":1}}]}}}
+                """), structure);
+    }
+
     /** As the game's own cave_vines and end_gateway_return changed; the last one is 1.20.1's notation of a provider. */
     @Test
     void randomOffsetKeepsItsProviders() {
