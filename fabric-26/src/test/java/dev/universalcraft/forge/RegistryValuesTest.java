@@ -39,6 +39,16 @@ class RegistryValuesTest {
         assertSame(codec, RegistryValues.toMod(registry, target));
     }
 
+    @Test
+    void targetStructureTypeStaysATypeInsteadOfBecomingItsMapCodec() {
+        MapCodec<?> codec = Codec.INT.fieldOf("value");
+        StructureType<?> targetType = () -> (MapCodec) codec;
+
+        Object target = RegistryValues.toGame(registry(Registries.STRUCTURE_TYPE), targetType);
+
+        assertSame(targetType, target);
+    }
+
     private static Registry<?> registry(Object key) {
         return (Registry<?>) Proxy.newProxyInstance(Registry.class.getClassLoader(), new Class<?>[]{Registry.class},
                 (proxy, method, args) -> method.getName().equals("key") ? key : null);
