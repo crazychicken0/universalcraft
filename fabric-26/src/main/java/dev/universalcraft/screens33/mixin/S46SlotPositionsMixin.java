@@ -18,16 +18,23 @@ public abstract class S46SlotPositionsMixin {
     @Shadow
     protected int leftPos;
 
+    @Shadow
+    protected int topPos;
+
     @Unique
-    private int universalcraft$slotsAt = Integer.MIN_VALUE;
+    private int universalcraft$slotsAtX = Integer.MIN_VALUE;
+
+    @Unique
+    private int universalcraft$slotsAtY = Integer.MIN_VALUE;
 
     @Shadow
     public abstract void updateScreenPositions();
 
     @Inject(method = "extractContents", at = @At("HEAD"))
     private void universalcraft$moveSlots(GuiGraphicsExtractor graphics, CallbackInfo info) {
-        if (leftPos == universalcraft$slotsAt) return;
-        universalcraft$slotsAt = leftPos;
+        if (leftPos == universalcraft$slotsAtX && topPos == universalcraft$slotsAtY) return;
+        universalcraft$slotsAtX = leftPos;
+        universalcraft$slotsAtY = topPos;
         updateScreenPositions();
     }
 }
