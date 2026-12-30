@@ -1,10 +1,12 @@
 package dev.universalcraft.shim;
 
 import dev.universalcraft.models.ClientModels26;
+import dev.universalcraft.models.NeoModelSwap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -33,5 +35,10 @@ public class ClientBlockModelShaper {
 
     public ModelManager getModelManager() {
         return Minecraft.getInstance().getModelManager();
+    }
+
+    /** BlockModelShaper.stateToModelLocation(Identifier, BlockState) used by mods swapping models by state. */
+    public static Identifier stateToModelLocation(Identifier id, BlockState state) {
+        return NeoModelSwap.locationFor(id, state);
     }
 }

@@ -107,6 +107,7 @@ public final class ModelsLoadingPlugin implements PreparableModelLoadingPlugin<M
 
     @Override
     public void initialize(Data data, ModelLoadingPlugin.Context context) {
+        NeoModelSwap.clear();
         ModelsLegacyModels.reload(data.files(), data.additional());
         // Fluids that came after client start: this runs before the reload bakes fluid models.
         if (dev.universalcraft.render.RenderClientBootstrap.fluids()) dev.universalcraft.render.RenderFluids.registerHandlers();
@@ -114,7 +115,10 @@ public final class ModelsLoadingPlugin implements PreparableModelLoadingPlugin<M
             if (model == null || !ModelsLegacyModels.usesForgeLoader(ctx.id())) return model;
             return new Unbaked(model, ctx.id());
         });
-        context.modifyBlockModelAfterBake().register((model, ctx) -> model == null ? null : ModelsBlockModel26.wrap(model));
+        context.modifyBlockModelAfterBake().register((model, ctx) -> {
+            if (model == null) return null;
+            return NeoModelSwap.wrap(ctx.state(), ModelsBlockModel26.wrap(model));
+        });
         context.modifyItemModelAfterBake().register((model, ctx) -> {
             if (!(ctx.sourceModel() instanceof CuboidItemModelWrapper.Unbaked u) || !ModelsLegacyModels.usesForgeLoader(u.model())) return model;
             return new ModelsItemModel26(u.model(), model, ctx.transformation());
@@ -122,6 +126,7 @@ public final class ModelsLoadingPlugin implements PreparableModelLoadingPlugin<M
         // Models mods asked for by name, baked so that ModelManager.getModel finds them.
         var remaining = new java.util.concurrent.atomic.AtomicInteger(data.additional().size());
         if (data.additional().isEmpty()) {
+            NeoModelSwap.fireModifyBakingResult();
             postNeoBakingCompleted();
         }
         for (Identifier id : data.additional()) {
@@ -161,7 +166,10 @@ public final class ModelsLoadingPlugin implements PreparableModelLoadingPlugin<M
                 LOG.error("Could not bake extra model {}", id, e);
                 return null;
             } finally {
-                if (remaining.decrementAndGet() == 0) postNeoBakingCompleted();
+                if (remaining.decrementAndGet() == 0) {
+                    NeoModelSwap.fireModifyBakingResult();
+                    postNeoBakingCompleted();
+                }
             }
         }
     }

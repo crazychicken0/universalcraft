@@ -106,14 +106,18 @@ public final class NeoClientCalls {
         return 256;
     }
 
-    /** BlockEntity.getModelData() and BlockAndTintGetter.getModelData(BlockPos): empty model data on 26.4. */
+    /** BlockEntity.getModelData() and BlockAndTintGetter.getModelData(BlockPos). */
     public static net.minecraftforge.client.model.data.ModelData modelData(net.minecraft.world.level.block.entity.BlockEntity be) {
+        if (be instanceof dev.universalcraft.render.ext.ForgeBlockEntity f) {
+            var data = f.getModelData();
+            if (data != null && data != net.minecraftforge.client.model.data.ModelData.EMPTY) return data;
+        }
         return net.minecraftforge.client.model.data.ModelData.EMPTY;
     }
 
     public static net.minecraftforge.client.model.data.ModelData levelModelData(
             net.minecraft.client.renderer.block.BlockAndTintGetter level, net.minecraft.core.BlockPos pos) {
-        return net.minecraftforge.client.model.data.ModelData.EMPTY;
+        return dev.universalcraft.models.ClientModels26.modelData(level, pos);
     }
 
     /** BlockAndTintGetter.getShade(Direction, boolean): standard directional shading when not a full Level. */
@@ -172,6 +176,11 @@ public final class NeoClientCalls {
 
     public static Identifier modelId(Identifier id) {
         return id;
+    }
+
+    /** ModelResourceLocation(Identifier, String) collapsed onto Identifier in 26.4. */
+    public static Identifier modelLocation(Identifier id, String variant) {
+        return dev.universalcraft.models.NeoModelSwap.itemLocation(id, variant);
     }
 
     private static final com.mojang.blaze3d.vertex.VertexFormat OLD_BLOCK_FORMAT =
