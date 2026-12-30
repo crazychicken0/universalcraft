@@ -7,6 +7,9 @@ import dev.universalcraft.shim.T15Serializers;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Map;
 
 /**
  * tinkers15, the copy for 26.4 (see the 1.21.10 copy): recipe serializers of mods made before 1.20.2 are
@@ -14,6 +17,8 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
  * ({@link T15Serializers}) and mods get their own objects back. Entries of other registries pass as they are.
  */
 public final class RegistryValues {
+    private static final Map<Object, Object> LEGACY_WORLDGEN_TYPES = Collections.synchronizedMap(new IdentityHashMap<>());
+
     private RegistryValues() { }
 
     @SuppressWarnings("rawtypes")
@@ -25,12 +30,20 @@ public final class RegistryValues {
         if (value instanceof dev.universalcraft.shim.M27ArgumentTypeInfo<?, ?> info) return dev.universalcraft.shim.M27Arguments.typeOf(info);
         if (value instanceof dev.universalcraft.shim.C27PlacementType<?> type) return dev.universalcraft.shim.C27PlacementType.toGame(type); // client27
         if (value instanceof dev.universalcraft.shim.NeoPlacementType<?> type) return type.codec();
-        if (isWorldgenTypeRegistry(registry) && !(value instanceof MapCodec<?>)) return worldgenCodec(value);
+        if (isWorldgenTypeRegistry(registry) && !(value instanceof MapCodec<?>)) {
+            Object codec = worldgenCodec(value);
+            LEGACY_WORLDGEN_TYPES.put(codec, value);
+            return codec;
+        }
         return value instanceof OldRecipeSerializer old && registry.key().equals(Registries.RECIPE_SERIALIZER) ? T15Serializers.toGame(old) : value;
     }
 
     @SuppressWarnings("rawtypes")
     public static Object toMod(Registry<?> registry, Object value) {
+        if (isWorldgenTypeRegistry(registry)) {
+            Object legacy = LEGACY_WORLDGEN_TYPES.get(value);
+            if (legacy != null) return legacy;
+        }
         if (value instanceof net.minecraft.commands.arguments.SerializableArgument.Type<?> type) { // mantle27
             Object info = dev.universalcraft.shim.M27Arguments.infoOf(type);
             if (info != null) return info;
