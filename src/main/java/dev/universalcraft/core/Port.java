@@ -166,7 +166,18 @@ public final class Port {
             int dot = what.indexOf('.');
             if (!mixins.contains(dot < 0 ? what : what.substring(0, dot))) return;
             if (listed.containsKey(what)) used.add(what);
-            else problems.add(what + "  needs  " + why);
+            else {
+                // That may be ours and lost itself: the reason is at the end of the chain.
+                StringBuilder chain = new StringBuilder(why);
+                Set<String> seen = new HashSet<>();
+                for (String next = why; next != null && seen.add(next); ) {
+                    String cause = lost.get(next);
+                    if (cause == null) cause = lost.get(next.replaceFirst("\\..*", ""));
+                    if (cause != null) chain.append("  needs  ").append(cause);
+                    next = cause;
+                }
+                problems.add(what + "  needs  " + chain);
+            }
         });
         for (String key : listed.keySet()) if (!used.contains(key)) problems.add(key + " is listed as dropped, but is not");
         if (!problems.isEmpty()) {

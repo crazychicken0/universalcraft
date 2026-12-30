@@ -36,6 +36,13 @@ public abstract class AttachmentHolder implements IAttachmentHolder {
         return attachments;
     }
 
+    /** A copy without one key: CompoundTag.remove(String) has another shape in 26.4. */
+    private static CompoundTag without(CompoundTag tag, String id) {
+        CompoundTag out = new CompoundTag();
+        for (String key : tag.keySet()) if (!key.equals(id)) out.put(key, tag.get(key));
+        return out;
+    }
+
     private void readPending() {
         if (!pending) return;
         pending = false;
@@ -94,7 +101,7 @@ public abstract class AttachmentHolder implements IAttachmentHolder {
         readPending();
         if (unread != null) {
             String id = NeoAttachments.id(type);
-            if (id != null) unread.remove(id);
+            if (id != null) unread = without(unread, id);
         }
         if (attachments == null) return null;
         T old = (T) attachments.remove(type);
@@ -112,7 +119,7 @@ public abstract class AttachmentHolder implements IAttachmentHolder {
                 if (id == null) continue;
                 try {
                     Tag tag = serializer.write(e.getValue(), registries);
-                    if (tag == null) out.remove(id);
+                    if (tag == null) out = without(out, id);
                     else out.put(id, tag);
                 } catch (RuntimeException | LinkageError error) {
                     NeoAttachments.failed("save", id, error);
@@ -126,7 +133,7 @@ public abstract class AttachmentHolder implements IAttachmentHolder {
         CompoundTag left = tag.copy();
         for (String id : List.copyOf(tag.keySet())) {
             AttachmentType<?> type = NeoAttachments.type(id);
-            if (type != null && type.serializer != null && read(type, id, tag.get(id), registries)) left.remove(id);
+            if (type != null && type.serializer != null && read(type, id, tag.get(id), registries)) left = without(left, id);
         }
         unread = left.isEmpty() ? null : left;
     }
