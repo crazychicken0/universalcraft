@@ -95,6 +95,11 @@ abstract class H26ItemMixin implements H26Hooks.ItemHooks {
         return universalcraft$self().getDescriptionId();
     }
 
+    @Override
+    public String universalcraft$getDescriptionId() {
+        return universalcraft$self().getDescriptionId();
+    }
+
     @Inject(method = "getName(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/network/chat/Component;", at = @At("HEAD"), cancellable = true)
     private void universalcraft$oldDescriptionId(ItemStack stack, CallbackInfoReturnable<Component> cir) {
         String id = H26Hooks.descriptionId(universalcraft$self(), stack);

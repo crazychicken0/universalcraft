@@ -64,6 +64,8 @@ public final class H26Hooks {
         Multimap<Attribute, AttributeModifier> universalcraft$getDefaultAttributeModifiers(EquipmentSlot slot);
         /** 1.20.1's Item.getDescriptionId(ItemStack). */
         String universalcraft$getDescriptionId(ItemStack stack);
+        /** 1.21.1's Item.getDescriptionId() (final in 26.4). */
+        String universalcraft$getDescriptionId();
     }
 
     /** ItemStack.onItemUseFirst (IForgeItemStack), which asks the item. */
@@ -301,9 +303,10 @@ public final class H26Hooks {
         return overrides(stack.getItem(), "canApplyAtEnchantingTable", ItemStack.class, Enchantment.class);
     }
 
-    /** 1.20.1's Item.getDescriptionId(ItemStack) for an item whose class overrides it, else null. */
+    /** 1.20.1/1.21.1's Item.getDescriptionId(ItemStack) or Item.getDescriptionId() for an item whose class overrides it, else null. */
     public static @Nullable String descriptionId(Item item, ItemStack stack) {
-        if (!overrides(item, "universalcraft$getDescriptionId", ItemStack.class)) return null;
-        return item(item).universalcraft$getDescriptionId(stack);
+        if (overrides(item, "universalcraft$getDescriptionId", ItemStack.class)) return item(item).universalcraft$getDescriptionId(stack);
+        if (overrides(item, "universalcraft$getDescriptionId")) return item(item).universalcraft$getDescriptionId();
+        return null;
     }
 }
