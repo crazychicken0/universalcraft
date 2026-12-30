@@ -56,6 +56,10 @@ public final class LWorld {
         return world.isClientSide();
     }
 
+    public static dev.universalcraft.legacy.WorldProvider field_73011_w(Level world) {
+        return dev.universalcraft.legacy.WorldProvider.of(world);
+    }
+
     public static java.util.Random field_73012_v(Level world) {
         return new java.util.Random(world.getRandom().nextLong());
     }

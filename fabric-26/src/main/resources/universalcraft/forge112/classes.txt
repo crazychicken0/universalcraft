@@ -74,6 +74,8 @@ net/minecraft/block/properties/PropertyInteger net/minecraft/world/level/block/s
 net/minecraft/block/properties/PropertyEnum net/minecraft/world/level/block/state/properties/EnumProperty ~game/LEnumProperty
 net/minecraft/block/properties/PropertyDirection net/minecraft/world/level/block/state/properties/EnumProperty ~game/LEnumProperty
 net/minecraft/world/World net/minecraft/world/level/Level ~game/LWorld
+net/minecraft/world/WorldProvider ~WorldProvider
+net/minecraft/world/DimensionType ~DimensionType
 net/minecraft/world/WorldServer net/minecraft/server/level/ServerLevel
 net/minecraft/world/IBlockAccess net/minecraft/world/level/BlockGetter ~game/LAccess
 net/minecraft/entity/Entity net/minecraft/world/entity/Entity ~game/LEntity

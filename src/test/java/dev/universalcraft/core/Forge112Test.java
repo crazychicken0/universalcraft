@@ -5,6 +5,7 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 
@@ -74,5 +75,39 @@ class Forge112Test {
         assertEquals("dev/universalcraft/legacy/Block$Sub", layer.map("net/minecraft/block/Block$Sub"));
         assertEquals("dev/universalcraft/legacy/forge/fml/common/Mod", layer.map("net/minecraftforge/fml/common/Mod"));
         assertEquals("dev/universalcraft/legacy/missing/world/level/block/Block", layer.map("net/minecraft/world/level/block/Block"));
+    }
+
+    @Test
+    void worldProviderFieldReadsGoThroughWorldShim() {
+        int stat = Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC;
+        String worldShim = "dev/universalcraft/legacy/game/LWorld";
+        List<String> table = List.of(
+                "net/minecraft/world/World net/minecraft/world/level/Level ~game/LWorld",
+                "net/minecraft/world/WorldProvider ~WorldProvider",
+                "net/minecraft/world/DimensionType ~DimensionType");
+        ClassInfo shim = ClassInfo.read(type(worldShim, w ->
+                method(w, stat, "field_73011_w", "(Lnet/minecraft/world/level/Level;)Ldev/universalcraft/legacy/WorldProvider;", m -> {
+                    m.visitInsn(Opcodes.ACONST_NULL);
+                    m.visitInsn(Opcodes.ARETURN);
+                })));
+        Forge112 layer = new Forge112(table, Map.of(worldShim, shim)::get);
+        byte[] mod = type("demo/Tile", w -> method(w, stat, "dim", "(Lnet/minecraft/world/World;)I", m -> {
+            m.visitVarInsn(Opcodes.ALOAD, 0);
+            m.visitFieldInsn(Opcodes.GETFIELD, "net/minecraft/world/World", "field_73011_w", "Lnet/minecraft/world/WorldProvider;");
+            m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/WorldProvider", "getDimension", "()I", false);
+            m.visitInsn(Opcodes.IRETURN);
+        }));
+        ClassNode node = layer.rename(mod);
+        layer.rewrite(node);
+        var code = Arrays.asList(node.methods.getFirst().instructions.toArray());
+        assertFalse(code.stream().anyMatch(FieldInsnNode.class::isInstance));
+        var calls = code.stream().filter(MethodInsnNode.class::isInstance).map(MethodInsnNode.class::cast).toList();
+        assertEquals(worldShim, calls.get(0).owner);
+        assertEquals("field_73011_w", calls.get(0).name);
+        assertEquals(Opcodes.INVOKESTATIC, calls.get(0).getOpcode());
+        assertEquals("(Lnet/minecraft/world/level/Level;)Ldev/universalcraft/legacy/WorldProvider;", calls.get(0).desc);
+        assertEquals("dev/universalcraft/legacy/WorldProvider", calls.get(1).owner);
+        assertEquals("getDimension", calls.get(1).name);
+        assertEquals("dev/universalcraft/legacy/DimensionType", layer.map("net/minecraft/world/DimensionType"));
     }
 }
