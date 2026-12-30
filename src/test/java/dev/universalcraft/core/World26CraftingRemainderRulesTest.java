@@ -68,4 +68,5 @@ class World26CraftingRemainderRulesTest {
         assertTrue(calls.contains("dev/universalcraft/shim/T21Items.craftingRemainingItem(Lnet/minecraft/world/item/Item;)Lnet/minecraft/world/item/Item;"),
                 calls.toString());
     }
+
 }

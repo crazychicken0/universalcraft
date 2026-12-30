@@ -2,6 +2,7 @@
 # and FEATURE_TYPE holds the codecs of the types. An old feature type becomes W26Feature, which is such a codec, so
 # registering it as a type works; W26ConfiguredFeature pairs it with its configuration. The data side (configured_feature
 # files moved to feature, block states written with "id") is core/WorldgenData.
+<26.4 class net/minecraft/world/level/levelgen/structure/placement/StructurePlacement$FrequencyReductionMethod net/minecraft/world/level/levelgen/structure/placement/AbstractSpreadingStructurePlacement$FrequencyReductionMethod
 <26.4 extend net/minecraft/world/level/levelgen/structure/templatesystem/StructureProcessor dev/universalcraft/shim/W26StructureProcessor
 class net/minecraft/world/level/levelgen/feature/ConfiguredFeature net/minecraft/world/level/levelgen/feature/Feature
 <26.3 class net/minecraft/world/level/levelgen/feature/Feature dev/universalcraft/shim/W26Feature
