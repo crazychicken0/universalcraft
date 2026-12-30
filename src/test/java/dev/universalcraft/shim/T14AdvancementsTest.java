@@ -42,4 +42,12 @@ class T14AdvancementsTest {
         assertEquals(second.id(), C32Advancements.id(second.value()));
         assertNull(C32Advancements.id(bare()));
     }
+
+    @Test
+    void remembersAnAdvancementFromAReloadManagerBeforeItIsPublished() {
+        AdvancementHolder staged = holder("staged");
+
+        assertEquals(staged.value(), T14Advancements.remember(staged));
+        assertEquals(staged.id(), T14Advancements.id(staged.value()));
+    }
 }
