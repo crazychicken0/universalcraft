@@ -97,9 +97,7 @@ public final class W26World {
             // Jukebox songs are a datapack registry, so their holders do not exist yet while deferred item
             // registrations are being drained. Keep the registry key in an unbound holder; registry-aware
             // component codecs resolve it after the server has loaded its registries.
-            Holder.Reference<JukeboxSong> pending = Holder.Reference.createStandAlone(new HolderOwner<>() {
-                @Override public boolean canSerializeIn(HolderOwner<JukeboxSong> owner) { return true; }
-            }, key);
+            Holder.Reference<JukeboxSong> pending = Holder.Reference.createStandAlone(new HolderOwner<>() { }, key);
             return new JukeboxPlayable(pending);
         } catch (IllegalAccessException e) {
             throw new IllegalArgumentException("Cannot read a legacy jukebox song holder", e);
