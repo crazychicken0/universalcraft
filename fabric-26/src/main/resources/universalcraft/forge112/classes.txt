@@ -78,6 +78,7 @@ net/minecraft/world/WorldServer net/minecraft/server/level/ServerLevel
 net/minecraft/world/IBlockAccess net/minecraft/world/level/BlockGetter ~game/LAccess
 net/minecraft/entity/Entity net/minecraft/world/entity/Entity ~game/LEntity
 net/minecraft/entity/EntityLivingBase net/minecraft/world/entity/LivingEntity ~game/LLiving
+net/minecraft/entity/EntityLiving net/minecraft/world/entity/Mob ~game/LMob
 net/minecraft/entity/player/EntityPlayer net/minecraft/world/entity/player/Player ~game/LPlayer
 net/minecraft/entity/player/EntityPlayerMP net/minecraft/server/level/ServerPlayer ~game/LServerPlayer
 net/minecraft/entity/player/InventoryPlayer net/minecraft/world/entity/player/Inventory
