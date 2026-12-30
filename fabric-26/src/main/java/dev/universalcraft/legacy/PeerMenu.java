@@ -43,40 +43,22 @@ public class PeerMenu extends AbstractContainerMenu {
 
     @Override
     public void broadcastChanges() {
-        try {
-            old.func_75142_b();
-        } catch (LinkageError e) {
-            Legacy.linkageError("menu " + old.getClass().getName() + " broadcastChanges", e);
-        }
+        Legacy.guard("menu " + old.getClass().getName() + " broadcastChanges", old::func_75142_b);
     }
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        try {
-            return old.func_82846_b(player, index);
-        } catch (LinkageError e) {
-            Legacy.linkageError("menu " + old.getClass().getName() + " quickMoveStack", e);
-            return ItemStack.EMPTY;
-        }
+        return Legacy.guard("menu " + old.getClass().getName() + " quickMoveStack", ItemStack.EMPTY, () -> old.func_82846_b(player, index));
     }
 
     @Override
     public boolean stillValid(Player player) {
-        try {
-            return old.func_75145_c(player);
-        } catch (LinkageError e) {
-            Legacy.linkageError("menu " + old.getClass().getName() + " stillValid", e);
-            return false;
-        }
+        return Legacy.guard("menu " + old.getClass().getName() + " stillValid", false, () -> old.func_75145_c(player));
     }
 
     @Override
     public void removed(Player player) {
         super.removed(player);
-        try {
-            old.func_75134_a(player);
-        } catch (LinkageError e) {
-            Legacy.linkageError("menu " + old.getClass().getName() + " removed", e);
-        }
+        Legacy.guard("menu " + old.getClass().getName() + " removed", () -> old.func_75134_a(player));
     }
 }

@@ -22,31 +22,27 @@ public class PeerItem extends net.minecraft.world.item.Item implements ItemPeer 
         return old;
     }
 
+    private String label(String op) {
+        return "item " + old.getRegistryName() + " (" + old.getClass().getName() + ") " + op;
+    }
+
     @Override
     public Component getName(ItemStack stack) {
-        return Component.translatable(old.func_77667_c(stack) + ".name");
+        return Legacy.guard(label("getName"), super.getName(stack), () -> Component.translatable(old.func_77667_c(stack) + ".name"));
     }
 
     @Override
     public InteractionResult use(Level world, Player player, InteractionHand hand) {
-        try {
-            return old.func_77659_a(world, player, hand).type;
-        } catch (LinkageError e) {
-            Legacy.linkageError("item " + old.getRegistryName() + " (" + old.getClass().getName() + ")", e);
-            return InteractionResult.FAIL;
-        }
+        return Legacy.guard(label("use"), InteractionResult.FAIL, () -> old.func_77659_a(world, player, hand).type);
     }
 
     @Override
     public InteractionResult useOn(UseOnContext c) {
-        try {
+        return Legacy.guard(label("useOn"), InteractionResult.FAIL, () -> {
             var hit = c.getClickLocation();
             var pos = c.getClickedPos();
             return old.func_180614_a(c.getPlayer(), c.getLevel(), pos, c.getHand(), c.getClickedFace(), (float) (hit.x - pos.getX()),
                     (float) (hit.y - pos.getY()), (float) (hit.z - pos.getZ()));
-        } catch (LinkageError e) {
-            Legacy.linkageError("item " + old.getRegistryName() + " (" + old.getClass().getName() + ")", e);
-            return InteractionResult.FAIL;
-        }
+        });
     }
 }

@@ -82,6 +82,23 @@ public final class Legacy implements ModInitializer {
         }
     }
 
+    static void guard(String what, Runnable action) {
+        try {
+            action.run();
+        } catch (LinkageError e) {
+            linkageError(what, e);
+        }
+    }
+
+    static <T> T guard(String what, T fallback, java.util.function.Supplier<T> action) {
+        try {
+            return action.get();
+        } catch (LinkageError e) {
+            linkageError(what, e);
+            return fallback;
+        }
+    }
+
     public static void listen(Class<?> type, Object instance) {
         LISTENERS.add(new Object[] {type, instance, currentMod});
     }

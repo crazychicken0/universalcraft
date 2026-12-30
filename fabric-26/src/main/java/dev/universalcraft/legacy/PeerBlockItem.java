@@ -20,7 +20,9 @@ public class PeerBlockItem extends BlockItem implements ItemPeer {
 
     @Override
     public Component getName(ItemStack stack) {
-        String own = old.unlocalizedName.isEmpty() ? ((ItemBlock) old).field_150939_a.func_149739_a() : old.func_77667_c(stack);
-        return Component.translatable(own + ".name");
+        return Legacy.guard("item " + old.getRegistryName() + " (" + old.getClass().getName() + ") getName", super.getName(stack), () -> {
+            String own = old.unlocalizedName.isEmpty() ? ((ItemBlock) old).field_150939_a.func_149739_a() : old.func_77667_c(stack);
+            return Component.translatable(own + ".name");
+        });
     }
 }

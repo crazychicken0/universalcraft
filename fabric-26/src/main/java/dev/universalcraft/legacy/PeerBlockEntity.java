@@ -36,29 +36,35 @@ public class PeerBlockEntity extends BlockEntity {
         return tile instanceof IInventory ? new Holding(tile, pos, state) : new PeerBlockEntity(tile, pos, state);
     }
 
+    private String label(String op) {
+        return "block entity " + tile.getClass().getName() + " at " + worldPosition.toShortString() + " " + op;
+    }
+
     @Override
     public void setLevel(Level level) {
         super.setLevel(level);
         tile.field_145850_b = level;
-        tile.func_145829_t();
+        Legacy.guard(label("validate"), tile::func_145829_t);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        input.read(KEY, CompoundTag.CODEC).ifPresent(tile::func_145839_a);
+        input.read(KEY, CompoundTag.CODEC).ifPresent(tag -> Legacy.guard(label("load"), () -> tile.func_145839_a(tag)));
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        output.store(KEY, CompoundTag.CODEC, tile.func_189515_b(new CompoundTag()));
+        CompoundTag saved = Legacy.guard(label("save"), null, () -> tile.func_189515_b(new CompoundTag()));
+        if (saved != null) output.store(KEY, CompoundTag.CODEC, saved);
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         CompoundTag out = new CompoundTag();
-        out.put(KEY, tile.func_189517_E_());
+        CompoundTag update = Legacy.guard(label("getUpdateTag"), null, tile::func_189517_E_);
+        if (update != null) out.put(KEY, update);
         return out;
     }
 
@@ -69,7 +75,7 @@ public class PeerBlockEntity extends BlockEntity {
 
     @Override
     public boolean triggerEvent(int id, int param) {
-        return tile.func_145842_c(id, param);
+        return Legacy.guard(label("triggerEvent"), false, () -> tile.func_145842_c(id, param));
     }
 
     /** A tile entity that is an inventory is a container to the game, so hoppers and drops work as with its own. */
@@ -82,54 +88,58 @@ public class PeerBlockEntity extends BlockEntity {
             return (IInventory) tile;
         }
 
+        private String invLabel(String op) {
+            return "inventory " + tile.getClass().getName() + " " + op;
+        }
+
         @Override
         public int getContainerSize() {
-            return inventory().func_70302_i_();
+            return Legacy.guard(invLabel("size"), 0, inventory()::func_70302_i_);
         }
 
         @Override
         public boolean isEmpty() {
-            return inventory().func_191420_l();
+            return Legacy.guard(invLabel("isEmpty"), true, inventory()::func_191420_l);
         }
 
         @Override
         public ItemStack getItem(int slot) {
-            return inventory().func_70301_a(slot);
+            return Legacy.guard(invLabel("getItem"), ItemStack.EMPTY, () -> inventory().func_70301_a(slot));
         }
 
         @Override
         public ItemStack removeItem(int slot, int count) {
-            return inventory().func_70298_a(slot, count);
+            return Legacy.guard(invLabel("removeItem"), ItemStack.EMPTY, () -> inventory().func_70298_a(slot, count));
         }
 
         @Override
         public ItemStack removeItemNoUpdate(int slot) {
-            return inventory().func_70304_b(slot);
+            return Legacy.guard(invLabel("removeItemNoUpdate"), ItemStack.EMPTY, () -> inventory().func_70304_b(slot));
         }
 
         @Override
         public void setItem(int slot, ItemStack stack) {
-            inventory().func_70299_a(slot, stack);
+            Legacy.guard(invLabel("setItem"), () -> inventory().func_70299_a(slot, stack));
         }
 
         @Override
         public int getMaxStackSize() {
-            return inventory().func_70297_j_();
+            return Legacy.guard(invLabel("maxStackSize"), 64, inventory()::func_70297_j_);
         }
 
         @Override
         public boolean stillValid(Player player) {
-            return inventory().func_70300_a(player);
+            return Legacy.guard(invLabel("stillValid"), false, () -> inventory().func_70300_a(player));
         }
 
         @Override
         public boolean canPlaceItem(int slot, ItemStack stack) {
-            return inventory().func_94041_b(slot, stack);
+            return Legacy.guard(invLabel("canPlaceItem"), false, () -> inventory().func_94041_b(slot, stack));
         }
 
         @Override
         public void clearContent() {
-            inventory().func_174888_l();
+            Legacy.guard(invLabel("clear"), inventory()::func_174888_l);
         }
     }
 }

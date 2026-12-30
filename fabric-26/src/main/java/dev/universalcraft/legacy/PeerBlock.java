@@ -11,7 +11,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -72,6 +71,10 @@ public class PeerBlock extends net.minecraft.world.level.block.Block implements 
         return old;
     }
 
+    private String label(String op) {
+        return "block " + old.getRegistryName() + " (" + old.getClass().getName() + ") " + op;
+    }
+
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
         for (Property<?> p : MAKING.get().field_176227_L.properties) builder.add(p);
@@ -84,27 +87,31 @@ public class PeerBlock extends net.minecraft.world.level.block.Block implements 
 
     @Override
     public MutableComponent getName() {
-        return old.name().copy();
+        return Legacy.guard(label("getName"), super.getName().copy(), () -> old.name().copy());
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        AABB box = old.func_185496_a(state, world, pos);
-        return box == null ? Shapes.empty() : Shapes.create(box);
+        return Legacy.guard(label("getShape"), super.getShape(state, world, pos, context), () -> {
+            AABB box = old.func_185496_a(state, world, pos);
+            return box == null ? Shapes.empty() : Shapes.create(box);
+        });
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        List<AABB> boxes = new ArrayList<>();
-        AABB around = new AABB(pos).inflate(2);
-        if (world instanceof Level level) {
-            old.func_185477_a(state, level, pos, around, boxes, null, false);
-        } else {
-            Block.func_185492_a(pos, around, boxes, old.func_180646_a(state, world, pos));
-        }
-        VoxelShape shape = Shapes.empty();
-        for (AABB box : boxes) shape = Shapes.or(shape, Shapes.create(box.move(-pos.getX(), -pos.getY(), -pos.getZ())));
-        return shape;
+        return Legacy.guard(label("getCollisionShape"), super.getCollisionShape(state, world, pos, context), () -> {
+            List<AABB> boxes = new ArrayList<>();
+            AABB around = new AABB(pos).inflate(2);
+            if (world instanceof Level level) {
+                old.func_185477_a(state, level, pos, around, boxes, null, false);
+            } else {
+                Block.func_185492_a(pos, around, boxes, old.func_180646_a(state, world, pos));
+            }
+            VoxelShape shape = Shapes.empty();
+            for (AABB box : boxes) shape = Shapes.or(shape, Shapes.create(box.move(-pos.getX(), -pos.getY(), -pos.getZ())));
+            return shape;
+        });
     }
 
     @Override
@@ -115,106 +122,114 @@ public class PeerBlock extends net.minecraft.world.level.block.Block implements 
 
     @Override
     public float getExplosionResistance() {
-        return old.func_149638_a(null);
+        return Legacy.guard(label("getExplosionResistance"), super.getExplosionResistance(), () -> old.func_149638_a(null));
     }
 
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        boolean used = old.func_180639_a(world, pos, state, player, hand, hit.getDirection(), (float) (hit.getLocation().x - pos.getX()),
-                (float) (hit.getLocation().y - pos.getY()), (float) (hit.getLocation().z - pos.getZ()));
-        return used ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        return Legacy.guard(label("useItemOn"), InteractionResult.PASS, () -> {
+            boolean used = old.func_180639_a(world, pos, state, player, hand, hit.getDirection(), (float) (hit.getLocation().x - pos.getX()),
+                    (float) (hit.getLocation().y - pos.getY()), (float) (hit.getLocation().z - pos.getZ()));
+            return used ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        });
     }
 
     @Override
     protected void attack(BlockState state, Level world, BlockPos pos, Player player) {
-        old.func_180649_a(world, pos, player);
+        Legacy.guard(label("attack"), () -> old.func_180649_a(world, pos, player));
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        Level world = context.getLevel();
-        BlockPos pos = context.getClickedPos();
-        if (!old.func_176198_a(world, pos, context.getClickedFace())) return null;
-        var hit = context.getClickLocation();
-        int meta = context.getItemInHand().getOrDefault(Components.META, 0);
-        return old.getStateForPlacement(world, pos, context.getClickedFace(), (float) (hit.x - pos.getX()), (float) (hit.y - pos.getY()),
-                (float) (hit.z - pos.getZ()), meta, context.getPlayer(), context.getHand());
+        return Legacy.guard(label("getStateForPlacement"), super.getStateForPlacement(context), () -> {
+            Level world = context.getLevel();
+            BlockPos pos = context.getClickedPos();
+            if (!old.func_176198_a(world, pos, context.getClickedFace())) return null;
+            var hit = context.getClickLocation();
+            int meta = context.getItemInHand().getOrDefault(Components.META, 0);
+            return old.getStateForPlacement(world, pos, context.getClickedFace(), (float) (hit.x - pos.getX()), (float) (hit.y - pos.getY()),
+                    (float) (hit.z - pos.getZ()), meta, context.getPlayer(), context.getHand());
+        });
     }
 
     @Override
     public void setPlacedBy(Level world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-        old.func_180633_a(world, pos, state, placer, stack);
+        Legacy.guard(label("setPlacedBy"), () -> old.func_180633_a(world, pos, state, placer, stack));
     }
 
     @Override
     protected void onPlace(BlockState state, Level world, BlockPos pos, BlockState before, boolean moved) {
-        if (!before.is(this)) old.func_176213_c(world, pos, state);
+        if (!before.is(this)) Legacy.guard(label("onPlace"), () -> old.func_176213_c(world, pos, state));
     }
 
     @Override
     protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel world, BlockPos pos, boolean moved) {
-        old.func_180663_b(world, pos, state);
+        Legacy.guard(label("removal"), () -> old.func_180663_b(world, pos, state));
     }
 
     @Override
     public BlockState playerWillDestroy(Level world, BlockPos pos, BlockState state, Player player) {
-        old.func_176208_a(world, pos, state, player);
+        Legacy.guard(label("playerWillDestroy"), () -> old.func_176208_a(world, pos, state, player));
         return super.playerWillDestroy(world, pos, state, player);
     }
 
     @Override
     protected BlockState updateShape(BlockState state, LevelReader world, ScheduledTickAccess ticks, BlockPos pos, Direction direction,
                                      BlockPos neighbourPos, BlockState neighbour, RandomSource random) {
-        BlockState now = old.func_176221_a(state, world, pos);
-        return now.is(this) ? now : state;
+        return Legacy.guard(label("updateShape"), state, () -> {
+            BlockState now = old.func_176221_a(state, world, pos);
+            return now.is(this) ? now : state;
+        });
     }
 
     @Override
     protected void neighborChanged(BlockState state, Level world, BlockPos pos, net.minecraft.world.level.block.Block block, Orientation orientation, boolean moved) {
         // 26.4 no longer says which neighbour: the block's own position stands for "somewhere next to it".
-        old.func_189540_a(state, world, pos, Block.of(block), pos);
+        Legacy.guard(label("neighborChanged"), () -> old.func_189540_a(state, world, pos, Block.of(block), pos));
     }
 
     @Override
     protected void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
-        old.func_180650_b(world, pos, state, new Random(random.nextLong()));
+        Legacy.guard(label("tick"), () -> old.func_180650_b(world, pos, state, new Random(random.nextLong())));
     }
 
     @Override
     protected void randomTick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
-        if (old.field_149789_z) old.func_180650_b(world, pos, state, new Random(random.nextLong()));
+        if (old.field_149789_z) Legacy.guard(label("randomTick"), () -> old.func_180650_b(world, pos, state, new Random(random.nextLong())));
     }
 
     @Override
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
-        NonNullList<ItemStack> drops = NonNullList.create();
-        old.getDrops(drops, builder.getLevel(), BlockPos.ZERO, state, 0);
-        return drops;
+        return Legacy.guard(label("getDrops"), List.of(), () -> {
+            NonNullList<ItemStack> drops = NonNullList.create();
+            old.getDrops(drops, builder.getLevel(), BlockPos.ZERO, state, 0);
+            return drops;
+        });
     }
 
     @Override
     protected boolean hasAnalogOutputSignal(BlockState state) {
-        return old.func_149740_M(state);
+        return Legacy.guard(label("hasAnalogOutputSignal"), false, () -> old.func_149740_M(state));
     }
 
     @Override
     protected int getAnalogOutputSignal(BlockState state, Level world, BlockPos pos, Direction side) {
-        return old.func_180641_l(state, world, pos);
+        return Legacy.guard(label("getAnalogOutputSignal"), 0, () -> old.func_180641_l(state, world, pos));
     }
 
     @Override
     protected boolean isSignalSource(BlockState state) {
-        return old.func_149744_f(state);
+        return Legacy.guard(label("isSignalSource"), false, () -> old.func_149744_f(state));
     }
 
     @Override
     protected int getSignal(BlockState state, BlockGetter world, BlockPos pos, Direction side) {
-        return old.func_180656_a(state, world, pos, side);
+        return Legacy.guard(label("getSignal"), 0, () -> old.func_180656_a(state, world, pos, side));
     }
 
     @Override
     protected int getDirectSignal(BlockState state, BlockGetter world, BlockPos pos, Direction side) {
-        return old.func_176211_b(state, world, pos, side);
+        return Legacy.guard(label("getDirectSignal"), 0, () -> old.func_176211_b(state, world, pos, side));
     }
 
     /** A block with a tile entity. */
@@ -225,8 +240,10 @@ public class PeerBlock extends net.minecraft.world.level.block.Block implements 
 
         @Override
         public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-            TileEntity entity = ((ITileEntityProvider) old()).func_149915_a(null, old().func_176201_c(state));
-            return entity == null ? null : PeerBlockEntity.of(entity, pos, state);
+            return Legacy.guard(label("newBlockEntity"), null, () -> {
+                TileEntity entity = ((ITileEntityProvider) old()).func_149915_a(null, old().func_176201_c(state));
+                return entity == null ? null : PeerBlockEntity.of(entity, pos, state);
+            });
         }
 
         @Override
