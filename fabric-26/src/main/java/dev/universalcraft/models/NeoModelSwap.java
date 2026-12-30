@@ -178,7 +178,6 @@ public final class NeoModelSwap {
 
         @Override
         public void collectParts(RandomSource random, List<BlockStateModelPart> parts) {
-            if (SWAPPED_STATES.get(state) != null) return;
             wrapped.collectParts(random, parts);
         }
 

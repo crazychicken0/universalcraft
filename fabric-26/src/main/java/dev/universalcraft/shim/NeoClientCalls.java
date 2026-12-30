@@ -183,6 +183,17 @@ public final class NeoClientCalls {
         return dev.universalcraft.models.NeoModelSwap.itemLocation(id, variant);
     }
 
+    /** NeoForge 1.21.1 BlockState.getAppearance(...): default returns the state itself. */
+    public static net.minecraft.world.level.block.state.BlockState getAppearance(
+            net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.client.renderer.block.BlockAndTintGetter level,
+            net.minecraft.core.BlockPos pos,
+            net.minecraft.core.Direction side,
+            net.minecraft.world.level.block.state.BlockState queryState,
+            net.minecraft.core.BlockPos queryPos) {
+        return state;
+    }
+
     private static final com.mojang.blaze3d.vertex.VertexFormat OLD_BLOCK_FORMAT =
             com.mojang.blaze3d.vertex.VertexFormat.builder(0)
                     .addAttribute("Position", com.mojang.renderpearl.api.GpuFormat.RGB32_FLOAT)

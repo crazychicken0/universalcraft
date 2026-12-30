@@ -210,6 +210,7 @@ call net/minecraft/client/renderer/LevelRenderer.getLightColor(Lnet/minecraft/cl
 <1.21.2:neoforge call net/minecraft/resources/Identifier.getVariant()Ljava/lang/String; NeoClientCalls.modelVariant
 <1.21.2:neoforge call net/minecraft/resources/Identifier.id()Lnet/minecraft/resources/Identifier; NeoClientCalls.modelId
 new net/minecraft/resources/Identifier(Lnet/minecraft/resources/Identifier;Ljava/lang/String;)V NeoClientCalls.modelLocation
+<1.21.2:neoforge call net/minecraft/world/level/block/state/BlockState.getAppearance(Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState; NeoClientCalls.getAppearance
 <1.21.2:neoforge call com/mojang/blaze3d/vertex/MeshData$DrawState.format()Lcom/mojang/blaze3d/vertex/VertexFormat; NeoClientCalls.drawStateFormat
 <1.21.2:neoforge call com/mojang/blaze3d/vertex/MeshData.vertexBuffer()Ljava/nio/ByteBuffer; NeoClientCalls.meshVertexBuffer
 call com/mojang/blaze3d/platform/Lighting.setupFor3DItems()V NeoClientCalls.setupFor3DItems
