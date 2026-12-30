@@ -195,7 +195,7 @@ public final class ClientModels26 {
 
         @Override
         public boolean isGui3d() {
-            return true;
+            return resolved().usesBlockLight();
         }
 
         @Override
