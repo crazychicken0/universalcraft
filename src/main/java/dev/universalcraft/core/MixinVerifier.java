@@ -63,7 +63,7 @@ final class MixinVerifier {
         List<ClassNode> targets = new ArrayList<>();
         boolean gone = false;
         for (String name : Mixins.targets(mixin)) {
-            if (target.classes.containsKey(name)) {
+            if (target != null && target.classes.containsKey(name)) {
                 targets.add(target.node(name));
             } else if ((name.startsWith("net/minecraft/") || name.startsWith("com/mojang/blaze3d/")) && !Mixins.has(mixin, "Pseudo")
                     && lost(games != null && games.existed(name))) {
@@ -73,12 +73,14 @@ final class MixinVerifier {
                 report.blockers.add("mixin " + mixin.name + " targets the NeoForge class " + name);
                 gone = true;
             } else if (name.startsWith(Rules.SHIMS) && !Mixins.has(mixin, "Pseudo")) {
-                // A class rule turned a game class that is gone into a shim: the game no longer runs what the mixin changed.
-                // One left with nothing to add only names an interface a cast in the mod still uses, which the shim class can implement.
-                if (!mixin.fields.isEmpty() || !mixin.methods.isEmpty()) {
-                    report.blockers.add("mixin " + mixin.name + " targets " + name + ", a UniversalCraft stand-in for a game class that is gone");
+                // A class rule may move an old game type to a shim that runs in its place. Check mixins against that
+                // shim's real linkage shape: accessors and hooks are useful when the shim deliberately keeps that API.
+                ClassNode shim = shim(name);
+                if (shim == null) {
+                    report.blockers.add("mixin " + mixin.name + " targets " + name + ", a missing UniversalCraft shim");
                     broken(mixin, null, ForcedMixins.Fix.MIXIN);
-                }
+                    gone = true;
+                } else targets.add(shim);
             }
         }
         if (targets.isEmpty() && gone) broken(mixin, null, ForcedMixins.Fix.MIXIN);
@@ -86,6 +88,27 @@ final class MixinVerifier {
 
         for (FieldNode f : mixin.fields) shadow(mixin, f, targets);
         for (MethodNode m : mixin.methods) method(mixin, m, targets);
+    }
+
+    private ClassNode shim(String name) {
+        ClassInfo info = now.get(name);
+        if (info == null) return null;
+        ClassNode node = new ClassNode();
+        node.name = info.name;
+        node.access = info.access;
+        node.superName = info.superName;
+        node.interfaces = new ArrayList<>(info.interfaces);
+        for (var field : info.fields.entrySet()) {
+            int split = field.getKey().indexOf(':');
+            node.fields.add(new org.objectweb.asm.tree.FieldNode(Opcodes.ASM9, field.getValue(),
+                    field.getKey().substring(0, split), field.getKey().substring(split + 1), null, null));
+        }
+        for (var method : info.methods.entrySet()) {
+            int split = method.getKey().indexOf('(');
+            node.methods.add(new MethodNode(Opcodes.ASM9, method.getValue(), method.getKey().substring(0, split),
+                    method.getKey().substring(split), null, null));
+        }
+        return node;
     }
 
     /**

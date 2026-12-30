@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.nio.file.Path;
 import java.util.Optional;
+import java.util.function.Function;
 import dev.universalcraft.forge.VanillaRegistry;
 import dev.universalcraft.world.BlockDescriptionAccess;
 import dev.universalcraft.world.mixin26.W26SavedDataStorageAccess;
@@ -202,6 +203,11 @@ public final class W26World {
     /** Some carried DFU call sites return MapCodec directly; 26.4 removed that identity method too. */
     public static <T> MapCodec<T> mapCodecValue(MapCodec<T> codec) {
         return codec;
+    }
+
+    /** 1.20's ExtraCodecs string resolver moved to DataFixerUpper's Codec. */
+    public static <T> Codec<T> stringResolverCodec(Function<T, String> toString, Function<String, T> fromString) {
+        return Codec.stringResolver(toString, fromString);
     }
 
     /** new RootPlacerType(codec): the constructor is private on 26.4 and takes the map codec. */

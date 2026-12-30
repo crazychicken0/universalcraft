@@ -43,10 +43,15 @@ class NeoVillagerMemoryRulesTest {
 
     @Test
     void missingVillagerMemoryFieldReadsAndWritesUseTheCompatibilityList() {
+        assertRules("<1.21.2:neoforge", rules -> rules.sourceNeoForge("1.21.1"));
+        assertRules("<1.21.2:forge", rules -> rules.source("1.20.1", true));
+    }
+
+    private static void assertRules(String scope, java.util.function.Consumer<Rules> source) {
         Rules rules = Rules.of(
-                "<1.21.2:neoforge get " + OWNER + ".MEMORY_TYPES:" + TYPE + " NeoVillagerMemoryTestShim.memoryTypes",
-                "<1.21.2:neoforge put " + OWNER + ".MEMORY_TYPES:" + TYPE + " NeoVillagerMemoryTestShim.setMemoryTypes");
-        rules.sourceNeoForge("1.21.1");
+                scope + " get " + OWNER + ".MEMORY_TYPES:" + TYPE + " NeoVillagerMemoryTestShim.memoryTypes",
+                scope + " put " + OWNER + ".MEMORY_TYPES:" + TYPE + " NeoVillagerMemoryTestShim.setMemoryTypes");
+        source.accept(rules);
         byte[] renamed = rules.classes(mod(), Map.of());
         ClassInfo info = ClassInfo.read(renamed);
         ClassWriter targetWriter = new ClassWriter(0);

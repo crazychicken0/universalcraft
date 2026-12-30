@@ -9,6 +9,14 @@ call net/minecraft/network/FriendlyByteBuf.writeDate(Ljava/util/Date;)Lnet/minec
 call net/minecraft/network/FriendlyByteBuf.readBlockHitResult()Lnet/minecraft/world/phys/BlockHitResult; Forge50Calls.readBlockHit
 call net/minecraft/network/FriendlyByteBuf.writeBlockHitResult(Lnet/minecraft/world/phys/BlockHitResult;)V Forge50Calls.writeBlockHit
 get net/minecraft/core/registries/Registries.SCHEDULE:Lnet/minecraft/resources/ResourceKey; Forge50Calls.scheduleRegistry
+# These 1.20.x Forge APIs were kept for NeoForge but are gone from the game target too.
+<1.21.2:forge call net/minecraft/commands/arguments/blocks/BlockStateParser.parseForBlock(Lnet/minecraft/core/HolderLookup;Lcom/mojang/brigadier/StringReader;Z)Lnet/minecraft/commands/arguments/blocks/BlockStateParser$BlockResult; W26World.parseForBlock
+<1.21.2:forge call net/minecraft/commands/arguments/blocks/BlockStateParser.parseForBlock(Lnet/minecraft/core/HolderLookup;Ljava/lang/String;Z)Lnet/minecraft/commands/arguments/blocks/BlockStateParser$BlockResult; W26World.parseForBlockString
+<1.21.2:forge get net/minecraft/core/cauldron/CauldronInteraction.BANNER:Lnet/minecraft/core/cauldron/CauldronInteraction; NeoCalls.bannerInteraction
+<1.21.2:forge get net/minecraft/world/entity/npc/villager/Villager.MEMORY_TYPES:Lcom/google/common/collect/ImmutableList; NeoCalls.villagerMemoryTypes
+<1.21.2:forge put net/minecraft/world/entity/npc/villager/Villager.MEMORY_TYPES:Lcom/google/common/collect/ImmutableList; NeoCalls.setVillagerMemoryTypes
+# 1.20 advancements exposed their mutable requirement matrix directly.
+<1.21.2:forge field net/minecraft/advancements/Advancement.requirements:[[Ljava/lang/String; net/minecraft/advancements/Advancement.universalcraft$legacyRequirements:[[Ljava/lang/String;
 # DataFixerUpper moved Codec.unit.
 call com/mojang/serialization/Codec.unit(Ljava/lang/Object;)Lcom/mojang/serialization/Codec; Forge50Calls.unit
 call com/mojang/serialization/Codec.unit(Ljava/util/function/Supplier;)Lcom/mojang/serialization/Codec; Forge50Calls.unitSupplied

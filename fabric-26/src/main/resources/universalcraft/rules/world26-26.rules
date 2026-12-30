@@ -26,6 +26,7 @@ new net/minecraft/world/item/JukeboxPlayable(Lnet/minecraft/world/item/EitherHol
 new net/minecraft/world/item/JukeboxPlayable(Ldev/universalcraft/shim/OldEitherHolder;Z)V W26World.jukeboxPlayable
 <1.21.2:neoforge call net/minecraft/commands/arguments/blocks/BlockStateParser.parseForBlock(Lnet/minecraft/core/HolderLookup;Lcom/mojang/brigadier/StringReader;Z)Lnet/minecraft/commands/arguments/blocks/BlockStateParser$BlockResult; W26World.parseForBlock
 <1.21.2:neoforge call net/minecraft/commands/arguments/blocks/BlockStateParser.parseForBlock(Lnet/minecraft/core/HolderLookup;Ljava/lang/String;Z)Lnet/minecraft/commands/arguments/blocks/BlockStateParser$BlockResult; W26World.parseForBlockString
+<1.20.5 call net/minecraft/util/ExtraCodecs.stringResolverCodec(Ljava/util/function/Function;Ljava/util/function/Function;)Lcom/mojang/serialization/Codec; W26World.stringResolverCodec
 <26.4 call net/minecraft/world/level/levelgen/VerticalAnchor.resolveY(Lnet/minecraft/world/level/levelgen/WorldGenerationContext;)I W26World.resolveAnchorY
 <26.4 call com/mojang/serialization/MapCodec.codec()Lcom/mojang/serialization/Codec; W26World.mapCodec
 <26.4 call com/mojang/serialization/MapCodec.codec()Lcom/mojang/serialization/MapCodec; W26World.mapCodecValue

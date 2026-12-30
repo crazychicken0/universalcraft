@@ -54,6 +54,26 @@ public final class ForgeRegistration {
         return register(registry, id, value, true);
     }
 
+    /** Forge's RegisterEvent registry facade also accepts a value that was already constructed. */
+    public static <T> T registerExisting(Registry<T> registry, ResourceLocation id, T value) {
+        if (id.getNamespace().equals("minecraft") && registry.containsKey(id)) {
+            discardRejectedValue(registry, value);
+            org.slf4j.LoggerFactory.getLogger("universalcraft").warn(
+                    "A mod's replacement of {} is left out: the vanilla one stays", ResourceKey.create(registry.key(), id));
+            return registry.getValue(id);
+        }
+        T aliasTarget = registeredAlias(registry, id);
+        if (aliasTarget != null) {
+            discardRejectedValue(registry, value);
+            return aliasTarget;
+        }
+        return register(registry, id, () -> value);
+    }
+
+    private static void discardRejectedValue(Registry<?> registry, Object value) {
+        if (registry instanceof IntrusiveRegistryAccess access) access.universalcraft$discardIntrusiveHolder(value);
+    }
+
     /** @param named whether to tell the entry its id, which only mods from before 1.21.2 need */
     @SuppressWarnings("unchecked")
     public static <T> T register(Registry<T> registry, ResourceLocation id, Supplier<? extends T> value, boolean named) {
