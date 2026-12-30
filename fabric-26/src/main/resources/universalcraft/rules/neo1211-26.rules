@@ -1,5 +1,9 @@
-# NeoForge 1.21.1 -> 26.4 (Mojang names). RecipeSerializer was an interface with codec() and streamCodec() and is a
-# final record with the same two parts: mods keep an interface, and NeoRecipes makes the record where mod and game meet.
+# NeoForge 1.21.1 -> 26.4 (Mojang names).
+# DatagenModLoader's runtime guard only returns true inside a datagen launch, which the 26.4 server does not run.
+call net/neoforged/neoforge/data/loading/DatagenModLoader.isRunningDataGen()Z N21DataGen.isRunning
+
+# RecipeSerializer was an interface with codec() and streamCodec() and is a final record with the same two parts:
+# mods keep an interface, and NeoRecipes makes the record where mod and game meet.
 <1.21.2:neoforge class net/minecraft/world/item/crafting/RecipeSerializer dev/universalcraft/shim/NeoRecipeSerializer
 adapt net/minecraft/world/item/crafting/Recipe.getSerializer()Ldev/universalcraft/shim/NeoRecipeSerializer; getSerializer()Lnet/minecraft/world/item/crafting/RecipeSerializer; up= down= ret=NeoRecipes.toMod back=NeoRecipes.toGame
 
