@@ -231,3 +231,5 @@ call com/mojang/blaze3d/platform/Lighting.setupForFlatItems()V NeoClientCalls.se
 <1.21.2:neoforge call net/minecraft/client/Minecraft.renderBuffers()Lnet/minecraft/client/renderer/RenderBuffers; NeoClientCalls.renderBuffers
 <1.21.2:neoforge call net/minecraft/client/renderer/RenderBuffers.bufferSource()Ldev/universalcraft/shim/RenderBufferSource; NeoClientCalls.bufferSource
 call net/minecraft/client/gui/components/AbstractWidget.isHoveredOrFocused()Z NeoClientCalls.isHoveredOrFocused
+# NeoForge 1.21.1 ItemStack.getTagEnchantments() matches 26.4 ItemStack.getEnchantments().
+<1.21.2:neoforge name net/minecraft/world/item/ItemStack.getTagEnchantments()Lnet/minecraft/world/item/enchantment/ItemEnchantments; getEnchantments
