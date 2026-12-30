@@ -76,4 +76,22 @@ class LegacyResourcesTest {
         assertEquals("glass_pane_top", LegacyResources.flattened("glass_pane_top"));
         assertEquals("iron_block", LegacyResources.flattened("iron_block"));
     }
+
+    @Test
+    void blocksWithoutItemModelsFallBackToFirstBlockstateVariant() {
+        var out = new LegacyResources(t -> true).convert(files(
+                "assets/m/blockstates/couch.json", """
+                        {"forge_marker":1,"defaults":{"model":"m:couch"},
+                         "variants":{"colour":{"0":{"textures":{"couch":"blocks/wool_colored_white"}},"1":{"textures":{"couch":"blocks/wool_colored_orange"}}}}}""",
+                "assets/m/blockstates/lamp.json", """
+                        {"variants":{"colour=0,up=false":{"model":"m:lamp_white"},"colour=1,up=false":{"model":"m:lamp_orange"}}}"""));
+        var couchDef = Converter.json(out.get("assets/m/items/couch.json"));
+        assertEquals("m:item/couch", couchDef.getAsJsonObject("model").get("model").getAsString());
+        var couchModel = Converter.json(out.get("assets/m/models/item/couch.json"));
+        assertTrue(couchModel.get("parent").getAsString().startsWith("m:block/uc_generated/couch_"), couchModel.toString());
+        var lampDef = Converter.json(out.get("assets/m/items/lamp.json"));
+        assertEquals("m:item/lamp", lampDef.getAsJsonObject("model").get("model").getAsString());
+        var lampModel = Converter.json(out.get("assets/m/models/item/lamp.json"));
+        assertEquals("m:block/lamp_white", lampModel.get("parent").getAsString());
+    }
 }

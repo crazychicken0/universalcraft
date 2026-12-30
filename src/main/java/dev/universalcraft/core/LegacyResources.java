@@ -68,13 +68,55 @@ final class LegacyResources {
         for (String name : java.util.List.copyOf(out.keySet())) {
             Matcher m = ITEM_MODEL.matcher(name);
             if (!m.matches()) continue;
-            JsonObject model = new JsonObject();
-            model.addProperty("type", "minecraft:model");
-            model.addProperty("model", m.group(1) + ":item/" + m.group(2));
-            JsonObject definition = new JsonObject();
-            definition.add("model", model);
-            out.putIfAbsent("assets/" + m.group(1) + "/items/" + m.group(2) + ".json", Converter.bytes(definition));
+            putItemDefinition(out, m.group(1), m.group(2));
         }
+        // Blocks with no models/item/<id>.json (e.g. subtype items registered via ModelRegistryEvent) fall back to their blockstate's first model.
+        Pattern blockstate = Pattern.compile("assets/([^/]+)/blockstates/([^/]+)\\.json");
+        for (String name : java.util.List.copyOf(out.keySet())) {
+            Matcher m = blockstate.matcher(name);
+            if (!m.matches()) continue;
+            String namespace = m.group(1), id = m.group(2);
+            if (out.containsKey("assets/" + namespace + "/items/" + id + ".json")) continue;
+            String model = firstBlockstateModel(out.get(name));
+            if (model == null) continue;
+            JsonObject itemModel = new JsonObject();
+            itemModel.addProperty("parent", model);
+            out.putIfAbsent("assets/" + namespace + "/models/item/" + id + ".json", Converter.bytes(itemModel));
+            putItemDefinition(out, namespace, id);
+        }
+    }
+
+    private static void putItemDefinition(Map<String, byte[]> out, String namespace, String id) {
+        JsonObject model = new JsonObject();
+        model.addProperty("type", "minecraft:model");
+        model.addProperty("model", namespace + ":item/" + id);
+        JsonObject definition = new JsonObject();
+        definition.add("model", model);
+        out.putIfAbsent("assets/" + namespace + "/items/" + id + ".json", Converter.bytes(definition));
+    }
+
+    private static String firstBlockstateModel(byte[] data) {
+        try {
+            JsonObject json = Converter.json(data);
+            if (json.has("variants") && json.get("variants").isJsonObject()) {
+                for (var e : json.getAsJsonObject("variants").entrySet()) {
+                    String model = modelOf(first(e.getValue()));
+                    if (model != null) return model;
+                }
+            }
+            if (json.has("multipart") && json.get("multipart").isJsonArray()) {
+                for (JsonElement part : json.getAsJsonArray("multipart")) {
+                    if (!part.isJsonObject() || !part.getAsJsonObject().has("apply")) continue;
+                    String model = modelOf(first(part.getAsJsonObject().get("apply")));
+                    if (model != null) return model;
+                }
+            }
+        } catch (RuntimeException ignored) { }
+        return null;
+    }
+
+    private static String modelOf(JsonObject variant) {
+        return variant.has("model") && variant.get("model").isJsonPrimitive() ? variant.get("model").getAsString() : null;
     }
 
     /** The keys stay as they are ({@code tile.x.name}): the old classes ask for them by these names. */
