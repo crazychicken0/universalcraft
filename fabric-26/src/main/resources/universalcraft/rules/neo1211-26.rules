@@ -215,3 +215,6 @@ call com/mojang/blaze3d/platform/Lighting.setupFor3DItems()V NeoClientCalls.setu
 get net/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer.offHandItem:Lnet/minecraft/world/item/ItemStack; NeoClientCalls.offHandItem
 get net/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer.mainHandItem:Lnet/minecraft/world/item/ItemStack; NeoClientCalls.mainHandItem
 <1.21.2:neoforge call net/minecraft/client/Minecraft.getTimer()Lnet/minecraft/client/DeltaTracker; NeoClientCalls.timer
+# HashMapPalette dropped its registry and resize callback from the constructor and takes the resize callback in idFor.
+new net/minecraft/world/level/chunk/HashMapPalette(Lnet/minecraft/core/IdMap;ILnet/minecraft/world/level/chunk/PaletteResize;)V NeoCalls.hashMapPalette
+call net/minecraft/world/level/chunk/HashMapPalette.idFor(Ljava/lang/Object;)I NeoCalls.hashMapPaletteIdFor

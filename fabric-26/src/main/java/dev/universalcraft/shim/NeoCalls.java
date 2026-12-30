@@ -632,6 +632,17 @@ public final class NeoCalls {
         }
     }
 
+    /** HashMapPalette(IdMap, int, PaletteResize) -> HashMapPalette(int) in 26.x. */
+    public static <T> net.minecraft.world.level.chunk.HashMapPalette<T> hashMapPalette(
+            net.minecraft.core.IdMap<T> registry, int bits, net.minecraft.world.level.chunk.PaletteResize<T> resizeHandler) {
+        return new net.minecraft.world.level.chunk.HashMapPalette<>(bits);
+    }
+
+    /** HashMapPalette.idFor(T) -> idFor(T, PaletteResize) in 26.x. */
+    public static <T> int hashMapPaletteIdFor(net.minecraft.world.level.chunk.HashMapPalette<T> palette, T state) {
+        return palette.idFor(state, net.minecraft.world.level.chunk.PaletteResize.noResizeExpected());
+    }
+
     private static Object postNeoEvent(String name, Object... args) {
         try {
             Class<?> type = Class.forName(name, false, NeoCalls.class.getClassLoader());
