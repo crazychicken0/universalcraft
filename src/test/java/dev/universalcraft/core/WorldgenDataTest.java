@@ -78,7 +78,7 @@ class WorldgenDataTest {
     }
 
     @Test
-    void for26_3StructureSpawnsWrapSpawnerDataUnderData() {
+    void for26_3StructureSpawnsKeepSpawnerDataAtTheRoot() {
         JsonElement structure = WorldgenData.convert("data/supplementaries/worldgen/structure/galleon.json", json("""
                 {"spawn_overrides":{"monster":{"bounding_box":"piece","spawns":[
                   {"type":"minecraft:pillager","weight":5,"minCount":1,"maxCount":2},
@@ -86,8 +86,8 @@ class WorldgenDataTest {
                 """), "1.21.1", "26.4");
         assertEquals(json("""
                 {"spawn_overrides":{"monster":{"bounding_box":"piece","spawns":[
-                  {"weight":5,"data":{"type":"minecraft:pillager","count":{"type":"minecraft:uniform","min_inclusive":1,"max_inclusive":2}}},
-                  {"weight":7,"data":{"type":"supplementaries:plunderer","count":1}}]}}}
+                  {"type":"minecraft:pillager","weight":5,"count":{"type":"minecraft:uniform","min_inclusive":1,"max_inclusive":2}},
+                  {"type":"supplementaries:plunderer","weight":7,"count":1}]}}}
                 """), structure);
     }
 

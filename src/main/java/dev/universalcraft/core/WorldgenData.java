@@ -134,7 +134,6 @@ public final class WorldgenData {
             out = states(out);
             out = providerTypes(out);
             out = spawns(out);
-            if (path.contains("/worldgen/structure/")) out = structureSpawns(out);
             out = carvers(out);
             out = randomOffsets(out);
             if (since(source, target, "26.4")) out = renamedWorldgenIds(out);
@@ -164,51 +163,6 @@ public final class WorldgenData {
                 out.add("count", count);
             }
         }
-        return out;
-    }
-
-    /** 26.3: weighted structure spawns wrap the spawner data under "data" and keep the weight outside it. */
-    private static JsonElement structureSpawns(JsonElement e) {
-        if (e.isJsonArray()) {
-            JsonArray out = new JsonArray();
-            e.getAsJsonArray().forEach(x -> out.add(structureSpawns(x)));
-            return out;
-        }
-        if (!e.isJsonObject()) return e;
-        JsonObject out = new JsonObject();
-        e.getAsJsonObject().entrySet().forEach(x -> {
-            if (!x.getKey().equals("spawn_overrides") || !x.getValue().isJsonObject()) {
-                out.add(x.getKey(), structureSpawns(x.getValue()));
-                return;
-            }
-            JsonObject overrides = new JsonObject();
-            x.getValue().getAsJsonObject().entrySet().forEach(category -> {
-                JsonObject override = category.getValue().isJsonObject() ? category.getValue().getAsJsonObject().deepCopy() : null;
-                if (override != null && override.get("spawns") instanceof JsonArray entries) {
-                    JsonArray weighted = new JsonArray();
-                    entries.forEach(entry -> {
-                        if (!entry.isJsonObject()) {
-                            weighted.add(entry);
-                            return;
-                        }
-                        JsonObject spawn = entry.getAsJsonObject();
-                        if (!spawn.has("data") && spawn.has("type") && spawn.has("weight")) {
-                            JsonObject data = new JsonObject();
-                            spawn.entrySet().forEach(field -> {
-                                if (!field.getKey().equals("weight")) data.add(field.getKey(), field.getValue());
-                            });
-                            JsonObject wrapped = new JsonObject();
-                            wrapped.add("weight", spawn.get("weight"));
-                            wrapped.add("data", data);
-                            weighted.add(wrapped);
-                        } else weighted.add(spawn);
-                    });
-                    override.add("spawns", weighted);
-                }
-                overrides.add(category.getKey(), override == null ? structureSpawns(category.getValue()) : override);
-            });
-            out.add(x.getKey(), overrides);
-        });
         return out;
     }
 
