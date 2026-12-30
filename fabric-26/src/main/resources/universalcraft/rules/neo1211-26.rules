@@ -220,3 +220,6 @@ new net/minecraft/world/level/chunk/HashMapPalette(Lnet/minecraft/core/IdMap;ILn
 call net/minecraft/world/level/chunk/HashMapPalette.idFor(Ljava/lang/Object;)I NeoCalls.hashMapPaletteIdFor
 # 26.4 passes HolderGetter.Provider to getUpdateTag; without this, 1.21.1 overrides like SyncedBlockEntity are never called.
 <1.21.2:neoforge adapt net/minecraft/world/level/block/entity/BlockEntity.getUpdateTag(Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/nbt/CompoundTag; getUpdateTag(Lnet/minecraft/core/HolderGetter$Provider;)Lnet/minecraft/nbt/CompoundTag; up=$0 down=NeoCalls.lookupProvider($0)
+# AbstractTexture was replaced by TextureHandle in 26.x; wrap it so getTexture/setFilter keep linking.
+<1.21.2:neoforge class net/minecraft/client/renderer/texture/AbstractTexture dev/universalcraft/shim/NeoAbstractTexture
+<1.21.2:neoforge call net/minecraft/client/renderer/texture/TextureManager.getTexture(Lnet/minecraft/resources/Identifier;)Ldev/universalcraft/shim/NeoAbstractTexture; NeoClientCalls.getTexture

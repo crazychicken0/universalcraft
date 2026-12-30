@@ -92,6 +92,11 @@ public final class NeoClientCalls {
         return Minecraft.getInstance().getTextureManager();
     }
 
+    /** TextureManager.getTexture(Identifier) returned AbstractTexture before 26.x; wrap TextureHandle instead. */
+    public static NeoAbstractTexture getTexture(net.minecraft.client.renderer.texture.TextureManager manager, Identifier id) {
+        return new NeoAbstractTexture(manager.getTexture(id));
+    }
+
     /** NeoForge's RenderTarget.enableStencil(): no-op on 26.4 where stencil is part of the target format. */
     public static void enableStencil(com.mojang.blaze3d.pipeline.RenderTarget target) {
     }
