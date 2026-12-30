@@ -16,11 +16,11 @@ public abstract class W26StructureProcessor implements StructureProcessor {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public MapCodec<? extends StructureProcessor> codec() {
         Method getType = findLegacyTypeGetter(getClass());
-        if (getType == null) return (MapCodec) MapCodec.assumeMapUnsafe(Codec.unit(this));
+        if (getType == null) return MapCodec.unit(this);
         try {
             getType.setAccessible(true);
             Object type = getType.invoke(this);
-            if (type == null) return (MapCodec) MapCodec.assumeMapUnsafe(Codec.unit(this));
+            if (type == null) return MapCodec.unit(this);
             if (type instanceof MapCodec<?> mapCodec) return (MapCodec) mapCodec;
             Object codec = RegistryValues.toGame(BuiltInRegistries.REGISTRY.getValue(Registries.STRUCTURE_PROCESSOR.registry()), type);
             if (codec instanceof MapCodec<?> mapCodec) return (MapCodec) mapCodec;
