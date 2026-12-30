@@ -8,9 +8,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 /**
@@ -19,7 +23,18 @@ import java.util.function.Consumer;
  * when the item's class overrides it; everything else keeps the game's own behaviour.
  */
 public final class C32ClientHooks {
+    private static final Logger LOG = LoggerFactory.getLogger("UniversalCraft");
+    private static final Set<Class<?>> FAILED_TOOLTIPS = ConcurrentHashMap.newKeySet();
+
     private C32ClientHooks() { }
+
+    /** Logs a broken item's appendHoverText LinkageError once per item class. */
+    public static void tooltipFailed(Item item, LinkageError error) {
+        Class<?> type = item.getClass();
+        if (FAILED_TOOLTIPS.add(type)) {
+            LOG.warn("Skipping extra tooltip lines for {} due to linkage error: {}", type.getName(), error.toString());
+        }
+    }
 
     /** Implemented by Item through C32ItemMixin. */
     public interface ItemHooks {

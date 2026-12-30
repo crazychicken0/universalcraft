@@ -253,3 +253,10 @@ call net/minecraft/client/gui/components/AbstractWidget.isHoveredOrFocused()Z Ne
 <1.21.2:neoforge call net/minecraft/world/item/ItemStack.supportsEnchantment(Lnet/minecraft/core/Holder;)Z NeoCalls.supportsEnchantment
 <1.21.2:neoforge call net/minecraft/world/item/ItemStack.getTags()Ljava/util/stream/Stream; NeoCalls.stackTags
 <1.21.2:neoforge call net/minecraft/world/item/ItemStack.getBurnTime(Lnet/minecraft/world/item/crafting/RecipeType;)I NeoCalls.burnTime
+# ItemContainerContents methods renamed or changed in 26.x (copyInto, copyOne and fromItems remain unchanged).
+<1.21.2:neoforge call net/minecraft/world/item/component/ItemContainerContents.stream()Ljava/util/stream/Stream; NeoCalls.containerStream
+<1.21.2:neoforge call net/minecraft/world/item/component/ItemContainerContents.nonEmptyStream()Ljava/util/stream/Stream; NeoCalls.containerNonEmptyStream
+<1.21.2:neoforge call net/minecraft/world/item/component/ItemContainerContents.nonEmptyItems()Ljava/lang/Iterable; NeoCalls.containerNonEmptyItems
+<1.21.2:neoforge call net/minecraft/world/item/component/ItemContainerContents.nonEmptyItemsCopy()Ljava/util/List; NeoCalls.containerNonEmptyItemsCopy
+<1.21.2:neoforge call net/minecraft/world/item/component/ItemContainerContents.getSlots()I NeoCalls.containerSlots
+<1.21.2:neoforge call net/minecraft/world/item/component/ItemContainerContents.getStackInSlot(I)Lnet/minecraft/world/item/ItemStack; NeoCalls.containerStackInSlot

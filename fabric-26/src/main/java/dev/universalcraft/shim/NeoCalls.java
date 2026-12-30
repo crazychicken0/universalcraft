@@ -755,6 +755,37 @@ public final class NeoCalls {
         return dev.universalcraft.forge.ForgeFuel.burnTime(stack, recipeType);
     }
 
+    /** 1.21.1 ItemContainerContents.stream(): ItemStacks including empty slots, in slot order. */
+    public static java.util.stream.Stream<ItemStack> containerStream(net.minecraft.world.item.component.ItemContainerContents contents) {
+        return contents.itemCopies();
+    }
+
+    /** 1.21.1 ItemContainerContents.nonEmptyStream(). */
+    public static java.util.stream.Stream<ItemStack> containerNonEmptyStream(net.minecraft.world.item.component.ItemContainerContents contents) {
+        return contents.nonEmptyItemCopyStream();
+    }
+
+    /** 1.21.1 ItemContainerContents.nonEmptyItems(): Iterable<ItemStack> (26.4 returns ItemStackTemplate). */
+    public static Iterable<ItemStack> containerNonEmptyItems(net.minecraft.world.item.component.ItemContainerContents contents) {
+        return () -> contents.nonEmptyItemCopyStream().iterator();
+    }
+
+    /** 1.21.1 ItemContainerContents.nonEmptyItemsCopy(). */
+    public static java.util.List<ItemStack> containerNonEmptyItemsCopy(net.minecraft.world.item.component.ItemContainerContents contents) {
+        return contents.nonEmptyItemCopyStream().toList();
+    }
+
+    /** 1.21.1 ItemContainerContents.getSlots(). */
+    public static int containerSlots(net.minecraft.world.item.component.ItemContainerContents contents) {
+        return contents.size();
+    }
+
+    /** 1.21.1 ItemContainerContents.getStackInSlot(int). */
+    public static ItemStack containerStackInSlot(net.minecraft.world.item.component.ItemContainerContents contents, int slot) {
+        if (slot < 0 || slot >= contents.size()) throw new IndexOutOfBoundsException(slot);
+        return contents.itemCopies().skip(slot).findFirst().orElse(ItemStack.EMPTY);
+    }
+
     private static Object postNeoEvent(String name, Object... args) {
         try {
             Class<?> type = Class.forName(name, false, NeoCalls.class.getClassLoader());
