@@ -1,10 +1,14 @@
 package dev.universalcraft.shim;
 
+import com.mojang.datafixers.Products;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemConditionalFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -20,8 +24,24 @@ public abstract class T6ConditionalFunction extends LootItemConditionalFunction 
         this.universalcraft$conditions = predicates.clone();
     }
 
+    /** A 1.21.1 mod still supplies its conditional-function predicates as a list. */
+    protected T6ConditionalFunction(List<LootItemCondition> predicates) {
+        this(predicates.toArray(LootItemCondition[]::new));
+    }
+
     public final LootItemCondition[] universalcraft$conditions() {
         return universalcraft$conditions.clone();
+    }
+
+    public final List<LootItemCondition> universalcraft$conditionsList() {
+        return List.copyOf(Arrays.asList(universalcraft$conditions.clone()));
+    }
+
+    /** 1.21.1's common codec field, translated from 26.4's optional single-holder field. */
+    public static <T extends T6ConditionalFunction> Products.P1<RecordCodecBuilder.Mu<T>, List<LootItemCondition>> legacyCommonFields(
+            RecordCodecBuilder.Instance<T> instance) {
+        return instance.group(LootItemCondition.DIRECT_CODEC.listOf().optionalFieldOf("conditions", List.of())
+                .forGetter(T6ConditionalFunction::universalcraft$conditionsList));
     }
 
     /** 1.20.1's LootContextUser.getReferencedContextParams, which mods override. */

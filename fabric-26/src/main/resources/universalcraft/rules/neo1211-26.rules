@@ -6,8 +6,12 @@ adapt net/minecraft/world/item/crafting/Recipe.getSerializer()Ldev/universalcraf
 # Registry, codec and helper changes
 <1.21.2:neoforge class net/minecraft/advancements/critereon/ContextAwarePredicate net/minecraft/core/Holder
 <1.21.2:neoforge field net/minecraft/advancements/critereon/ContextAwarePredicate.CODEC:Lcom/mojang/serialization/Codec; net/minecraft/world/level/storage/loot/predicates/LootItemCondition.DIRECT_CODEC:Lcom/mojang/serialization/Codec;
+<1.21.2:neoforge get net/minecraft/advancements/criterion/ContextAwarePredicate.CODEC:Lcom/mojang/serialization/Codec; NeoCalls.advancementPredicateCodec
 <1.21.2:neoforge class net/minecraft/world/item/ArmorMaterial dev/universalcraft/shim/NeoArmorMaterial
 <1.21.2:neoforge class net/minecraft/world/item/ArmorMaterial$Layer dev/universalcraft/shim/NeoArmorMaterial$Layer
+<1.21.2:neoforge extend net/minecraft/world/level/storage/loot/functions/LootItemConditionalFunction dev/universalcraft/shim/T6ConditionalFunction
+<1.21.2:neoforge call net/minecraft/world/level/storage/loot/functions/LootItemConditionalFunction.commonFields(Lcom/mojang/serialization/codecs/RecordCodecBuilder$Instance;)Lcom/mojang/datafixers/Products$P1; T6ConditionalFunction.legacyCommonFields
+<1.21.2:neoforge adapt net/minecraft/world/item/crafting/SmithingTrimRecipe.<init>(Lnet/minecraft/world/item/crafting/Ingredient;Lnet/minecraft/world/item/crafting/Ingredient;Lnet/minecraft/world/item/crafting/Ingredient;)V <init>(Lnet/minecraft/world/item/crafting/Recipe$CommonInfo;Lnet/minecraft/world/item/crafting/Ingredient;Lnet/minecraft/world/item/crafting/Ingredient;Lnet/minecraft/world/item/crafting/Ingredient;Lnet/minecraft/core/Holder;)V up=NeoCalls.commonInfoShown(),$0,$1,$2,NeoCalls.trimPattern($0)
 <1.20.5 class net/minecraft/world/item/ArmorMaterial dev/universalcraft/shim/OldArmorMaterial
 # The class under the name it moved to since, which is how it arrives from NeoForge's names.
 <1.21.2:neoforge class net/minecraft/world/item/equipment/ArmorMaterial dev/universalcraft/shim/NeoArmorMaterial
@@ -25,6 +29,9 @@ get net/minecraft/core/cauldron/CauldronInteraction.EMPTY:Ldev/universalcraft/sh
 get net/minecraft/core/cauldron/CauldronInteraction.WATER:Ldev/universalcraft/shim/NeoInteractionMap; NeoInteractionMap.water
 get net/minecraft/core/cauldron/CauldronInteraction.LAVA:Ldev/universalcraft/shim/NeoInteractionMap; NeoInteractionMap.lava
 get net/minecraft/core/cauldron/CauldronInteraction.POWDER_SNOW:Ldev/universalcraft/shim/NeoInteractionMap; NeoInteractionMap.powderSnow
+<1.21.2:neoforge get net/minecraft/core/cauldron/CauldronInteraction.BANNER:Lnet/minecraft/core/cauldron/CauldronInteraction; NeoCalls.bannerInteraction
+<1.21.2:neoforge get net/minecraft/network/chat/ComponentSerialization.FLAT_CODEC:Lcom/mojang/serialization/Codec; NeoCalls.flatComponentCodec
+<1.21.2:neoforge get net/minecraft/world/item/DyeColor.STREAM_CODEC:Lnet/minecraft/network/codec/StreamCodec; NeoCalls.dyeColorStreamCodec
 call net/minecraft/world/level/Level.getDayTime()J NeoCalls.dayTime
 new net/minecraft/world/item/component/DyedItemColor(IZ)V NeoCalls.dyed
 call net/minecraft/world/entity/player/Player.openMenu(Lnet/minecraft/world/MenuProvider;Ljava/util/function/Consumer;)Ljava/util/OptionalInt; NeoCalls.openMenu
@@ -113,7 +120,12 @@ get net/minecraft/core/component/DataComponents.FIRE_RESISTANT:Lnet/minecraft/co
 <1.21.2:neoforge call net/minecraft/world/item/Item$Properties.component(Lnet/minecraft/core/component/DataComponentType;Ljava/lang/Object;)Lnet/minecraft/world/item/Item$Properties; NeoCalls.itemComponent
 <1.21.2:neoforge call net/minecraft/core/Registry.addAlias(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;)V NeoCalls.registryAlias
 <1.21.2:neoforge call net/minecraft/core/MappedRegistry.addAlias(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;)V NeoCalls.registryAlias
-<1.21.2:neoforge call net/neoforged/neoforge/registries/BaseMappedRegistry.addAlias(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;)V NeoCalls.registryAlias
+<1.21.2:neoforge call net/minecraft/core/DefaultedRegistry.addAlias(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/resources/ResourceLocation;)V NeoCalls.registryAlias
+<1.21.2:neoforge call net/minecraft/core/Registry.addAlias(Lnet/minecraft/resources/Identifier;Lnet/minecraft/resources/Identifier;)V NeoCalls.registryAlias
+<1.21.2:neoforge call net/minecraft/core/MappedRegistry.addAlias(Lnet/minecraft/resources/Identifier;Lnet/minecraft/resources/Identifier;)V NeoCalls.registryAlias
+<1.21.2:neoforge call net/minecraft/core/DefaultedRegistry.addAlias(Lnet/minecraft/resources/Identifier;Lnet/minecraft/resources/Identifier;)V NeoCalls.registryAlias
+<1.21.2:neoforge get net/minecraft/world/entity/npc/villager/Villager.MEMORY_TYPES:Lcom/google/common/collect/ImmutableList; NeoCalls.villagerMemoryTypes
+<1.21.2:neoforge put net/minecraft/world/entity/npc/villager/Villager.MEMORY_TYPES:Lcom/google/common/collect/ImmutableList; NeoCalls.setVillagerMemoryTypes
 put net/minecraft/world/level/block/Block.descriptionId:Ljava/lang/String; W26World.setBlockDescriptionId
 # Swords are ordinary items with components now.
 <1.21.2:neoforge class net/minecraft/world/item/SwordItem dev/universalcraft/shim/OldSwordItem
@@ -162,6 +174,7 @@ call net/minecraft/world/level/Level.gatherChunkSourceStats()Ljava/lang/String; 
 name net/minecraft/world/level/material/PushReaction.PUSH_ONLY:Lnet/minecraft/world/level/material/PushReaction; PUSH
 # Recipe's defaults of 1.21.1
 <1.21.2:neoforge implement net/minecraft/world/item/crafting/Recipe dev/universalcraft/shim/NeoRecipe
+<1.21.2:neoforge implement net/minecraft/world/item/crafting/CraftingRecipe dev/universalcraft/shim/NeoCraftingRecipe
 # NeoForge's particle event registers through ParticleEngine, which no longer has these
 call net/minecraft/client/particle/ParticleEngine.register(Lnet/minecraft/core/particles/ParticleType;Lnet/minecraft/client/particle/ParticleProvider;)V NeoParticles.special
 call net/minecraft/client/particle/ParticleEngine.register(Lnet/minecraft/core/particles/ParticleType;Lnet/minecraft/client/particle/ParticleProvider$Sprite;)V NeoParticles.sprite

@@ -1,11 +1,13 @@
 package dev.universalcraft.shim;
 
+import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import dev.universalcraft.forge.ForgeMenus;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.cauldron.CauldronInteractions;
@@ -19,6 +21,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.npc.villager.VillagerType;
 import net.minecraft.world.item.Item;
 import net.minecraft.core.component.DataComponentType;
@@ -34,6 +37,7 @@ import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
@@ -48,12 +52,16 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.OptionalInt;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
 /** What NeoForge 1.21.1 mods call and 26.4 has in another shape (neo1211-26.rules). */
 public final class NeoCalls {
+    private static final List<MemoryModuleType<?>> VILLAGER_MEMORY_TYPES = new ArrayList<>();
+
     private NeoCalls() { }
 
     public static Codec<ItemStack> strictStackCodec() {
@@ -138,6 +146,57 @@ public final class NeoCalls {
             throw new IllegalStateException(e);
         }
     }
+
+    /** CauldronInteraction.BANNER: the game's banner washing interaction moved into its dispatcher bootstrap. */
+    public static CauldronInteraction bannerInteraction() {
+        try {
+            Method wash = CauldronInteractions.class.getDeclaredMethod("bannerInteraction", BlockState.class, Level.class, BlockPos.class,
+                    Player.class, InteractionHand.class, ItemStack.class);
+            wash.setAccessible(true);
+            return (state, level, pos, player, hand, stack) -> {
+                try {
+                    return (InteractionResult) wash.invoke(null, state, level, pos, player, hand, stack);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            };
+        } catch (NoSuchMethodException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** ExtraCodecs.FLAT_COMPONENT: the flat component codec now takes its text limit as an argument. */
+    public static Codec<net.minecraft.network.chat.Component> flatComponentCodec() {
+        return net.minecraft.network.chat.ComponentSerialization.flatRestrictedCodec(Integer.MAX_VALUE);
+    }
+
+    /** A 1.21.1 smithing trim constructor inferred its pattern from the template item. */
+    public static Holder<net.minecraft.world.item.equipment.trim.TrimPattern> trimPattern(Ingredient template) {
+        var registry = WorldRegistries.current().lookupOrThrow(net.minecraft.core.registries.Registries.TRIM_PATTERN);
+        if (template != null) {
+            var item = template.getSingleItem();
+            if (item.isPresent()) {
+                var itemId = item.orElseThrow().unwrapKey().orElseThrow().identifier();
+                String path = itemId.getPath();
+                String suffix = "_armor_trim_smithing_template";
+                if (path.endsWith(suffix)) {
+                    var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.TRIM_PATTERN,
+                            net.minecraft.resources.Identifier.fromNamespaceAndPath(itemId.getNamespace(), path.substring(0, path.length() - suffix.length())));
+                    var found = registry.get(key);
+                    if (found.isPresent()) return found.orElseThrow();
+                }
+            }
+        }
+        var sentry = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.TRIM_PATTERN,
+                net.minecraft.resources.Identifier.withDefaultNamespace("sentry"));
+        return registry.get(sentry).orElseThrow(() -> new IllegalStateException("Missing built-in sentry trim pattern"));
+    }
+
+    /** DyeColor.STREAM_CODEC now has the more specific EnumStreamCodec descriptor. */
+    public static net.minecraft.network.codec.StreamCodec<?, ?> dyeColorStreamCodec() {
+        return net.minecraft.world.item.DyeColor.STREAM_CODEC;
+    }
+
     public static <T extends Recipe<?>> RecipeType<T> recipeType(Identifier name) {
         return new RecipeType<T>() {
             @Override
@@ -463,6 +522,16 @@ public final class NeoCalls {
     public static void registryAlias(Registry registry, net.minecraft.resources.Identifier from,
             net.minecraft.resources.Identifier to) {
         dev.universalcraft.forge.VanillaRegistry.addAlias(registry, from.toString(), to.toString());
+    }
+
+    /** Legacy villager memory registrations are attached to each brain as it is created on 26.4. */
+    public static ImmutableList<MemoryModuleType<?>> villagerMemoryTypes() {
+        return ImmutableList.copyOf(VILLAGER_MEMORY_TYPES);
+    }
+
+    public static void setVillagerMemoryTypes(ImmutableList<MemoryModuleType<?>> types) {
+        VILLAGER_MEMORY_TYPES.clear();
+        VILLAGER_MEMORY_TYPES.addAll(types);
     }
 
     /** EntityPredicate.ADVANCEMENT_CODEC: the predicate an advancement's trigger names the player with. */
