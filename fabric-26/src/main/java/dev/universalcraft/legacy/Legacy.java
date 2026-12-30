@@ -217,7 +217,10 @@ public final class Legacy implements ModInitializer {
         for (var state : block.peer.getStateDefinition().getPossibleStates()) {
             state.lightEmission = block.field_149784_t;
             state.destroySpeed = block.field_149782_v;
-            net.minecraft.world.level.block.Block.BLOCK_STATE_REGISTRY.add(state);
+            // Fabric's StateIdTracker already adds states on Registry.register; adding them again doubles server IDs.
+            if (net.minecraft.world.level.block.Block.BLOCK_STATE_REGISTRY.getId(state) == -1) {
+                net.minecraft.world.level.block.Block.BLOCK_STATE_REGISTRY.add(state);
+            }
         }
     }
 
