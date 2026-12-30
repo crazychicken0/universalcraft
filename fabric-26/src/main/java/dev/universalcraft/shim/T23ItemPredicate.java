@@ -11,6 +11,8 @@ import net.minecraft.core.component.predicates.DataComponentPredicate;
 import net.minecraft.advancements.predicates.DataComponentMatchers;
 import net.minecraft.advancements.predicates.MinMaxBounds;
 import net.minecraft.advancements.triggers.ConsumeItemTrigger;
+import net.minecraft.advancements.triggers.FilledBucketTrigger;
+import net.minecraft.advancements.triggers.FishingRodHookedTrigger;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
@@ -49,6 +51,18 @@ public class T23ItemPredicate {
     /** The 1.20 criterion factory now stores the newer record inside its optional item predicate. */
     public static ConsumeItemTrigger.TriggerInstance usedItem(T23ItemPredicate predicate) {
         return new ConsumeItemTrigger.TriggerInstance(Optional.empty(), Optional.of(predicate.universalcraft$asVanilla()));
+    }
+
+    public static FilledBucketTrigger.TriggerInstance filledBucket(T23ItemPredicate predicate) {
+        return new FilledBucketTrigger.TriggerInstance(Optional.empty(), Optional.of(predicate.universalcraft$asVanilla()));
+    }
+
+    public static FishingRodHookedTrigger.TriggerInstance fishedItem(T23ItemPredicate rod,
+            net.minecraft.advancements.predicates.entity.EntityPredicate entity, T23ItemPredicate item) {
+        return new FishingRodHookedTrigger.TriggerInstance(Optional.empty(),
+                Optional.ofNullable(rod).map(T23ItemPredicate::universalcraft$asVanilla),
+                net.minecraft.advancements.predicates.entity.EntityPredicate.wrap(Optional.ofNullable(entity)),
+                Optional.ofNullable(item).map(T23ItemPredicate::universalcraft$asVanilla));
     }
 
     private net.minecraft.advancements.predicates.ItemPredicate universalcraft$asVanilla() {
