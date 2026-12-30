@@ -659,6 +659,11 @@ public final class NeoCalls {
         return net.minecraft.world.level.chunk.PalettedContainerFactory.create(biomes);
     }
 
+    /** NeoForge 1.21.1 ItemStack.getTagEnchantments() matches 26.4 ItemStack.getEnchantments(). */
+    public static net.minecraft.world.item.enchantment.ItemEnchantments tagEnchantments(ItemStack stack) {
+        return stack.getEnchantments();
+    }
+
     /** NeoForge 1.21.1 ItemStack.getEnchantmentLevel(Holder<Enchantment>). */
     public static int enchantmentLevel(ItemStack stack,
             net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> enchantment) {
