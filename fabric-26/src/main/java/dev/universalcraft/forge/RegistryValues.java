@@ -1,5 +1,7 @@
 package dev.universalcraft.forge;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import dev.universalcraft.shim.OldRecipeSerializer;
 import dev.universalcraft.shim.T15Serializers;
 import net.minecraft.core.Registry;
@@ -23,6 +25,7 @@ public final class RegistryValues {
         if (value instanceof dev.universalcraft.shim.M27ArgumentTypeInfo<?, ?> info) return dev.universalcraft.shim.M27Arguments.typeOf(info);
         if (value instanceof dev.universalcraft.shim.C27PlacementType<?> type) return dev.universalcraft.shim.C27PlacementType.toGame(type); // client27
         if (value instanceof dev.universalcraft.shim.NeoPlacementType<?> type) return type.codec();
+        if (isWorldgenTypeRegistry(registry) && !(value instanceof MapCodec<?>)) return worldgenCodec(value);
         return value instanceof OldRecipeSerializer old && registry.key().equals(Registries.RECIPE_SERIALIZER) ? T15Serializers.toGame(old) : value;
     }
 
@@ -34,5 +37,26 @@ public final class RegistryValues {
         }
         if (value instanceof RecipeSerializer<?> game && dev.universalcraft.shim.NeoRecipes.isMods(game)) return dev.universalcraft.shim.NeoRecipes.toMod(game);
         return value instanceof RecipeSerializer game && T15Serializers.isOld(game) ? T15Serializers.toOld(game) : value;
+    }
+
+    private static boolean isWorldgenTypeRegistry(Registry<?> registry) {
+        String key = registry.key().location().toString();
+        return key.equals("minecraft:worldgen/structure") || key.equals("minecraft:worldgen/structure_placement")
+                || key.equals("minecraft:worldgen/structure_processor");
+    }
+
+    /** 1.21.1's worldgen type interfaces exposed Codec; the 26.4 registries hold the MapCodec itself. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static Object worldgenCodec(Object type) {
+        try {
+            java.lang.reflect.Method getter = type.getClass().getMethod("codec");
+            getter.setAccessible(true);
+            Object codec = getter.invoke(type);
+            if (codec instanceof MapCodec<?>) return codec;
+            if (codec instanceof Codec<?> value) return dev.universalcraft.shim.W26World.map((Codec) value);
+            throw new IllegalStateException("Legacy worldgen type returned no codec: " + type.getClass().getName());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cannot read legacy worldgen type codec from " + type.getClass().getName(), e);
+        }
     }
 }

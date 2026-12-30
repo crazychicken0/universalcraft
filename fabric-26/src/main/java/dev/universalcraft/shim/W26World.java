@@ -178,7 +178,7 @@ public final class W26World {
     }
 
     /** The map form of a codec, as the type registries want it: the codec's own if it has one. */
-    static <T> MapCodec<T> map(Codec<T> codec) {
+    public static <T> MapCodec<T> map(Codec<T> codec) {
         return codec instanceof MapCodec.MapCodecCodec<T> m ? m.codec() : MapCodec.assumeMapUnsafe(codec);
     }
 
