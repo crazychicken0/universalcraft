@@ -32,7 +32,7 @@ final class Translator {
     private static void error(String s) { Main.error("translate: " + s); }
 
     /** One raw mod and what became of it: its verdict, and the converted jar when one was written. */
-    private static final class Raw {
+    static final class Raw {
         final Path file;
         final String sha;
         final ModJar info;
@@ -41,9 +41,13 @@ final class Translator {
         Path jar;
 
         Raw(Path file, String sha) {
+            this(file, sha, ModJar.read(file));
+        }
+
+        Raw(Path file, String sha, ModJar info) {
             this.file = file;
             this.sha = sha;
-            this.info = ModJar.read(file);
+            this.info = info;
         }
 
         String name() { return file.getFileName().toString(); }
@@ -85,27 +89,11 @@ final class Translator {
         boolean force = ask || anyway;
 
         List<Raw> raw = new ArrayList<>();
-        StringBuilder shas = new StringBuilder(uc).append(version);
+        List<String> modShas = new ArrayList<>();
         for (Path p : paths) raw.add(new Raw(p, sha256(p)));
-        for (Path p : all) shas.append(sha256(p));
-        String setHash = hash(shas.toString());
-
+        for (Path p : all) modShas.add(sha256(p));
         Path neo = findNeoforge(cli, cache);
-        List<Raw> missingNeo = new ArrayList<>();
-        List<String> missingNeoNames = new ArrayList<>();
-        if (neo == null) {
-            for (Raw r : raw) {
-                if ("NeoForge".equals(r.info.loader())) {
-                    missingNeo.add(r);
-                    missingNeoNames.add(r.name());
-                }
-            }
-            if (!missingNeo.isEmpty()) {
-                error(missingNeoforgeMessage(missingNeoNames, cli, cache));
-                raw.removeAll(missingNeo);
-                if (raw.isEmpty()) return;
-            }
-        }
+        String setHash = setHash(uc, version, modShas, neo);
 
         boolean hit = true;
         for (Raw r : raw) {
@@ -119,6 +107,8 @@ final class Translator {
         else for (Raw r : raw) log("cache HIT " + r.name() + (r.jar == null ? " (not convertible)" : " -> " + r.jar.getFileName()));
 
         atRun(raw, gameDir);
+        String neoWarning = missingNeoforgeWarnings(raw, neo, cli, cache);
+        if (neoWarning != null) log("WARNING: " + neoWarning);
         List<Popup.Mod> verdicts = new ArrayList<>();
         for (Raw r : raw) verdicts.add(new Popup.Mod(r.name(), r.info.ids(), r.verdict));
         boolean troubled = raw.stream().anyMatch(r -> r.verdict.troubled());
@@ -192,10 +182,29 @@ final class Translator {
         return Files.isRegularFile(cached) ? cached : null;
     }
 
+    static String setHash(String uc, String version, List<String> allModShas, Path neoforge) throws IOException {
+        StringBuilder shas = new StringBuilder(uc).append(version);
+        for (String sha : allModShas) shas.append(sha);
+        shas.append("|neoforge=").append(neoforge != null && Files.isRegularFile(neoforge) ? sha256(neoforge) : "none");
+        return hash(shas.toString());
+    }
+
+    static String missingNeoforgeWarnings(List<Raw> raw, Path neo, Path cli, Path cache) {
+        if (neo != null) return null;
+        List<String> troubledNeo = new ArrayList<>();
+        for (Raw r : raw) {
+            if ("NeoForge".equals(r.info.loader()) && r.verdict != null && r.verdict.troubled()) {
+                troubledNeo.add(r.name());
+                r.verdict.warnings.add(missingNeoforgeMessage(List.of(r.name()), cli, cache));
+            }
+        }
+        return troubledNeo.isEmpty() ? null : missingNeoforgeMessage(troubledNeo, cli, cache);
+    }
+
     static String missingNeoforgeMessage(List<String> mods, Path cli, Path cache) {
-        return "missing neoforge.jar required by NeoForge mod(s) " + String.join(", ", mods)
-                + "; place neoforge.jar beside " + cli.getFileName() + " or in " + cache
-                + ", or pass -Duc.neoforge=<path>. Skipping them to avoid a startup crash.";
+        return "optional neoforge.jar not found for NeoForge mod(s) " + String.join(", ", mods)
+                + "; they may be missing parts. Place neoforge.jar beside " + cli.getFileName() + " or in " + cache
+                + ", or pass -Duc.neoforge=<path>.";
     }
 
     private static void convert(List<Raw> raw, Path cache, Path cli, Path neo, Path game, String version, ClientFiles files, boolean force, String setHash)
@@ -250,7 +259,7 @@ final class Translator {
         StringBuilder found = new StringBuilder(setHash);
         for (Raw r : raw) {
             Verdict v = r.verdict;
-            found.append(v.problems).append(v.canLoad).append(v.missing).append(v.ranges.values()).append(v.leftOut).append(v.optional).append(v.atRun);
+            found.append(v.problems).append(v.canLoad).append(v.missing).append(v.ranges.values()).append(v.leftOut).append(v.optional).append(v.atRun).append(v.warnings);
         }
         String key = hash(found.toString());
         Path memory = dir.resolve("popup-answer.txt");

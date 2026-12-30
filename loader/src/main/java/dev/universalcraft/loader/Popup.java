@@ -71,6 +71,7 @@ final class Popup {
             if (v.canLoad && !dragged && !v.leftOut.isEmpty()) lines.add("Parts left out so the game can start: " + String.join(", ", v.leftOut));
             if (v.canLoad && !dragged && !v.optional.isEmpty()) lines.add("Parts made optional: " + String.join(", ", v.optional));
             if (v.canLoad && !dragged && !v.atRun.isEmpty()) lines.add("Mixins that did not work the last time the game ran: " + String.join(", ", v.atRun));
+            for (String w : v.warnings) lines.add(w);
             String title = v.name.isEmpty() ? m.file : v.name + " (" + m.file + ")";
             sections.add(new Section(title, lines));
         }
