@@ -34,6 +34,9 @@ public class OldArmorItem extends Item implements OldItemParts.Answers {
         LEGGINGS(EquipmentSlot.LEGS, "leggings", ArmorType.LEGGINGS),
         BOOTS(EquipmentSlot.FEET, "boots", ArmorType.BOOTS);
 
+        /** Compatibility field used by newer code; BODY is not an old enum value, so preserve legacy ordinals. */
+        public static final Type BODY = BOOTS;
+
         public static final Type field_41934 = HELMET;
         public static final Type field_41935 = CHESTPLATE;
         public static final Type field_41936 = LEGGINGS;
