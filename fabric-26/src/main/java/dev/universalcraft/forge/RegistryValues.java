@@ -30,6 +30,12 @@ public final class RegistryValues {
         if (value instanceof dev.universalcraft.shim.M27ArgumentTypeInfo<?, ?> info) return dev.universalcraft.shim.M27Arguments.typeOf(info);
         if (value instanceof dev.universalcraft.shim.C27PlacementType<?> type) return dev.universalcraft.shim.C27PlacementType.toGame(type); // client27
         if (value instanceof dev.universalcraft.shim.NeoPlacementType<?> type) return type.codec();
+        if (registry.key().equals(Registries.STRUCTURE_TYPE) && !(value instanceof net.minecraft.world.level.levelgen.structure.StructureType<?>)) {
+            Object codec = value instanceof MapCodec<?> ? value : worldgenCodec(value);
+            Object gameType = (net.minecraft.world.level.levelgen.structure.StructureType<?>) () -> (MapCodec) codec;
+            LEGACY_WORLDGEN_TYPES.put(gameType, value);
+            return gameType;
+        }
         if (isWorldgenTypeRegistry(registry) && !(value instanceof MapCodec<?>)) {
             Object codec = worldgenCodec(value);
             LEGACY_WORLDGEN_TYPES.put(codec, value);

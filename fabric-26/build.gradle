@@ -80,6 +80,9 @@ dependencies {
     // Forge biome modifiers (biomes26) are a dynamic registry applied through Fabric API's biome modification API.
     compileOnly 'net.fabricmc.fabric-api:fabric-biome-api-v1:20.2.11+d014d2f6ed'
     compileOnly 'net.fabricmc.fabric-api:fabric-registry-sync-v0:8.1.16+d014d2f6ed'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly files(carry)
     ['asm', 'asm-tree', 'asm-commons', 'asm-analysis'].each { cliLibs "org.ow2.asm:${it}:9.9" }
     cliLibs 'com.google.code.gson:gson:2.13.2'
     ['core', 'toml'].each {
@@ -92,6 +95,8 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 25
     options.encoding = 'UTF-8'
 }
+
+tasks.test { useJUnitPlatform() }
 
 base { archivesName = "universalcraft-mc${minecraft_26}" }
 
