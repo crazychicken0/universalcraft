@@ -53,9 +53,8 @@ public final class RegistryValues {
     }
 
     private static boolean isWorldgenTypeRegistry(Registry<?> registry) {
-        String key = registry.key().location().toString();
-        return key.equals("minecraft:worldgen/structure") || key.equals("minecraft:worldgen/structure_placement")
-                || key.equals("minecraft:worldgen/structure_processor");
+        return registry.key().equals(Registries.STRUCTURE_TYPE) || registry.key().equals(Registries.STRUCTURE_PLACEMENT)
+                || registry.key().equals(Registries.STRUCTURE_PROCESSOR);
     }
 
     /** 1.21.1's worldgen type interfaces exposed Codec; the 26.4 registries hold the MapCodec itself. */
