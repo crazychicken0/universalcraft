@@ -5,7 +5,7 @@ adapt net/minecraft/world/item/crafting/Recipe.getSerializer()Ldev/universalcraf
 
 # Registry, codec and helper changes
 <1.21.2:neoforge class net/minecraft/advancements/critereon/ContextAwarePredicate net/minecraft/core/Holder
-<1.21.2:neoforge get net/minecraft/advancements/critereon/ContextAwarePredicate.CODEC:Lcom/mojang/serialization/Codec; net/minecraft/world/level/storage/loot/predicates/LootItemCondition.DIRECT_CODEC
+<1.21.2:neoforge field net/minecraft/advancements/critereon/ContextAwarePredicate.CODEC:Lcom/mojang/serialization/Codec; net/minecraft/world/level/storage/loot/predicates/LootItemCondition.DIRECT_CODEC:Lcom/mojang/serialization/Codec;
 <1.21.2:neoforge class net/minecraft/world/item/ArmorMaterial dev/universalcraft/shim/NeoArmorMaterial
 <1.21.2:neoforge class net/minecraft/world/item/ArmorMaterial$Layer dev/universalcraft/shim/NeoArmorMaterial$Layer
 <1.20.5 class net/minecraft/world/item/ArmorMaterial dev/universalcraft/shim/OldArmorMaterial

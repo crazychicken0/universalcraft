@@ -68,6 +68,8 @@ public final class T19Misc {
         ARMOR_IDS.put(OldArmorItem.Type.LEGGINGS, UUID.fromString("D8499B04-0E66-4726-AB29-64469D734E0D"));
         ARMOR_IDS.put(OldArmorItem.Type.CHESTPLATE, UUID.fromString("9F3D476D-C118-4544-8365-64846904B48E"));
         ARMOR_IDS.put(OldArmorItem.Type.HELMET, UUID.fromString("2AD3F246-FEE1-4E67-B886-69FD380BB150"));
+        // ArmorType.BODY is a 26.4 addition; keep the returned per-type map complete on newer targets too.
+        ARMOR_IDS.put(OldArmorItem.Type.BODY, UUID.fromString("1C1B627D-642A-4AE7-8C11-62274A3A50C2"));
     }
 
     /** ArmorItem.ARMOR_MODIFIER_UUID_PER_TYPE: vanilla 1.20.1's modifier id for each armour piece. */
