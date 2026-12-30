@@ -2,6 +2,7 @@
   "required": true,
   "package": "dev.universalcraft.world.mixin26",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["BlockDescriptionMixin", "StateDefinitionBuilderMixin", "W26SavedDataStorageAccess", "W26LevelTintMixin"],
+  "mixins": ["BlockDescriptionMixin", "StateDefinitionBuilderMixin", "W26SavedDataStorageAccess"],
+  "client": ["W26LevelTintMixin"],
   "injectors": { "defaultRequire": 1 }
 }
