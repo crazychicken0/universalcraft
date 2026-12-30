@@ -223,3 +223,4 @@ call net/minecraft/world/level/chunk/HashMapPalette.idFor(Ljava/lang/Object;)I N
 # AbstractTexture was replaced by TextureHandle in 26.x; wrap it so getTexture/setFilter keep linking.
 <1.21.2:neoforge class net/minecraft/client/renderer/texture/AbstractTexture dev/universalcraft/shim/NeoAbstractTexture
 <1.21.2:neoforge call net/minecraft/client/renderer/texture/TextureManager.getTexture(Lnet/minecraft/resources/Identifier;)Ldev/universalcraft/shim/NeoAbstractTexture; NeoClientCalls.getTexture
+call net/minecraft/world/level/Level.getProfilerSupplier()Ljava/util/function/Supplier; NeoCalls.profilerSupplier

@@ -648,6 +648,11 @@ public final class NeoCalls {
         return registries instanceof HolderLookup.Provider p ? p : WorldRegistries.current();
     }
 
+    /** Level.getProfilerSupplier() (removed in 1.21.2): returns Profiler::get. */
+    public static java.util.function.Supplier<net.minecraft.util.profiling.ProfilerFiller> profilerSupplier(Level level) {
+        return net.minecraft.util.profiling.Profiler::get;
+    }
+
     private static Object postNeoEvent(String name, Object... args) {
         try {
             Class<?> type = Class.forName(name, false, NeoCalls.class.getClassLoader());

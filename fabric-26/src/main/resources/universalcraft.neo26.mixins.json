@@ -3,6 +3,6 @@
   "package": "dev.universalcraft.mixin.neo26",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["ShapedPatternSizeMixin", "LeverShapeMixin", "UnboundStackMixin", "ServerEntityMixin"],
-  "client": ["client.NativeImageTransparencyMixin"],
+  "client": ["client.NativeImageTransparencyMixin", "client.TextureAtlasMixin"],
   "injectors": { "defaultRequire": 1 }
 }
