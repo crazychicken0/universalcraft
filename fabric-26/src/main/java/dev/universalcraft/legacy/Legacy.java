@@ -82,6 +82,24 @@ public final class Legacy implements ModInitializer {
         }
     }
 
+    /** As the ones below; {@code what} is only put together when something fails, for calls the game makes all the time. */
+    static void guard(java.util.function.Supplier<String> what, Runnable action) {
+        try {
+            action.run();
+        } catch (LinkageError e) {
+            linkageError(what.get(), e);
+        }
+    }
+
+    static <T> T guard(java.util.function.Supplier<String> what, T fallback, java.util.function.Supplier<T> action) {
+        try {
+            return action.get();
+        } catch (LinkageError e) {
+            linkageError(what.get(), e);
+            return fallback;
+        }
+    }
+
     static void guard(String what, Runnable action) {
         try {
             action.run();

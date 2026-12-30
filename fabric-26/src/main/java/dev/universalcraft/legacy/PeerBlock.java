@@ -71,8 +71,8 @@ public class PeerBlock extends net.minecraft.world.level.block.Block implements 
         return old;
     }
 
-    private String label(String op) {
-        return "block " + old.getRegistryName() + " (" + old.getClass().getName() + ") " + op;
+    java.util.function.Supplier<String> label(String op) {
+        return () -> "block " + old.getRegistryName() + " (" + old.getClass().getName() + ") " + op;
     }
 
     @Override
@@ -100,7 +100,7 @@ public class PeerBlock extends net.minecraft.world.level.block.Block implements 
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
-        return Legacy.guard(label("getCollisionShape"), super.getCollisionShape(state, world, pos, context), () -> {
+        return Legacy.guard(label("getCollisionShape"), Shapes.block(), () -> {
             List<AABB> boxes = new ArrayList<>();
             AABB around = new AABB(pos).inflate(2);
             if (world instanceof Level level) {

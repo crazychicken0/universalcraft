@@ -11,7 +11,7 @@ public final class CriteriaTriggers {
         return PLACED;
     }
 
-    public static <T> ICriterionTrigger<T> func_192118_a(ICriterionTrigger<T> trigger) {
+    public static <T extends dev.universalcraft.legacy.ICriterionInstance> ICriterionTrigger<T> func_192118_a(ICriterionTrigger<T> trigger) {
         Legacy.unsupported("advancement triggers of a mod's own");
         return trigger;
     }

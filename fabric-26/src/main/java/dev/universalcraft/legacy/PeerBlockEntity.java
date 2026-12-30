@@ -23,6 +23,9 @@ public class PeerBlockEntity extends BlockEntity {
 
     public final TileEntity tile;
     boolean broken;
+    /** What the world last stored for the tile, written back when its mod cannot read or write it, so nothing in it is lost. */
+    private CompoundTag stored;
+    private boolean unread;
 
     private PeerBlockEntity(TileEntity tile, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -36,8 +39,8 @@ public class PeerBlockEntity extends BlockEntity {
         return tile instanceof IInventory ? new Holding(tile, pos, state) : new PeerBlockEntity(tile, pos, state);
     }
 
-    private String label(String op) {
-        return "block entity " + tile.getClass().getName() + " at " + worldPosition.toShortString() + " " + op;
+    private java.util.function.Supplier<String> label(String op) {
+        return () -> "block entity " + tile.getClass().getName() + " at " + worldPosition.toShortString() + " " + op;
     }
 
     @Override
@@ -50,13 +53,19 @@ public class PeerBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        input.read(KEY, CompoundTag.CODEC).ifPresent(tag -> Legacy.guard(label("load"), () -> tile.func_145839_a(tag)));
+        input.read(KEY, CompoundTag.CODEC).ifPresent(tag -> {
+            stored = tag.copy();
+            unread = !Legacy.guard(label("load"), false, () -> {
+                tile.func_145839_a(tag);
+                return true;
+            });
+        });
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        CompoundTag saved = Legacy.guard(label("save"), null, () -> tile.func_189515_b(new CompoundTag()));
+        CompoundTag saved = unread ? stored : Legacy.guard(label("save"), stored, () -> tile.func_189515_b(new CompoundTag()));
         if (saved != null) output.store(KEY, CompoundTag.CODEC, saved);
     }
 
@@ -88,8 +97,8 @@ public class PeerBlockEntity extends BlockEntity {
             return (IInventory) tile;
         }
 
-        private String invLabel(String op) {
-            return "inventory " + tile.getClass().getName() + " " + op;
+        private java.util.function.Supplier<String> invLabel(String op) {
+            return () -> "inventory " + tile.getClass().getName() + " " + op;
         }
 
         @Override

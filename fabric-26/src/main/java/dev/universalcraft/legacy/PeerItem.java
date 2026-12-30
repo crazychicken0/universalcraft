@@ -22,8 +22,8 @@ public class PeerItem extends net.minecraft.world.item.Item implements ItemPeer 
         return old;
     }
 
-    private String label(String op) {
-        return "item " + old.getRegistryName() + " (" + old.getClass().getName() + ") " + op;
+    private java.util.function.Supplier<String> label(String op) {
+        return () -> "item " + old.getRegistryName() + " (" + old.getClass().getName() + ") " + op;
     }
 
     @Override
