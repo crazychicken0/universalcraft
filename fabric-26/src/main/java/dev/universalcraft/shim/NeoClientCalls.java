@@ -117,7 +117,7 @@ public final class NeoClientCalls {
     }
 
     /** BlockAndTintGetter.getShade(Direction, boolean): standard directional shading when not a full Level. */
-    public static float shade(net.minecraft.client.renderer.block.BlockAndTintGetter level,
+    public static float shade(net.minecraft.world.level.BlockAndLightGetter level,
             net.minecraft.core.Direction direction, boolean shade) {
         if (!shade) return 1.0F;
         return switch (direction) {
@@ -156,7 +156,7 @@ public final class NeoClientCalls {
     public static void clearCache() { }
 
     /** LevelRenderer.getLightColor(BlockAndTintGetter, BlockState, BlockPos) -> LightCoordsUtil. */
-    public static int lightColor(net.minecraft.client.renderer.block.BlockAndTintGetter level,
+    public static int lightColor(net.minecraft.world.level.BlockAndLightGetter level,
             net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos) {
         return net.minecraft.util.LightCoordsUtil.getLightCoords(level, pos);
     }
@@ -218,6 +218,13 @@ public final class NeoClientCalls {
     /** Minecraft.renderBuffers() moved to GameRenderer.renderBuffers() in 26.x. */
     public static net.minecraft.client.renderer.RenderBuffers renderBuffers(Minecraft mc) {
         return mc.gameRenderer.renderBuffers();
+    }
+
+    /** RenderBuffers.bufferSource(): use GuiBufferSource during GUI drawing, Client29Level during world events. */
+    public static RenderBufferSource bufferSource(net.minecraft.client.renderer.RenderBuffers buffers) {
+        net.minecraft.client.gui.GuiGraphicsExtractor g = GuiBufferSource.frame();
+        if (g != null) return GuiBufferSource.of(g);
+        return Client29Level.bufferSource(buffers);
     }
 
     /** FirstPersonHandsAndItemsRenderer.offHandItem / mainHandItem (moved to render state in 26.x). */

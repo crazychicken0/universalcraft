@@ -99,7 +99,7 @@ public final class ModelsRender {
      * out if asked, at the light of the block's position. The game's smooth lighting and per-face shade are not
      * applied; tinted quads take the block's colour from the level.
      */
-    public static void tesselateBlock(ModelBlockRenderer self, BlockAndTintGetter level, ModelsBakedModel model, BlockState state, BlockPos pos,
+    public static void tesselateBlock(ModelBlockRenderer self, net.minecraft.world.level.BlockAndLightGetter level, ModelsBakedModel model, BlockState state, BlockPos pos,
                                       PoseStack poseStack, VertexConsumer buffer, boolean checkSides, RandomSource random, long seed, int overlay,
                                       ModelData data, RenderType renderType) {
         int light = level.getBrightness(LightLayer.SKY, pos) << 20 | level.getBrightness(LightLayer.BLOCK, pos) << 4;
