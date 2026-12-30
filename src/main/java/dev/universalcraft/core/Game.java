@@ -236,18 +236,44 @@ public final class Game {
         return Files.readAllLines(file);
     }
 
-    private static byte[] get(String url) throws IOException {
-        try {
-            HttpResponse<byte[]> r = HTTP.send(HttpRequest.newBuilder(URI.create(url))
-                    .timeout(Duration.ofMinutes(5)).header("User-Agent", "UniversalCraft").build(),
-                    HttpResponse.BodyHandlers.ofByteArray());
-            if (r.statusCode() != 200) throw new IOException("HTTP " + r.statusCode() + " for " + url);
-            return r.body();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IOException("Interrupted while downloading " + url, e);
+    /** Downloads a file; a dropped connection or a server error is tried again, a missing file is not. */
+    static byte[] get(String url) throws IOException {
+        return retry(url, 1000, () -> HTTP.send(HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofMinutes(5)).header("User-Agent", "UniversalCraft").build(),
+                HttpResponse.BodyHandlers.ofByteArray()));
+    }
+
+    interface Request {
+        HttpResponse<byte[]> send() throws IOException, InterruptedException;
+    }
+
+    /** Sends up to {@value #TRIES} times and waits twice as long after each failure. */
+    static byte[] retry(String url, long wait, Request request) throws IOException {
+        for (int n = 1; ; n++) {
+            IOException failure;
+            try {
+                HttpResponse<byte[]> r = request.send();
+                if (r.statusCode() == 200) return r.body();
+                failure = new IOException("HTTP " + r.statusCode() + " for " + url);
+                if (r.statusCode() < 500 && r.statusCode() != 429) throw failure;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IOException("Interrupted while downloading " + url, e);
+            } catch (IOException e) {
+                if (e.getMessage() != null && e.getMessage().startsWith("HTTP ")) throw e;
+                failure = new IOException(e.getMessage() + " (" + url + ")", e);
+            }
+            if (n == TRIES) throw failure;
+            try {
+                Thread.sleep(wait << (n - 1));
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw failure;
+            }
         }
     }
+
+    static final int TRIES = 5;
 
     /** Writes via a temporary file so an interrupted run never leaves a truncated cache entry. */
     static void save(Path file, byte[] data, String sha1) throws IOException {

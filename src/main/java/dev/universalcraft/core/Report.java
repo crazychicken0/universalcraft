@@ -11,6 +11,8 @@ public final class Report {
     public final Set<String> blockers = new LinkedHashSet<>();
     public final Set<String> warnings = new LinkedHashSet<>();
     public String title = "";
+    /** The game files to compare against could not be fetched: this says nothing about the mod, so nobody may remember it. */
+    public boolean unavailable;
     /** What a forced conversion has to leave out for the game to start: mixin class -> member (name and descriptor) -> how. */
     final Map<String, Map<String, ForcedMixins.Fix>> broken = new TreeMap<>();
 

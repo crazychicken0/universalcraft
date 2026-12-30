@@ -301,7 +301,10 @@ final class NeoPath {
             // Rules are written for one target; a target under Mojang's names needs them translated from this version.
             rules = converter.rules(from);
         } catch (IOException e) {
-            for (Jar r : roots) r.report.blockers.add("could not load Minecraft " + source + " to compare against: " + e.getMessage());
+            for (Jar r : roots) {
+                r.report.unavailable = true;
+                r.report.blockers.add("could not load Minecraft " + source + " to compare against: " + e.getMessage());
+            }
             return;
         }
         Game target = converter.target;

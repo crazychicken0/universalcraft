@@ -5,14 +5,9 @@ import com.google.gson.JsonParser;
 import org.objectweb.asm.commons.Remapper;
 
 import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -28,8 +23,6 @@ public final class Legacy112 {
     public static final String VERSION = "1.12.2";
     static final String LF_YARN = "1.12.2+build.604";
     static final String YARN_121 = "1.21.10+build.3";
-    private static final HttpClient HTTP = HttpClient.newBuilder()
-            .followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(20)).build();
 
     /** 1.12.2 classes under Legacy Fabric intermediary names, as they are at runtime. */
     public final Map<String, ClassInfo> classes = new HashMap<>();
@@ -156,14 +149,6 @@ public final class Legacy112 {
     }
 
     static byte[] get(String url) throws IOException {
-        try {
-            HttpResponse<byte[]> r = HTTP.send(HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofMinutes(5))
-                    .header("User-Agent", "UniversalCraft").build(), HttpResponse.BodyHandlers.ofByteArray());
-            if (r.statusCode() != 200) throw new IOException("HTTP " + r.statusCode() + " for " + url);
-            return r.body();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IOException(e);
-        }
+        return Game.get(url);
     }
 }

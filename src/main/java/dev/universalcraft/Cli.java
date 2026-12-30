@@ -64,7 +64,8 @@ public final class Cli {
         for (Path in : inputs) {
             Converter.Result r = results.get(in.getFileName().toString());
             System.out.print(r.report());
-            Files.writeString(out.resolve(Converter.outputName(in) + ".verdict"), r.report().verdict());
+            // No verdict when a download failed: the loader remembers verdicts, and the next start has to try again.
+            if (!r.report().unavailable) Files.writeString(out.resolve(Converter.outputName(in) + ".verdict"), r.report().verdict());
             if (r.jar() == null) {
                 allOk = false;
                 continue;

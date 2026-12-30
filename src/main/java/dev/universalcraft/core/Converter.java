@@ -584,6 +584,7 @@ public final class Converter {
         try {
             return game(version);
         } catch (IOException e) {
+            report.unavailable = true;
             report.blockers.add("could not load Minecraft " + version + " to compare against: " + e.getMessage());
             return null;
         }

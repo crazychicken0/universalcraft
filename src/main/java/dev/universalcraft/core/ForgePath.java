@@ -329,7 +329,10 @@ final class ForgePath {
             from = converter.game(source);
             srg = from.srg();
         } catch (IOException e) {
-            for (Mod m : mods) m.report.blockers.add("could not load Minecraft " + source + " or its Forge names: " + e.getMessage());
+            for (Mod m : mods) {
+                m.report.unavailable = true;
+                m.report.blockers.add("could not load Minecraft " + source + " or its Forge names: " + e.getMessage());
+            }
             return;
         }
         Map<String, ClassInfo> named = new HashMap<>();
