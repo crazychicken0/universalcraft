@@ -56,4 +56,26 @@ class NeoDataConditionsTest {
                 .get("condition").getAsString());
         assertEquals(1, report.warnings.size());
     }
+
+    @Test
+    void normalizesLegacyFabricSingleModConditionAndDeduplicatesNeoForgeEquivalent() {
+        JsonObject file = convert("{\"fabric:load_conditions\":[{\"condition\":\"fabric:mod_loaded\",\"modid\":\"create\"}],"
+                + "\"neoforge:conditions\":[{\"type\":\"neoforge:mod_loaded\",\"modid\":\"create\"}]}", new Report());
+
+        JsonArray conditions = file.getAsJsonArray("fabric:load_conditions");
+        assertEquals(1, conditions.size());
+        assertEquals("fabric:all_mods_loaded", conditions.get(0).getAsJsonObject().get("condition").getAsString());
+        assertEquals("create", conditions.get(0).getAsJsonObject().getAsJsonArray("values").get(0).getAsString());
+    }
+
+    @Test
+    void keepsNormalizedFabricConditionsWhenNeoForgeConditionCannotBeRead() {
+        JsonObject file = convert("{\"fabric:load_conditions\":[{\"condition\":\"fabric:mod_loaded\",\"modid\":\"quark\"}],"
+                + "\"neoforge:conditions\":[{\"type\":\"supplementaries:flag\",\"flag\":\"placeable_books\"}]}", new Report());
+
+        assertFalse(file.has("neoforge:conditions"));
+        JsonObject kept = file.getAsJsonArray("fabric:load_conditions").get(0).getAsJsonObject();
+        assertEquals("fabric:all_mods_loaded", kept.get("condition").getAsString());
+        assertEquals("quark", kept.getAsJsonArray("values").get(0).getAsString());
+    }
 }

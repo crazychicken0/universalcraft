@@ -29,11 +29,7 @@ final class NeoDataConditions {
                 if (!file.has(KEY)) continue;
                 JsonArray all = new JsonArray();
                 JsonElement existing = file.get(FABRIC_KEY);
-                if (existing != null) {
-                    if (existing.isJsonArray()) all.addAll(existing.getAsJsonArray());
-                    else if (existing.isJsonObject()) all.add(existing);
-                    else throw new IllegalArgumentException("fabric:load_conditions is not an object or array");
-                }
+                if (existing != null) addExistingFabricConditions(all, existing);
                 JsonElement neo = file.get(KEY);
                 JsonArray translated = neo.isJsonArray() ? neo.getAsJsonArray() : list(neo);
                 for (JsonElement one : translated) {
@@ -48,6 +44,12 @@ final class NeoDataConditions {
                 try {
                     JsonObject file = JsonParser.parseString(text).getAsJsonObject();
                     file.remove(KEY);
+                    JsonElement existing = file.get(FABRIC_KEY);
+                    if (existing != null) {
+                        JsonArray kept = new JsonArray();
+                        addExistingFabricConditions(kept, existing);
+                        file.add(FABRIC_KEY, kept);
+                    }
                     files.put(name, new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create().toJson(file)
                             .getBytes(StandardCharsets.UTF_8));
                 } catch (RuntimeException ignored) {
@@ -90,6 +92,27 @@ final class NeoDataConditions {
         JsonArray out = new JsonArray();
         out.add(one);
         return out;
+    }
+
+    /** Fabric's historical single-mod condition is accepted by some mod loaders but not Fabric API's resource codec. */
+    private static JsonElement normalizeFabric(JsonElement element) {
+        if (!element.isJsonObject()) return element.deepCopy();
+        JsonObject condition = element.getAsJsonObject().deepCopy();
+        if ("fabric:mod_loaded".equals(condition.has("condition") ? condition.get("condition").getAsString() : "")) {
+            JsonElement mod = condition.remove("modid");
+            if (mod != null) {
+                condition.addProperty("condition", "fabric:all_mods_loaded");
+                condition.add("values", list(mod));
+            }
+        }
+        return condition;
+    }
+
+    private static void addExistingFabricConditions(JsonArray all, JsonElement existing) {
+        if (existing.isJsonArray()) {
+            for (JsonElement condition : existing.getAsJsonArray()) all.add(normalizeFabric(condition));
+        } else if (existing.isJsonObject()) all.add(normalizeFabric(existing));
+        else throw new IllegalArgumentException("fabric:load_conditions is not an object or array");
     }
 
     private static JsonObject of(String condition, String key, JsonElement value) {
