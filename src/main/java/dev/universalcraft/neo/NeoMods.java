@@ -9,6 +9,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.event.IModBusEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.javafmlmod.FMLModContainer;
 import net.neoforged.fml.loading.moddiscovery.ModFile;
 import net.neoforged.fml.loading.moddiscovery.ModFileInfo;
@@ -53,7 +54,11 @@ public final class NeoMods {
     private static final List<ModFile> CONVERTED = new ArrayList<>();
     private static final Map<String, ModInfo> INFOS = new LinkedHashMap<>();
     private static final Map<String, ModContainer> CONTAINERS = new LinkedHashMap<>();
-    private static final Queue<Runnable> LATER = new ArrayDeque<>();
+    private static final Queue<QueuedWork> LATER = new ArrayDeque<>();
+    private static final Queue<DeferredWorldData> WORLD_DATA = new ArrayDeque<>();
+
+    private record QueuedWork(ModContainer mod, Runnable work) { }
+    private record DeferredWorldData(ModContainer mod, Runnable work) { }
 
     private NeoMods() {
     }
@@ -140,17 +145,54 @@ public final class NeoMods {
 
     /** Posts a lifecycle event to every converted mod in load order, then runs the work the listeners queued. */
     public static <T extends Event & IModBusEvent> void post(Function<ModContainer, T> event) {
-        for (ModContainer mod : List.copyOf(containers().values())) if (mod.getEventBus() != null) mod.acceptEvent(event.apply(mod));
-        for (Runnable r; ; r.run()) {
+        boolean commonSetup = false;
+        for (ModContainer mod : List.copyOf(containers().values())) if (mod.getEventBus() != null) {
+            T current = event.apply(mod);
+            commonSetup |= current instanceof FMLCommonSetupEvent;
+            mod.acceptEvent(current);
+        }
+        for (QueuedWork queued; ; ) {
             synchronized (LATER) {
-                if ((r = LATER.poll()) == null) return;
+                if ((queued = LATER.poll()) == null) return;
+            }
+            try {
+                as(queued.mod(), queued.work());
+            } catch (RuntimeException | Error e) {
+                if (commonSetup && worldDataUnavailable(e)) deferWorldData(queued.mod(), queued.work());
+                else throw e;
             }
         }
     }
 
     public static void later(ModContainer mod, Runnable work) {
         synchronized (LATER) {
-            LATER.add(() -> as(mod, work));
+            LATER.add(new QueuedWork(mod, work));
         }
+    }
+
+    static boolean worldDataUnavailable(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            String message = cause.getMessage();
+            if (message != null && (message.equals("Tags not bound")
+                    || message.startsWith("Enchantments are only known while a world is loaded"))) return true;
+        }
+        return false;
+    }
+
+    /** Runs only common-setup listeners whose world-backed registry or tag read was not ready yet. */
+    static void deferWorldData(ModContainer mod, Runnable work) {
+        synchronized (WORLD_DATA) {
+            WORLD_DATA.add(new DeferredWorldData(mod, work));
+        }
+    }
+
+    /** Called when a server has loaded its world registries and tags. */
+    static void worldDataReady() {
+        List<DeferredWorldData> deferred;
+        synchronized (WORLD_DATA) {
+            deferred = new ArrayList<>(WORLD_DATA);
+            WORLD_DATA.clear();
+        }
+        for (DeferredWorldData item : deferred) as(item.mod(), item.work());
     }
 }

@@ -6,6 +6,8 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModLoadingContext;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.event.IModBusEvent;
 
 import java.lang.invoke.MethodHandle;
@@ -185,6 +187,11 @@ public final class NeoEventBus implements IEventBus {
             try {
                 l.action.accept(event);
             } catch (RuntimeException | Error e) {
+                if (event instanceof FMLCommonSetupEvent && worldDataUnavailable(e)) {
+                    var mod = ModLoadingContext.get().current();
+                    NeoMods.deferWorldData(mod, () -> l.action.accept(event));
+                    continue;
+                }
                 String name = event.getClass().getName();
                 boolean client = name.startsWith("net.neoforged.neoforge.client.") || name.endsWith(".FMLClientSetupEvent") || name.endsWith(".FMLLoadCompleteEvent");
                 if (!dev.universalcraft.forge.StartFailures.deep() && !(dev.universalcraft.forge.StartFailures.skipping() && client)) throw e;
@@ -192,6 +199,15 @@ public final class NeoEventBus implements IEventBus {
             }
         }
         return event;
+    }
+
+    private static boolean worldDataUnavailable(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            String message = cause.getMessage();
+            if (message != null && (message.equals("Tags not bound")
+                    || message.startsWith("Enchantments are only known while a world is loaded"))) return true;
+        }
+        return false;
     }
 
     @Override

@@ -88,6 +88,7 @@ public final class NeoBootstrap implements ModInitializer {
                 NeoHooks.post(RegisterCommandsEvent.class, () -> new RegisterCommandsEvent(dispatcher, selection, context)));
         ServerLifecycleEvents.SERVER_STARTING.register(s -> NeoHooks.post(ServerAboutToStartEvent.class, () -> new ServerAboutToStartEvent(s)));
         ServerLifecycleEvents.SERVER_STARTED.register(s -> {
+            NeoMods.worldDataReady();
             NeoHooks.post(ServerStartingEvent.class, () -> new ServerStartingEvent(s));
             NeoHooks.post(ServerStartedEvent.class, () -> new ServerStartedEvent(s));
         });
