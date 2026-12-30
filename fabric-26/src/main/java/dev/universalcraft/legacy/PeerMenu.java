@@ -43,22 +43,40 @@ public class PeerMenu extends AbstractContainerMenu {
 
     @Override
     public void broadcastChanges() {
-        old.func_75142_b();
+        try {
+            old.func_75142_b();
+        } catch (LinkageError e) {
+            Legacy.linkageError("menu " + old.getClass().getName() + " broadcastChanges", e);
+        }
     }
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        return old.func_82846_b(player, index);
+        try {
+            return old.func_82846_b(player, index);
+        } catch (LinkageError e) {
+            Legacy.linkageError("menu " + old.getClass().getName() + " quickMoveStack", e);
+            return ItemStack.EMPTY;
+        }
     }
 
     @Override
     public boolean stillValid(Player player) {
-        return old.func_75145_c(player);
+        try {
+            return old.func_75145_c(player);
+        } catch (LinkageError e) {
+            Legacy.linkageError("menu " + old.getClass().getName() + " stillValid", e);
+            return false;
+        }
     }
 
     @Override
     public void removed(Player player) {
         super.removed(player);
-        old.func_75134_a(player);
+        try {
+            old.func_75134_a(player);
+        } catch (LinkageError e) {
+            Legacy.linkageError("menu " + old.getClass().getName() + " removed", e);
+        }
     }
 }

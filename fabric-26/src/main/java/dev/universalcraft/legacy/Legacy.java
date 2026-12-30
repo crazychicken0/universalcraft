@@ -76,6 +76,12 @@ public final class Legacy implements ModInitializer {
         if (SAID.add(what)) LOG.warn("Not supported for 1.12.2 mods yet: {}", what);
     }
 
+    static void linkageError(String what, LinkageError error) {
+        if (SAID.add("link:" + what + ":" + error)) {
+            LOG.error("Disabled broken 1.12.2 {}: {}", what, error.toString());
+        }
+    }
+
     public static void listen(Class<?> type, Object instance) {
         LISTENERS.add(new Object[] {type, instance, currentMod});
     }

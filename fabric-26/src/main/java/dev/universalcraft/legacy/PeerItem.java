@@ -29,14 +29,24 @@ public class PeerItem extends net.minecraft.world.item.Item implements ItemPeer 
 
     @Override
     public InteractionResult use(Level world, Player player, InteractionHand hand) {
-        return old.func_77659_a(world, player, hand).type;
+        try {
+            return old.func_77659_a(world, player, hand).type;
+        } catch (LinkageError e) {
+            Legacy.linkageError("item " + old.getRegistryName() + " (" + old.getClass().getName() + ")", e);
+            return InteractionResult.FAIL;
+        }
     }
 
     @Override
     public InteractionResult useOn(UseOnContext c) {
-        var hit = c.getClickLocation();
-        var pos = c.getClickedPos();
-        return old.func_180614_a(c.getPlayer(), c.getLevel(), pos, c.getHand(), c.getClickedFace(), (float) (hit.x - pos.getX()),
-                (float) (hit.y - pos.getY()), (float) (hit.z - pos.getZ()));
+        try {
+            var hit = c.getClickLocation();
+            var pos = c.getClickedPos();
+            return old.func_180614_a(c.getPlayer(), c.getLevel(), pos, c.getHand(), c.getClickedFace(), (float) (hit.x - pos.getX()),
+                    (float) (hit.y - pos.getY()), (float) (hit.z - pos.getZ()));
+        } catch (LinkageError e) {
+            Legacy.linkageError("item " + old.getRegistryName() + " (" + old.getClass().getName() + ")", e);
+            return InteractionResult.FAIL;
+        }
     }
 }

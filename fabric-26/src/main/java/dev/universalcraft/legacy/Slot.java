@@ -27,7 +27,12 @@ public class Slot extends net.minecraft.world.inventory.Slot {
 
     @Override
     public boolean mayPlace(ItemStack stack) {
-        return func_75214_a(stack);
+        try {
+            return func_75214_a(stack);
+        } catch (LinkageError e) {
+            Legacy.linkageError("slot " + getClass().getName() + " mayPlace", e);
+            return false;
+        }
     }
 
     public boolean func_82869_a(Player player) {
@@ -36,7 +41,12 @@ public class Slot extends net.minecraft.world.inventory.Slot {
 
     @Override
     public boolean mayPickup(Player player) {
-        return func_82869_a(player);
+        try {
+            return func_82869_a(player);
+        } catch (LinkageError e) {
+            Legacy.linkageError("slot " + getClass().getName() + " mayPickup", e);
+            return false;
+        }
     }
 
     public int func_75219_a() {
@@ -79,6 +89,10 @@ public class Slot extends net.minecraft.world.inventory.Slot {
 
     @Override
     public void onTake(Player player, ItemStack stack) {
-        func_190901_a(player, stack);
+        try {
+            func_190901_a(player, stack);
+        } catch (LinkageError e) {
+            Legacy.linkageError("slot " + getClass().getName() + " onTake", e);
+        }
     }
 }

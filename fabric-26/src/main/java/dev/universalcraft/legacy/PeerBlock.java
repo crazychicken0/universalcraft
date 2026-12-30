@@ -232,7 +232,15 @@ public class PeerBlock extends net.minecraft.world.level.block.Block implements 
         @Override
         public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
             return (level, pos, at, entity) -> {
-                if (entity instanceof PeerBlockEntity peer && peer.tile instanceof ITickable ticking) ticking.func_73660_a();
+                if (entity instanceof PeerBlockEntity peer && !peer.broken && peer.tile instanceof ITickable ticking) {
+                    try {
+                        ticking.func_73660_a();
+                    } catch (LinkageError e) {
+                        peer.broken = true;
+                        var id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(at.getBlock());
+                        Legacy.linkageError("block entity " + id + " (mod " + id.getNamespace() + ", " + peer.tile.getClass().getName() + ") at " + pos.toShortString(), e);
+                    }
+                }
             };
         }
     }

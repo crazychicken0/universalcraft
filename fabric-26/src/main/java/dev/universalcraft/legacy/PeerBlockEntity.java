@@ -22,6 +22,7 @@ public class PeerBlockEntity extends BlockEntity {
     private static final String KEY = "universalcraft_tile";
 
     public final TileEntity tile;
+    boolean broken;
 
     private PeerBlockEntity(TileEntity tile, BlockPos pos, BlockState state) {
         super(type, pos, state);

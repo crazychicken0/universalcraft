@@ -25,11 +25,18 @@ final class PeerScreens {
         void run() throws java.io.IOException;
     }
 
-    /** A screen that fails is reported and stays open; it must not take the game with it. */
+    /** A screen that fails is reported and stays open, except on a LinkageError which closes it. */
     static void guard(GuiScreen old, String what, Action action) {
         try {
             action.run();
-        } catch (Exception | LinkageError | AssertionError e) {
+        } catch (LinkageError e) {
+            Draw.failed(old.getClass().getName() + " " + what, e);
+            if (!"closing".equals(what)) {
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.gui.screen() instanceof Contained && mc.player != null) mc.player.closeContainer();
+                else mc.gui.setScreen(null);
+            }
+        } catch (Exception | AssertionError e) {
             Draw.failed(old.getClass().getName() + " " + what, e);
         }
     }
