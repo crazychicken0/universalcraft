@@ -38,6 +38,9 @@ public final class WorldgenData {
     /** 26.4 renamed the vanilla mixed oak/birch forest placed feature when adding leaf litter. */
     private static final Map<String, String> FEATURE_IDS_26_4 = Map.of(
             "minecraft:trees_birch_and_oak", "minecraft:trees_birch_and_oak_leaf_litter");
+    /** 26.4 split the old boat entity types by wood; oak is the old default. */
+    private static final Map<String, String> ENTITY_IDS_26_4 = Map.of(
+            "minecraft:boat", "minecraft:oak_boat", "minecraft:chest_boat", "minecraft:oak_chest_boat");
     /**
      * biomes26: what the old trees kept below their trunk unless force_dirt was set, the blocks of #minecraft:dirt
      * other than grass and mycelium (TrunkPlacer.isDirt). 26.1 left only dirt, coarse dirt and rooted dirt in the tag;
@@ -134,7 +137,7 @@ public final class WorldgenData {
             if (path.contains("/worldgen/structure/")) out = structureSpawns(out);
             out = carvers(out);
             out = randomOffsets(out);
-            if (since(source, target, "26.4")) out = renamedFeatureIds(out);
+            if (since(source, target, "26.4")) out = renamedWorldgenIds(out);
             if (path.contains("/worldgen/feature/") || path.contains("/worldgen/placed_feature/")) out = inline(out);
         }
         return out;
@@ -304,19 +307,20 @@ public final class WorldgenData {
         });
     }
 
-    private static JsonElement renamedFeatureIds(JsonElement e) {
+    private static JsonElement renamedWorldgenIds(JsonElement e) {
         if (e.isJsonArray()) {
             JsonArray out = new JsonArray();
-            e.getAsJsonArray().forEach(x -> out.add(renamedFeatureIds(x)));
+            e.getAsJsonArray().forEach(x -> out.add(renamedWorldgenIds(x)));
             return out;
         }
         if (e.isJsonObject()) {
             JsonObject out = new JsonObject();
-            e.getAsJsonObject().entrySet().forEach(x -> out.add(x.getKey(), renamedFeatureIds(x.getValue())));
+            e.getAsJsonObject().entrySet().forEach(x -> out.add(x.getKey(), renamedWorldgenIds(x.getValue())));
             return out;
         }
         if (e.isJsonPrimitive() && e.getAsJsonPrimitive().isString()) {
-            String replacement = FEATURE_IDS_26_4.get(e.getAsString());
+            String id = e.getAsString();
+            String replacement = FEATURE_IDS_26_4.getOrDefault(id, ENTITY_IDS_26_4.get(id));
             if (replacement != null) return new com.google.gson.JsonPrimitive(replacement);
         }
         return e;

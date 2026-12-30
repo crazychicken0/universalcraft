@@ -121,6 +121,23 @@ class WorldgenDataTest {
     }
 
     @Test
+    void for26_4LegacyBoatEntitiesUseOakVariants() {
+        JsonElement pool = WorldgenData.convert("data/supplementaries/worldgen/template_pool/galleon/boats.json", json("""
+                {"elements":[{"element":{"type":"minecraft:single","location":"supplementaries:galleon/boat",
+                  "processors":"minecraft:empty","projection":"rigid","entity":"minecraft:boat"},"weight":1},
+                  {"entity":"minecraft:chest_boat"}]}
+                """), "1.21.1", "26.4");
+        assertEquals(json("""
+                {"elements":[{"element":{"type":"minecraft:single","location":"supplementaries:galleon/boat",
+                  "processors":"minecraft:empty","projection":"rigid","entity":"minecraft:oak_boat"},"weight":1},
+                  {"entity":"minecraft:oak_chest_boat"}]}
+                """), pool);
+        JsonElement oldTarget = WorldgenData.convert("data/supplementaries/worldgen/template_pool/galleon/boats.json",
+                json("{\"entity\":\"minecraft:boat\"}"), "1.21.1", "1.21.10");
+        assertEquals(json("{\"entity\":\"minecraft:boat\"}"), oldTarget);
+    }
+
+    @Test
     void filesAreMovedAndOthersLeftAlone() {
         Map<String, byte[]> files = new LinkedHashMap<>();
         files.put("data/t/worldgen/configured_feature/g.json", GEODE.getBytes(StandardCharsets.UTF_8));
