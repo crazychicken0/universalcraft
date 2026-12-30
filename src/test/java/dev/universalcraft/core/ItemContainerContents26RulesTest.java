@@ -52,7 +52,7 @@ class ItemContainerContents26RulesTest {
     void itemContainerContentsMethodsUseShims() throws IOException {
         Rules rules = Rules.load();
         for (String line : Files.readAllLines(Path.of("fabric-26/src/main/resources/universalcraft/rules/neo1211-26.rules"))) {
-            if (line.contains("ItemContainerContents.")) rules.add(line.strip().split("\\s+"));
+            if (line.contains("ItemContainerContents.")) rules.add(line.strip().replace("NeoCalls.", "Item26TestShim.").split("\\s+"));
         }
         rules.source("1.21.1", true);
         ClassWriter target = new ClassWriter(0);
@@ -70,12 +70,12 @@ class ItemContainerContents26RulesTest {
             }
         }
         for (String shim : List.of(
-                "dev/universalcraft/shim/NeoCalls.containerStream",
-                "dev/universalcraft/shim/NeoCalls.containerNonEmptyStream",
-                "dev/universalcraft/shim/NeoCalls.containerNonEmptyItems",
-                "dev/universalcraft/shim/NeoCalls.containerNonEmptyItemsCopy",
-                "dev/universalcraft/shim/NeoCalls.containerSlots",
-                "dev/universalcraft/shim/NeoCalls.containerStackInSlot")) {
+                "dev/universalcraft/shim/Item26TestShim.containerStream",
+                "dev/universalcraft/shim/Item26TestShim.containerNonEmptyStream",
+                "dev/universalcraft/shim/Item26TestShim.containerNonEmptyItems",
+                "dev/universalcraft/shim/Item26TestShim.containerNonEmptyItemsCopy",
+                "dev/universalcraft/shim/Item26TestShim.containerSlots",
+                "dev/universalcraft/shim/Item26TestShim.containerStackInSlot")) {
             assertTrue(calls.contains(shim), shim + " missing from " + calls);
         }
     }

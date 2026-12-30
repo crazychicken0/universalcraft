@@ -22,7 +22,7 @@ public final class H26Items {
     }
 
     /** Item.getDescriptionId(): returns the item's description id (for super calls after adapt). */
-    public static String descriptionId(Item item) {
+    public static String plainDescriptionId(Item item) {
         return item.getDescriptionId();
     }
 

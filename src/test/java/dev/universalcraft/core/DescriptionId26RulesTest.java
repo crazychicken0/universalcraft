@@ -49,7 +49,7 @@ class DescriptionId26RulesTest {
         Rules rules = Rules.load();
         for (String line : Files.readAllLines(Path.of("fabric-26/src/main/resources/universalcraft/rules/hooks26-26.rules"))) {
             String t = line.strip();
-            if (!t.isEmpty() && !t.startsWith("#") && t.contains("DescriptionId")) rules.add(t.split("\\s+"));
+            if (!t.isEmpty() && !t.startsWith("#") && t.contains("DescriptionId")) rules.add(t.replace("H26Items.", "Item26TestShim.").split("\\s+"));
         }
         rules.source("1.21.1", true);
 
@@ -78,7 +78,7 @@ class DescriptionId26RulesTest {
                 if (insn instanceof MethodInsnNode call) calls.add(call.owner + "." + call.name);
             }
         }
-        assertTrue(calls.contains("dev/universalcraft/shim/H26Items.orCreateDescriptionId"), calls.toString());
-        assertTrue(calls.contains("dev/universalcraft/shim/H26Items.descriptionId"), calls.toString());
+        assertTrue(calls.contains("dev/universalcraft/shim/Item26TestShim.orCreateDescriptionId"), calls.toString());
+        assertTrue(calls.contains("dev/universalcraft/shim/Item26TestShim.plainDescriptionId"), calls.toString());
     }
 }
