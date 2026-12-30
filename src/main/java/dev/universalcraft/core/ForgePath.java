@@ -378,6 +378,8 @@ final class ForgePath {
         rules.source(source, true);
         Game target = converter.target;
         for (Mod m : mods) m.out.replaceAll((n, d) -> Converter.isClass(n) ? rules.classes(d, target.classes) : d);
+        List<Map<String, byte[]>> profileMaps = mods.stream().map(m -> m.out).toList();
+        Set<String> profiles = Converter.compare(target.version, "1.21.9") >= 0 ? GameProfiles.reparent(profileMaps) : Set.of();
         MixinGames games = new MixinGames(from, target, rules.after(bridge, target.classes));
         Universe unlinked = new Universe(List.of(all(mods), target.classes, converter.provided));
         for (Mod m : mods) {
@@ -392,6 +394,7 @@ final class ForgePath {
             rules.stubbed.forEach(m.report.warnings::add);
             if (!rules.used.isEmpty()) m.report.warnings.add("translated " + rules.used.size() + " uses of changed game code");
         }
+        if (!profiles.isEmpty()) GameProfiles.adaptUses(profileMaps, profiles, mods.get(0).report);
 
         Set<String> mixinClasses = new TreeSet<>();
         for (Mod m : mods) mixinClasses.addAll(MixinNames.listed(m.out, mixinConfigs(m)).keySet());

@@ -332,6 +332,8 @@ final class NeoPath {
         // Rules for old versions only apply to mods made for one, and moved mixin hooks must already see them.
         rules.sourceNeoForge(source);
         for (Jar j : changed) j.out.replaceAll((n, d) -> Converter.isClass(n) ? rules.classes(d, target.classes) : d);
+        List<Map<String, byte[]>> profileMaps = changed.stream().map(j -> j.out).toList();
+        Set<String> profiles = Converter.compare(target.version, "1.21.9") >= 0 ? GameProfiles.reparent(profileMaps) : Set.of();
         MixinGames games = new MixinGames(from, target, rules.after(bridge, target.classes));
         Universe unlinked = new Universe(List.of(all(jars), target.classes, converter.provided));
         for (Jar j : changed) new MixinRetarget(games, rules, unlinked, true, j.report).apply(j.out, MixinNames.listed(j.out, j.mixins).keySet());
@@ -345,6 +347,7 @@ final class NeoPath {
             j.out.replaceAll((n, d) -> Converter.isClass(n) ? tags.apply(d, linked) : d);
             if (!tags.used.isEmpty()) j.report.warnings.add("reads " + tags.used.size() + " tags whose constants the game no longer has: " + String.join(", ", tags.used));
         }
+        if (!profiles.isEmpty()) GameProfiles.adaptUses(profileMaps, profiles, roots.get(0).report);
 
         Map<String, ClassInfo> own = all(jars);
         Remapper forTarget = ForgePath.chain(byName(mojang.toIntermediary()), bridge);

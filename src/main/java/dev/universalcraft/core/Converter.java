@@ -269,6 +269,12 @@ public final class Converter {
         rules.used.clear();
         rules.source(source);
         rulesTree(mod, null);
+        List<Map<String, byte[]>> profileMaps = new ArrayList<>();
+        Set<String> profiles = Set.of();
+        if (compare(target.version, "1.21.9") >= 0) {
+            GameProfiles.collect(mod, profileMaps);
+            profiles = GameProfiles.reparent(profileMaps);
+        }
         Map<String, ClassInfo> own = new HashMap<>();
         collect(mod, own);
         if (games != null) {
@@ -277,6 +283,12 @@ public final class Converter {
             collect(mod, own);
         }
         rulesTree(mod, new Universe(List.of(own, target.classes, provided)));
+        if (!profiles.isEmpty()) {
+            GameProfiles.adaptUses(profileMaps, profiles, report);
+            report.warnings.add("adapted " + profiles.size() + " GameProfile subclass(es)");
+            if (!mod.meta.has("depends")) mod.meta.add("depends", new JsonObject());
+            mod.meta.getAsJsonObject("depends").addProperty("universalcraft", "*");
+        }
         noteRules(mod.meta, report);
         own = new HashMap<>();
         collect(mod, own);
