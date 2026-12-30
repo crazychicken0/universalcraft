@@ -4,6 +4,7 @@
 adapt net/minecraft/world/item/crafting/Recipe.getSerializer()Ldev/universalcraft/shim/NeoRecipeSerializer; getSerializer()Lnet/minecraft/world/item/crafting/RecipeSerializer; up= down= ret=NeoRecipes.toMod back=NeoRecipes.toGame
 
 # Registry, codec and helper changes
+call net/mehvahdjukaar/moonlight/api/platform/RegHelper.registerSimpleRecipeCondition(Lnet/minecraft/resources/Identifier;Ljava/util/function/Predicate;)V NeoResourceConditions.registerSimple
 <1.21.2:neoforge class net/minecraft/advancements/critereon/ContextAwarePredicate net/minecraft/core/Holder
 <1.21.2:neoforge field net/minecraft/advancements/critereon/ContextAwarePredicate.CODEC:Lcom/mojang/serialization/Codec; net/minecraft/world/level/storage/loot/predicates/LootItemCondition.DIRECT_CODEC:Lcom/mojang/serialization/Codec;
 <1.21.2:neoforge get net/minecraft/advancements/criterion/ContextAwarePredicate.CODEC:Lcom/mojang/serialization/Codec; NeoCalls.advancementPredicateCodec
