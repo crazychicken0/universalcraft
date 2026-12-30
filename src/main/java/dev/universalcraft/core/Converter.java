@@ -635,6 +635,7 @@ public final class Converter {
             }
         }
         ItemAtlas.convert(out, source, target.version);
+        ResourceConditions.convert(out);
         return out;
     }
 
