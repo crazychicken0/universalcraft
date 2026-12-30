@@ -157,12 +157,13 @@ public final class NeoMods {
             synchronized (LATER) {
                 if ((queued = LATER.poll()) == null) return;
             }
+            QueuedWork current = queued;
             try {
-                withWorldDataOwner(queued, () -> as(queued.mod(), queued.work()));
+                withWorldDataOwner(current, () -> as(current.mod(), current.work()));
             } catch (RuntimeException | Error e) {
                 if (commonSetup && worldDataUnavailable(e)) {
-                    discardWorldDataWork(queued);
-                    if (!deferWorldData(queued.mod(), queued, queued.work())) throw e;
+                    discardWorldDataWork(current);
+                    if (!deferWorldData(current.mod(), current, current.work())) throw e;
                 }
                 else throw e;
             }
