@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CeilingHangingSignBlock;
@@ -21,21 +22,44 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.slf4j.LoggerFactory;
 
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * A mod's renderer is made while resources load, where one that throws would fail the whole load and leave a black
  * window. Such a renderer is logged and replaced by one that draws nothing.
  */
 public final class S33Renderers {
+    private static final Set<String> MISSING_ENTITY = ConcurrentHashMap.newKeySet();
+
     private S33Renderers() {
     }
 
     public static <T extends Entity> EntityRenderer<T, ?> entity(Identifier id, EntityRendererProvider<T> provider,
             EntityRendererProvider.Context context) {
         try {
-            return provider.create(context);
+            EntityRenderer<T, ?> made = provider.create(context);
+            if (made == null) {
+                missingEntity(id);
+                return new NoopRenderer<>(context);
+            }
+            return made;
         } catch (Throwable t) {
             failed("entity", id, t);
             return new NoopRenderer<>(context);
+        }
+    }
+
+    /** Logs once when an entity type has no renderer at runtime, so the game draws nothing instead of crashing. */
+    public static void missingEntity(EntityType<?> type) {
+        missingEntity(BuiltInRegistries.ENTITY_TYPE.getKey(type));
+    }
+
+    private static void missingEntity(Identifier id) {
+        String key = String.valueOf(id);
+        if (MISSING_ENTITY.add(key)) {
+            LoggerFactory.getLogger("UniversalCraft").error("UniversalCraft: no entity renderer is available for {}; "
+                    + "nothing is drawn for it (logged once)", key);
         }
     }
 

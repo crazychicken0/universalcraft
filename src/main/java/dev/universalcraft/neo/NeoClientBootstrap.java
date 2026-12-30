@@ -10,10 +10,29 @@ public final class NeoClientBootstrap implements ClientModInitializer {
         if (NeoMods.converted().isEmpty()) return;
         NeoPayloadRegistry.registerClient();
         NeoMods.post(mod -> new net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent());
+        registerEntityRenderers();
         registerParticles();
         registerMenuScreens();
         NeoMods.post(FMLClientSetupEvent::new);
         NeoBootstrap.finish();
+    }
+
+    /** NeoForge's EntityRenderersEvent.RegisterRenderers, when the carried library has it. */
+    private static void registerEntityRenderers() {
+        try {
+            var ctor = Class.forName("net.neoforged.neoforge.client.event.EntityRenderersEvent$RegisterRenderers").getConstructor();
+            NeoMods.post(mod -> {
+                try {
+                    return (net.neoforged.bus.api.Event & net.neoforged.fml.event.IModBusEvent) ctor.newInstance();
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+        } catch (ClassNotFoundException e) {
+            // no mod asked for it
+        } catch (NoSuchMethodException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** NeoForge's RegisterMenuScreensEvent, when the carried library has it; registers into 26.4's client menu registry. */
