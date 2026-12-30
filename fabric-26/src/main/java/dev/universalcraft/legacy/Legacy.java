@@ -22,10 +22,13 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,6 +39,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -44,6 +48,7 @@ public final class Legacy implements ModInitializer {
     private static final Logger LOG = LoggerFactory.getLogger("UniversalCraft 1.12");
     private static final Set<String> SAID = new HashSet<>();
     private static final List<Object[]> LISTENERS = new ArrayList<>();
+    private static final List<Object[]> REGISTERED_ITEMS = new ArrayList<>();
     private static String currentMod = "minecraft";
     private static MinecraftServer server;
 
@@ -105,6 +110,7 @@ public final class Legacy implements ModInitializer {
         register("sound", mods, this::sound);
         for (Loaded m : mods) each(m, "init", new FMLInitializationEvent());
         for (Loaded m : mods) each(m, "postInit", new FMLPostInitializationEvent());
+        registerTabs();
         for (Object[] l : LISTENERS) {
             for (Members.Handler handler : Members.annotated((Class<?>) l[0], SubscribeEvent.class)) {
                 if (!RegistryEvent.class.isAssignableFrom(handler.parameter())) {
@@ -234,6 +240,48 @@ public final class Legacy implements ModInitializer {
             item.peer = new PeerItem(item, properties);
         }
         Registry.register(BuiltInRegistries.ITEM, id, item.peer);
+        REGISTERED_ITEMS.add(new Object[] {item, currentMod});
+    }
+
+    private static void registerTabs() {
+        Map<CreativeTabs, List<net.minecraft.world.item.Item>> tabItems = new LinkedHashMap<>();
+        Map<CreativeTabs, String> tabMod = new LinkedHashMap<>();
+        for (Object[] pair : REGISTERED_ITEMS) {
+            Item item = (Item) pair[0];
+            String mod = (String) pair[1];
+            CreativeTabs tab = item.tab != null ? item.tab : (item instanceof ItemBlock of ? of.field_150939_a.tab : null);
+            if (tab != null && tab != CreativeTabs.field_78027_g) {
+                tabItems.computeIfAbsent(tab, k -> new ArrayList<>()).add(item.peer);
+                tabMod.putIfAbsent(tab, mod);
+            }
+        }
+        for (Map.Entry<CreativeTabs, List<net.minecraft.world.item.Item>> entry : tabItems.entrySet()) {
+            CreativeTabs tab = entry.getKey();
+            List<net.minecraft.world.item.Item> items = List.copyOf(entry.getValue());
+            if (items.isEmpty()) continue;
+            String mod = tabMod.getOrDefault(tab, "universalcraft");
+            String raw = tab.func_78013_b();
+            String path = (raw == null ? "tab" : raw.toLowerCase(Locale.ROOT)).replaceAll("[^a-z0-9/._-]", "_");
+            if (path.isEmpty()) path = "tab";
+            Identifier id = Identifier.fromNamespaceAndPath(mod, path);
+            if (BuiltInRegistries.CREATIVE_MODE_TAB.containsKey(id)) {
+                int n = 2;
+                while (BuiltInRegistries.CREATIVE_MODE_TAB.containsKey(Identifier.fromNamespaceAndPath(mod, path + "_" + n))) n++;
+                id = Identifier.fromNamespaceAndPath(mod, path + "_" + n);
+            }
+            Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id,
+                    new CreativeModeTab.Builder(null, -1)
+                            .title(Component.translatable(tab.func_78024_c()))
+                            .icon(() -> {
+                                try {
+                                    ItemStack icon = tab.func_78016_d();
+                                    if (icon != null && !icon.isEmpty()) return icon;
+                                } catch (Throwable ignored) { }
+                                return new ItemStack(items.get(0));
+                            })
+                            .displayItems((parameters, output) -> items.forEach(output::accept))
+                            .build());
+        }
     }
 
     private void sound(Object entry) {
