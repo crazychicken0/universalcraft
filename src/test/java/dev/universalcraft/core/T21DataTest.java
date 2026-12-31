@@ -2,6 +2,7 @@ package dev.universalcraft.core;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
@@ -24,6 +25,19 @@ class T21DataTest {
 
     private static JsonElement json(String s) {
         return JsonParser.parseString(s);
+    }
+
+    @Test
+    void fabricResourceConditionsKeepTheirConditionKey() {
+        Map<String, byte[]> files = new LinkedHashMap<>();
+        files.put("data/a/loot_table/test.json", "{\"fabric:load_conditions\":[{\"condition\":\"fabric:mod_loaded\",\"modid\":\"create\"}]}"
+                .getBytes(StandardCharsets.UTF_8));
+
+        T21Data.convert(files, "1.21.1", "26.4", null);
+
+        JsonObject condition = JsonParser.parseString(new String(files.get("data/a/loot_table/test.json"), StandardCharsets.UTF_8))
+                .getAsJsonObject().getAsJsonArray("fabric:load_conditions").get(0).getAsJsonObject();
+        assertEquals("fabric:mod_loaded", condition.get("condition").getAsString());
     }
 
     /** NeoForge's own tags, carried into a converted mod, name 1.21.1 ids that 26.4 renamed or split. */

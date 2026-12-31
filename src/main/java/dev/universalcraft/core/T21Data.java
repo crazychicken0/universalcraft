@@ -309,7 +309,9 @@ public final class T21Data {
         for (var x : o.entrySet()) {
             String key = x.getKey();
             JsonElement v = x.getValue();
-            if (key.equals("conditions") && v.isJsonArray()) {
+            if (key.equals("fabric:load_conditions")) {
+                out.add(key, v.deepCopy());
+            } else if (key.equals("conditions") && v.isJsonArray()) {
                 JsonArray list = conditions(v.getAsJsonArray());
                 if (keeps || !since("26.3")) out.add("conditions", list);
                 else if (!list.isEmpty()) out.add("condition", one(list));

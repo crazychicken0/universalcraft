@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
@@ -21,6 +22,13 @@ class ForgeConditionsDataTest {
         Map<String, byte[]> files = new HashMap<>();
         files.put(path, json.getBytes(StandardCharsets.UTF_8));
         return files;
+    }
+
+    @Test
+    void unknownModConditionSkipsOnlyItsForgeConditionalResource() {
+        assertFalse(dev.universalcraft.forge.ForgeConditions.test(
+                JsonParser.parseString("[{\"type\":\"supplementaries:flag\",\"flag\":\"awning\"}]"),
+                net.minecraftforge.common.crafting.conditions.ICondition.IContext.EMPTY));
     }
 
     @Test
