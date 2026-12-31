@@ -43,6 +43,7 @@ new net/minecraft/world/level/levelgen/feature/treedecorators/TreeDecoratorType(
 <26.3 get net/minecraft/world/level/levelgen/feature/stateproviders/BlockStateProvider.CODEC:Lcom/mojang/serialization/Codec; W26World.providerCodec
 # Item.craftingRemainingItem became an ItemStackTemplate; older bytecode still expects the Item.
 <26.4 get net/minecraft/world/item/Item.craftingRemainingItem:Lnet/minecraft/world/item/Item; T21Items.craftingRemainingItem
+<26.4 put net/minecraft/world/item/Item.craftingRemainingItem:Lnet/minecraft/world/item/Item; T21Items.setCraftingRemainingItem
 # SoundEvents.BLAZE_SHOOT is a Holder on 26.4.
 field net/minecraft/sounds/SoundEvents.BLAZE_SHOOT:Lnet/minecraft/sounds/SoundEvent; net/minecraft/sounds/SoundEvents.BLAZE_SHOOT:Lnet/minecraft/core/Holder; get=W26World.soundValue
 <26.3 get net/minecraft/core/registries/BuiltInRegistries.FEATURE:Lnet/minecraft/core/Registry; W26World.featureTypeRegistry

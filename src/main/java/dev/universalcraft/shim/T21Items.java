@@ -28,4 +28,9 @@ public final class T21Items {
     public static Item craftingRemainingItem(Item item) {
         return ((R26ItemLoads.CraftingRemainder) item).universalcraft$craftingRemainingItem();
     }
+
+    /** Writes 1.21.1's Item remainder field through 26.4's immutable stack template. */
+    public static void setCraftingRemainingItem(Item item, Item remainder) {
+        ((R26ItemLoads.CraftingRemainder) item).universalcraft$craftingRemainingItem(remainder);
+    }
 }

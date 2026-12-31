@@ -30,6 +30,8 @@ public final class R26ItemLoads {
     /** Adapts 1.21.1's Item field to 26.4's ItemStackTemplate field. */
     public interface CraftingRemainder {
         Item universalcraft$craftingRemainingItem();
+
+        void universalcraft$craftingRemainingItem(Item item);
     }
 
     private static final ThreadLocal<int[]> NOT_LOADING = ThreadLocal.withInitial(() -> new int[1]);
