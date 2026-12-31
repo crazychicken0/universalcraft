@@ -78,7 +78,7 @@ class WorldgenDataTest {
     }
 
     @Test
-    void for26_3StructureSpawnsKeepSpawnerDataAtTheRoot() {
+    void for26_4StructureSpawnsUseWeightedPoolDataWrappers() {
         JsonElement structure = WorldgenData.convert("data/supplementaries/worldgen/structure/galleon.json", json("""
                 {"spawn_overrides":{"monster":{"bounding_box":"piece","spawns":[
                   {"type":"minecraft:pillager","weight":5,"minCount":1,"maxCount":2},
@@ -86,9 +86,27 @@ class WorldgenDataTest {
                 """), "1.21.1", "26.4");
         assertEquals(json("""
                 {"spawn_overrides":{"monster":{"bounding_box":"piece","spawns":[
-                  {"type":"minecraft:pillager","weight":5,"count":{"type":"minecraft:uniform","min_inclusive":1,"max_inclusive":2}},
-                  {"type":"supplementaries:plunderer","weight":7,"count":1}]}}}
+                  {"weight":5,"data":{"type":"minecraft:pillager","count":{"type":"minecraft:uniform","min_inclusive":1,"max_inclusive":2}}},
+                  {"weight":7,"data":{"type":"supplementaries:plunderer","count":1}}]}}}
                 """), structure);
+    }
+
+    @Test
+    void for26_4CreatesEmptyLocalBiomeTagsReferencedByStructures() {
+        Map<String, byte[]> files = new LinkedHashMap<>();
+        files.put("data/supplementaries/worldgen/structure/galleon.json", json("""
+                {"biomes":"#supplementaries:has_galleons"}
+                """).toString().getBytes(StandardCharsets.UTF_8));
+        files.put("data/supplementaries/worldgen/structure/road_sign.json", json("""
+                {"biomes":["#supplementaries:has_road_signs","#minecraft:has_structure/mineshaft"]}
+                """).toString().getBytes(StandardCharsets.UTF_8));
+
+        WorldgenData.convert(files, "1.21.1", "26.4");
+
+        assertEquals(json("{\"replace\":false,\"values\":[]}"),
+                JsonParser.parseString(new String(files.get("data/supplementaries/tags/worldgen/biome/has_galleons.json"), StandardCharsets.UTF_8)));
+        assertTrue(files.containsKey("data/supplementaries/tags/worldgen/biome/has_road_signs.json"));
+        assertFalse(files.containsKey("data/minecraft/tags/worldgen/biome/has_structure/mineshaft.json"));
     }
 
     /** As the game's own cave_vines and end_gateway_return changed; the last one is 1.20.1's notation of a provider. */

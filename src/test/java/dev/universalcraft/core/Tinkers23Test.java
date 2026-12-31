@@ -108,7 +108,7 @@ class Tinkers23Test {
     void spawnCountsFor263() {
         JsonElement out = WorldgenData.convert("data/a/worldgen/structure/s.json", json("""
                 {"spawns": [{"type": "a:b", "weight": 1, "minCount": 2, "maxCount": 2}, {"type": "a:c", "weight": 1, "minCount": 2, "maxCount": 4}]}"""),
-                "1.20.1", "26.4");
+                "1.20.1", "26.3");
         assertEquals(json("""
                 {"spawns": [{"type": "a:b", "weight": 1, "count": 2},
                  {"type": "a:c", "weight": 1, "count": {"type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 4}}]}"""), out);

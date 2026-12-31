@@ -9,6 +9,7 @@ import com.google.gson.JsonParser;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -72,6 +73,7 @@ public final class WorldgenData {
             files.remove(name);
             files.put(now, GSON.toJson(out).getBytes(StandardCharsets.UTF_8));
         }
+        if (since(source, target, "26.4")) ensureStructureBiomeTags(files);
     }
 
     /** Old worldgen JSON accepts comments; 26.4's resource parser does not. Keep comment markers inside strings. */
@@ -136,7 +138,10 @@ public final class WorldgenData {
             out = spawns(out);
             out = carvers(out);
             out = randomOffsets(out);
-            if (since(source, target, "26.4")) out = renamedWorldgenIds(out);
+            if (since(source, target, "26.4")) {
+                out = weightedSpawns(out);
+                out = renamedWorldgenIds(out);
+            }
             if (path.contains("/worldgen/feature/") || path.contains("/worldgen/placed_feature/")) out = inline(out);
         }
         return out;
@@ -164,6 +169,63 @@ public final class WorldgenData {
             }
         }
         return out;
+    }
+
+    /** 26.4 weighted spawn pools wrap each value as {"weight": ..., "data": {...}}. */
+    private static JsonElement weightedSpawns(JsonElement e) {
+        if (e.isJsonArray()) {
+            JsonArray out = new JsonArray();
+            e.getAsJsonArray().forEach(x -> out.add(weightedSpawns(x)));
+            return out;
+        }
+        if (!e.isJsonObject()) return e;
+        JsonObject out = new JsonObject();
+        e.getAsJsonObject().entrySet().forEach(x -> out.add(x.getKey(), weightedSpawns(x.getValue())));
+        if (out.has("type") && out.has("weight") && (out.has("count") || out.has("minCount") || out.has("maxCount"))) {
+            JsonObject data = new JsonObject();
+            out.entrySet().stream().filter(x -> !x.getKey().equals("weight")).forEach(x -> data.add(x.getKey(), x.getValue()));
+            JsonObject weighted = new JsonObject();
+            weighted.add("weight", out.get("weight"));
+            weighted.add("data", data);
+            return weighted;
+        }
+        return out;
+    }
+
+    /** Add empty local biome tags for structures whose source jar references but does not ship those tags. */
+    private static void ensureStructureBiomeTags(Map<String, byte[]> files) {
+        Set<String> missing = new java.util.TreeSet<>();
+        Pattern tag = Pattern.compile("#(?:(?<namespace>[a-z0-9_.-]+):)?(?<path>[a-z0-9_./-]+)");
+        for (Map.Entry<String, byte[]> entry : files.entrySet()) {
+            Matcher m = Pattern.compile("data/([^/]+)/worldgen/structure/.+\\.json").matcher(entry.getKey());
+            if (!m.matches()) continue;
+            JsonElement json;
+            try {
+                json = JsonParser.parseString(new String(entry.getValue(), StandardCharsets.UTF_8));
+            } catch (RuntimeException ignored) {
+                continue;
+            }
+            JsonElement biomes = json.isJsonObject() ? json.getAsJsonObject().get("biomes") : null;
+            if (biomes == null) continue;
+            ArrayList<JsonElement> values = new ArrayList<>();
+            collectBiomeValues(biomes, values);
+            for (JsonElement value : values) {
+                if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString()) continue;
+                Matcher reference = tag.matcher(value.getAsString());
+                if (!reference.matches()) continue;
+                String namespace = reference.group("namespace") == null ? m.group(1) : reference.group("namespace");
+                if (!namespace.equals(m.group(1))) continue;
+                String path = "data/" + namespace + "/tags/worldgen/biome/" + reference.group("path") + ".json";
+                if (!files.containsKey(path)) missing.add(path);
+            }
+        }
+        byte[] emptyTag = "{\n  \"replace\": false,\n  \"values\": []\n}".getBytes(StandardCharsets.UTF_8);
+        for (String path : missing) files.putIfAbsent(path, emptyTag);
+    }
+
+    private static void collectBiomeValues(JsonElement element, List<JsonElement> values) {
+        if (element.isJsonArray()) element.getAsJsonArray().forEach(value -> collectBiomeValues(value, values));
+        else values.add(element);
     }
 
     private static boolean since(String source, String target, String version) {
