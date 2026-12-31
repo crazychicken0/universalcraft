@@ -113,6 +113,9 @@ final class NeoDataConditions {
     private static JsonElement normalizeFabric(JsonElement element) {
         if (!element.isJsonObject()) return element.deepCopy();
         JsonObject condition = element.getAsJsonObject().deepCopy();
+        if (!condition.has("condition") && condition.has("type") && condition.get("type").isJsonPrimitive()) {
+            condition.add("condition", condition.remove("type"));
+        }
         String type = condition.has("condition") && condition.get("condition").isJsonPrimitive()
                 ? condition.get("condition").getAsString() : "";
         if ("fabric:mod_loaded".equals(type)) {
@@ -155,6 +158,7 @@ final class NeoDataConditions {
         if (element.isJsonObject()) {
             JsonObject object = element.getAsJsonObject();
             JsonElement type = object.get("condition");
+            if (type == null) type = object.get("type");
             if (type != null && type.isJsonPrimitive() && unsupported.contains(type.getAsString())) return true;
             for (var entry : object.entrySet()) if (containsUnsupportedFabricCondition(entry.getValue(), unsupported)) return true;
         } else if (element.isJsonArray()) {

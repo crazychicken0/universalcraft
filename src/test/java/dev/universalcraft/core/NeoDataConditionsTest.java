@@ -112,4 +112,15 @@ class NeoDataConditionsTest {
         assertEquals("fabric:tags_populated", conditions.get(1).getAsJsonObject().getAsJsonObject("value")
                 .get("condition").getAsString());
     }
+
+    @Test
+    void restoresConditionKeyAfterTheWorldgenCodecRewriteUsesType() {
+        JsonObject file = convert("{\"fabric:load_conditions\":["
+                + "{\"type\":\"fabric:mod_loaded\",\"modid\":\"quark\"},"
+                + "{\"type\":\"fabric:tag_empty\",\"tag\":\"c:ingots/lead\"}]}", new Report());
+
+        JsonArray conditions = file.getAsJsonArray("fabric:load_conditions");
+        assertEquals("fabric:all_mods_loaded", conditions.get(0).getAsJsonObject().get("condition").getAsString());
+        assertEquals("fabric:not", conditions.get(1).getAsJsonObject().get("condition").getAsString());
+    }
 }

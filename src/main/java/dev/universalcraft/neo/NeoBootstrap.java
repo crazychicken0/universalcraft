@@ -1,6 +1,7 @@
 package dev.universalcraft.neo;
 
 import dev.universalcraft.forge.ForgeBootstrap;
+import dev.universalcraft.forge.ForgeConditionHooks;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import dev.universalcraft.shim.NeoCaps;
@@ -56,6 +57,8 @@ public final class NeoBootstrap implements ModInitializer {
         Map<String, CustomValue.CvObject> mods = ForgeBootstrap.sorted(NeoMods.META);
         mods.values().removeIf(m -> !m.containsKey("mods"));
         if (mods.isEmpty()) return;
+        // NeoForge data uses the same converted Forge condition codecs as Forge data packs.
+        ForgeConditionHooks.register();
         mods.forEach((fabricId, neo) -> {
             for (CustomValue m : neo.get("mods").getAsArray()) {
                 CustomValue.CvObject o = m.getAsObject();

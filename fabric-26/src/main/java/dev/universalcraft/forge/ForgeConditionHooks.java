@@ -29,6 +29,7 @@ import java.util.Optional;
 /** 26.4 copy of the 1.21.10 class: recipe serializers are records here and conditions get a holder getter provider. */
 public final class ForgeConditionHooks {
     private static final StreamCodec<ByteBuf, Recipe<?>> DISABLED_STREAM = StreamCodec.of((buf, recipe) -> { }, buf -> new DisabledRecipe());
+    private static boolean registered;
 
     private ForgeConditionHooks() {
     }
@@ -65,7 +66,8 @@ public final class ForgeConditionHooks {
         return dev.universalcraft.shim.T23PendingTags.members(key);
     }
 
-    public static void register() {
+    public static synchronized void register() {
+        if (registered) return;
         // Registers the data component predicate that converted data packs name (tinkers23).
         java.util.Objects.requireNonNull(dev.universalcraft.shim.T23ItemPredicate.ANY);
         dev.universalcraft.shim.T23Arguments.register();
@@ -74,6 +76,7 @@ public final class ForgeConditionHooks {
         Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, ForgeConditions.CONDITIONAL, new RecipeSerializer<Recipe<?>>(ForgeConditions.CONDITIONAL_CODEC, never));
         // Without Fabric API's resource conditions the converter keeps Forge conditions as blockers.
         if (FabricLoader.getInstance().isModLoaded("fabric-resource-conditions-api-v1")) Conditions.register();
+        registered = true;
     }
 
     private static ICondition.IContext context(@Nullable HolderGetter.Provider lookup) {
