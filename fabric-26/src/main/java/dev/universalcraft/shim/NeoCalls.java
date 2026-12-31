@@ -19,6 +19,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.codec.RegistryFixedCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -51,6 +52,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.timers.TimerCallbacks;
 import net.minecraft.world.level.timers.TimerQueue;
+import net.minecraft.world.RandomSequences;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -121,6 +123,26 @@ public final class NeoCalls {
     /** 1.21.1 fake-level data supplied a callback registry; 26.4 TimerQueue owns its built-in codec instead. */
     public static <T> TimerQueue<T> timerQueue(TimerCallbacks<T> callbacks) {
         return new TimerQueue<>();
+    }
+
+    /** A 1.21.1 fake level supplied a seed; 26.4 initializes RandomSequences from saved defaults instead. */
+    public static RandomSequences randomSequences(long seed) {
+        return new RandomSequences();
+    }
+
+    /** ResourceKeyArgument became a serializable argument wrapper in 26.4. */
+    @SuppressWarnings("unchecked")
+    public static SerializableArgument.ContextfulBrigadierWrapper<ResourceKey<?>> resourceKey(ResourceKey<? extends Registry<?>> registry) {
+        return (SerializableArgument.ContextfulBrigadierWrapper<ResourceKey<?>>) T23Arguments.resourceKey(registry);
+    }
+
+    /** The old summonable-entity suggestion constant became an explicit server-side suggestion provider. */
+    public static com.mojang.brigadier.suggestion.SuggestionProvider<net.minecraft.commands.CommandSourceStack> summonableEntities() {
+        return net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, context, builder) -> {
+            BuiltInRegistries.ENTITY_TYPE.listElements().filter(type -> type.value().canSummon())
+                    .forEach(type -> builder.suggest(type.key().identifier().toString()));
+            return builder.buildFuture();
+        });
     }
 
     /** VillagerType(name), which holds nothing now. */

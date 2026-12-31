@@ -7,6 +7,10 @@ call net/neoforged/neoforge/data/loading/DatagenModLoader.isRunningDataGen()Z N2
 <1.21.2:neoforge call net/minecraft/world/item/component/Tool$Rule.minesAndDrops(Lnet/minecraft/tags/TagKey;F)Lnet/minecraft/world/item/component/Tool$Rule; NeoCalls.minesAndDrops
 <1.21.2:neoforge call net/minecraft/core/MappedRegistry.freeze()Lnet/minecraft/core/Registry; Forge50Calls.freeze
 new net/minecraft/world/level/timers/TimerQueue(Lnet/minecraft/world/level/timers/TimerCallbacks;)V NeoCalls.timerQueue
+new net/minecraft/world/RandomSequences(J)V NeoCalls.randomSequences
+<1.21.2:neoforge class net/minecraft/commands/arguments/ResourceKeyArgument net/minecraft/commands/arguments/SerializableArgument$ContextfulBrigadierWrapper
+<1.21.2:neoforge call net/minecraft/commands/arguments/SerializableArgument$ContextfulBrigadierWrapper.key(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/commands/arguments/SerializableArgument$ContextfulBrigadierWrapper; NeoCalls.resourceKey
+<1.21.2:neoforge get net/minecraft/commands/synchronization/SuggestionProviders.SUMMONABLE_ENTITIES:Lcom/mojang/brigadier/suggestion/SuggestionProvider; NeoCalls.summonableEntities
 
 # RecipeSerializer was an interface with codec() and streamCodec() and is a final record with the same two parts:
 # mods keep an interface, and NeoRecipes makes the record where mod and game meet.
