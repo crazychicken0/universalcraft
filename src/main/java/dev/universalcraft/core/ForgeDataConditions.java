@@ -51,13 +51,11 @@ final class ForgeDataConditions {
 
     private static void add(JsonObject file, JsonObject condition) {
         JsonElement old = file.remove(FABRIC_KEY);
-        if (old == null) {
-            file.add(FABRIC_KEY, condition);
-            return;
-        }
         JsonArray all = new JsonArray();
-        if (old.isJsonArray()) all.addAll(old.getAsJsonArray());
-        else all.add(old);
+        if (old != null) {
+            if (old.isJsonArray()) all.addAll(old.getAsJsonArray());
+            else all.add(old);
+        }
         all.add(condition);
         file.add(FABRIC_KEY, all);
     }

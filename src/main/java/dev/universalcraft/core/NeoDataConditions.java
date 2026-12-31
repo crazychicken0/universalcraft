@@ -23,18 +23,20 @@ final class NeoDataConditions {
         for (String name : new ArrayList<>(files.keySet())) {
             if (!name.startsWith("data/") || !name.endsWith(".json")) continue;
             String text = new String(files.get(name), StandardCharsets.UTF_8);
-            if (!text.contains(KEY)) continue;
+            if (!text.contains(KEY) && !text.contains(FABRIC_KEY)) continue;
             try {
                 JsonObject file = JsonParser.parseString(text).getAsJsonObject();
-                if (!file.has(KEY)) continue;
+                if (!file.has(KEY) && !file.has(FABRIC_KEY)) continue;
                 JsonArray all = new JsonArray();
                 JsonArray convertedNeo = new JsonArray();
                 Set<String> unsupported = new TreeSet<>();
                 JsonElement neo = file.get(KEY);
-                JsonArray translated = neo.isJsonArray() ? neo.getAsJsonArray() : list(neo);
-                for (JsonElement one : translated) {
-                    JsonElement converted = translate(one.getAsJsonObject(), unknown, unsupported);
-                    if (converted != null && !convertedNeo.contains(converted)) convertedNeo.add(converted);
+                if (neo != null) {
+                    JsonArray translated = neo.isJsonArray() ? neo.getAsJsonArray() : list(neo);
+                    for (JsonElement one : translated) {
+                        JsonElement converted = translate(one.getAsJsonObject(), unknown, unsupported);
+                        if (converted != null && !convertedNeo.contains(converted)) convertedNeo.add(converted);
+                    }
                 }
                 file.remove(KEY);
                 JsonElement existing = file.get(FABRIC_KEY);
@@ -111,12 +113,27 @@ final class NeoDataConditions {
     private static JsonElement normalizeFabric(JsonElement element) {
         if (!element.isJsonObject()) return element.deepCopy();
         JsonObject condition = element.getAsJsonObject().deepCopy();
-        if ("fabric:mod_loaded".equals(condition.has("condition") ? condition.get("condition").getAsString() : "")) {
+        String type = condition.has("condition") && condition.get("condition").isJsonPrimitive()
+                ? condition.get("condition").getAsString() : "";
+        if ("fabric:mod_loaded".equals(type)) {
             JsonElement mod = condition.remove("modid");
             if (mod != null) {
                 condition.addProperty("condition", "fabric:all_mods_loaded");
                 condition.add("values", list(mod));
             }
+        } else if ("fabric:tag_empty".equals(type)) {
+            JsonElement tag = condition.remove("tag");
+            if (tag != null) {
+                JsonObject populated = of("fabric:tags_populated", "values", list(tag));
+                condition = of("fabric:not", "value", populated);
+            }
+        } else if ("fabric:not".equals(type) && condition.has("value")) {
+            condition.add("value", normalizeFabric(condition.get("value")));
+        } else if (("fabric:and".equals(type) || "fabric:or".equals(type)) && condition.has("values")
+                && condition.get("values").isJsonArray()) {
+            JsonArray values = new JsonArray();
+            for (JsonElement value : condition.getAsJsonArray("values")) values.add(normalizeFabric(value));
+            condition.add("values", values);
         }
         return condition;
     }
@@ -129,12 +146,21 @@ final class NeoDataConditions {
     }
 
     private static void addExistingFabricCondition(JsonArray all, JsonElement condition, Set<String> unsupported) {
-        if (condition.isJsonObject()) {
-            JsonElement type = condition.getAsJsonObject().get("condition");
-            if (type != null && type.isJsonPrimitive() && unsupported.contains(type.getAsString())) return;
-        }
+        if (containsUnsupportedFabricCondition(condition, unsupported)) return;
         JsonElement normalized = normalizeFabric(condition);
         if (!all.contains(normalized)) all.add(normalized);
+    }
+
+    private static boolean containsUnsupportedFabricCondition(JsonElement element, Set<String> unsupported) {
+        if (element.isJsonObject()) {
+            JsonObject object = element.getAsJsonObject();
+            JsonElement type = object.get("condition");
+            if (type != null && type.isJsonPrimitive() && unsupported.contains(type.getAsString())) return true;
+            for (var entry : object.entrySet()) if (containsUnsupportedFabricCondition(entry.getValue(), unsupported)) return true;
+        } else if (element.isJsonArray()) {
+            for (JsonElement value : element.getAsJsonArray()) if (containsUnsupportedFabricCondition(value, unsupported)) return true;
+        }
+        return false;
     }
 
     private static JsonObject of(String condition, String key, JsonElement value) {

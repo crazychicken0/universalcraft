@@ -24,14 +24,14 @@ class ForgeConditionsDataTest {
     }
 
     @Test
-    void wrapTopMovesConditionsIntoFabricObject() {
+    void wrapTopMovesConditionsIntoFabricArray() {
         JsonObject file = parse("{\"type\":\"mymod:thing\",\"conditions\":[{\"type\":\"forge:mod_loaded\",\"modid\":\"x\"}]}");
         JsonArray old = file.getAsJsonArray("conditions").deepCopy();
 
         ForgeDataConditions.wrapTop(file);
 
         assertFalse(file.has("conditions"));
-        JsonObject condition = file.getAsJsonObject(ForgeDataConditions.FABRIC_KEY);
+        JsonObject condition = file.getAsJsonArray(ForgeDataConditions.FABRIC_KEY).get(0).getAsJsonObject();
         assertEquals("universalcraft:forge", condition.get("condition").getAsString());
         assertEquals(old, condition.get("conditions"));
     }
@@ -73,7 +73,7 @@ class ForgeConditionsDataTest {
 
         ForgeDataConditions.guardConditional(file);
 
-        JsonObject condition = file.getAsJsonObject(ForgeDataConditions.FABRIC_KEY);
+        JsonObject condition = file.getAsJsonArray(ForgeDataConditions.FABRIC_KEY).get(0).getAsJsonObject();
         assertEquals("universalcraft:forge_any", condition.get("condition").getAsString());
         JsonArray alternatives = condition.getAsJsonArray("alternatives");
         assertEquals(2, alternatives.size());
@@ -111,7 +111,7 @@ class ForgeConditionsDataTest {
 
         JsonObject out = Converter.json(files.get("data/mymod/advancement/a.json"));
         assertFalse(out.has("conditions"));
-        JsonObject condition = out.getAsJsonObject(ForgeDataConditions.FABRIC_KEY);
+        JsonObject condition = out.getAsJsonArray(ForgeDataConditions.FABRIC_KEY).get(0).getAsJsonObject();
         assertEquals("universalcraft:forge", condition.get("condition").getAsString());
     }
 

@@ -85,10 +85,12 @@ class NeoDataConditionsTest {
         JsonObject file = convert("{\"fabric:load_conditions\":["
                 + "{\"condition\":\"fabric:mod_loaded\",\"modid\":\"horse_colors\"},"
                 + "{\"condition\":\"supplementaries:flag\",\"flag\":\"placeable_books\"},"
+                + "{\"condition\":\"fabric:not\",\"value\":{\"condition\":\"supplementaries:flag\",\"flag\":\"flax\"}},"
                 + "{\"condition\":\"fabric:true\"}],"
                 + "\"neoforge:conditions\":["
                 + "{\"type\":\"neoforge:mod_loaded\",\"modid\":\"horse_colors\"},"
-                + "{\"type\":\"supplementaries:flag\",\"flag\":\"placeable_books\"}]}", report);
+                + "{\"type\":\"supplementaries:flag\",\"flag\":\"placeable_books\"},"
+                + "{\"type\":\"neoforge:not\",\"value\":{\"type\":\"supplementaries:flag\",\"flag\":\"flax\"}}]}", report);
 
         assertFalse(file.has("neoforge:conditions"));
         JsonArray conditions = file.getAsJsonArray("fabric:load_conditions");
@@ -96,5 +98,18 @@ class NeoDataConditionsTest {
         assertEquals("fabric:all_mods_loaded", conditions.get(0).getAsJsonObject().get("condition").getAsString());
         assertEquals("fabric:true", conditions.get(1).getAsJsonObject().get("condition").getAsString());
         assertTrue(report.warnings.iterator().next().contains("supplementaries:flag"));
+    }
+
+    @Test
+    void normalizesFabricConditionsEvenWhenNoNeoForgeKeyIsPresent() {
+        JsonObject file = convert("{\"fabric:load_conditions\":["
+                + "{\"condition\":\"fabric:mod_loaded\",\"modid\":\"create\"},"
+                + "{\"condition\":\"fabric:tag_empty\",\"tag\":\"c:ingots/lead\"}]}", new Report());
+
+        JsonArray conditions = file.getAsJsonArray("fabric:load_conditions");
+        assertEquals("fabric:all_mods_loaded", conditions.get(0).getAsJsonObject().get("condition").getAsString());
+        assertEquals("fabric:not", conditions.get(1).getAsJsonObject().get("condition").getAsString());
+        assertEquals("fabric:tags_populated", conditions.get(1).getAsJsonObject().getAsJsonObject("value")
+                .get("condition").getAsString());
     }
 }
