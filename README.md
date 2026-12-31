@@ -82,7 +82,7 @@ The launcher may warn that this version is modified and not made by Mojang. That
    `~/Library/Application Support/minecraft`, on Linux `~/.minecraft`.
 4. Copy the folders `versions` and `libraries` from the zip into it. Let your system merge them with the folders that are already there.
 5. Open the launcher, go to **Installations** and click **New installation**.
-6. Choose the version **universalcraft-0.5.4-26.4**. It is near the end of the list, with the other installed versions.
+6. Choose the version **universalcraft-0.5.6-26.4**. It is near the end of the list, with the other installed versions.
 7. Under **Game directory**, choose a new, empty folder, so your other worlds and mods stay apart. Click **Create**.
 8. Make a folder `mods` in that game directory, put your mods in it and start the installation.
 ## The first start
