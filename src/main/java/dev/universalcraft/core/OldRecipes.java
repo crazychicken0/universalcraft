@@ -15,6 +15,8 @@ import java.util.regex.Pattern;
  * it cannot read with only a log line, so anything that is not understood here is reported.
  */
 final class OldRecipes {
+    /** Ingredient-bearing field names used by common custom recipe codecs. */
+    private static final Set<String> INGREDIENT_FIELDS = Set.of("ingredient", "ingredients", "key", "charge", "shulker");
     private static final Pattern RECIPE = Pattern.compile("data/([^/]+)/recipe/(.+)\\.json");
     private static final Pattern TRIM_PATTERN = Pattern.compile("data/([^/]+)/trim_pattern/(.+)\\.json");
     private static final Pattern OTHER = Pattern.compile("data/[^/]+/(advancement|loot_table|worldgen|predicate|item_modifier)/.+\\.json");
@@ -316,8 +318,8 @@ final class OldRecipes {
     /**
      * A mod's own recipe type that reads its ingredients with the game's codec: plain ones take the game's new form.
      * In the usual ingredient fields, at any depth (a sequenced recipe has its own ingredients), both items and tags;
-     * elsewhere only {"item": x}, which is nothing but an ingredient ({"tag": t} may be a fluid's there). Results are
-     * left alone.
+     * elsewhere item objects are flattened, and the common custom-codec fields in INGREDIENT_FIELDS are converted as
+     * ingredients. Other tag objects (such as a fluid's tag) and results are left alone.
      */
     private boolean plainIngredients(JsonObject r) {
         boolean changed = false;
@@ -328,6 +330,7 @@ final class OldRecipes {
                 case "ingredient" -> plainIngredient(e.getValue());
                 case "ingredients" -> plainIngredientsList(e.getValue());
                 case "key" -> e.getValue().isJsonObject() ? keys(e.getValue().getAsJsonObject()) : plainIngredient(e.getValue());
+                case "charge", "shulker" -> plainIngredient(e.getValue());
                 default -> plain(e.getValue());
             };
             if (!now.equals(e.getValue())) {
@@ -406,9 +409,11 @@ final class OldRecipes {
             String k = e.getKey();
             JsonElement now;
             if (k.equals("result") || k.equals("results")) now = e.getValue();
-            else if (k.equals("ingredient")) now = plainIngredient(e.getValue());
-            else if (k.equals("ingredients")) now = plainIngredientsList(e.getValue());
-            else if (k.equals("key") && e.getValue().isJsonObject()) now = keys(e.getValue().getAsJsonObject());
+            else if (INGREDIENT_FIELDS.contains(k)) {
+                if (k.equals("ingredients")) now = plainIngredientsList(e.getValue());
+                else if (k.equals("key") && e.getValue().isJsonObject()) now = keys(e.getValue().getAsJsonObject());
+                else now = plainIngredient(e.getValue());
+            }
             else now = plain(e.getValue());
             out.add(k, now);
         }

@@ -34,6 +34,23 @@ class OldRecipesTest {
     }
 
     @Test
+    void customRecipeInputFieldsConvertTagIngredientsButKeepFluidTags() {
+        Map<String, byte[]> files = new HashMap<>();
+        files.put(PATH, ("{\"type\":\"supplementaries:add_charges\","
+                + "\"charge\":{\"tag\":\"supplementaries:ropes\"},"
+                + "\"shulker\":{\"tag\":\"c:shulker_boxes\"},"
+                + "\"fluid\":{\"tag\":\"c:water\"}}")
+                .getBytes(StandardCharsets.UTF_8));
+
+        new OldRecipes(new TreeSet<>()).codecIngredients(true).convert(files, new Report());
+
+        var recipe = Converter.json(files.get(PATH));
+        assertEquals("#supplementaries:ropes", recipe.get("charge").getAsString());
+        assertEquals("#c:shulker_boxes", recipe.get("shulker").getAsString());
+        assertEquals("{\"tag\":\"c:water\"}", recipe.get("fluid").toString());
+    }
+
+    @Test
     void nestedMixedAlternativesUseFabricAnyAndKeepResults() {
         Map<String, byte[]> files = new HashMap<>();
         files.put(PATH, ("{\"type\":\"create:sequenced_assembly\",\"sequence\":[{"
