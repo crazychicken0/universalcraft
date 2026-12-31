@@ -179,6 +179,31 @@ class T21DataTest {
         assertTrue(out.toString().contains("\"type\":\"minecraft:enchanted_count_increase\",\"count\":{\"type\":\"minecraft:uniform\",\"min\":0,\"max\":2}"), out.toString());
     }
 
+    @Test
+    void copyComponentsMovesAdditionalTooltipToTooltipDisplayIn26_4() {
+        JsonElement old = json("""
+                {"pools":[{"rolls":1,"entries":[{"type":"minecraft:item","name":"minecraft:stone","functions":[
+                  {"function":"minecraft:copy_components","source":"block_entity","include":["minecraft:banner_patterns","minecraft:hide_additional_tooltip"]}]}]}]}
+                """);
+        JsonElement out = T21Data.translate("loot_table", old, "1.20.1", "26.4");
+        assertEquals(json("""
+                {"pools":[{"rolls":1,"entries":[{"type":"minecraft:item","name":"minecraft:stone","modifier":[
+                  {"type":"minecraft:copy_components","source":"block_entity","include":["minecraft:banner_patterns"]},
+                  {"type":"minecraft:set_components","components":{"minecraft:tooltip_display":{"hidden_components":["minecraft:banner_patterns"]}}}]}]}]}
+                """), out);
+    }
+
+    @Test
+    void unsupportedNeoForgeAbilityConditionBecomesNeverTrueAndVillageMapUsesTag() {
+        JsonElement out = T21Data.translate("loot_table", json("""
+                {"pools":[{"rolls":1,"conditions":[{"condition":"neoforge:can_item_perform_ability","ability":"neoforge:mayfly"}],
+                  "entries":[{"type":"minecraft:item","name":"minecraft:map","functions":[
+                    {"function":"minecraft:exploration_map","destination":"minecraft:village"}]}]}]}
+                """), "1.20.1", "26.4");
+        assertTrue(out.toString().contains("\"type\":\"minecraft:any_of\",\"terms\":[]"), out.toString());
+        assertTrue(out.toString().contains("\"destination\":\"#minecraft:village\""), out.toString());
+    }
+
     /** tinkers24: since 26.3 one bad file stops the server, so it goes, and so does whatever names it. */
     @Test
     void untranslatableFilesAndTheirUsersAreLeftOut() {

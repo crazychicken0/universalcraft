@@ -1,0 +1,56 @@
+package dev.universalcraft.core;
+
+import org.junit.jupiter.api.Test;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodInsnNode;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class NeoToolRuleTest {
+    @Test
+    void neo1211TagBasedToolRuleUses264HolderSetAdapter() throws IOException {
+        String owner = "net/minecraft/world/item/component/Tool$Rule";
+        String descriptor = "(Lnet/minecraft/tags/TagKey;F)L" + owner + ";";
+        ClassWriter writer = new ClassWriter(0);
+        writer.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, "mod/ToolRuleUser", null, "java/lang/Object", null);
+        MethodVisitor method = writer.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "make", descriptor, null, null);
+        method.visitCode();
+        method.visitVarInsn(Opcodes.ALOAD, 0);
+        method.visitVarInsn(Opcodes.FLOAD, 1);
+        method.visitMethodInsn(Opcodes.INVOKESTATIC, owner, "minesAndDrops", descriptor, false);
+        method.visitInsn(Opcodes.ARETURN);
+        method.visitMaxs(2, 2);
+        method.visitEnd();
+        writer.visitEnd();
+
+        String rule = Files.readAllLines(Path.of("fabric-26/src/main/resources/universalcraft/rules/neo1211-26.rules"))
+                .stream().filter(line -> line.startsWith("<1.21.2:neoforge call " + owner + ".minesAndDrops"))
+                .findFirst().orElseThrow();
+        Rules rules = Rules.of(rule.replace("NeoCalls.minesAndDrops", "NeoToolRuleTestShim.replacement"));
+        rules.sourceNeoForge("1.21.1");
+        byte[] converted = rules.classes(writer.toByteArray(), Map.of());
+        ClassInfo info = ClassInfo.read(converted);
+        converted = rules.members(converted, new Universe(java.util.List.of(Map.of(info.name, info))));
+        ClassNode node = new ClassNode();
+        new ClassReader(converted).accept(node, 0);
+
+        MethodInsnNode call = null;
+        for (AbstractInsnNode instruction : node.methods.get(0).instructions) {
+            if (instruction instanceof MethodInsnNode invoked) call = invoked;
+        }
+        assertEquals("dev/universalcraft/shim/NeoToolRuleTestShim", call.owner);
+        assertEquals("replacement", call.name);
+        assertEquals(descriptor, call.desc);
+        assertEquals(Opcodes.INVOKESTATIC, call.getOpcode());
+    }
+}

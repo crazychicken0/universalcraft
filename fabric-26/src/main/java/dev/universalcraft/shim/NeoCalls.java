@@ -14,6 +14,7 @@ import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.codec.RegistryFixedCodec;
 import net.minecraft.resources.ResourceKey;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -107,6 +109,11 @@ public final class NeoCalls {
 
     public static TagKey<Item> trapdoorItems() {
         return TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("trapdoors"));
+    }
+
+    /** NeoForge 1.21.1 accepted a block TagKey here; 26.4's factory takes the registry's bound HolderSet. */
+    public static Tool.Rule minesAndDrops(TagKey<Block> blocks, float speed) {
+        return Tool.Rule.minesAndDrops(WorldRegistries.getOrCreateTag(BuiltInRegistries.BLOCK, blocks), speed);
     }
 
     /** VillagerType(name), which holds nothing now. */
