@@ -90,4 +90,44 @@ public class NeoToolRuleTest {
         assertEquals("(Lnet/minecraft/core/MappedRegistry;)" + result, call.desc);
         assertEquals(Opcodes.INVOKESTATIC, call.getOpcode());
     }
+
+    @Test
+    void neo1211TimerQueueConstructorUsesThe26_4DefaultQueue() throws IOException {
+        String owner = "net/minecraft/world/level/timers/TimerQueue";
+        String callbacks = "net/minecraft/world/level/timers/TimerCallbacks";
+        String descriptor = "(L" + callbacks + ";)V";
+        ClassWriter writer = new ClassWriter(0);
+        writer.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, "mod/TimerQueueUser", null, "java/lang/Object", null);
+        MethodVisitor method = writer.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "make",
+                "(L" + callbacks + ";)L" + owner + ";", null, null);
+        method.visitCode();
+        method.visitTypeInsn(Opcodes.NEW, owner);
+        method.visitInsn(Opcodes.DUP);
+        method.visitVarInsn(Opcodes.ALOAD, 0);
+        method.visitMethodInsn(Opcodes.INVOKESPECIAL, owner, "<init>", descriptor, false);
+        method.visitInsn(Opcodes.ARETURN);
+        method.visitMaxs(3, 1);
+        method.visitEnd();
+        writer.visitEnd();
+
+        String rule = Files.readAllLines(Path.of("fabric-26/src/main/resources/universalcraft/rules/neo1211-26.rules"))
+                .stream().filter(line -> line.startsWith("new " + owner))
+                .findFirst().orElseThrow();
+        Rules rules = Rules.of(rule.replace("NeoCalls.timerQueue", "NeoToolRuleTestShim.timerQueue"));
+        rules.sourceNeoForge("1.21.1");
+        byte[] converted = rules.classes(writer.toByteArray(), Map.of());
+        ClassInfo info = ClassInfo.read(converted);
+        converted = rules.members(converted, new Universe(java.util.List.of(Map.of(info.name, info))));
+        ClassNode node = new ClassNode();
+        new ClassReader(converted).accept(node, 0);
+
+        MethodInsnNode call = null;
+        for (AbstractInsnNode instruction : node.methods.get(0).instructions) {
+            if (instruction instanceof MethodInsnNode invoked) call = invoked;
+        }
+        assertEquals("dev/universalcraft/shim/NeoToolRuleTestShim", call.owner);
+        assertEquals("timerQueue", call.name);
+        assertEquals("(L" + callbacks + ";)L" + owner + ";", call.desc);
+        assertEquals(Opcodes.INVOKESTATIC, call.getOpcode());
+    }
 }

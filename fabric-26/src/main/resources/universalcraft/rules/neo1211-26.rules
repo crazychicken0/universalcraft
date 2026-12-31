@@ -6,6 +6,7 @@ call net/neoforged/neoforge/data/loading/DatagenModLoader.isRunningDataGen()Z N2
 <1.21.2:neoforge class net/minecraft/world/level/BlockAndTintGetter net/minecraft/world/level/BlockAndLightGetter
 <1.21.2:neoforge call net/minecraft/world/item/component/Tool$Rule.minesAndDrops(Lnet/minecraft/tags/TagKey;F)Lnet/minecraft/world/item/component/Tool$Rule; NeoCalls.minesAndDrops
 <1.21.2:neoforge call net/minecraft/core/MappedRegistry.freeze()Lnet/minecraft/core/Registry; Forge50Calls.freeze
+new net/minecraft/world/level/timers/TimerQueue(Lnet/minecraft/world/level/timers/TimerCallbacks;)V NeoCalls.timerQueue
 
 # RecipeSerializer was an interface with codec() and streamCodec() and is a final record with the same two parts:
 # mods keep an interface, and NeoRecipes makes the record where mod and game meet.

@@ -5,6 +5,8 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.timers.TimerCallbacks;
+import net.minecraft.world.level.timers.TimerQueue;
 
 public final class NeoToolRuleTestShim {
     private NeoToolRuleTestShim() {}
@@ -15,5 +17,9 @@ public final class NeoToolRuleTestShim {
 
     public static Registry<?> freeze(MappedRegistry<?> registry) {
         return registry;
+    }
+
+    public static <T> TimerQueue<T> timerQueue(TimerCallbacks<T> callbacks) {
+        return null;
     }
 }

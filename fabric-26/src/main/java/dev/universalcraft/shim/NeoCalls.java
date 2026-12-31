@@ -49,6 +49,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.biome.MobSpawnSettings;
+import net.minecraft.world.level.timers.TimerCallbacks;
+import net.minecraft.world.level.timers.TimerQueue;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -114,6 +116,11 @@ public final class NeoCalls {
     /** NeoForge 1.21.1 accepted a block TagKey here; 26.4's factory takes the registry's bound HolderSet. */
     public static Tool.Rule minesAndDrops(TagKey<Block> blocks, float speed) {
         return Tool.Rule.minesAndDrops(WorldRegistries.getOrCreateTag(BuiltInRegistries.BLOCK, blocks), speed);
+    }
+
+    /** 1.21.1 fake-level data supplied a callback registry; 26.4 TimerQueue owns its built-in codec instead. */
+    public static <T> TimerQueue<T> timerQueue(TimerCallbacks<T> callbacks) {
+        return new TimerQueue<>();
     }
 
     /** VillagerType(name), which holds nothing now. */
