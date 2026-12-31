@@ -27,6 +27,7 @@ class W26LevelTintMixinTest {
                 java.nio.charset.StandardCharsets.UTF_8);
         assertTrue(config.contains("\"client\": [\"W26LevelTintMixin\"]"));
         assertTrue(config.contains("\"server\": [\"W26LevelTintBridgeMixin\"]"));
+        assertTrue(config.contains("\"plugin\": \"dev.universalcraft.StandInPathPlugin\""));
         assertFalse(config.contains("\"mixins\": [\"BlockDescriptionMixin\", \"StateDefinitionBuilderMixin\", \"W26SavedDataStorageAccess\", \"W26LevelTintMixin\"]"));
     }
 
