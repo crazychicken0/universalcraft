@@ -78,4 +78,23 @@ class NeoDataConditionsTest {
         assertEquals("fabric:all_mods_loaded", kept.get("condition").getAsString());
         assertEquals("quark", kept.getAsJsonArray("values").get(0).getAsString());
     }
+
+    @Test
+    void dropsOnlyMatchingUnsupportedFabricCopyAndKeepsOtherPairedConditions() {
+        Report report = new Report();
+        JsonObject file = convert("{\"fabric:load_conditions\":["
+                + "{\"condition\":\"fabric:mod_loaded\",\"modid\":\"horse_colors\"},"
+                + "{\"condition\":\"supplementaries:flag\",\"flag\":\"placeable_books\"},"
+                + "{\"condition\":\"fabric:true\"}],"
+                + "\"neoforge:conditions\":["
+                + "{\"type\":\"neoforge:mod_loaded\",\"modid\":\"horse_colors\"},"
+                + "{\"type\":\"supplementaries:flag\",\"flag\":\"placeable_books\"}]}", report);
+
+        assertFalse(file.has("neoforge:conditions"));
+        JsonArray conditions = file.getAsJsonArray("fabric:load_conditions");
+        assertEquals(2, conditions.size());
+        assertEquals("fabric:all_mods_loaded", conditions.get(0).getAsJsonObject().get("condition").getAsString());
+        assertEquals("fabric:true", conditions.get(1).getAsJsonObject().get("condition").getAsString());
+        assertTrue(report.warnings.iterator().next().contains("supplementaries:flag"));
+    }
 }
