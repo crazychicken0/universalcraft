@@ -28,7 +28,7 @@ has checked all its screenshots or played it by hand.
 
 | Mod | Status | Notes |
 |---|---|---|
-| Create 6.0.10 | Launches with issues | Nine-mod run passes. Glued contraption movement and the Tinkers' tank with a Create pump are not checked. |
+| Create 6.0.10 | Launches with issues | Nine-mod client play passed. Powered gears, brackets, and a Super Glue joined two-block arm on a powered mechanical bearing passed assertions. A Tinkers tank with a Create pump is not checked. |
 | Supplementaries 3.8.5 | Launches with issues | Nine-mod run passes. Jar liquids, the faucet and the faucet with Create are not checked. |
 | Quark 4.1-482 (with Quark Oddities) | Works well | Nine-mod client play passed. The Oddities crate GUI accepted and saved an emerald and pickaxe; a hopper-fed copper pipe moved an emerald into a crate, verified by inventory data and screenshot. Quark's Trowel placed a block from a mixed-mod hotbar. |
 | CC: Tweaked | Untested | Server only (2026-12-28): starts and runs a startup script, also after a restart. |

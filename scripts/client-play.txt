@@ -248,6 +248,24 @@ shot create-powered-b
 wait 6
 shot create-powered-c
 
+# A powered mechanical bearing gathers a two-block arm joined with Super Glue.
+cmd setblock 24 150 10 create:mechanical_bearing[facing=up]
+cmd setblock 24 151 10 minecraft:stone
+cmd setblock 25 151 10 minecraft:stone
+cmd item replace entity @s hotbar.6 with create:super_glue
+slot 6
+cmd tp @s 24.5 152 14.5 180 10
+glueclick 24 151 10 south
+wait 5
+glueclick 25 151 10 south
+wait 10
+shot create-bearing-glued
+cmd setblock 24 149 10 create:creative_motor[facing=up]
+wait 30
+cmd execute if block 24 151 10 minecraft:air
+cmd execute if block 25 151 10 minecraft:air
+shot create-glued-bearing-moving
+
 # Attach a bracket with the item and capture the same angle before and after.
 cmd tp @s 20.5 150 7.8 180 3
 cmd setblock 20 151 5 create:cogwheel[axis=z]
@@ -364,6 +382,23 @@ clickitem tconstruct:pickaxe
 slotis 1 tconstruct:pickaxe 1 80
 has tconstruct:pickaxe 0 60
 shot oddities-crate
+close
+wait 10
+
+# Quark Oddities: hopper inserts an emerald into a copper pipe, which delivers it to a crate.
+cmd setblock 31 150 5 quark:pipe
+cmd setblock 32 150 5 quark:crate
+cmd setblock 31 151 5 minecraft:hopper[facing=down]
+block 31 150 5 quark:pipe 80
+block 32 150 5 quark:crate 80
+cmd data merge block 31 151 5 {Items:[{Slot:0b,id:"minecraft:emerald",count:1}]}
+wait 200
+cmd tp @s 32.5 150 2.5 0 20
+wait 10
+use 32 150 5 north
+screenis org.violetmoon.quark.addons.oddities.client.screen.CrateScreen 80
+slotis 0 minecraft:emerald 1 80
+shot oddities-pipe-crate
 close
 wait 10
 
