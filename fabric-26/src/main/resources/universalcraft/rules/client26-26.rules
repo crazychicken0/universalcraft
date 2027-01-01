@@ -46,3 +46,4 @@ call net/minecraft/client/renderer/entity/EntityRenderDispatcher.cameraOrientati
 call net/minecraft/client/Camera.getNearPlane()Lnet/minecraft/client/Camera$NearPlane; ClientFishing26.getNearPlane
 call net/minecraft/world/entity/player/Player.getAttackAnim(F)F ClientFishing26.getAttackAnim
 call net/minecraft/world/entity/LivingEntity.getAttackAnim(F)F ClientFishing26.getAttackAnim
+call net/minecraft/server/level/ServerPlayer.openMenu(Lnet/minecraft/world/MenuProvider;Lnet/minecraft/core/BlockPos;)Ljava/util/OptionalInt; NeoCalls.openMenuAt

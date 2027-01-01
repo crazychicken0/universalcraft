@@ -283,6 +283,12 @@ public final class NeoCalls {
         return server.containerMenu == before ? OptionalInt.empty() : OptionalInt.of(server.containerMenu.containerId);
     }
 
+    /** Old two-argument openMenu(MenuProvider, BlockPos); 26.4 opens with the provider alone. */
+    public static OptionalInt openMenuAt(Player player, MenuProvider provider, BlockPos pos) {
+        if (!(player instanceof ServerPlayer server)) return OptionalInt.empty();
+        return server.openMenu(provider);
+    }
+
     public static Recipe.CommonInfo commonInfo(boolean showNotification) {
         return new Recipe.CommonInfo(showNotification);
     }
