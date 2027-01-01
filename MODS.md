@@ -30,7 +30,7 @@ has checked all its screenshots or played it by hand.
 |---|---|---|
 | Create 6.0.10 | Launches with issues | Nine-mod run passes. Glued contraption movement and the Tinkers' tank with a Create pump are not checked. |
 | Supplementaries 3.8.5 | Launches with issues | Nine-mod run passes. Jar liquids, the faucet and the faucet with Create are not checked. |
-| Quark 4.1-482 (with Quark Oddities) | Launches with issues | Nine-mod run passes. The copper pipe moving an item is not checked. |
+| Quark 4.1-482 (with Quark Oddities) | Works well | Nine-mod client play passed. The Oddities crate GUI accepted and saved an emerald and pickaxe; a hopper-fed copper pipe moved an emerald into a crate, verified by inventory data and screenshot. Quark's Trowel placed a block from a mixed-mod hotbar. |
 | CC: Tweaked | Untested | Server only (2026-12-28): starts and runs a startup script, also after a restart. |
 | TaCZ 1.2.0 | Untested | |
 | Create Aeronautics | Untested | Planned for later. |
