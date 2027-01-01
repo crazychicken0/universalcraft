@@ -1,13 +1,16 @@
 package dev.universalcraft.shim;
 
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
@@ -54,7 +57,61 @@ public final class V38Signs {
         Identifier id = location.model();
         if (id.getNamespace().equals("universalcraft") && id.getPath().startsWith("sign/")) return signLayer().bakeRoot();
         if (id.getNamespace().equals("universalcraft") && id.getPath().startsWith("hanging_sign/")) return hangingSignLayer().bakeRoot();
+        ModelPart legacy = legacyLayer(location);
+        if (legacy != null) return legacy;
         return context.bakeLayer(location);
+    }
+
+    /** Same, for entity renderers (Quark's glass item frame bakes the banner layer there). */
+    public static ModelPart bakeEntityLayer(EntityRendererProvider.Context context, ModelLayerLocation location) {
+        ModelPart legacy = legacyLayer(location);
+        if (legacy != null) return legacy;
+        return context.bakeLayer(location);
+    }
+
+    /**
+     * 26.4 split the banner flag and the player hat into other layers (the hat now hangs under the head). Old mods
+     * look these parts up directly on the banner and player roots, so they get the old flat layers.
+     */
+    private static ModelPart legacyLayer(ModelLayerLocation location) {
+        if (location.equals(ModelLayers.STANDING_BANNER)) return bannerLayer(true).bakeRoot();
+        if (location.equals(ModelLayers.WALL_BANNER)) return bannerLayer(false).bakeRoot();
+        if (location.equals(ModelLayers.PLAYER)) return legacyPlayerLayer(false).bakeRoot();
+        if (location.equals(ModelLayers.PLAYER_SLIM)) return legacyPlayerLayer(true).bakeRoot();
+        return null;
+    }
+
+    /** The banner layer as it was before 26.4: flag, bar and (standing only) pole on the root. */
+    public static LayerDefinition bannerLayer(boolean standing) {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        if (standing) root.addOrReplaceChild("pole", CubeListBuilder.create().texOffs(44, 0).addBox(-1.0F, -30.0F, -1.0F, 2.0F, 42.0F, 2.0F), PartPose.ZERO);
+        root.addOrReplaceChild("bar", CubeListBuilder.create().texOffs(0, 42).addBox(-10.0F, -32.0F, -1.0F, 20.0F, 2.0F, 2.0F), PartPose.ZERO);
+        root.addOrReplaceChild("flag", CubeListBuilder.create().texOffs(0, 0).addBox(-10.0F, 0.0F, -2.0F, 20.0F, 40.0F, 1.0F), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 64, 64);
+    }
+
+    /** The old player layer with hat, sleeves, pants, jacket, cloak and ear on the root (Supplementaries' statue). */
+    public static LayerDefinition legacyPlayerLayer(boolean slim) {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, CubeDeformation.NONE), PartPose.ZERO);
+        root.addOrReplaceChild("hat", CubeListBuilder.create().texOffs(32, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.5F)), PartPose.ZERO);
+        root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(16, 16).addBox(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, CubeDeformation.NONE), PartPose.ZERO);
+        float armWidth = slim ? 3.0F : 4.0F;
+        root.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(40, 16).addBox(-3.0F, -2.0F, -2.0F, armWidth, 12.0F, 4.0F, CubeDeformation.NONE), PartPose.offset(-5.0F, 2.0F, 0.0F));
+        root.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(40, 16).mirror().addBox(-1.0F, -2.0F, -2.0F, armWidth, 12.0F, 4.0F, CubeDeformation.NONE), PartPose.offset(5.0F, 2.0F, 0.0F));
+        root.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(0, 16).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, CubeDeformation.NONE), PartPose.offset(-1.9F, 12.0F, 0.0F));
+        root.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(0, 16).mirror().addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, CubeDeformation.NONE), PartPose.offset(1.9F, 12.0F, 0.0F));
+        CubeDeformation over = new CubeDeformation(0.25F);
+        root.addOrReplaceChild("left_sleeve", CubeListBuilder.create().texOffs(40, 32).mirror().addBox(-1.0F, -2.0F, -2.0F, armWidth, 12.0F, 4.0F, over), PartPose.offset(5.0F, 2.0F, 0.0F));
+        root.addOrReplaceChild("right_sleeve", CubeListBuilder.create().texOffs(40, 32).addBox(-3.0F, -2.0F, -2.0F, armWidth, 12.0F, 4.0F, over), PartPose.offset(-5.0F, 2.0F, 0.0F));
+        root.addOrReplaceChild("left_pants", CubeListBuilder.create().texOffs(0, 32).mirror().addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, over), PartPose.offset(1.9F, 12.0F, 0.0F));
+        root.addOrReplaceChild("right_pants", CubeListBuilder.create().texOffs(0, 48).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, over), PartPose.offset(-1.9F, 12.0F, 0.0F));
+        root.addOrReplaceChild("jacket", CubeListBuilder.create().texOffs(16, 32).addBox(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, over), PartPose.ZERO);
+        root.addOrReplaceChild("cloak", CubeListBuilder.create().texOffs(0, 0).addBox(-5.0F, 0.0F, -1.0F, 10.0F, 16.0F, 1.0F, CubeDeformation.NONE), PartPose.offset(0.0F, 0.0F, 2.0F));
+        root.addOrReplaceChild("ear", CubeListBuilder.create().texOffs(24, 0).addBox(-3.0F, 0.0F, -1.0F, 6.0F, 6.0F, 1.0F, CubeDeformation.NONE), PartPose.offset(0.0F, -6.0F, 0.0F));
+        return LayerDefinition.create(mesh, 64, 64);
     }
 
     public static LayerDefinition signLayer() {

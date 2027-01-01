@@ -20,3 +20,4 @@ call net/minecraft/client/resources/model/sprite/SpriteId.buffer(Ldev/universalc
 call net/minecraft/world/level/block/entity/SignBlockEntity.getFrontText()Lnet/minecraft/world/level/block/entity/SignText; V38Signs.front
 call net/minecraft/world/level/block/entity/SignBlockEntity.getBackText()Lnet/minecraft/world/level/block/entity/SignText; V38Signs.back
 <1.21.9 call net/minecraft/client/renderer/blockentity/BlockEntityRendererProvider$Context.getFont()Lnet/minecraft/client/gui/Font; V38Signs.font
+<1.21.9 call net/minecraft/client/renderer/entity/EntityRendererProvider$Context.bakeLayer(Lnet/minecraft/client/model/geom/ModelLayerLocation;)Lnet/minecraft/client/model/geom/ModelPart; V38Signs.bakeEntityLayer

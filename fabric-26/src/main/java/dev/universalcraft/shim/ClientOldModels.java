@@ -2,7 +2,14 @@ package dev.universalcraft.shim;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.GraphicsPreset;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.PlayerSkinRenderCache;
+import net.minecraft.client.renderer.entity.ArmorModelSet;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer;
+import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.resources.Identifier;
 
 import java.util.HashMap;
@@ -41,6 +48,38 @@ public final class ClientOldModels {
     /** HumanoidArmorLayer.ARMOR_LOCATION_CACHE */
     public static Map<String, Identifier> armorLocationCache() {
         return ARMOR_LOCATIONS;
+    }
+
+    /** EntityRendererProvider.Context.getModelManager(), gone in 26.4. */
+    /** The old Context.getModelManager(): the receiver is still on the stack, so it is taken here. */
+    public static ModelManager modelManager(EntityRendererProvider.Context context) {
+        return Minecraft.getInstance().getModelManager();
+    }
+
+    /** The cache CustomHeadLayer now takes in place of the old hand renderer argument. */
+    public static PlayerSkinRenderCache skinCache() {
+        return Minecraft.getInstance().playerSkinRenderCache();
+    }
+
+    private static EquipmentLayerRenderer equipmentRenderer;
+
+    /** Keeps the one renderer provider makes, for HumanoidArmorLayer constructors old mods call. */
+    public static void capture(EntityRendererProvider.Context context) {
+        equipmentRenderer = context.getEquipmentRenderer();
+    }
+
+    public static EquipmentLayerRenderer equipmentRenderer() {
+        return equipmentRenderer;
+    }
+
+    /** The old HumanoidArmorLayer took a model and an armour model; 26.4 takes a set of four slots. */
+    public static ArmorModelSet<HumanoidModel<?>> armorSet(HumanoidModel<?> model, HumanoidModel<?> armorModel) {
+        return new ArmorModelSet<>(model, model, armorModel, armorModel);
+    }
+
+    /** The old GraphicsMode.getId(): 26.4's GraphicsPreset numbers FAST, FANCY, FABULOUS in the same order. */
+    public static int graphicsPresetId(GraphicsPreset preset) {
+        return preset.ordinal();
     }
 
     /** HumanoidModel.setAllVisible(visible), gone in 26.1: the seven parts it set. */

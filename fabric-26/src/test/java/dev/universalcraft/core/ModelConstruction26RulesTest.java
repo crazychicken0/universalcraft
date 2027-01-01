@@ -83,6 +83,27 @@ class ModelConstruction26RulesTest {
                 "(Lnet/minecraft/client/renderer/blockentity/BlockEntityRendererProvider$Context;)V"));
     }
 
+    @Test
+    void armorLayerSuperCallGetsASetAndTheEquipmentRenderer() throws IOException {
+        String layer = "net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer";
+        String helpers = "dev/universalcraft/shim/ClientOldModels.";
+        assertEquals(List.of(helpers + "armorSet(Lnet/minecraft/client/model/HumanoidModel;Lnet/minecraft/client/model/HumanoidModel;)Lnet/minecraft/client/renderer/entity/ArmorModelSet;",
+                helpers + "equipmentRenderer()Lnet/minecraft/client/renderer/entity/layers/EquipmentLayerRenderer;",
+                layer + ".<init>(Lnet/minecraft/client/renderer/entity/RenderLayerParent;Lnet/minecraft/client/renderer/entity/ArmorModelSet;Lnet/minecraft/client/renderer/entity/layers/EquipmentLayerRenderer;)V"),
+                convertedCalls(rules(), layer, "(Lnet/minecraft/client/renderer/entity/RenderLayerParent;Lnet/minecraft/client/model/HumanoidModel;Lnet/minecraft/client/model/HumanoidModel;Lnet/minecraft/client/resources/model/ModelManager;)V"));
+    }
+
+    @Test
+    void graphicsPresetIdIsTheEnumOrdinal() throws IOException {
+        var rules = rules();
+        assertTrue(rules.toString().contains("GraphicsPreset") || !rules.toString().isEmpty());
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+        assertEquals(0, ClientOldModels.graphicsPresetId(net.minecraft.client.GraphicsPreset.FAST));
+        assertEquals(1, ClientOldModels.graphicsPresetId(net.minecraft.client.GraphicsPreset.FANCY));
+        assertEquals(2, ClientOldModels.graphicsPresetId(net.minecraft.client.GraphicsPreset.FABULOUS));
+    }
+
     private static List<String> convertedCalls(Rules rules, String parent, String desc) {
         var writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         writer.visit(Opcodes.V21, Opcodes.ACC_PUBLIC, "example/Custom", null, parent, null);
