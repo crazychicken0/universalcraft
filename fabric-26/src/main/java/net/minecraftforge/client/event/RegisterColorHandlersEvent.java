@@ -5,6 +5,7 @@ import dev.universalcraft.shim.ClientColors;
 import dev.universalcraft.shim.ClientColors26;
 import dev.universalcraft.shim.ClientItemColor;
 import dev.universalcraft.shim.ClientItemColors;
+import dev.universalcraft.shim.N21BlockColor;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.world.level.ItemLike;
 import net.minecraftforge.eventbus.api.Event;
@@ -31,6 +32,10 @@ public abstract class RegisterColorHandlersEvent extends Event implements IModBu
 
         public void register(ClientBlockColor color, net.minecraft.world.level.block.Block... blocks) {
             ClientColors26.registerBlock(blockColors, color, blocks);
+        }
+
+        public void register(N21BlockColor color, net.minecraft.world.level.block.Block... blocks) {
+            ClientColors26.registerNeoBlock(blockColors, color, blocks);
         }
     }
 

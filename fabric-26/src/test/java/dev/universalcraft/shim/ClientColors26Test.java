@@ -27,4 +27,16 @@ class ClientColors26Test {
 
         assertSame(original, ClientColors26.legacyColor(new ClientColors26.Tints(original, null)));
     }
+
+    @Test
+    void neoForgeColoursAnswerBothInterfaces() {
+        N21BlockColor neo = (state, level, pos, index) -> index + 7;
+        ClientBlockColor asForge = ClientColors26.legacyColor(new ClientColors26.Tints(neo, null));
+        assertEquals(7, asForge.getColor(null, null, null, 0));
+        assertEquals(9, asForge.getColor(null, null, null, 2));
+
+        var both = new ClientColors26.Both(neo);
+        assertEquals(8, ((N21BlockColor) both).getColor(null, null, null, 1));
+        assertEquals(8, ((ClientBlockColor) both).getColor(null, null, null, 1));
+    }
 }
