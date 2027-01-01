@@ -286,7 +286,9 @@ public final class NeoCalls {
     /** Old two-argument openMenu(MenuProvider, BlockPos); 26.4 opens with the provider alone. */
     public static OptionalInt openMenuAt(Player player, MenuProvider provider, BlockPos pos) {
         if (!(player instanceof ServerPlayer server)) return OptionalInt.empty();
-        return server.openMenu(provider);
+        AbstractContainerMenu before = server.containerMenu;
+        ForgeMenus.open(server, provider, buf -> buf.writeBlockPos(pos));
+        return server.containerMenu == before ? OptionalInt.empty() : OptionalInt.of(server.containerMenu.containerId);
     }
 
     public static Recipe.CommonInfo commonInfo(boolean showNotification) {
