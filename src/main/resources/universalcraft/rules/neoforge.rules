@@ -1,0 +1,8 @@
+# NeoForge's fake player now has Fabric's equivalent class in the target. Keeping the old API class makes
+# subclasses such as Create's DeployerFakePlayer cease to be Entities, which breaks NeoForge event calls.
+<26.4:neoforge class net/neoforged/neoforge/common/util/FakePlayer net/fabricmc/fabric/api/entity/FakePlayer
+<26.4:neoforge get net/neoforged/neoforge/common/Tags$Items.NUGGETS_IRON:Lnet/minecraft/tags/TagKey; NeoTags.ironNuggets
+<26.4:neoforge get net/neoforged/neoforge/common/Tags$Blocks.RELOCATION_NOT_SUPPORTED:Lnet/minecraft/tags/TagKey; NeoTags.blocksRelocationNotSupported
+<26.4:neoforge get net/neoforged/neoforge/common/Tags$Items.FOODS_DOUGH:Lnet/minecraft/tags/TagKey; NeoTags.foodsDough
+# Holder.Reference and DeferredHolder inherit the same lookup.
+<26.4:neoforge call net/minecraft/core/Holder.getData(Lnet/neoforged/neoforge/registries/datamaps/DataMapType;)Ljava/lang/Object; NeoDataMaps.getData

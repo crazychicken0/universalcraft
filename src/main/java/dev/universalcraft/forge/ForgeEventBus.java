@@ -33,20 +33,20 @@ public final class ForgeEventBus implements IEventBus {
     }
 
     private final List<Listener> listeners = new CopyOnWriteArrayList<>();
-    private final Class<?> marker;
     private volatile boolean running;
     private final java.util.Map<Class<?>, Boolean> heard = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** @param marker the interface every event on this bus must have, or null */
     public ForgeEventBus(Class<?> marker, boolean running) {
-        this.marker = marker;
+        // Kept in the constructor for source compatibility. Converted Forge events are routed to
+        // their bus by the layer, and legacy event classes may not retain this marker interface.
         this.running = running;
     }
 
     private void add(Object owner, Class<?> type, Type filter, EventPriority priority, boolean receiveCanceled, Consumer<Event> action) {
-        if (marker != null && type != Event.class && !marker.isAssignableFrom(type)) {
-            throw new IllegalArgumentException("Listener for event " + type + " takes an argument that is not a subtype of " + marker);
-        }
+        // Older Forge event types do not all carry IModBusEvent in their bytecode, even when
+        // Forge registers their subscribers on the mod bus. Subscriber metadata already
+        // chooses the bus; rejecting them here silently drops otherwise valid listeners.
         listeners.add(new Listener(owner, type, filter, priority, receiveCanceled, action));
         heard.clear();
     }
@@ -189,9 +189,6 @@ public final class ForgeEventBus implements IEventBus {
     @Override
     public boolean post(Event event) {
         if (!running) return false;
-        if (marker != null && !marker.isInstance(event)) {
-            throw new IllegalArgumentException("Cannot post " + event.getClass() + " to this bus: it is not a " + marker);
-        }
         for (EventPriority p : EventPriority.values()) {
             for (Listener l : listeners) {
                 if (l.priority != p || !l.wants(event)) continue;

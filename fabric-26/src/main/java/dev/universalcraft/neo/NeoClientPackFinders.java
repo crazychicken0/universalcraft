@@ -1,0 +1,51 @@
+package dev.universalcraft.neo;
+
+import com.google.common.base.Suppliers;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.repository.RepositorySource;
+import net.neoforged.bus.api.Event;
+import net.neoforged.fml.event.IModBusEvent;
+
+import java.lang.reflect.Constructor;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.function.Consumer;
+
+/** NeoForge registers additional pack sources once, then asks each source for its packs on every reload. */
+public final class NeoClientPackFinders {
+    private NeoClientPackFinders() {}
+
+    public static RepositorySource source() {
+        return source(NeoClientPackFinders::post);
+    }
+
+    static RepositorySource source(Consumer<Consumer<RepositorySource>> register) {
+        // Minecraft constructs the repository early. Wait until first discovery, after mod initialization.
+        var sources = Suppliers.memoize(() -> {
+            var collected = new LinkedHashSet<RepositorySource>();
+            register.accept(collected::add);
+            return List.copyOf(collected);
+        });
+        return output -> sources.get().forEach(source -> source.loadPacks(output));
+    }
+
+    private static void post(Consumer<RepositorySource> add) {
+        if (NeoMods.converted().isEmpty()) return;
+        Constructor<?> constructor;
+        try {
+            constructor = Class.forName("net.neoforged.neoforge.event.AddPackFindersEvent")
+                    .getConstructor(PackType.class, Consumer.class, boolean.class);
+        } catch (ClassNotFoundException absent) {
+            return; // The carried NeoForge library only includes events referenced by mods.
+        } catch (NoSuchMethodException e) {
+            throw new IllegalStateException("Unsupported AddPackFindersEvent constructor", e);
+        }
+        NeoMods.post(mod -> {
+            try {
+                return (Event & IModBusEvent) constructor.newInstance(PackType.CLIENT_RESOURCES, add, false);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("AddPackFindersEvent", e);
+            }
+        });
+    }
+}

@@ -18,6 +18,7 @@ import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.FrameNode;
 import org.objectweb.asm.tree.InvokeDynamicInsnNode;
 import org.objectweb.asm.tree.LabelNode;
+import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
@@ -123,6 +124,7 @@ final class Forge112 {
         assets.keySet().removeIf(n -> Converter.isClass(n) || n.startsWith("META-INF/"));
         LegacyResources resources = new LegacyResources(t -> converter.target.hasResource("assets/minecraft/textures/" + t + ".png"));
         out.putAll(resources.convert(assets));
+        ItemAtlas.convert(out, "1.12.2", converter.target.version);
         if (!resources.problems.isEmpty()) {
             report.warnings.add(resources.problems.size() + " asset files could not be translated, such as " + resources.problems.iterator().next());
         }
@@ -196,7 +198,55 @@ final class Forge112 {
                 return Forge112.this.map(name);
             }
         }), 0);
+        if ("net/minecraft/world/entity/Entity".equals(node.superName) && isTransientMount(node)) {
+            // Keep Entity in all other descriptors, including the player and the world's entity queries.
+            node.superName = LAYER + "LegacyMount";
+            for (MethodNode method : node.methods) {
+                if (!method.name.equals("<init>")) continue;
+                for (AbstractInsnNode insn : method.instructions) {
+                    if (insn instanceof MethodInsnNode call && call.getOpcode() == Opcodes.INVOKESPECIAL
+                            && call.owner.equals("net/minecraft/world/entity/Entity") && call.name.equals("<init>")
+                            && call.desc.equals("(Lnet/minecraft/world/level/Level;)V")) {
+                        method.instructions.insertBefore(call, new LdcInsnNode(Type.getObjectType(node.name)));
+                        call.owner = node.superName;
+                        call.desc = "(Lnet/minecraft/world/level/Level;Ljava/lang/Class;)V";
+                    }
+                }
+            }
+        }
         return node;
+    }
+
+    /** Only rider anchors with their own cleanup and no persistent or synced data can use the invisible mount. */
+    private static boolean isTransientMount(ClassNode node) {
+        if ((node.access & (Opcodes.ACC_PUBLIC | Opcodes.ACC_ABSTRACT)) != Opcodes.ACC_PUBLIC) return false;
+        boolean constructor = false, offset = false, checksPassengers = false, discards = false;
+        int emptyHooks = 0;
+        for (MethodNode method : node.methods) {
+            if ((method.access & Opcodes.ACC_STATIC) != 0) continue;
+            boolean visible = (method.access & Opcodes.ACC_PUBLIC) != 0;
+            switch (method.name + method.desc) {
+                case "<init>(Lnet/minecraft/world/level/Level;)V" -> constructor = visible;
+                case "func_70042_X()D" -> offset = visible;
+                case "func_70071_h_()V" -> { return false; } // custom full tick
+                case "func_70030_z()V" -> {
+                    if (!visible) return false;
+                    for (AbstractInsnNode insn : method.instructions) {
+                        if (!(insn instanceof MethodInsnNode call) || !call.owner.equals(node.name)) continue;
+                        checksPassengers |= call.name.equals("func_184207_aI") && call.desc.equals("()Z");
+                        discards |= call.name.equals("func_70106_y") && call.desc.equals("()V");
+                    }
+                }
+                case "func_70088_a()V", "func_70037_a(Lnet/minecraft/nbt/CompoundTag;)V",
+                        "func_70014_b(Lnet/minecraft/nbt/CompoundTag;)V" -> {
+                    for (AbstractInsnNode insn : method.instructions) {
+                        if (insn.getOpcode() >= 0 && insn.getOpcode() != Opcodes.RETURN) return false;
+                    }
+                    emptyHooks++;
+                }
+            }
+        }
+        return constructor && offset && checksPassengers && discards && emptyHooks == 3;
     }
 
     private ClassInfo info(String name) {

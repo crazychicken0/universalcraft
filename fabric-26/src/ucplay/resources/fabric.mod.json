@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "ucplay",
+  "version": "1",
+  "name": "UniversalCraft scripted player (test only)",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.ucplay.Play"] },
+  "depends": { "fabricloader": "*", "fabric-lifecycle-events-v1": "*" }
+}

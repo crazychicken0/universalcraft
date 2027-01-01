@@ -18,6 +18,7 @@ import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraftforge.client.event.ModelEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,7 +42,7 @@ public final class ModelsLoadingPlugin implements PreparableModelLoadingPlugin<M
     private static final Logger LOG = LoggerFactory.getLogger("UniversalCraft");
     private static final FileToIdConverter MODELS = FileToIdConverter.json("models");
 
-    record Data(Map<Identifier, JsonObject> files, Set<Identifier> additional) {
+    record Data(Map<Identifier, JsonObject> files, Set<Identifier> additional, ResourceProvider resources) {
     }
 
     static CompletableFuture<Data> load(PreparableReloadListener.SharedState state, Executor executor) {
@@ -58,7 +59,7 @@ public final class ModelsLoadingPlugin implements PreparableModelLoadingPlugin<M
             Set<Identifier> additional = new LinkedHashSet<>();
             ForgeMods.post(mod -> new ModelEvent.RegisterAdditional(additional));
             postNeoRegisterAdditional(additional);
-            return new Data(files, additional);
+            return new Data(files, additional, state.resourceManager());
         }, executor);
     }
 
@@ -108,7 +109,20 @@ public final class ModelsLoadingPlugin implements PreparableModelLoadingPlugin<M
     @Override
     public void initialize(Data data, ModelLoadingPlugin.Context context) {
         NeoModelSwap.clear();
+        ModelsGeometryLoaders.reload(data.resources());
         ModelsLegacyModels.reload(data.files(), data.additional());
+        long legacyModels = data.files().entrySet().stream().filter(e -> e.getValue().has("loader")
+                && e.getValue().get("loader").isJsonPrimitive()
+                && Identifier.tryParse(e.getValue().get("loader").getAsString()) != null
+                && ModelsGeometryLoaders.has(Identifier.tryParse(e.getValue().get("loader").getAsString()))).count();
+        LOG.info("UniversalCraft: {} model files use registered Forge geometry loaders", legacyModels);
+        Set<Identifier> unregisteredLoaders = new java.util.TreeSet<>();
+        for (JsonObject model : data.files().values()) {
+            if (!model.has("loader") || !model.get("loader").isJsonPrimitive()) continue;
+            Identifier loader = Identifier.tryParse(model.get("loader").getAsString());
+            if (loader != null && !ModelsGeometryLoaders.has(loader)) unregisteredLoaders.add(loader);
+        }
+        if (!unregisteredLoaders.isEmpty()) LOG.warn("UniversalCraft: model files name unregistered Forge geometry loaders: {}", unregisteredLoaders);
         // Fluids that came after client start: this runs before the reload bakes fluid models.
         if (dev.universalcraft.render.RenderClientBootstrap.fluids()) dev.universalcraft.render.RenderFluids.registerHandlers();
         context.modifyModelOnLoad().register((model, ctx) -> {

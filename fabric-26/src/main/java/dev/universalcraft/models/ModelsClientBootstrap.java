@@ -16,6 +16,7 @@ public final class ModelsClientBootstrap implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ForgeMods.post(mod -> new ModelEvent.RegisterGeometryLoaders());
+        LoggerFactory.getLogger("UniversalCraft").info("Registered Forge geometry loaders: {}", ModelsGeometryLoaders.names());
         FabricLoader loader = FabricLoader.getInstance();
         if (loader.isModLoaded("fabric-model-loading-api-v1") && loader.isModLoaded("fabric-renderer-api-v1")) {
             Plugin.register();

@@ -8,6 +8,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -41,6 +42,30 @@ class Tinkers23Test {
         List<String> faults = new BytecodeCheck(new Universe(List.of())).check(List.of(w.toByteArray()));
         assertEquals(1, faults.size(), faults.toString());
         assertTrue(faults.get(0).contains("broken"), faults.get(0));
+    }
+
+    @Test
+    void bytecodeCheckTreatsMixinThisAsItsMergedTarget() {
+        String target = "net/minecraft/world/entity/projectile/arrow/AbstractArrow";
+        String mixin = "example/AbstractArrowMixin";
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        w.visit(Opcodes.V17, Opcodes.ACC_PUBLIC | Opcodes.ACC_ABSTRACT, mixin, null, "java/lang/Object", null);
+        var annotation = w.visitAnnotation("Lorg/spongepowered/asm/mixin/Mixin;", true);
+        var targets = annotation.visitArray("value");
+        targets.visit(null, Type.getObjectType(target));
+        targets.visitEnd();
+        var m = w.visitMethod(Opcodes.ACC_PUBLIC, "onTouch", "()V", null, null);
+        m.visitCode();
+        m.visitVarInsn(Opcodes.ALOAD, 0);
+        m.visitMethodInsn(Opcodes.INVOKESTATIC, "example/WorldEntities", "arrowInGround", "(L" + target + ";)Z", false);
+        m.visitInsn(Opcodes.POP);
+        m.visitInsn(Opcodes.RETURN);
+        m.visitMaxs(1, 1);
+        m.visitEnd();
+        w.visitEnd();
+        ClassInfo targetInfo = new ClassInfo(target, Opcodes.ACC_PUBLIC, "java/lang/Object", List.of());
+        List<String> faults = new BytecodeCheck(new Universe(List.of(Map.of(target, targetInfo)))).check(List.of(w.toByteArray()));
+        assertTrue(faults.isEmpty(), faults.toString());
     }
 
     public static class Ping extends Event {

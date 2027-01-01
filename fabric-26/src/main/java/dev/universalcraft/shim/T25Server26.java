@@ -63,6 +63,11 @@ public final class T25Server26 {
         return new float[] {(c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f};
     }
 
+    /** 1.21.1 packed the same palette as opaque ARGB. */
+    public static int diffuseColor(DyeColor dye) {
+        return 0xFF000000 | DIFFUSE[dye.getId()];
+    }
+
     public static int textColor(DyeColor dye) {
         return TEXT[dye.getId()];
     }

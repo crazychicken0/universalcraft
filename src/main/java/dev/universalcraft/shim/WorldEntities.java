@@ -87,6 +87,7 @@ public final class WorldEntities {
     public static void snapToVec(Entity e, Vec3 v) { e.snapTo(v); }
     public static void snapToBlock(Entity e, BlockPos pos, float yaw, float pitch) { e.snapTo(pos, yaw, pitch); }
 
+
     // Types
 
     /** The old method did not say why; this is the reason the game itself gives for entities made by code. */

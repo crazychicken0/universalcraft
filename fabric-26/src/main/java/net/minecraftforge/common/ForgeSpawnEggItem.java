@@ -21,8 +21,7 @@ import java.util.function.Supplier;
  * there (what Item.Properties.spawnEgg sets), so each of these eggs gets that component from the supplier when item
  * components are built (Fabric API's DefaultItemComponentEvents.MODIFY, run with each data load, after mods made their
  * entity types). A stack's own entity data still wins, as in Forge. fromEntityType finds these eggs first.
- * Not done here: dispensers (26.4 chooses dispense behaviour by data; not checked whether these eggs get the game's)
- * and the two colours (the game takes tints from item model definitions).
+ * The two colours are retained for the legacy model's tint layers. Dispenser behaviour is selected separately by data.
  */
 public class ForgeSpawnEggItem extends SpawnEggItem {
     private static final List<ForgeSpawnEggItem> MOD_EGGS = new ArrayList<>();
@@ -32,7 +31,7 @@ public class ForgeSpawnEggItem extends SpawnEggItem {
     private final Supplier<? extends EntityType<? extends Mob>> typeSupplier;
 
     public ForgeSpawnEggItem(Supplier<? extends EntityType<? extends Mob>> type, int backgroundColor, int highlightColor, Item.Properties props) {
-        super(props);
+        super(dev.universalcraft.shim.LegacyEggColors.remember(props, backgroundColor, highlightColor));
         this.typeSupplier = type;
         synchronized (MOD_EGGS) {
             MOD_EGGS.add(this);

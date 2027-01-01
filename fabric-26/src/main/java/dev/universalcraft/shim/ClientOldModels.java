@@ -6,6 +6,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.resources.Identifier;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /** The copy for 26.4, where a pose stack is rotated through its last pose and locations are Identifiers. See the 1.21.10 copy. */
@@ -15,6 +16,16 @@ public final class ClientOldModels {
 
     /** The old HumanoidArmorLayer.ARMOR_LOCATION_CACHE; since 1.21.2 the game reads no such cache, so it is only the mods'. */
     private static final Map<String, Identifier> ARMOR_LOCATIONS = new HashMap<>();
+
+    /** 1.21.1 models draw their own parts in the packed-colour renderToBuffer override. */
+    public static net.minecraft.client.model.geom.ModelPart emptyRoot() {
+        return new net.minecraft.client.model.geom.ModelPart(List.of(), Map.of());
+    }
+
+    /** Old boat renderers picked the wood at draw time. Start them with the standard hull of the requested type. */
+    public static net.minecraft.client.model.geom.ModelLayerLocation boatLayer(boolean chest) {
+        return chest ? net.minecraft.client.model.geom.ModelLayers.OAK_CHEST_BOAT : net.minecraft.client.model.geom.ModelLayers.OAK_BOAT;
+    }
 
     /**
      * CustomHeadLayer.translateToHead(poseStack, isVillager) as it was before 1.21.2 (it now takes the head's transforms):

@@ -52,7 +52,11 @@ public final class W26World {
 
     /** Spawn eggs now get their entity type and colours from item data rather than constructor arguments. */
     public static SpawnEggItem spawnEgg(EntityType<?> type, int background, int highlight, Item.Properties properties) {
-        return new SpawnEggItem(spawnEggProperties(type, properties));
+        return new SpawnEggItem(coloredSpawnEggProperties(type, background, highlight, properties));
+    }
+
+    public static Item.Properties coloredSpawnEggProperties(EntityType<?> type, int background, int highlight, Item.Properties properties) {
+        return LegacyEggColors.remember(spawnEggProperties(type, properties), background, highlight);
     }
 
     /** 26.4 moved the default entity type from SpawnEggItem's constructor onto the item's properties. */

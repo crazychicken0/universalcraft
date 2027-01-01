@@ -20,11 +20,15 @@ public final class InputForge {
      */
     public static KeyMapping keyMapping(String name, IKeyConflictContext context, InputConstants.Key key, String category) {
         KeyMapping k = new KeyMapping(name, key.getType(), key.getValue(), InputBridge.category(category));
-        CONTEXTS.put(k, context);
+        rememberContext(k, context);
         return k;
     }
 
-    /** The context a mapping was made with; Forge's default for the others is UNIVERSAL. */
+    static void rememberContext(KeyMapping key, IKeyConflictContext context) {
+        CONTEXTS.put(key, context);
+    }
+
+    /** The mapping's current context. Forge's default is UNIVERSAL. */
     public static IKeyConflictContext contextOf(KeyMapping key) {
         IKeyConflictContext c = CONTEXTS.get(key);
         return c == null ? KeyConflictContext.UNIVERSAL : c;

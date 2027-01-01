@@ -47,6 +47,8 @@ def carry = port('carry', 'carried.jar', false)
 def ported = port('port', 'ported.jar', true)
 
 dependencies {
+    // The rules engine lives in the root project; exercise the real bytecode rewrite from this module's target-specific tests.
+    testImplementation project(':')
     minecraft "com.mojang:minecraft:${minecraft_26}"
     implementation "net.fabricmc:fabric-loader:${loader_26}"
     compileOnly files(carry)
@@ -84,6 +86,7 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     testRuntimeOnly files(carry)
     ['asm', 'asm-tree', 'asm-commons', 'asm-analysis'].each { cliLibs "org.ow2.asm:${it}:9.9" }
+    cliLibs 'org.ow2.asm:asm-util:9.9'
     cliLibs 'com.google.code.gson:gson:2.13.2'
     ['core', 'toml'].each {
         include implementation("com.electronwill.night-config:${it}:3.6.4")
@@ -97,6 +100,19 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.test { useJUnitPlatform() }
+
+// Opt-in client gameplay fixture. Keep the scripted player and its mod descriptor out of all shipped jars.
+def compileUcplay = tasks.register('compileUcplay', JavaCompile) {
+    source 'src/ucplay/java'
+    classpath = sourceSets.main.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('ucplay/classes')
+}
+tasks.register('ucplayJar', Jar) {
+    archiveFileName = 'ucplay-26-1.jar'
+    destinationDirectory = layout.buildDirectory.dir('ucplay')
+    from(compileUcplay.flatMap { it.destinationDirectory })
+    from 'src/ucplay/resources'
+}
 
 base { archivesName = "universalcraft-mc${minecraft_26}" }
 

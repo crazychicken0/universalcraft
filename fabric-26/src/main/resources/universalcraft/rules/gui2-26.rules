@@ -6,6 +6,7 @@ get net/minecraft/client/Minecraft.UNIFORM_FONT:Lnet/minecraft/resources/Identif
 get net/minecraft/client/Minecraft.ALT_FONT:Lnet/minecraft/resources/Identifier; GuiFonts.altFont
 # toasts moved to Minecraft.gui; a link to confirm is a URI
 call net/minecraft/client/Minecraft.getToastManager()Lnet/minecraft/client/gui/components/toasts/ToastManager; GuiHud26.toastManager
+get net/minecraft/client/gui/components/toasts/RecipeToast.recipes:Ljava/util/List; GuiHud26.recipeToastEntries
 new net/minecraft/client/gui/screens/ConfirmLinkScreen(Lit/unimi/dsi/fastutil/booleans/BooleanConsumer;Ljava/lang/String;Z)V GuiHud26.confirmLink
 # SmithingScreen.ARMOR_STAND_ANGLE became a Quaternionfc
 get net/minecraft/client/gui/screens/inventory/SmithingScreen.ARMOR_STAND_ANGLE:Lorg/joml/Quaternionf; GuiEntities.armorStandAngle

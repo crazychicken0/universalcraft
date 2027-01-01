@@ -45,6 +45,7 @@ public final class ClientParticles {
         if (type == TERRAIN_SHEET) return SingleQuadParticle.Layer.TRANSLUCENT_TERRAIN;
         if (type == PARTICLE_SHEET_OPAQUE || type == PARTICLE_SHEET_LIT) return SingleQuadParticle.Layer.OPAQUE;
         if (type == PARTICLE_SHEET_TRANSLUCENT) return SingleQuadParticle.Layer.TRANSLUCENT;
+        if (type.name().startsWith("universalcraft:legacy_particle_type/")) return SingleQuadParticle.Layer.TRANSLUCENT;
         return null;
     }
 

@@ -4,6 +4,7 @@ import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -40,7 +41,7 @@ import java.util.Set;
  * vanilla axes, shovels and hoes ask the clicked block's getToolModifiedState when its class overrides it, and the
  * vanilla checks Forge turned into canPerformAction (shears, fishing rods, sword sweeps) ask the stack as well.
  * This is the 26.4 copy: axes, shovels and hoes are items with a block transformer here, and vanilla's strip and path
- * tables are data (BlockTransformers), which Forge's default for AXE_STRIP and SHOVEL_FLATTEN cannot read yet.
+ * tables are data (BlockTransformers), queried here without performing the actual block replacement.
  */
 public final class ForgeTools {
     /** Item.canPerformAction, added by a mixin. */
@@ -102,9 +103,26 @@ public final class ForgeTools {
     /** Forge's Block.getToolModifiedState: the vanilla tool conversions, if the stack in hand can perform the action. */
     public static @Nullable BlockState defaultModifiedState(BlockState state, UseOnContext context, ToolAction action, boolean simulate) {
         if (!canPerformAction(context.getItemInHand(), action)) return null;
+        return vanillaModifiedState(state, context, action, simulate);
+    }
+
+    /** Called once the tool's own API has confirmed that the held stack supports the requested action. */
+    public static @Nullable BlockState vanillaModifiedState(BlockState state, UseOnContext context, ToolAction action, boolean simulate) {
         Block block = state.getBlock();
         if (action == ToolActions.AXE_STRIP || action == ToolActions.SHOVEL_FLATTEN) {
-            throw new UnsupportedOperationException("Forge's default " + action.name() + " is not available on 26.4, where vanilla keeps it as block transformer data");
+            Level level = context.getLevel();
+            boolean axe = action == ToolActions.AXE_STRIP;
+            var key = axe ? BlockTransformers.AXE : BlockTransformers.SHOVEL;
+            var sound = axe ? SoundEvents.AXE_STRIP : SoundEvents.SHOVEL_FLATTEN;
+            var transformer = level.registryAccess().lookupOrThrow(Registries.BLOCK_TRANSFORMER).getOrThrow(key).value();
+            for (var transform : transformer.transforms()) {
+                if (!transform.sound().filter(sound::equals).isPresent() || transform.disallowedFaces().contains(context.getClickedFace())) continue;
+                var provider = transform.blockStateProvider().value();
+                var random = simulate ? net.minecraft.util.RandomSource.create(0L) : level.getRandom();
+                BlockState result = provider.getOptionalState(level, random, context.getClickedPos());
+                if (result != null) return result;
+            }
+            return null;
         }
         if (action == ToolActions.AXE_SCRAPE) return WeatheringCopper.getPrevious(state).orElse(null);
         if (action == ToolActions.AXE_WAX_OFF) {

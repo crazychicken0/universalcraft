@@ -6,6 +6,13 @@ call net/neoforged/neoforge/data/loading/DatagenModLoader.isRunningDataGen()Z N2
 <1.21.2:neoforge class net/minecraft/world/level/BlockAndTintGetter net/minecraft/world/level/BlockAndLightGetter
 <1.21.2:neoforge call net/minecraft/world/item/component/Tool$Rule.minesAndDrops(Lnet/minecraft/tags/TagKey;F)Lnet/minecraft/world/item/component/Tool$Rule; NeoCalls.minesAndDrops
 <1.21.2:neoforge call net/minecraft/core/MappedRegistry.freeze()Lnet/minecraft/core/Registry; Forge50Calls.freeze
+call net/minecraft/world/level/material/Fluid.getFluidType()Lnet/neoforged/neoforge/fluids/FluidType; NeoFluidTypes.of
+call net/minecraft/world/level/material/FluidState.getFluidType()Lnet/neoforged/neoforge/fluids/FluidType; NeoFluidTypes.ofState
+# Preserve the carried ItemAbility for NeoForge overrides. Forge ToolAction has a separate descriptor.
+call net/minecraft/world/item/ItemStack.canPerformAction(Lnet/neoforged/neoforge/common/ItemAbility;)Z NeoToolActions.stack
+call net/minecraft/world/item/Item.canPerformAction(Lnet/minecraft/world/item/ItemStack;Lnet/neoforged/neoforge/common/ItemAbility;)Z NeoToolActions.item
+call net/minecraft/world/level/block/state/BlockState.getToolModifiedState(Lnet/minecraft/world/item/context/UseOnContext;Lnet/neoforged/neoforge/common/ItemAbility;Z)Lnet/minecraft/world/level/block/state/BlockState; NeoToolActions.state
+call net/minecraft/world/level/block/Block.getToolModifiedState(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/item/context/UseOnContext;Lnet/neoforged/neoforge/common/ItemAbility;Z)Lnet/minecraft/world/level/block/state/BlockState; NeoToolActions.block
 new net/minecraft/world/level/timers/TimerQueue(Lnet/minecraft/world/level/timers/TimerCallbacks;)V NeoCalls.timerQueue
 new net/minecraft/world/RandomSequences(J)V NeoCalls.randomSequences
 <1.21.2:neoforge class net/minecraft/commands/arguments/ResourceKeyArgument net/minecraft/commands/arguments/SerializableArgument$ContextfulBrigadierWrapper
@@ -18,7 +25,9 @@ new net/minecraft/world/RandomSequences(J)V NeoCalls.randomSequences
 adapt net/minecraft/world/item/crafting/Recipe.getSerializer()Ldev/universalcraft/shim/NeoRecipeSerializer; getSerializer()Lnet/minecraft/world/item/crafting/RecipeSerializer; up= down= ret=NeoRecipes.toMod back=NeoRecipes.toGame
 
 # Registry, codec and helper changes
+<26.4:neoforge field net/minecraft/resources/RegistryDataLoader.WORLDGEN_REGISTRIES:Ljava/util/List; net/minecraft/resources/RegistryDataLoader.WORLD_REGISTRIES:Ljava/util/List;
 call net/mehvahdjukaar/moonlight/api/platform/RegHelper.registerSimpleRecipeCondition(Lnet/minecraft/resources/Identifier;Ljava/util/function/Predicate;)V NeoResourceConditions.registerSimple
+<1.21.2:neoforge call net/mehvahdjukaar/moonlight/api/client/PostShadersHelper.toggleEffect(Lnet/minecraft/resources/Identifier;Lnet/mehvahdjukaar/moonlight/api/client/PostShadersHelper$Group;)V MoonlightPostEffects.toggle
 <1.21.2:neoforge class net/minecraft/advancements/critereon/ContextAwarePredicate net/minecraft/core/Holder
 <1.21.2:neoforge field net/minecraft/advancements/critereon/ContextAwarePredicate.CODEC:Lcom/mojang/serialization/Codec; net/minecraft/world/level/storage/loot/predicates/LootItemCondition.DIRECT_CODEC:Lcom/mojang/serialization/Codec;
 <1.21.2:neoforge get net/minecraft/advancements/criterion/ContextAwarePredicate.CODEC:Lcom/mojang/serialization/Codec; NeoCalls.advancementPredicateCodec
@@ -36,6 +45,7 @@ get net/minecraft/world/item/equipment/ArmorMaterials.LEATHER:Lnet/minecraft/cor
 get net/minecraft/core/registries/Registries.ARMOR_MATERIAL:Lnet/minecraft/resources/ResourceKey; NeoArmors.key
 get net/minecraft/world/item/ItemStack.STRICT_CODEC:Lcom/mojang/serialization/Codec; NeoCalls.strictStackCodec
 get net/minecraft/world/level/biome/MobSpawnSettings$SpawnerData.CODEC:Lcom/mojang/serialization/Codec; NeoCalls.spawnerCodec
+<1.21.2:neoforge call net/minecraft/util/random/WeightedList.codec(Lcom/mojang/serialization/Codec;)Lcom/mojang/serialization/Codec; NeoCalls.weightedListCodec
 get net/minecraft/world/item/crafting/Ingredient.CODEC_NONEMPTY:Lcom/mojang/serialization/Codec; NeoCalls.ingredientCodec
 call net/minecraft/world/item/crafting/RecipeType.simple(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/world/item/crafting/RecipeType; NeoCalls.recipeType
 call net/minecraft/world/level/block/state/BlockBehaviour.simpleCodec(Ljava/util/function/Function;)Lcom/mojang/serialization/MapCodec; NeoCalls.simpleCodec
@@ -105,6 +115,8 @@ call net/minecraft/world/item/crafting/ShapedRecipePattern.setCraftingSize(II)V 
 call net/minecraft/network/codec/ByteBufCodecs.idMapper(Lnet/minecraft/core/IdMap;)Lnet/minecraft/network/codec/StreamCodec; NeoCalls.idMapper
 new net/minecraft/core/BlockPos(Lnet/minecraft/core/Vec3i;)V NeoCalls.blockPos
 call net/minecraft/resources/RegistryOps.create(Lcom/mojang/serialization/DynamicOps;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/resources/RegistryOps; NeoCalls.registryOps
+# RegistryOps now supplies one holder getter, which also implements HolderOwner.
+adapt net/minecraft/resources/RegistryOps.owner(Lnet/minecraft/resources/ResourceKey;)Ljava/util/Optional; getter(Lnet/minecraft/resources/ResourceKey;)Ljava/util/Optional; up=$0
 call net/minecraft/util/RandomSource.createNewThreadLocalInstance()Lnet/minecraft/util/RandomSource; NeoCalls.threadLocalRandom
 call net/minecraft/world/item/ItemStack.isComponentsPatchEmpty()Z NeoCalls.isComponentsPatchEmpty
 call net/minecraft/core/Holder.getKey()Lnet/minecraft/resources/ResourceKey; NeoCalls.holderKey
@@ -214,7 +226,13 @@ get net/minecraft/client/gui/screens/TitleScreen.CUBE_MAP:Lnet/minecraft/client/
 call net/minecraft/client/renderer/blockentity/BlockEntityRenderers.register(Lnet/minecraft/world/level/block/entity/BlockEntityType;Lnet/minecraft/client/renderer/blockentity/BlockEntityRendererProvider;)V NeoClientCalls.registerBlockEntityRenderer
 call net/minecraft/client/renderer/entity/EntityRenderers.register(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/client/renderer/entity/EntityRendererProvider;)V NeoClientCalls.registerEntityRenderer
 <1.21.2:neoforge extend com/mojang/blaze3d/pipeline/RenderTarget dev/universalcraft/shim/OldRenderTarget
+call net/minecraft/client/Minecraft.getMainRenderTarget()Lcom/mojang/blaze3d/pipeline/RenderTarget; NeoClientCalls.mainRenderTarget
 <1.21.2:neoforge call com/mojang/blaze3d/pipeline/RenderTarget.enableStencil()V NeoClientCalls.enableStencil
+# Keep the carried FluidStack out of the bundled client API. Bridge the original argument back to mod overrides.
+adapt net/neoforged/neoforge/client/extensions/common/IClientFluidTypeExtensions.getStillTexture(Lnet/neoforged/neoforge/fluids/FluidStack;)Lnet/minecraft/resources/Identifier; getStillTexture(Ljava/lang/Object;)Lnet/minecraft/resources/Identifier; up=$0 down=NeoClientCalls.fluidStack($0)
+adapt net/neoforged/neoforge/client/extensions/common/IClientFluidTypeExtensions.getFlowingTexture(Lnet/neoforged/neoforge/fluids/FluidStack;)Lnet/minecraft/resources/Identifier; getFlowingTexture(Ljava/lang/Object;)Lnet/minecraft/resources/Identifier; up=$0 down=NeoClientCalls.fluidStack($0)
+adapt net/neoforged/neoforge/client/extensions/common/IClientFluidTypeExtensions.getOverlayTexture(Lnet/neoforged/neoforge/fluids/FluidStack;)Lnet/minecraft/resources/Identifier; getOverlayTexture(Ljava/lang/Object;)Lnet/minecraft/resources/Identifier; up=$0 down=NeoClientCalls.fluidStack($0)
+adapt net/neoforged/neoforge/client/extensions/common/IClientFluidTypeExtensions.getTintColor(Lnet/neoforged/neoforge/fluids/FluidStack;)I getTintColor(Ljava/lang/Object;)I up=$0 down=NeoClientCalls.fluidStack($0)
 get net/minecraft/client/particle/ParticleEngine.providers:Ljava/util/Map; NeoClientCalls.particleProviders
 get com/mojang/blaze3d/systems/RenderSystem.shaderLightDirections:[Lorg/joml/Vector3f; NeoClientCalls.shaderLightDirections
 get dev/universalcraft/shim/ClientItemRenderer.textureManager:Lnet/minecraft/client/renderer/texture/TextureManager; NeoClientCalls.textureManager
@@ -225,6 +243,7 @@ call net/minecraft/client/renderer/rendertype/RenderType.bufferSize()I NeoClient
 <1.21.2:neoforge class net/neoforged/neoforge/client/model/data/ModelProperty net/minecraftforge/client/model/data/ModelProperty
 <1.21.2:neoforge call net/minecraft/world/level/block/entity/BlockEntity.getModelData()Lnet/minecraftforge/client/model/data/ModelData; NeoClientCalls.modelData
 <1.21.2:neoforge call net/minecraft/client/renderer/block/BlockAndTintGetter.getModelData(Lnet/minecraft/core/BlockPos;)Lnet/minecraftforge/client/model/data/ModelData; NeoClientCalls.levelModelData
+call net/minecraft/world/level/BlockAndLightGetter.getModelData(Lnet/minecraft/core/BlockPos;)Lnet/minecraftforge/client/model/data/ModelData; NeoClientCalls.lightModelData
 call net/minecraft/client/renderer/block/BlockAndTintGetter.getShade(Lnet/minecraft/core/Direction;Z)F NeoClientCalls.shade
 call net/minecraft/client/renderer/Sheets.solidBlockSheet()Lnet/minecraft/client/renderer/rendertype/RenderType; NeoClientCalls.solidBlockSheet
 call net/minecraft/client/renderer/Sheets.translucentCullBlockSheet()Lnet/minecraft/client/renderer/rendertype/RenderType; NeoClientCalls.translucentCullBlockSheet

@@ -102,8 +102,20 @@ public final class NeoClientCalls {
         return new NeoAbstractTexture(manager.getTexture(id));
     }
 
-    /** NeoForge's RenderTarget.enableStencil(): no-op on 26.4 where stencil is part of the target format. */
+    /** The target belongs to GameRenderer on 26.4. NeoForge setup runs inside Minecraft's constructor,
+     * before that renderer exists, so early stencil requests can arrive without a target. */
+    public static com.mojang.blaze3d.pipeline.RenderTarget mainRenderTarget(Minecraft client) {
+        return client.gameRenderer == null ? null : client.gameRenderer.mainRenderTarget();
+    }
+
+    /** The main target has a fixed D32_FLOAT depth attachment on 26.4. */
     public static void enableStencil(com.mojang.blaze3d.pipeline.RenderTarget target) {
+        C27Render.once("enableStencil", "26.4 does not support enabling stencil on an existing render target");
+    }
+
+    /** The generated override bridge casts this result to the FluidStack class supplied by NeoCarry. */
+    public static Object fluidStack(Object stack) {
+        return stack;
     }
 
     /** RenderType.bufferSize() (removed in 26.x): default ByteBufferBuilder capacity. */
@@ -123,6 +135,13 @@ public final class NeoClientCalls {
     public static net.minecraftforge.client.model.data.ModelData levelModelData(
             net.minecraft.client.renderer.block.BlockAndTintGetter level, net.minecraft.core.BlockPos pos) {
         return dev.universalcraft.models.ClientModels26.modelData(level, pos);
+    }
+
+    /** Virtual block views can supply block entities without implementing the client tint interface. */
+    public static net.minecraftforge.client.model.data.ModelData lightModelData(
+            net.minecraft.world.level.BlockAndLightGetter level, net.minecraft.core.BlockPos pos) {
+        if (level instanceof net.minecraft.client.renderer.block.BlockAndTintGetter tinted) return levelModelData(tinted, pos);
+        return modelData(level.getBlockEntity(pos));
     }
 
     /** BlockAndTintGetter.getShade(Direction, boolean): standard directional shading when not a full Level. */

@@ -53,7 +53,7 @@ public final class Report {
         StringBuilder sb = new StringBuilder();
         line(sb, "mod", modId, modName);
         line(sb, "problems", String.valueOf(blockers.size()));
-        line(sb, "canLoad", String.valueOf(!missingMod));
+        line(sb, "canLoad", String.valueOf(canLoadAnyway()));
         requires.forEach(r -> line(sb, "requires", r));
         missing.forEach(m -> line(sb, "missing", m));
         ranges.forEach((id, v) -> line(sb, "range", id, v[0], v[1]));
@@ -69,6 +69,11 @@ public final class Report {
             });
         });
         return sb.toString();
+    }
+
+    /** Never offer a forced launch when the JVM verifier or class-file parser will reject the converted bytecode. */
+    boolean canLoadAnyway() {
+        return !missingMod && blockers.stream().noneMatch(b -> b.startsWith("bytecode the game would refuse:"));
     }
 
     private static void line(StringBuilder sb, String... fields) {

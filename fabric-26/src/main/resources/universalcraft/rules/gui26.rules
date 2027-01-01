@@ -69,6 +69,9 @@ call net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.isHoveri
 adapt net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.hasClickedOutside(DDIII)Z hasClickedOutside(DD)Z up=$0,$1 down=$0,$1,GuiScreens.leftPos($this),GuiScreens.topPos($this),0
 adapt net/minecraft/client/gui/screens/inventory/AbstractContainerScreen.hasClickedOutside(DDII)Z hasClickedOutside(DD)Z up=$0,$1 down=$0,$1,GuiScreens.leftPos($this),GuiScreens.topPos($this)
 call net/minecraft/client/gui/screens/MenuScreens.register(Lnet/minecraft/world/inventory/MenuType;Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;)V GuiScreens.registerMenuScreen
+# Quark calls its invoker from the mod setup handler after this mixin method has been removed for the missing 26.4 target.
+# The legacy invoker can still resolve here, but the game no longer has the method it invokes.
+<26.4:neoforge call org/violetmoon/quark/mixin/mixins/client/accessor/AccessorMenuScreens.invokeRegister(Lnet/minecraft/world/inventory/MenuType;Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;)V GuiScreens.registerMenuScreen
 
 # ---- screens: the game is no longer passed in; narration knows its trigger ----
 call net/minecraft/client/gui/screens/Screen.init(Lnet/minecraft/client/Minecraft;II)V GuiScreens.init

@@ -31,7 +31,7 @@ import java.util.zip.ZipOutputStream;
 /** Converts one mod jar to Fabric on the target version, or explains why it cannot. */
 public final class Converter {
     /** Stored in converted jars, so an unchanged input is not converted again. Bump when output changes. */
-    public static final String REVISION = "26";
+    public static final String REVISION = "27";
     public static final String MARKER = "universalcraft:source";
 
     /** The version whose intermediary names rules may use besides those of the source. */
@@ -617,26 +617,52 @@ public final class Converter {
     Map<String, byte[]> resources(Map<String, byte[]> files, String source) {
         Map<String, byte[]> out = new LinkedHashMap<>();
         boolean singular = source != null && compare(source, "1.21") < 0 && compare(target.version, "1.21") >= 0;
+        boolean pre1214 = source != null && compare(source, "1.21.4") < 0 && compare(target.version, "1.21.4") >= 0;
         files.forEach((name, data) -> {
             // Signatures cover the original bytes and would no longer verify.
             if (name.matches("META-INF/[^/]+\\.(SF|RSA|DSA|EC)")) return;
-            out.put(singular ? singularDataPath(name) : name, data);
+            out.put(singular ? singularDataPath(name) : name, pre1214 ? animationMetadata(name, data) : data);
         });
         WorldgenData.convert(out, source, target.version); // world26
-        if (source != null && compare(source, "1.21.4") < 0 && compare(target.version, "1.21.4") >= 0) {
+        if (pre1214) {
+            boolean modernItems = compare(target.version, "26.4") >= 0;
+            if (modernItems && compare(source, "1.21.2") < 0) OldPostEffects.convert(out);
             for (String name : files.keySet()) {
                 Matcher m = Pattern.compile("assets/([^/]+)/models/item/([^/]+)\\.json").matcher(name);
                 if (!m.matches()) continue;
+                String definition = "assets/" + m.group(1) + "/items/" + m.group(2) + ".json";
+                if (out.containsKey(definition)) continue;
                 JsonObject model = new JsonObject(), root = new JsonObject();
                 model.addProperty("type", "minecraft:model");
                 model.addProperty("model", m.group(1) + ":item/" + m.group(2));
+                if (modernItems) OldItemModels.adapt(out, name, m.group(1), m.group(2), model);
                 root.add("model", model);
-                out.putIfAbsent("assets/" + m.group(1) + "/items/" + m.group(2) + ".json", bytes(root));
+                out.put(definition, bytes(root));
             }
         }
         ItemAtlas.convert(out, source, target.version);
         ResourceConditions.convert(out);
         return out;
+    }
+
+    /**
+     * Before 1.21.4 an empty frame list enumerated the whole sheet. SpriteContents now does that only for
+     * an absent list. An explicit [] makes a static sprite and 26.4 tries to upload the sheet into one frame.
+     */
+    static byte[] animationMetadata(String name, byte[] data) {
+        if (!name.endsWith(".png.mcmeta") || !(name.startsWith("assets/") || name.contains("/assets/"))) return data;
+        JsonObject root;
+        try {
+            root = json(data);
+        } catch (RuntimeException ignored) {
+            return data; // Let the resource loader report malformed metadata.
+        }
+        JsonElement animation = root.get("animation");
+        if (animation == null || !animation.isJsonObject()) return data;
+        JsonElement frames = animation.getAsJsonObject().get("frames");
+        if (frames == null || !frames.isJsonArray() || frames.getAsJsonArray().size() != 0) return data;
+        animation.getAsJsonObject().remove("frames");
+        return bytes(root);
     }
 
     /** Minecraft 1.21 renamed these data pack folders from plural to singular. */

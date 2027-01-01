@@ -1,7 +1,7 @@
 # tinkers12: the old projectile dispenser, old throwable constructors, EntityType's spawn helpers with a tag, and
 # 1.20.1 merchant offers. Shims are T12*; 26.4 has its own copies of T12ProjectileDispense and T12Spawn.
-# net/minecraft/core/dispenser/AbstractProjectileDispenseBehavior (before 1.20.5; now ProjectileDispenseBehavior(Item))
-<1.20.5 class net/minecraft/class_2965 dev/universalcraft/shim/T12ProjectileDispense
+# net/minecraft/core/dispenser/ProjectileDispenseBehavior (the old abstract type or the newer Item-taking base)
+class net/minecraft/class_2965 dev/universalcraft/shim/T12ProjectileDispense
 # net/minecraft/world/entity/projectile/ThrowableItemProjectile: its constructors took no item before 1.21.2
 <1.21.2 extend net/minecraft/class_3857 dev/universalcraft/shim/T12ThrowableItem
 # ThrowableItemProjectile.getItemRaw(), Fireball.getItemRaw()

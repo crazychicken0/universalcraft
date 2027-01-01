@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -256,7 +257,7 @@ final class NeoPath {
         if (carry != null) {
             List<byte[]> mods = new ArrayList<>();
             jars.forEach(j -> mods.addAll(Converter.classFiles(j.files)));
-            carried = carry.needed(mods);
+            carried.addAll(carry.needed(mods));
             if (!carried.isEmpty()) {
                 Report own = new Report();
                 own.title = "NeoForge " + carry.version;
@@ -288,7 +289,7 @@ final class NeoPath {
                 }
                 String needed = dep.getOrDefault("versionRange", ""), found = versions.get(other);
                 if (found != null && !found.equals("0.0.0") && !"incompatible".equalsIgnoreCase(dep.get("type"))
-                        && !VersionRanges.maven(needed, found)) j.report.range(other, needed, found);
+                        && !VersionRanges.neoForge(needed, found)) j.report.range(other, needed, found);
             }
         }
 
@@ -318,7 +319,18 @@ final class NeoPath {
         DataGenParameters datagen = new DataGenParameters(everything);
         for (Jar j : jars) {
             j.out = new LinkedHashMap<>(j.files);
-            j.adapter = new NeoAdapter(namedUniverse, j.report);
+            // Older targets use intermediary names and retain these getters; named targets can be checked per method.
+            Set<String> targetShaderGetters = new HashSet<>();
+            if (target.named) {
+                ClassInfo renderer = target.classes.get("net/minecraft/client/renderer/GameRenderer");
+                if (renderer != null) for (String getter : List.of(
+                        "getRendertypeEntityCutoutShader", "getRendertypeEntitySolidShader", "getParticleShader")) {
+                    if (renderer.methods.containsKey(getter + "()Lcom/mojang/renderpearl/backend/opengl/GlProgram;")) {
+                        targetShaderGetters.add(getter);
+                    }
+                }
+            }
+            j.adapter = new NeoAdapter(namedUniverse, targetShaderGetters, j.report);
             if (!concerned(j)) continue;
             if (j.toml != null) j.mixins = MixinNames.configs(j.out, j.toml, installed, j.report);
             MixinNames mixins = new MixinNames(from, Converter.classFiles(j.out), namedUniverse::get, j.report);
@@ -334,7 +346,23 @@ final class NeoPath {
         List<Jar> changed = jars.stream().filter(NeoPath::concerned).toList();
         // Rules for old versions only apply to mods made for one, and moved mixin hooks must already see them.
         rules.sourceNeoForge(source);
+        if (library != null) {
+            rules.preferProvidedClasses(carried);
+            // Rebind both callers and overrides to the same model/input types. Keep their supplied
+            // definitions, rather than emitting another class with that name from the carried API.
+            Rules active = rules;
+            library.out.keySet().removeIf(file -> {
+                if (!file.endsWith(".class")) return false;
+                String name = file.substring(0, file.length() - 6);
+                if (!Rules.usesTargetClientType(name) || active.classRule(name) == null) return false;
+                carried.remove(name);
+                return true;
+            });
+        }
         for (Jar j : changed) j.out.replaceAll((n, d) -> Converter.isClass(n) ? rules.classes(d, target.classes) : d);
+        if (library != null && Converter.compare(source, "1.21.2") < 0 && Converter.compare(target.version, "26.4") >= 0) {
+            NeoCarry.linkBlockEntityModelData(library.out);
+        }
         List<Map<String, byte[]>> profileMaps = changed.stream().map(j -> j.out).toList();
         Set<String> profiles = Converter.compare(target.version, "1.21.9") >= 0 ? GameProfiles.reparent(profileMaps) : Set.of();
         MixinGames games = new MixinGames(from, target, rules.after(bridge, target.classes));
@@ -351,6 +379,21 @@ final class NeoPath {
             if (!tags.used.isEmpty()) j.report.warnings.add("reads " + tags.used.size() + " tags whose constants the game no longer has: " + String.join(", ", tags.used));
         }
         if (!profiles.isEmpty()) GameProfiles.adaptUses(profileMaps, profiles, roots.get(0).report);
+
+        for (Jar j : changed) {
+            int collapsed = 0;
+            for (var e : new ArrayList<>(j.out.entrySet())) {
+                if (!Converter.isClass(e.getKey())) continue;
+                MethodCollisions.Result result = MethodCollisions.collapse(e.getValue());
+                if (result.removed() > 0) {
+                    j.out.put(e.getKey(), result.bytes());
+                    collapsed += result.removed();
+                }
+            }
+            if (collapsed > 0) j.report.warnings.add("collapsed " + collapsed + " equivalent method overloads after target type remapping");
+            int particleTypes = LegacyParticleRenderTypes.adapt(j.out, new Universe(List.of(target.classes)));
+            if (particleTypes > 0) j.report.warnings.add("adapted " + particleTypes + " old particle render type implementation(s) to 26.4 render type records");
+        }
 
         Map<String, ClassInfo> own = all(jars);
         Remapper forTarget = ForgePath.chain(byName(mojang.toIntermediary()), bridge);

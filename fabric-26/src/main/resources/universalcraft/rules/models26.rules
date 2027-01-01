@@ -19,6 +19,8 @@
 <1.21.2:forge class net/minecraft/client/resources/model/ModelResourceLocation net/minecraft/resources/Identifier
 
 ## Gone in 26.4
+class net/minecraft/client/renderer/block/model/ItemOverride dev/universalcraft/shim/ModelsItemOverride
+class net/minecraft/client/renderer/block/model/ItemOverride$Predicate dev/universalcraft/shim/ModelsItemOverride$Predicate
 class net/minecraft/client/renderer/block/model/ItemOverrides dev/universalcraft/shim/ModelsItemOverrides
 class net/minecraft/client/resources/model/SimpleBakedModel dev/universalcraft/shim/ModelsSimpleBakedModel
 class net/minecraft/client/resources/model/SimpleBakedModel$Builder dev/universalcraft/shim/ModelsSimpleBakedModel$Builder
@@ -44,6 +46,7 @@ call net/minecraft/client/resources/model/ModelManager.getModel(Lnet/minecraft/r
 ## The model block renderer drew baked models straight into a vertex consumer
 call net/minecraft/client/renderer/block/ModelBlockRenderer.renderModel(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/level/block/state/BlockState;Ldev/universalcraft/shim/ModelsBakedModel;FFFII)V ModelsRender.renderModel
 call net/minecraft/client/renderer/block/ModelBlockRenderer.tesselateBlock(Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Ldev/universalcraft/shim/ModelsBakedModel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;JILnet/minecraftforge/client/model/data/ModelData;Lnet/minecraft/client/renderer/rendertype/RenderType;)V ModelsRender.tesselateBlock
+call net/minecraft/client/renderer/block/ModelBlockRenderer.tesselateBlock(Lnet/minecraft/world/level/BlockAndLightGetter;Ldev/universalcraft/shim/ModelsBakedModel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;ZLnet/minecraft/util/RandomSource;JILnet/minecraftforge/client/model/data/ModelData;Lnet/minecraft/client/renderer/rendertype/RenderType;)V ModelsRender.tesselateBlock
 call com/mojang/blaze3d/vertex/VertexConsumer.putBulkData(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Ldev/universalcraft/shim/ModelsBakedQuad;FFFII)V ModelsRender.putBulkData
 call com/mojang/blaze3d/vertex/VertexConsumer.putBulkData(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Ldev/universalcraft/shim/ModelsBakedQuad;FFFFII)V ModelsRender.putBulkDataAlpha
 call com/mojang/blaze3d/vertex/VertexConsumer.putBulkData(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Ldev/universalcraft/shim/ModelsBakedQuad;FFFFIIZ)V ModelsRender.putBulkDataAlphaFlag

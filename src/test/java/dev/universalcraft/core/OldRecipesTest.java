@@ -51,6 +51,95 @@ class OldRecipesTest {
     }
 
     @Test
+    void customSmithingCodecAcceptsATagAdditionAndAnImplicitBase() {
+        Map<String, byte[]> files = new HashMap<>();
+        files.put(PATH, """
+                {"type":"quark:smithing_rune","template":{"item":"quark:smithing_template_rune"},
+                 "addition":{"tag":"c:dyes/yellow"},"color":{"color":"yellow"}}
+                """.getBytes(StandardCharsets.UTF_8));
+        var report = new Report();
+        new OldRecipes(new TreeSet<>()).codecIngredients(true).requireTrimPattern(true).convert(files, report);
+
+        var recipe = Converter.json(files.get(PATH));
+        assertEquals("quark:smithing_template_rune", recipe.get("template").getAsString());
+        assertEquals("#c:dyes/yellow", recipe.get("addition").getAsString());
+        assertEquals("yellow", recipe.getAsJsonObject("color").get("color").getAsString());
+        assertFalse(recipe.has("base"));
+        assertFalse(recipe.has("pattern"));
+        assertTrue(report.blockers.isEmpty(), report.blockers.toString());
+    }
+
+    @Test
+    void smithingSlotTagsAreScopedToCustomSmithingCodecInputs() {
+        Map<String, byte[]> files = new HashMap<>();
+        String source = """
+                {"type":"example:etched_smithing","template":{"tag":"example:templates"},
+                 "base":{"tag":"example:armor"},"addition":{"tag":"example:pigments"},
+                 "fluid":{"addition":{"tag":"c:water"}},"result":{"item":"example:etched"}}
+                """;
+        files.put(PATH, source.getBytes(StandardCharsets.UTF_8));
+        files.put("data/example/recipe/blend.json", source.replace("etched_smithing", "blending").getBytes(StandardCharsets.UTF_8));
+        var original = Converter.json(files.get(PATH));
+        new OldRecipes(new TreeSet<>()).convert(files, new Report());
+        assertEquals(original, Converter.json(files.get(PATH)));
+
+        new OldRecipes(new TreeSet<>()).codecIngredients(true).convert(files, new Report());
+        var recipe = Converter.json(files.get(PATH));
+        assertEquals("#example:templates", recipe.get("template").getAsString());
+        assertEquals("#example:armor", recipe.get("base").getAsString());
+        assertEquals("#example:pigments", recipe.get("addition").getAsString());
+        assertEquals(original.get("fluid"), recipe.get("fluid"));
+        assertEquals(original.get("result"), recipe.get("result"));
+        var blend = Converter.json(files.get("data/example/recipe/blend.json"));
+        assertEquals(original.get("addition"), blend.get("addition"));
+        assertEquals(original.get("base"), blend.get("base"));
+    }
+
+    @Test
+    void neoCompoundItemUnwrapsWithoutChangingFluidInputsOrResults() {
+        Map<String, byte[]> files = new HashMap<>();
+        files.put(PATH, """
+                {"type":"create:mixing","ingredients":[
+                  {"type":"neoforge:compound","ingredients":[{"item":"supplementaries:flax"}]},
+                  {"type":"neoforge:single","amount":250,"fluid":"minecraft:water"},
+                  {"type":"neoforge:compound","amount":100,"children":[{"type":"neoforge:tag","tag":"c:milk"}]},
+                  {"type":"neoforge:compound","ingredients":[{"type":"neoforge:single","fluid":"minecraft:lava"}]}
+                ],"results":[{"item":"example:cloth"}]}
+                """.getBytes(StandardCharsets.UTF_8));
+        var original = Converter.json(files.get(PATH));
+        var report = new Report();
+        new OldRecipes(new TreeSet<>()).codecIngredients(true).fabricConditions(true).convert(files, report);
+
+        var recipe = Converter.json(files.get(PATH));
+        var inputs = recipe.getAsJsonArray("ingredients");
+        assertEquals("supplementaries:flax", inputs.get(0).getAsString());
+        for (int i = 1; i < 4; i++) assertEquals(original.getAsJsonArray("ingredients").get(i), inputs.get(i));
+        assertEquals(original.get("results"), recipe.get("results"));
+        assertTrue(report.blockers.isEmpty(), report.blockers.toString());
+    }
+
+    @Test
+    void neoCompoundChildrenRepresentOneSlotWithAlternatives() {
+        Map<String, byte[]> files = new HashMap<>();
+        files.put(PATH, """
+                {"type":"minecraft:crafting_shapeless","ingredients":[
+                  {"type":"neoforge:compound","children":[{"item":"example:a"},{"item":"example:b"}]},
+                  {"type":"neoforge:compound","ingredients":[{"item":"example:c"},{"tag":"c:dyes"}]}
+                ],"result":{"id":"example:d"}}
+                """.getBytes(StandardCharsets.UTF_8));
+        var report = new Report();
+        new OldRecipes(new TreeSet<>()).codecIngredients(true).fabricConditions(true).convert(files, report);
+
+        var inputs = Converter.json(files.get(PATH)).getAsJsonArray("ingredients");
+        assertEquals(2, inputs.size());
+        assertEquals("[\"example:a\",\"example:b\"]", inputs.get(0).toString());
+        var mixed = inputs.get(1).getAsJsonObject();
+        assertEquals("fabric:any", mixed.get("fabric:type").getAsString());
+        assertEquals("[\"example:c\",\"#c:dyes\"]", mixed.get("ingredients").toString());
+        assertTrue(report.blockers.isEmpty(), report.blockers.toString());
+    }
+
+    @Test
     void nestedMixedAlternativesUseFabricAnyAndKeepResults() {
         Map<String, byte[]> files = new HashMap<>();
         files.put(PATH, ("{\"type\":\"create:sequenced_assembly\",\"sequence\":[{"

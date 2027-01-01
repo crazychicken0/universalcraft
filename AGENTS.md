@@ -27,5 +27,5 @@ UniversalCraft translates selected Minecraft mods across game versions and loade
 
 - Use Java 25 to run the Gradle build. Java sources are compiled with the release level configured by each module.
 - Run the relevant Gradle test task for the module you changed, then run `gradlew build` when practical.
-- Runtime conversion or server-start checks are separate from unit tests. State clearly which checks ran and which did not.
+- Runtime conversion or server-start checks are separate from unit tests. For client changes and mod compatibility claims, run `scripts/test-client-launch.ps1` against the exact client build and mod set; require its `CLIENT_STARTED` marker. State clearly which checks ran and which did not.
 - Do not claim a mod works from conversion alone; distinguish conversion, server startup, and in-game behavior.

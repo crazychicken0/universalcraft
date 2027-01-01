@@ -9,6 +9,7 @@ import java.nio.file.*;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import java.util.zip.ZipFile;
 
@@ -102,7 +103,7 @@ final class Translator {
         }
         if (!hit) {
             Files.deleteIfExists(gameDir.resolve(SKIPPED)); // what it lists was about other jars
-            convert(raw, cache, cli, neo, game, version, files, force, setHash);
+            convert(raw, cache, cli, neo, game, version, files, force, setHash, env == EnvType.CLIENT && !Main.dryRun());
         }
         else for (Raw r : raw) log("cache HIT " + r.name() + (r.jar == null ? " (not convertible)" : " -> " + r.jar.getFileName()));
 
@@ -207,19 +208,29 @@ final class Translator {
                 + ", or pass -Duc.neoforge=<path>.";
     }
 
-    private static void convert(List<Raw> raw, Path cache, Path cli, Path neo, Path game, String version, ClientFiles files, boolean force, String setHash)
+    private static void convert(List<Raw> raw, Path cache, Path cli, Path neo, Path game, String version, ClientFiles files, boolean force, String setHash, boolean showLoading)
             throws IOException, InterruptedException {
+        Path done = cache.resolve("loading-" + UUID.randomUUID() + ".done");
+        Process loading = showLoading ? loadingWindow(done, cache) : null;
         Path out = Files.createDirectories(cache.resolve("tmp-" + System.nanoTime()));
-        List<String> cmd = new ArrayList<>(List.of(Paths.get(System.getProperty("java.home"), "bin", "java").toString(),
-                "-Xmx1200M", "-XX:+UseSerialGC", "-Djava.awt.headless=true", "-jar", cli.toString(), "--cache", game.toString(), "--target", version, "--out", out.toString()));
-        if (force) cmd.add("--force");
-        if (neo != null && Files.isRegularFile(neo)) { cmd.add("--neoforge"); cmd.add(neo.toAbsolutePath().toString()); }
-        for (Path w : files.fabricApi()) { cmd.add("--with"); cmd.add(w.toAbsolutePath().toString()); }
-        for (Raw r : raw) cmd.add(r.file.toAbsolutePath().toString());
         Path report = cache.resolve("convert-" + System.currentTimeMillis() + ".txt");
         log("converting " + raw.size() + " mod(s) in a child JVM for " + version + " (report " + report.getFileName() + ")");
         long t0 = System.nanoTime();
-        int code = new ProcessBuilder(cmd).redirectErrorStream(true).redirectOutput(report.toFile()).start().waitFor();
+        int code;
+        try {
+            code = runConverter(raw, cli, neo, game, version, files, force, out, report, "2G");
+            if (code != 0 && Files.readString(report, StandardCharsets.UTF_8).contains("OutOfMemoryError")) {
+                log("converter ran out of heap at 2G; retrying once with 3G");
+                try (Stream<Path> s = Files.walk(out)) { s.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete()); }
+                out = Files.createDirectories(cache.resolve("tmp-" + System.nanoTime()));
+                report = cache.resolve("convert-" + System.currentTimeMillis() + "-retry.txt");
+                code = runConverter(raw, cli, neo, game, version, files, force, out, report, "3G");
+            }
+        } finally {
+            Files.writeString(done, "done\n", StandardCharsets.UTF_8);
+            if (loading != null && !loading.waitFor(3, TimeUnit.SECONDS)) loading.destroy();
+            Files.deleteIfExists(done);
+        }
         log("converter finished in " + (System.nanoTime() - t0) / 1_000_000 + " ms, exit " + code);
         for (Raw r : raw) {
             r.jar = null;
@@ -246,6 +257,30 @@ final class Translator {
             Files.write(cache.resolve(r.key + ".verdict"), lines, StandardCharsets.UTF_8);
         }
         try (Stream<Path> s = Files.walk(out)) { s.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete()); }
+    }
+
+    private static int runConverter(List<Raw> raw, Path cli, Path neo, Path game, String version, ClientFiles files,
+                                    boolean force, Path out, Path report, String heap) throws IOException, InterruptedException {
+        List<String> cmd = new ArrayList<>(List.of(Paths.get(System.getProperty("java.home"), "bin", "java").toString(),
+                "-Xmx" + heap, "-XX:+UseSerialGC", "-Djava.awt.headless=true", "-jar", cli.toString(), "--cache", game.toString(), "--target", version, "--out", out.toString()));
+        if (force) cmd.add("--force");
+        if (neo != null && Files.isRegularFile(neo)) { cmd.add("--neoforge"); cmd.add(neo.toAbsolutePath().toString()); }
+        for (Path w : files.fabricApi()) { cmd.add("--with"); cmd.add(w.toAbsolutePath().toString()); }
+        for (Raw r : raw) cmd.add(r.file.toAbsolutePath().toString());
+        return new ProcessBuilder(cmd).redirectErrorStream(true).redirectOutput(report.toFile()).start().waitFor();
+    }
+
+    private static Process loadingWindow(Path done, Path dir) {
+        try {
+            Path bin = Paths.get(System.getProperty("java.home"), "bin");
+            Path java = Files.isRegularFile(bin.resolve("javaw.exe")) ? bin.resolve("javaw.exe") : bin.resolve("java");
+            Path self = Paths.get(Main.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+            return new ProcessBuilder(java.toString(), "-Xmx256M", "-cp", self.toString(), PopupWindow.class.getName(), "--snake", done.toString())
+                    .redirectErrorStream(true).redirectOutput(dir.resolve("loading-window.txt").toFile()).start();
+        } catch (Exception e) {
+            log("could not open loading window: " + e.getMessage());
+            return null;
+        }
     }
 
     /** The remembered answer, else the window's. Without a window: start without the mods that have problems. */

@@ -1,9 +1,12 @@
 package dev.universalcraft.shim;
 
+import dev.universalcraft.render.mixin.client.RecipeToastAccess;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.net.URI;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.components.toasts.RecipeToast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 
@@ -16,6 +19,11 @@ public final class GuiHud26 {
 
     /** Minecraft.getToastManager(): the toasts moved to Minecraft.gui. */
     public static ToastManager toastManager(Minecraft mc) { return mc.gui.toastManager(); }
+
+    /** Previously the toast kept its queued recipe entries in the recipes field. */
+    public static List<?> recipeToastEntries(RecipeToast toast) {
+        return ((RecipeToastAccess) toast).universalcraft$recipeItems();
+    }
 
     /**
      * new ConfirmLinkScreen(callback, url, trusted): the link is a URI now. The old screen showed any string; one that

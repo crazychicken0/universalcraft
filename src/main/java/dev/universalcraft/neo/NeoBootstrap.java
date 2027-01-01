@@ -5,6 +5,7 @@ import dev.universalcraft.forge.ForgeConditionHooks;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import dev.universalcraft.shim.NeoCaps;
+import dev.universalcraft.shim.NeoDataMaps;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -69,6 +70,7 @@ public final class NeoBootstrap implements ModInitializer {
         });
         NeoMods.post(FMLConstructModEvent::new);
         NeoRegistries.register(mods.values());
+        NeoDataMaps.register();
         NeoCapabilities.register();
         if (FMLEnvironment.dist.isClient()) NeoConfigs.load(ModConfig.Type.CLIENT);
         NeoConfigs.load(ModConfig.Type.COMMON);

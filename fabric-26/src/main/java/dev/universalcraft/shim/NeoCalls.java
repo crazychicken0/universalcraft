@@ -19,6 +19,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.codec.RegistryFixedCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -76,6 +77,14 @@ public final class NeoCalls {
 
     public static Codec<MobSpawnSettings.SpawnerData> spawnerCodec() {
         return MobSpawnSettings.SpawnerData.CODEC.codec();
+    }
+
+    /** Old SpawnerData entries carry weight alongside type and count. Other codecs keep their data wrapper. */
+    public static <T> Codec<WeightedList<T>> weightedListCodec(Codec<T> element) {
+        if (element instanceof MapCodec.MapCodecCodec<T> map && map.codec() == MobSpawnSettings.SpawnerData.CODEC) {
+            return WeightedList.codec(map.codec());
+        }
+        return WeightedList.codec(element);
     }
 
     public static Codec<net.minecraft.world.item.crafting.Ingredient> ingredientCodec() {
@@ -208,7 +217,7 @@ public final class NeoCalls {
 
     /** A 1.21.1 smithing trim constructor inferred its pattern from the template item. */
     public static Holder<net.minecraft.world.item.equipment.trim.TrimPattern> trimPattern(Ingredient template) {
-        var registry = WorldRegistries.current().lookupOrThrow(net.minecraft.core.registries.Registries.TRIM_PATTERN);
+        var registry = NeoRecipes.registries().lookupOrThrow(net.minecraft.core.registries.Registries.TRIM_PATTERN);
         if (template != null) {
             var item = template.getSingleItem();
             if (item.isPresent()) {

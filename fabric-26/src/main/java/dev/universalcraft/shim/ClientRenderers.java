@@ -1,6 +1,7 @@
 package dev.universalcraft.shim;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.resources.model.ModelManager;
@@ -27,6 +28,18 @@ public final class ClientRenderers {
     /** Minecraft.getBlockRenderer() */
     public static ClientBlockRenderDispatcher blockRenderer(Minecraft minecraft) {
         return ClientBlockRenderDispatcher.INSTANCE;
+    }
+
+    public static ClientBlockRenderDispatcher entityBlockRenderer(EntityRendererProvider.Context context) {
+        return ClientBlockRenderDispatcher.INSTANCE;
+    }
+
+    public static ClientBlockRenderDispatcher blockEntityBlockRenderer(BlockEntityRendererProvider.Context context) {
+        return ClientBlockRenderDispatcher.INSTANCE;
+    }
+
+    public static FirstPersonHandsAndItemsRenderer contextItemInHandRenderer(EntityRendererProvider.Context context) {
+        return Client30Skulls.itemInHandRenderer(context.getEntityRenderDispatcher());
     }
 
     /** ModelManager.getBlockModelShaper() */

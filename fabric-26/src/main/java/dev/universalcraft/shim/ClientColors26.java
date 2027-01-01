@@ -1,6 +1,7 @@
 package dev.universalcraft.shim;
 
 import dev.universalcraft.models.ClientModels26;
+import dev.universalcraft.render.mixin.client.BlockColorsAccess;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -9,6 +10,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.AbstractList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Old block colours on 26.4 (rules in client26-26.rules). 26.4 keeps, per block, a list of tint sources indexed by tint
@@ -29,6 +33,23 @@ public final class ClientColors26 {
         BlockTintSource source = colors.getTintSource(state, tintIndex);
         if (source == null) return -1;
         return level == null || pos == null ? source.color(state) : source.colorInWorld(state, level, pos);
+    }
+
+    /** Old accessor mixins look up a color before replacing it with a wrapper. Capture the current sources. */
+    public static Map<Block, ClientBlockColor> blockColors(BlockColors colors) {
+        Map<Block, ClientBlockColor> legacy = new HashMap<>();
+        ((BlockColorsAccess) colors).universalcraft$tintSources().forEach((block, sources) ->
+                legacy.put(block, legacyColor(sources)));
+        return Map.copyOf(legacy);
+    }
+
+    static ClientBlockColor legacyColor(List<BlockTintSource> sources) {
+        if (sources instanceof Tints tints) return tints.color;
+        return (state, level, pos, index) -> {
+            if (index < 0 || index >= sources.size()) return -1;
+            BlockTintSource source = sources.get(index);
+            return level == null || pos == null ? source.color(state) : source.colorInWorld(state, level, pos);
+        };
     }
 
     /** The tint sources of one old block colour, as many as the block's models have tint indices. */

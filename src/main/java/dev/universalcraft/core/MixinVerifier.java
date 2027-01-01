@@ -320,6 +320,14 @@ final class MixinVerifier {
                         + n.all().size() + " times instead of " + o.all().size());
             }
             hit = true;
+            // A slice may select just one of several constructors. Only check direct, statically named targets.
+            if (MixinPoints.kind(at).equals("NEW") && Mixins.simple(a).equals("WrapOperation")
+                    && MixinPoints.target(at) != null && Verifier.list(Verifier.value(a, "slice")).isEmpty()
+                    && Verifier.list(Verifier.value(a, "at")).contains(at)) {
+                for (AbstractInsnNode allocation : n.chosen()) {
+                    checkWrappedConstructor(mixin, m, a, (TypeInsnNode) allocation, where);
+                }
+            }
             if (hook == null) {
                 hook = n.chosen().get(0);
                 place = MixinPoints.place(hook, at);
@@ -336,6 +344,26 @@ final class MixinVerifier {
             out.addAll(captured);
         }
         return hit || unknown || all.isEmpty();
+    }
+
+    /**
+     * A class-only NEW selector can still match after the constructor changes. MixinExtras checks every argument
+     * before Operation, even for require=0. Reject just this handler before it can undo other mixins on the target.
+     */
+    private void checkWrappedConstructor(ClassNode mixin, MethodNode m, AnnotationNode a, TypeInsnNode allocation, String where) {
+        String constructor = MixinPoints.constructor(allocation);
+        if (constructor == null) return;
+        Type[] arguments = Type.getArgumentTypes(constructor);
+        Mixins.Shape handler = Mixins.shape(m, a, arguments.length);
+        if (handler.first() == 0) return; // No recognizable Operation parameter.
+        boolean matches = handler.first() - 1 == arguments.length;
+        for (int i = 0; matches && i < arguments.length; i++) {
+            matches = arguments[i].equals(handler.params()[i]) || Mixins.coerced(m, i);
+        }
+        if (!matches) {
+            report.blockers.add(where + " wraps a constructor with different arguments: " + allocation.desc + ".<init>" + constructor);
+            broken(mixin, m, ForcedMixins.Fix.METHOD);
+        }
     }
 
     private void expression(ClassNode mixin, MethodNode m, MethodNode now, MethodNode old, String where, Set<String> out) {

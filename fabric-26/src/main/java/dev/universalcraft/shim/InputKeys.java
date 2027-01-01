@@ -2,11 +2,14 @@ package dev.universalcraft.shim;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
+import dev.universalcraft.gui.ForgeKeys;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraftforge.client.settings.IKeyConflictContext;
 import org.lwjgl.sdl.SDLKeyboard;
 
 /**
@@ -173,6 +176,25 @@ public final class InputKeys {
 
     public static InputConstants.Key getKey(int key, int scancode) {
         return InputConstants.getKey(keyEvent(key, scancode, 0));
+    }
+
+    /**
+     * KEYSYM and SCANCODE share one ordinal now, so old enum switches can prefix a keyboard name with
+     * "scancode.". Keep numeric scancodes raw, even for single digits that also name number-row keys.
+     */
+    public static InputConstants.Key namedKey(String name) {
+        if (!name.startsWith("scancode.")) return InputConstants.getKey(name);
+        String suffix = name.substring("scancode.".length());
+        if (!suffix.isEmpty() && suffix.chars().allMatch(Character::isDigit)) {
+            return InputConstants.Type.KEYBOARD.getOrCreate(Integer.parseInt(suffix));
+        }
+        return InputConstants.getKey("key.keyboard." + suffix);
+    }
+
+    /** A mod may assign the context before registration, or change it after Fabric has registered the key. */
+    public static void setKeyConflictContext(KeyMapping key, IKeyConflictContext context) {
+        InputForge.rememberContext(key, context);
+        ForgeKeys.updateContext(key, context);
     }
 
     /** KEYSYM and SCANCODE became KEYBOARD, which counts in SDL scancodes; mouse buttons are renumbered. */

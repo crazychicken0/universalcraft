@@ -3,7 +3,7 @@
   "package": "dev.universalcraft.world.mixin26",
   "plugin": "dev.universalcraft.StandInPathPlugin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["BlockDescriptionMixin", "R26ItemRemainderMixin", "StateDefinitionBuilderMixin", "W26SavedDataStorageAccess"],
+  "mixins": ["BlockDescriptionMixin", "R26ItemRemainderMixin", "StateDefinitionBuilderMixin", "W26MetadataSectionTypeMixin", "W26SavedDataStorageAccess"],
   "client": ["W26LevelTintMixin"],
   "server": ["W26LevelTintBridgeMixin"],
   "injectors": { "defaultRequire": 1 }

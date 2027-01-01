@@ -74,6 +74,7 @@ final class ForcedMixins {
                 set(a, "require", 0);
                 set(a, "expect", 0);
             }
+            relaxGroups(c);
             ClassWriter w = new ClassWriter(0);
             c.accept(w);
             files.put(name, w.toByteArray());
@@ -114,6 +115,7 @@ final class ForcedMixins {
                             done.put(mixin + "." + member, "made optional, since the game would not start with it: " + mixin + "." + member);
                         });
             });
+            relaxGroups(c);
             ClassWriter w = new ClassWriter(0);
             c.accept(w);
             files.put(mixin + ".class", w.toByteArray());
@@ -131,6 +133,31 @@ final class ForcedMixins {
         }
         a.values.add(key);
         a.values.add(value);
+    }
+
+    /** A group with only optional hooks cannot keep its original minimum or Mixin still rejects the class. */
+    private static void relaxGroups(ClassNode c) {
+        Map<String, Boolean> optional = new TreeMap<>();
+        for (var method : c.methods) {
+            List<AnnotationNode> hooks = Verifier.annotations(method).stream().filter(Mixins::injector).toList();
+            for (AnnotationNode group : Verifier.annotations(method).stream()
+                    .filter(a -> a.desc.equals(Mixins.MIXIN + "injection/Group;")).toList()) {
+                Object name = Verifier.value(group, "name");
+                if (!(name instanceof String id) || id.isBlank()) continue;
+                boolean relaxed = !hooks.isEmpty() && hooks.stream().allMatch(a -> Integer.valueOf(0).equals(Verifier.value(a, "require")));
+                optional.merge(id, relaxed, (left, right) -> left && right);
+            }
+        }
+        for (var method : c.methods) {
+            for (AnnotationNode group : Verifier.annotations(method).stream()
+                    .filter(a -> a.desc.equals(Mixins.MIXIN + "injection/Group;")).toList()) {
+                Object name = Verifier.value(group, "name");
+                if (name instanceof String id && Boolean.TRUE.equals(optional.get(id))) {
+                    if (method.visibleAnnotations != null) method.visibleAnnotations.remove(group);
+                    if (method.invisibleAnnotations != null) method.invisibleAnnotations.remove(group);
+                }
+            }
+        }
     }
 
     /** Takes the mixins that are left out off the lists of the configs that name them. */

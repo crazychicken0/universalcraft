@@ -89,7 +89,7 @@ The launcher may warn that this version is modified and not made by Mojang. That
 
 - Put the **original mod files** in `mods`, exactly as you downloaded them, with the other mods they need.
 - The first start with new mods takes longer. UniversalCraft downloads Minecraft's files for the versions your mods were made for,
-  and translates the mods. Later starts use the stored result.
+  and translates the mods. A small loading window lets you play Snake while it works. Later starts use the stored result.
 - If a mod has known problems, a window lists them and asks what to do: load it anyway, start without it, or quit.
   Tinkers' Construct and Farmer's Delight show this window too; choose to load them anyway.
 - Your mod files are never changed. Translated copies and reports are in `.universalcraft` in the game folder.

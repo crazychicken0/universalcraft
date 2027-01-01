@@ -32,6 +32,10 @@ final class NeoAdapter {
     private static final String CONSUMER = "Ljava/util/function/Consumer;";
     private static final String EVENT = "net/neoforged/bus/api/Event";
     private static final String LOADER = "net/neoforged/fml/loading/FMLLoader";
+    private static final String GAME_RENDERER = "net/minecraft/client/renderer/GameRenderer";
+    private static final String LEGACY_SHADER_FALLBACKS = "dev/universalcraft/shim/LegacyShaderFallbacks26";
+    private static final Set<String> LEGACY_SHADER_GETTERS = Set.of(
+            "getRendertypeEntityCutoutShader", "getRendertypeEntitySolidShader", "getParticleShader");
     /** Static in the loader of NeoForge 21.8 and older, instance methods of the same name and shape since. */
     private static final Set<String> ONCE_STATIC = Set.of("getDist", "getLoadingModList", "isProduction");
 
@@ -45,6 +49,7 @@ final class NeoAdapter {
     final JsonArray subscribers = new JsonArray();
 
     private final Universe universe;
+    private final Set<String> targetShaderGetters;
     private final Report report;
 
     private static Map<String, Set<String>> read(String file) {
@@ -61,8 +66,9 @@ final class NeoAdapter {
         return out;
     }
 
-    NeoAdapter(Universe universe, Report report) {
+    NeoAdapter(Universe universe, Set<String> targetShaderGetters, Report report) {
         this.universe = universe;
+        this.targetShaderGetters = targetShaderGetters;
         this.report = report;
     }
 
@@ -87,10 +93,17 @@ final class NeoAdapter {
             for (AbstractInsnNode insn : m.instructions.toArray()) {
                 if (insn instanceof MethodInsnNode call) {
                     if (call.getOpcode() == Opcodes.INVOKESTATIC && onceStatic(call.owner, call.name)) call.owner = "dev/universalcraft/neo/OldLoader";
+                    else if (call.getOpcode() == Opcodes.INVOKESTATIC && legacyShaderGetter(call.owner, call.name, targetShaderGetters)) {
+                        call.owner = LEGACY_SHADER_FALLBACKS;
+                        call.itf = false;
+                    }
                 } else if (insn instanceof InvokeDynamicInsnNode indy) {
                     for (int i = 0; i < indy.bsmArgs.length; i++) {
                         if (indy.bsmArgs[i] instanceof Handle h && h.getTag() == Opcodes.H_INVOKESTATIC && onceStatic(h.getOwner(), h.getName())) {
                             indy.bsmArgs[i] = new Handle(h.getTag(), "dev/universalcraft/neo/OldLoader", h.getName(), h.getDesc(), false);
+                        } else if (indy.bsmArgs[i] instanceof Handle h && h.getTag() == Opcodes.H_INVOKESTATIC
+                                && legacyShaderGetter(h.getOwner(), h.getName(), targetShaderGetters)) {
+                            indy.bsmArgs[i] = new Handle(h.getTag(), LEGACY_SHADER_FALLBACKS, h.getName(), h.getDesc(), false);
                         }
                     }
                     typed |= typeListener(m, indy);
@@ -106,6 +119,12 @@ final class NeoAdapter {
 
     private static boolean onceStatic(String owner, String name) {
         return owner.equals(LOADER) && ONCE_STATIC.contains(name);
+    }
+
+    /** 26.4 replaced ShaderInstance with render pipelines and removed these optional compatibility fallbacks. */
+    static boolean legacyShaderGetter(String owner, String name, Set<String> targetShaderGetters) {
+        return owner.equals(GAME_RENDERER) && LEGACY_SHADER_GETTERS.contains(name)
+                && !targetShaderGetters.contains(name);
     }
 
     private static void sides(List<AnnotationNode> annotations) {
@@ -156,8 +175,13 @@ final class NeoAdapter {
     /** Missing NeoForge event classes get an Event stand-in later in the conversion pipeline. */
     static boolean isEventType(String name, Universe universe) {
         if (universe.ancestors(name).contains(EVENT)) return true;
-        if (!name.startsWith("net/neoforged/") || !name.endsWith("Event")) return false;
+        if (!name.startsWith("net/neoforged/")) return false;
         ClassInfo info = universe.get(name);
+        // NeoForge has event subclasses such as CustomizeGuiOverlayEvent.DebugText. When the optional NeoForge jar
+        // is absent, the nested class and its parent chain are both unknown, so recognize the enclosing event name.
+        int nested = name.indexOf('$');
+        if (nested >= 0 && name.substring(0, nested).endsWith("Event") && info == null) return true;
+        if (!name.endsWith("Event")) return false;
         return info == null || EVENT.equals(info.superName) || info.interfaces.contains(EVENT)
                 || (info.superName != null && universe.get(info.superName) == null);
     }

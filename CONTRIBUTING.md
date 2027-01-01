@@ -33,7 +33,19 @@ Run the tests for the module you changed, then run the full build when practical
 ./gradlew build
 ```
 
-On Windows, `gradlew.bat test` and `gradlew.bat build` are equivalent. Some integration checks require game files, a real server, or separate project scripts; describe those requirements and report exactly what you ran. For mod compatibility reports, name the mod version, target Minecraft version, and loader, and distinguish conversion from server startup and in-game testing.
+On Windows, `gradlew.bat test` and `gradlew.bat build` are equivalent. Before calling a client build or mod set verified, run a complete client launch with `scripts/test-client-launch.ps1` against a disposable Prism instance containing that exact build and mod set. For example:
+
+```powershell
+& 'D:\universalcraft\.work\round50b\scripts\test-client-launch.ps1' -Instance 'UniversalCraft-smoke' -InstanceDirectory 'C:\MCInstances\UniversalCraft-smoke'
+```
+
+To include this launch in Gradle's `check` task, pass the disposable Prism instance settings:
+
+```powershell
+& 'D:\universalcraft\.work\round50b\gradlew.bat' check -PprismInstance=UniversalCraft-smoke -PprismInstanceDirectory='C:\MCInstances\UniversalCraft-smoke'
+```
+
+The check passes only after Fabric reports `CLIENT_STARTED`; conversion and unit tests alone do not cover class verification, static initialization, renderer setup, or other failures that happen during client startup. The script needs a local Prism Launcher installation and game assets, so it is a separate integration gate rather than part of the portable unit-test task. Some other integration checks require game files, a real server, or separate project scripts; describe those requirements and report exactly what you ran. For mod compatibility reports, name the mod version, target Minecraft version, and loader, and distinguish conversion from server startup and in-game testing.
 
 ## Report a problem
 

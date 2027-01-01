@@ -48,6 +48,8 @@ class net/minecraft/class_2568$class_5249 dev/universalcraft/shim/HoverItemInfo
 class net/minecraft/class_2585 net/minecraft/class_8828
 # new net/minecraft/network/chat/HoverEvent
 new net/minecraft/class_2568(Lnet/minecraft/class_2568$class_5247;Ljava/lang/Object;)V WorldText.hover
+# NeoForge jars use Mojang names and arrive without the intermediary constructor rule above.
+new net/minecraft/network/chat/HoverEvent(Lnet/minecraft/network/chat/HoverEvent$Action;Ljava/lang/Object;)V WorldText.hover
 # new net/minecraft/network/chat/ClickEvent
 new net/minecraft/class_2558(Lnet/minecraft/class_2558$class_2559;Ljava/lang/String;)V WorldText.click
 # net/minecraft/network/chat/HoverEvent.getValue
@@ -203,6 +205,8 @@ call net/minecraft/class_9296.method_57507()Ljava/util/concurrent/CompletableFut
 new net/minecraft/class_9296(Lcom/mojang/authlib/GameProfile;)V WorldProfiles.ofProfile
 # new net/minecraft/world/item/component/ResolvableProfile
 new net/minecraft/class_9296(Ljava/util/Optional;Ljava/util/Optional;Lcom/mojang/authlib/properties/PropertyMap;)V WorldProfiles.ofParts
+new net/minecraft/world/item/component/ResolvableProfile(Lcom/mojang/authlib/GameProfile;)V WorldProfiles.ofProfile
+new net/minecraft/world/item/component/ResolvableProfile(Ljava/util/Optional;Ljava/util/Optional;Lcom/mojang/authlib/properties/PropertyMap;)V WorldProfiles.ofParts
 # net/minecraft/world/level/block/entity/SkullBlockEntity.getOwnerProfile
 call net/minecraft/class_2631.method_11334()Lcom/mojang/authlib/GameProfile; WorldProfiles.headOwner
 # net/minecraft/server/MinecraftServer.getProfilePermissions

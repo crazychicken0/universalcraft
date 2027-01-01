@@ -126,6 +126,7 @@ public final class M27Arguments {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static ArgumentType<?> wrap(ArgumentType<?> type) {
         if (type == null) return null;
+        if (type instanceof CarriedEnum<?>) return type;
         // A 26.4 wrapper may itself be rejected by Fabric's command registration bridge in some converted call paths.
         // Recreate the Brigadier-facing wrapper from its serializable argument so validation sees the canonical type.
         if (type instanceof SerializableArgument.BrigadierWrapper<?> wrapper) return wrapper.argument().toBrigadier();
@@ -141,9 +142,46 @@ public final class M27Arguments {
                 case GREEDY_PHRASE -> StringArgument.greedyString();
             };
         }
+        if (type.getClass().getName().equals("net.neoforged.neoforge.server.command.EnumArgument")) {
+            return carriedEnum(type);
+        }
         M27ArgumentTypeInfo info = M27ArgumentTypeInfos.infoFor(type);
         if (info == null) return null;
         return new Wrapper(new OldArgument(info, (M27ArgumentTypeInfo.Template<?>) info.unpack(type), type));
+    }
+
+    /** A carried NeoForge enum keeps its Brigadier behavior, using the registered Forge enum type on the wire. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static <T> SerializableArgument.BrigadierWrapper<T> carriedEnum(ArgumentType<T> original) {
+        try {
+            var field = original.getClass().getDeclaredField("enumClass");
+            field.setAccessible(true);
+            if (field.get(original) instanceof Class<?> type && type.isEnum()) {
+                SerializableArgument<T> template = net.minecraftforge.server.command.EnumArgument.enumArgument((Class) type).argument();
+                return new CarriedEnum<>(original, template);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalArgumentException("Cannot read the enum type of " + original.getClass().getName(), e);
+        }
+        throw new IllegalArgumentException("Expected an enum class in " + original.getClass().getName());
+    }
+
+    private record CarriedEnum<T>(ArgumentType<T> original, SerializableArgument<T> argument)
+            implements SerializableArgument.BrigadierWrapper<T> {
+        @Override
+        public T parse(StringReader reader) throws CommandSyntaxException {
+            return original.parse(reader);
+        }
+
+        @Override
+        public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+            return original.listSuggestions(context, builder);
+        }
+
+        @Override
+        public Collection<String> getExamples() {
+            return original.getExamples();
+        }
     }
 
     /**
@@ -154,7 +192,7 @@ public final class M27Arguments {
     public static <T> RequiredArgumentBuilder<CommandSourceStack, T> argument(String name, Object type) {
         ArgumentType<T> bridged;
         if (type instanceof SerializableArgument.BrigadierWrapper<?> wrapper) {
-            bridged = (ArgumentType<T>) wrapper.argument().toBrigadier();
+            bridged = (ArgumentType<T>) wrap(wrapper);
         } else if (type instanceof SerializableArgument<?> serializable) {
             bridged = (ArgumentType<T>) serializable.toBrigadier();
         } else if (type instanceof ArgumentType<?> raw) {

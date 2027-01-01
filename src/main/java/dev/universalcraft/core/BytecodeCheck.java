@@ -5,6 +5,7 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.FrameNode;
@@ -65,7 +66,7 @@ final class BytecodeCheck {
         for (FieldNode f : node.fields) {
             if (!seen.add(f.name + ":" + f.desc)) out.add(node.name + " declares the field " + f.name + " twice");
         }
-        Hierarchy verifier = new Hierarchy(node);
+        Hierarchy verifier = new Hierarchy(node, mixinTarget(node));
         for (MethodNode m : node.methods) {
             if (m.instructions.size() == 0) continue;
             String where = node.name + "." + m.name + m.desc;
@@ -138,9 +139,14 @@ final class BytecodeCheck {
 
     /** ASM's type-checking interpreter over {@link Universe} instead of loaded classes. */
     private final class Hierarchy extends SimpleVerifier {
-        Hierarchy(ClassNode c) {
+        private final String mixinTarget;
+        private final String mixinOwner;
+
+        Hierarchy(ClassNode c, String mixinTarget) {
             super(Opcodes.ASM9, Type.getObjectType(c.name), c.superName == null ? null : Type.getObjectType(c.superName),
                     c.interfaces.stream().map(Type::getObjectType).toList(), (c.access & Opcodes.ACC_INTERFACE) != 0);
+            this.mixinTarget = mixinTarget;
+            this.mixinOwner = c.name;
         }
 
         boolean fits(BasicValue value, Object declared) {
@@ -158,6 +164,8 @@ final class BytecodeCheck {
             Type t = expected.getType(), u = value.getType();
             if (t == null) return u == null;
             if (t.getSort() != Type.OBJECT && t.getSort() != Type.ARRAY) return t.equals(u);
+            if (mixinTarget != null && u != null && u.getSort() == Type.OBJECT && u.getInternalName().equals(mixinOwner)
+                    && assignable(t, Type.getObjectType(mixinTarget))) return true;
             return reference(u) && assignable(t, u);
         }
 
@@ -197,6 +205,22 @@ final class BytecodeCheck {
             c = info.superName;
         }
         return false;
+    }
+
+    private static String mixinTarget(ClassNode node) {
+        List<AnnotationNode> annotations = new ArrayList<>();
+        if (node.visibleAnnotations != null) annotations.addAll(node.visibleAnnotations);
+        if (node.invisibleAnnotations != null) annotations.addAll(node.invisibleAnnotations);
+        for (AnnotationNode annotation : annotations) {
+            if (!annotation.desc.equals("Lorg/spongepowered/asm/mixin/Mixin;") || annotation.values == null) continue;
+            for (int i = 0; i + 1 < annotation.values.size(); i += 2) {
+                if (annotation.values.get(i).equals("value") && annotation.values.get(i + 1) instanceof List<?> targets
+                        && !targets.isEmpty() && targets.get(0) instanceof Type t && t.getSort() == Type.OBJECT) return t.getInternalName();
+                if (annotation.values.get(i).equals("targets") && annotation.values.get(i + 1) instanceof List<?> targets
+                        && !targets.isEmpty() && targets.get(0) instanceof String target) return target.replace('.', '/');
+            }
+        }
+        return null;
     }
 
     private static Type component(Type array) {

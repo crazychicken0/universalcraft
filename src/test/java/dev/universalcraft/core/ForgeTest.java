@@ -8,6 +8,7 @@ import net.minecraftforge.eventbus.api.Cancelable;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.event.IModBusEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -81,6 +82,16 @@ class ForgeTest {
         bus.unregister(door);
         assertFalse(bus.post(new Knock()));
         assertEquals(2, door.heard.size());
+    }
+
+    @Test
+    void legacyForgeModBusEventsWithoutMarkerCanRegister() {
+        ForgeEventBus bus = new ForgeEventBus(IModBusEvent.class, true);
+        List<Knock> heard = new ArrayList<>();
+        bus.addListener(EventPriority.NORMAL, false, Knock.class, heard::add);
+        Knock event = new Knock();
+        bus.post(event);
+        assertEquals(List.of(event), heard);
     }
 
     @Test

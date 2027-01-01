@@ -449,6 +449,76 @@ class MixinTest {
         assertTrue(config.contains("Other") && lostShadow.warnings.toString().contains("left out"));
     }
 
+    @Test
+    void forcedNestedModDropsOnlyWrappersWithIncompatibleConstructorOperands() throws IOException {
+        Game game = game("2", "(I)V", "()I");
+        MethodNode tick = method(game.node("net/minecraft/class_1"), "method_1");
+        tick.instructions.clear();
+        tick.visitTypeInsn(Opcodes.NEW, "java/lang/StringBuilder");
+        tick.visitInsn(Opcodes.DUP);
+        tick.visitLdcInsn("start");
+        tick.visitMethodInsn(Opcodes.INVOKESPECIAL, "java/lang/StringBuilder", "<init>", "(Ljava/lang/String;)V", false);
+        tick.visitInsn(Opcodes.POP);
+        tick.visitInsn(Opcodes.RETURN);
+        tick.visitMaxs(3, 2);
+
+        ClassNode mixin = node(mixin("net/minecraft/class_1", "method_1(I)V", "(I" + CI + ")V", "method_2", null, false));
+        String operation = Mixins.EXTRAS + "injector/wrapoperation/Operation;";
+        for (var entry : Map.of("tooMany", "Ljava/lang/String;J", "wrongType", "I",
+                "current", "Ljava/lang/String;", "coerced", "Ljava/lang/Object;").entrySet()) {
+            String desc = "(" + entry.getValue() + operation + "I)Ljava/lang/StringBuilder;";
+            MethodVisitor wrapper = mixin.visitMethod(Opcodes.ACC_PRIVATE, entry.getKey(), desc, null, null);
+            if (entry.getKey().equals("coerced")) {
+                wrapper.visitParameterAnnotation(0, SPONGE + "injection/Coerce;", true).visitEnd();
+            }
+            AnnotationVisitor wrap = wrapper.visitAnnotation(Mixins.EXTRAS + "injector/wrapoperation/WrapOperation;", true);
+            AnnotationVisitor selected = wrap.visitArray("method");
+            selected.visit(null, "method_1(I)V");
+            selected.visitEnd();
+            at(wrap, true, "NEW", "Ljava/lang/StringBuilder;");
+            wrap.visit("require", 0);
+            wrap.visitEnd();
+            wrapper.visitCode();
+            wrapper.visitInsn(Opcodes.ACONST_NULL);
+            wrapper.visitInsn(Opcodes.ARETURN);
+            wrapper.visitMaxs(0, 0);
+            wrapper.visitEnd();
+        }
+        ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        mixin.accept(writer);
+        Report report = new Report();
+        new MixinVerifier(game, null, null, true, report).verify(node(writer.toByteArray()));
+        assertEquals(2, report.blockers.size(), report.blockers::toString);
+        assertTrue(report.blockers.stream().allMatch(s -> s.contains("constructor with different arguments")));
+
+        String nested = "META-INF/jarjar/library.jar";
+        Map<String, byte[]> files = new HashMap<>(Map.of(nested, Converter.zip(Map.of("mod/M.class", writer.toByteArray()))));
+        ForcedMixins.apply(files, report);
+        ClassNode kept = node(Game.unzip(files.get(nested)).get("mod/M.class"));
+        assertEquals(Set.of("method_2", "hook", "current", "coerced"), kept.methods.stream()
+                .map(m -> m.name).collect(java.util.stream.Collectors.toSet()));
+    }
+
+    @Test
+    void optionalHooksLowerTheMinimumOfAnEmptyGroup() throws IOException {
+        ClassNode c = node(mixin("net/minecraft/class_1", "method_1(I)V", "(I" + CI + ")V", "method_2", null, false));
+        MethodNode hook = method(c, "hook");
+        AnnotationNode group = new AnnotationNode(SPONGE + "injection/Group;");
+        group.values = new java.util.ArrayList<>(List.of("name", "optional_group", "min", 1, "max", 1));
+        if (hook.invisibleAnnotations == null) hook.invisibleAnnotations = new java.util.ArrayList<>();
+        hook.invisibleAnnotations.add(group);
+        ClassWriter writer = new ClassWriter(0);
+        c.accept(writer);
+        Map<String, byte[]> files = new HashMap<>(Map.of("mod/M.class", writer.toByteArray()));
+
+        ForcedMixins.optional(files, new Report());
+
+        ClassNode converted = node(files.get("mod/M.class"));
+        MethodNode convertedHook = method(converted, "hook");
+        assertEquals(0, Verifier.value(Verifier.annotations(convertedHook).stream().filter(Mixins::injector).findFirst().orElseThrow(), "require"));
+        assertTrue(Verifier.annotations(convertedHook).stream().noneMatch(a -> a.desc.equals(SPONGE + "injection/Group;")));
+    }
+
     private static byte[] uses(String superName) {
         ClassWriter w = new ClassWriter(0);
         w.visit(Opcodes.V21, Opcodes.ACC_PUBLIC, "mod/Uses", null, superName, null);

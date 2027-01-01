@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -44,6 +45,24 @@ public interface IClientFluidTypeExtensions {
         return null;
     }
 
+    // FluidStack comes from the user's NeoForge jar. The conversion rules preserve stack-specific overrides
+    // without requiring that optional jar to load this interface. NeoForge defaults use the fluid's base values.
+    default Identifier getStillTexture(Object stack) {
+        return getStillTexture();
+    }
+
+    default Identifier getFlowingTexture(Object stack) {
+        return getFlowingTexture();
+    }
+
+    default Identifier getOverlayTexture(Object stack) {
+        return getOverlayTexture();
+    }
+
+    default int getTintColor(Object stack) {
+        return getTintColor();
+    }
+
     default Identifier getStillTexture(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
         return getStillTexture();
     }
@@ -58,6 +77,11 @@ public interface IClientFluidTypeExtensions {
 
     default int getTintColor(FluidState state, BlockAndTintGetter getter, BlockPos pos) {
         return getTintColor();
+    }
+
+    /** 1.21.1's common block view maps to BlockAndLightGetter. A real client level also supplies biome tint. */
+    default int getTintColor(FluidState state, BlockAndLightGetter getter, BlockPos pos) {
+        return getTintColor(state, getter instanceof BlockAndTintGetter tinted ? tinted : null, pos);
     }
 
     /** Whether this drew the fluid itself; false lets the game's fluid renderer draw it, as in NeoForge. */
