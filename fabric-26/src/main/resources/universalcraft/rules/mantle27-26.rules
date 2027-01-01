@@ -8,6 +8,9 @@ class net/minecraft/commands/synchronization/ArgumentTypeInfo$Template dev/unive
 class net/minecraft/commands/synchronization/ArgumentTypeInfos dev/universalcraft/shim/M27ArgumentTypeInfos
 class net/minecraft/commands/synchronization/SingletonArgumentInfo dev/universalcraft/shim/M27SingletonArgumentInfo
 class net/minecraft/commands/synchronization/SingletonArgumentInfo$Template dev/universalcraft/shim/M27SingletonArgumentInfo$Template
+# DimensionArgument is a singleton in 26.4 and its constructor private; old mods made one with new (Moonlight's
+# ChangeDimensionCommand), and the command packet encodes only the game's own instance.
+new net/minecraft/commands/arguments/DimensionArgument()V M27Arguments.dimension
 # Commands.argument: Fabric API refuses raw argument types there (they must be SerializableArguments), so old mods'
 # raw types are given their serializable form first (M27Arguments.argument; the mixin covers the rest of the tree).
 <26.1 call net/minecraft/commands/Commands.argument(Ljava/lang/String;Lcom/mojang/brigadier/arguments/ArgumentType;)Lcom/mojang/brigadier/builder/RequiredArgumentBuilder; M27Arguments.argument

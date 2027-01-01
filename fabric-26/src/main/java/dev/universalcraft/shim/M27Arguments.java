@@ -29,6 +29,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.ParseContext;
 import net.minecraft.commands.ServerPlayerSuggestionContext;
 import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.DoubleArgument;
 import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.commands.arguments.IntegerArgument;
@@ -73,6 +74,15 @@ public final class M27Arguments {
     private static final Map<M27ArgumentTypeInfo<?, ?>, SerializableArgument.Type<OldArgument>> TYPES = new ConcurrentHashMap<>();
 
     private M27Arguments() { }
+
+    /**
+     * The old DimensionArgument constructor (rule in mantle27-26.rules): 26.4 has a singleton, and the command packet
+     * can only encode that instance. Giving it back lets the old code pass it to {@link #argument}, which wraps it for
+     * Brigadier.
+     */
+    public static DimensionArgument dimension() {
+        return DimensionArgument.INSTANCE;
+    }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static SerializableArgument.Type<OldArgument> typeOf(M27ArgumentTypeInfo<?, ?> info) {

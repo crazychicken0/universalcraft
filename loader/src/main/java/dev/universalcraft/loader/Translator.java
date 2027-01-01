@@ -4,10 +4,15 @@ import net.fabricmc.api.EnvType;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
@@ -93,7 +98,7 @@ final class Translator {
         List<String> modShas = new ArrayList<>();
         for (Path p : paths) raw.add(new Raw(p, sha256(p)));
         for (Path p : all) modShas.add(sha256(p));
-        Path neo = findNeoforge(cli, cache);
+        Path neo = ensureNeoforge(raw, cli, cache);
         String setHash = setHash(uc, version, modShas, neo);
 
         boolean hit = true;
@@ -166,6 +171,74 @@ final class Translator {
         if (!Files.isRegularFile(jar)) return false;
         r.jar = jar;
         return true;
+    }
+
+    /** NeoForge's library for the mods this loader converts (Create, Moonlight, Quark, Supplementaries, Zeta...). */
+    private static final String NEOFORGE_GAME = "1.21.1";
+    private static final String NEOFORGE_VERSION = "21.1.219";
+    private static final String NEOFORGE_URL = "https://maven.neoforged.net/releases/net/neoforged/neoforge/"
+            + NEOFORGE_VERSION + "/neoforge-" + NEOFORGE_VERSION + "-universal.jar";
+    private static final String NEOFORGE_SHA256 = "a062142f38543701e3d4da385f19e8dd9d76d19625c204e9c0aca22ad491b4fd";
+
+    /**
+     * The NeoForge library: a file the user gave, or one the loader downloads into the cache when a NeoForge mod for
+     * the supported game version needs it. A download checks the known SHA-256, so a partial or wrong file is not used.
+     */
+    static Path ensureNeoforge(List<Raw> raw, Path cli, Path cache) {
+        return ensureNeoforge(raw, cli, cache, NEOFORGE_GAME, NEOFORGE_VERSION, NEOFORGE_URL, NEOFORGE_SHA256);
+    }
+
+    static Path ensureNeoforge(List<Raw> raw, Path cli, Path cache, String game, String version, String url, String sha256) {
+        Path found = findNeoforge(cli, cache);
+        if (found != null) return found;
+        boolean needed = false;
+        for (Raw r : raw) {
+            if ("NeoForge".equals(r.info.loader()) && (game.equals(r.info.minecraft()) || r.info.minecraft().isEmpty())) {
+                needed = true;
+                break;
+            }
+        }
+        if (!needed) return null;
+        Path target = cache.resolve("neoforge.jar");
+        try {
+            log("downloading NeoForge " + version + " for Minecraft " + game + " from " + url);
+            download(url, target, sha256);
+            log("downloaded NeoForge " + version + " to " + target);
+            return target;
+        } catch (IOException | RuntimeException e) {
+            error("could not download NeoForge " + version + " from " + url + ": " + e.getMessage()
+                    + "; NeoForge mods may be missing parts");
+            return null;
+        }
+    }
+
+    static void download(String url, Path file, String expectedSha256) throws IOException {
+        HttpClient client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL)
+                .connectTimeout(Duration.ofSeconds(30)).build();
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofMinutes(2))
+                .header("User-Agent", "UniversalCraft").GET().build();
+        HttpResponse<byte[]> response;
+        try {
+            response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("interrupted while downloading " + url, e);
+        }
+        if (response.statusCode() != 200) throw new IOException("HTTP " + response.statusCode() + " for " + url);
+        byte[] data = response.body();
+        String actual = sha256(data);
+        if (!actual.equalsIgnoreCase(expectedSha256)) {
+            throw new IOException("checksum mismatch for " + url + ": expected " + expectedSha256 + ", got " + actual);
+        }
+        Path parent = file.toAbsolutePath().getParent();
+        if (parent != null) Files.createDirectories(parent);
+        Path tmp = Files.createTempFile(parent, "neoforge", ".part");
+        try {
+            Files.write(tmp, data);
+            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(tmp);
+        }
     }
 
     static Path findNeoforge(Path cli, Path cache) {
@@ -334,6 +407,14 @@ final class Translator {
     private static String hash(String s) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static String sha256(byte[] data) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(data));
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }

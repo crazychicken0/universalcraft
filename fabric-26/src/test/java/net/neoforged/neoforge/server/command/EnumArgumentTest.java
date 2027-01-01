@@ -9,6 +9,7 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import dev.universalcraft.shim.M27Arguments;
 import io.netty.buffer.Unpooled;
 import net.minecraft.SharedConstants;
+import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -50,6 +51,27 @@ class EnumArgumentTest {
             assertThrows(CommandSyntaxException.class, () -> client.parse(new StringReader("dark_blue")));
             assertEquals("GREEN", client.listSuggestions(null, new SuggestionsBuilder("gr", 0))
                     .join().getList().getFirst().getText());
+            assertEquals(0, buffer.readableBytes());
+        } finally {
+            buffer.release();
+        }
+    }
+
+    @Test
+    void oldDimensionArgumentConstructorUsesTheCanonicalWireInstance() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+        DimensionArgument argument = M27Arguments.dimension();
+        assertSame(DimensionArgument.INSTANCE, argument);
+        var server = M27Arguments.argument("dimension", argument).getType();
+        SerializableArgument<?> serializable = SerializableArgument.unwrapOrThrow(server);
+        assertSame(DimensionArgument.INSTANCE, serializable);
+        @SuppressWarnings({"rawtypes", "unchecked"})
+        StreamCodec<RegistryFriendlyByteBuf, SerializableArgument<?>> wire = (StreamCodec) serializable.type().streamCodec();
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY);
+        try {
+            wire.encode(buffer, serializable);
+            assertSame(DimensionArgument.INSTANCE, wire.decode(buffer));
             assertEquals(0, buffer.readableBytes());
         } finally {
             buffer.release();
