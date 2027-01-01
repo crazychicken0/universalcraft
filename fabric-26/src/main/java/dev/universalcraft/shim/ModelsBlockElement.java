@@ -23,7 +23,8 @@ public class ModelsBlockElement {
     public final Vector3f from;
     public final Vector3f to;
     public final Map<Direction, ModelsBlockElementFace> faces;
-    public final ModelsBlockElementRotation rotation;
+    // Not final: older mods (Supplementaries' awning models) turn an element by writing this field, as Forge allowed.
+    public ModelsBlockElementRotation rotation;
     public final boolean shade;
     private final ForgeFaceData faceData;
 

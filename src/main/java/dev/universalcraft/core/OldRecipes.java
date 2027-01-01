@@ -35,6 +35,7 @@ final class OldRecipes {
     private final Map<String, Set<String>> populatedTagsByRecipe = new TreeMap<>();
     /** forge: item tags that neither the mods nor Forge define: empty on Forge too, unless another mod fills them. */
     private final Set<String> unfilled = new java.util.TreeSet<>();
+    private final Set<String> commonItemTags = new java.util.TreeSet<>();
     private boolean usedConditions;
 
     /** Moves Forge conditions to Fabric API's resource conditions instead of reporting them; needs Fabric API. */
@@ -106,6 +107,7 @@ final class OldRecipes {
             if (!path.matches()) continue;
             try {
                 JsonObject recipe = Converter.json(e.getValue());
+                collectCommonItemTags(recipe);
                 if (recipe(recipe)) {
                     if (fabricConditions) {
                         Set<String> populated = requiredTags(recipe);
@@ -121,9 +123,10 @@ final class OldRecipes {
             }
         }
         for (var e : files.entrySet()) if (ADVANCEMENT.matcher(e.getKey()).matches()) advancement(e);
+        bridgeCommonItemTags(files);
         problems.forEach((what, n) -> report.blockers.add(n + " data files use " + what + ", which nothing here reads"));
-        if (!unfilled.isEmpty()) report.warnings.add("recipes use " + unfilled.size() + " forge: tags that neither the supplied mods nor Forge define; they stay empty "
-                + "unless another installed mod fills them: " + String.join(", ", unfilled));
+        if (!unfilled.isEmpty()) report.warnings.add("recipes use " + unfilled.size() + " forge: tags that neither the supplied mods nor Forge define; "
+                + "common item tags may be filled by an installed mod's c: counterpart: " + String.join(", ", unfilled));
         if (unchecked > 0) report.warnings.add(unchecked + " advancement, loot table, worldgen or predicate files: the game's own parts were translated; parts of mods' own types were not checked");
     }
 
@@ -143,6 +146,49 @@ final class OldRecipes {
 
     private void problem(String what) {
         problems.merge(what, 1, Integer::sum);
+    }
+
+    /** Older Forge recipes and newer NeoForge mods use forge: and c: names for the same common item tags. */
+    private void collectCommonItemTags(JsonElement value) {
+        if (value.isJsonArray()) {
+            value.getAsJsonArray().forEach(this::collectCommonItemTags);
+        } else if (value.isJsonObject()) {
+            for (var field : value.getAsJsonObject().entrySet()) {
+                if (field.getKey().equals("tag") && field.getValue().isJsonPrimitive()
+                        && field.getValue().getAsJsonPrimitive().isString()) {
+                    String tag = field.getValue().getAsString();
+                    if (commonItemTag(tag)) commonItemTags.add(tag.substring("forge:".length()));
+                } else {
+                    collectCommonItemTags(field.getValue());
+                }
+            }
+        }
+    }
+
+    private static boolean commonItemTag(String tag) {
+        if (!tag.startsWith("forge:")) return false;
+        String path = tag.substring("forge:".length());
+        for (String prefix : Set.of("ingots/", "nuggets/", "dusts/", "plates/", "gears/", "rods/",
+                "gems/", "ores/", "raw_materials/", "storage_blocks/", "blocks/", "wires/")) {
+            if (path.startsWith(prefix) && path.length() > prefix.length()) return true;
+        }
+        return false;
+    }
+
+    private void bridgeCommonItemTags(Map<String, byte[]> files) {
+        for (String path : commonItemTags) {
+            String name = "data/forge/tags/item/" + path + ".json";
+            if (files.containsKey(name) || files.containsKey("data/forge/tags/items/" + path + ".json")) continue;
+            JsonObject optional = new JsonObject();
+            optional.addProperty("id", "#c:" + path);
+            optional.addProperty("required", false);
+            JsonArray values = new JsonArray();
+            values.add(optional);
+            JsonObject alias = new JsonObject();
+            alias.addProperty("replace", false);
+            alias.add("values", values);
+            files.put(name, Converter.bytes(alias));
+        }
     }
 
     private void advancement(Map.Entry<String, byte[]> e) {

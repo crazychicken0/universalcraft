@@ -257,6 +257,10 @@ call net/minecraft/client/renderer/rendertype/RenderType.armorEntityGlint()Lnet/
 call net/minecraft/client/renderer/block/ModelBlockRenderer.enableCaching()V NeoClientCalls.enableCaching
 call net/minecraft/client/renderer/block/ModelBlockRenderer.clearCache()V NeoClientCalls.clearCache
 call net/minecraft/client/renderer/LevelRenderer.getLightColor(Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)I NeoClientCalls.lightColor
+call net/minecraft/client/renderer/LevelRenderer.getLightColor(Lnet/minecraft/world/level/BlockAndLightGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)I NeoClientCalls.lightColor
+call net/minecraft/client/renderer/LevelRenderer.getLightColor(Lnet/minecraft/world/level/BlockAndLightGetter;Lnet/minecraft/core/BlockPos;)I NeoClientCalls.lightColorNoState
+call net/minecraft/world/item/BannerItem.appendHoverTextFromBannerBlockEntityTag(Lnet/minecraft/world/item/ItemStack;Ljava/util/List;)V NeoClientCalls.bannerTooltip
+<1.21.2:neoforge call net/minecraft/world/item/ItemStack.canElytraFly(Lnet/minecraft/world/entity/LivingEntity;)Z NeoClientCalls.canElytraFly
 <1.21.2:neoforge call net/minecraft/network/RegistryFriendlyByteBuf.registryAccess()Lnet/minecraft/core/RegistryAccess; NeoCalls.bufRegistryAccess
 <1.21.2:neoforge call net/minecraft/resources/Identifier.standalone(Lnet/minecraft/resources/Identifier;)Lnet/minecraft/resources/Identifier; NeoClientCalls.standaloneModel
 <1.21.2:neoforge call net/minecraft/resources/Identifier.getVariant()Ljava/lang/String; NeoClientCalls.modelVariant

@@ -264,6 +264,32 @@ public final class Play implements ClientModInitializer {
         LocalPlayer player = mc.player;
         switch (a[0]) {
             case "wait" -> waitTicks = Integer.parseInt(a[1]);
+            case "perf" -> {
+                // Sample the live client while it keeps rendering and ticking normally.
+                int count = Integer.parseInt(a[2]);
+                if (count < 20 || count > 1200) return "expected 20..1200 ticks";
+                int[] fps = new int[count];
+                long[] frameNs = new long[count];
+                int[] index = {0};
+                until(a, 4, count + 20, client -> {
+                    int i = index[0]++;
+                    fps[i] = client.getFps();
+                    frameNs[i] = client.getFrameTimeNs();
+                    if (index[0] < count) return "sampled " + index[0] + " of " + count;
+                    java.util.Arrays.sort(fps);
+                    java.util.Arrays.sort(frameNs);
+                    double p95Ms = frameNs[Math.min(count - 1, count * 95 / 100)] / 1_000_000.0;
+                    LOG.info("UCPLAY PERF {} samples={} window_active={} fps_limit={} fps_min={} fps_p05={} fps_median={} frame_ms_p50={} frame_ms_p95={}",
+                            a[1], count, client.isWindowActive(), client.options.framerateLimit().get(),
+                            fps[0], fps[Math.min(count - 1, count / 20)], fps[count / 2],
+                            frameNs[count / 2] / 1_000_000.0, p95Ms);
+                    if (a.length > 3 && p95Ms > Double.parseDouble(a[3])) {
+                        untilTicks = 1;
+                        return "p95 frame time " + p95Ms + " ms exceeds " + a[3] + " ms";
+                    }
+                    return null;
+                });
+            }
             case "cmd" -> command(mc, rest);
             case "sneak" -> {
                 if (a.length != 2 || !(a[1].equals("true") || a[1].equals("false"))) return "expected sneak true or false";
@@ -279,6 +305,43 @@ public final class Play implements ClientModInitializer {
                 look(player, hit);
                 InteractionResult result = mc.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, new BlockHitResult(hit, face, pos, false));
                 LOG.info("UCPLAY use result {}", result);
+            }
+            case "glueclick" -> {
+                // Exercise Create's actual selection handler, which ordinary useItemOn does not invoke.
+                BlockPos pos = new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
+                Direction face = Direction.valueOf(a[4].toUpperCase(java.util.Locale.ROOT));
+                Vec3 hit = Vec3.atCenterOf(pos).add(face.getStepX() * 0.5, face.getStepY() * 0.5, face.getStepZ() * 0.5);
+                look(player, hit);
+                mc.hitResult = new BlockHitResult(hit, face, pos, false);
+                Object handler = Class.forName("com.simibubi.create.CreateClient").getField("GLUE_HANDLER").get(null);
+                handler.getClass().getMethod("tick").invoke(handler);
+                boolean accepted = (boolean) handler.getClass().getMethod("onMouseInput", boolean.class).invoke(handler, false);
+                if (!accepted) return "Create did not accept the Super Glue click";
+            }
+            case "bracketinfo" -> {
+                BlockPos pos = new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
+                var be = mc.level.getBlockEntity(pos);
+                if (be == null) return "no client block entity at " + pos;
+                Class<?> bracketClass = Class.forName("com.simibubi.create.content.decoration.bracket.BracketedBlockEntityBehaviour");
+                Class<?> behaviourClass = Class.forName("com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour");
+                Class<?> typeClass = Class.forName("com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType");
+                Object type = bracketClass.getField("TYPE").get(null);
+                Object behaviour = behaviourClass.getMethod("get", net.minecraft.world.level.block.entity.BlockEntity.class, typeClass)
+                        .invoke(null, be, type);
+                Object bracket = behaviour == null ? null : bracketClass.getMethod("getBracket").invoke(behaviour);
+                // The helper compiles against the game only, so the mod's own model swap is looked up by name.
+                Object swapped = null;
+                try {
+                    swapped = Class.forName("dev.universalcraft.models.NeoModelSwap")
+                            .getMethod("swapped", net.minecraft.world.level.block.state.BlockState.class)
+                            .invoke(null, mc.level.getBlockState(pos));
+                } catch (ReflectiveOperationException e) {
+                    LOG.warn("UCPLAY BRACKET swap lookup failed", e);
+                }
+                LOG.info("UCPLAY BRACKET {} client={} swapped={}", pos, bracket,
+                        swapped == null ? "none" : swapped.getClass().getName());
+                if ("present".equals(a[4]) && bracket == null) return "client bracket state is absent";
+                if ("absent".equals(a[4]) && bracket != null) return "client bracket state should be empty";
             }
             case "slot" -> player.getInventory().setSelectedSlot(Integer.parseInt(a[1]));
             case "inv" -> mc.gui.setScreen(new InventoryScreen(player));

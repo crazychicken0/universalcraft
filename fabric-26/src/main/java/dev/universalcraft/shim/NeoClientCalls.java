@@ -189,6 +189,28 @@ public final class NeoClientCalls {
         return net.minecraft.util.LightCoordsUtil.getLightCoords(level, pos);
     }
 
+    /** Older render buffers asked for light without a block state. */
+    public static int lightColorNoState(net.minecraft.world.level.BlockAndLightGetter level,
+            net.minecraft.core.BlockPos pos) {
+        return net.minecraft.util.LightCoordsUtil.getLightCoords(level, pos);
+    }
+
+    /** BannerItem's old tooltip helper moved to the banner-pattern data component. */
+    public static void bannerTooltip(net.minecraft.world.item.ItemStack stack,
+            java.util.List<net.minecraft.network.chat.Component> tooltip) {
+        var layers = stack.get(net.minecraft.core.component.DataComponents.BANNER_PATTERNS);
+        if (layers == null) return;
+        Minecraft client = Minecraft.getInstance();
+        var context = client.level == null ? net.minecraft.world.item.Item.TooltipContext.EMPTY
+                : net.minecraft.world.item.Item.TooltipContext.of(client.level);
+        layers.addToTooltip(context, tooltip::add, net.minecraft.world.item.TooltipFlag.NORMAL, stack);
+    }
+
+    /** ItemStack.canElytraFly(entity) asked the equipped item, whose NeoForge hooks are adapted on Item. */
+    public static boolean canElytraFly(net.minecraft.world.item.ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
+        return dev.universalcraft.forge.ForgeItemHooks.item(stack.getItem()).canElytraFly(stack, entity);
+    }
+
     /** ModelResourceLocation.standalone(Identifier) / getVariant() / id() -> Identifier has no variants in 26.4. */
     public static Identifier standaloneModel(Identifier id) {
         return id;

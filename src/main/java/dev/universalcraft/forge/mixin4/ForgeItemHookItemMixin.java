@@ -85,4 +85,9 @@ abstract class ForgeItemHookItemMixin implements ForgeItemHooks.ItemAccess {
     public boolean canBeDepleted() {
         return ((Item) (Object) this).components().getOrDefault(DataComponents.MAX_DAMAGE, 0) > 0;
     }
+
+    @Override
+    public boolean canElytraFly(ItemStack stack, LivingEntity entity) {
+        return false;
+    }
 }

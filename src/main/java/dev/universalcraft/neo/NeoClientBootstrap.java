@@ -14,9 +14,29 @@ public final class NeoClientBootstrap implements ClientModInitializer {
         registerParticles();
         registerMenuScreens();
         NeoMods.post(FMLClientSetupEvent::new);
+        // Mods such as Zeta subscribe to layer registration during client setup, so post it after that.
+        registerLayerDefinitions();
         NeoBootstrap.finish();
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents.ENTITY_LOAD.register(
                 (entity, level) -> NeoGameEvents.postEntityJoin(entity, level, false));
+    }
+
+    /** NeoForge's EntityRenderersEvent.RegisterLayerDefinitions, when the carried library has it. */
+    private static void registerLayerDefinitions() {
+        try {
+            var ctor = Class.forName("net.neoforged.neoforge.client.event.EntityRenderersEvent$RegisterLayerDefinitions").getConstructor();
+            NeoMods.post(mod -> {
+                try {
+                    return (net.neoforged.bus.api.Event & net.neoforged.fml.event.IModBusEvent) ctor.newInstance();
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+        } catch (ClassNotFoundException e) {
+            // no mod asked for it
+        } catch (NoSuchMethodException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** NeoForge's EntityRenderersEvent.RegisterRenderers, when the carried library has it. */

@@ -83,20 +83,30 @@ public class ItemHandlerHelper {
         giveItemToPlayer(player, stack, -1);
     }
 
+    /**
+     * Forge's insertion order for a player: the preferred slot first, then the other slots. The input stack is never
+     * changed: mods pass the live stack of a container, and vanilla Inventory.add(int, ItemStack) would grow whatever
+     * is in the preferred slot and shrink the caller's stack to match.
+     */
+    public static ItemStack insertIntoPlayer(IItemHandler inventory, ItemStack stack, int preferredSlot) {
+        ItemStack remainder = stack;
+        if (preferredSlot >= 0 && preferredSlot < inventory.getSlots()) {
+            remainder = inventory.insertItem(preferredSlot, remainder, false);
+        }
+        if (!remainder.isEmpty()) {
+            remainder = insertItemStacked(inventory, remainder, false);
+        }
+        return remainder;
+    }
+
     public static void giveItemToPlayer(Player player, ItemStack stack, int preferredSlot) {
         if (stack.isEmpty())
             return;
 
         Level level = player.level();
         int initialCount = stack.getCount();
-        ItemStack remainder = stack;
-
-        if (preferredSlot >= 0) {
-            player.getInventory().add(preferredSlot, remainder);
-        }
-        if (!remainder.isEmpty()) {
-            player.getInventory().add(remainder);
-        }
+        ItemStack remainder = insertIntoPlayer(
+                new net.minecraftforge.items.wrapper.PlayerMainInvWrapper(player.getInventory()), stack, preferredSlot);
 
         if (remainder.getCount() < initialCount) {
             level.playSound(null, player.getX(), player.getY() + 0.5, player.getZ(),

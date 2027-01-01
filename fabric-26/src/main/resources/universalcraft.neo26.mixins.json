@@ -2,7 +2,7 @@
   "required": true,
   "package": "dev.universalcraft.mixin.neo26",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["ShapedPatternSizeMixin", "LeverShapeMixin", "UnboundStackMixin", "ServerEntityMixin", "BrainMemoryInvoker", "VillagerBrainMixin"],
+  "mixins": ["ShapedPatternSizeMixin", "LeverShapeMixin", "UnboundStackMixin", "ServerEntityMixin", "BrainMemoryInvoker", "VillagerBrainMixin", "LegacyWalkDistanceMixin"],
   "client": ["client.NativeImageTransparencyMixin", "client.NativeImageWriteAccess", "client.TextureAtlasMixin"],
   "injectors": { "defaultRequire": 1 }
 }

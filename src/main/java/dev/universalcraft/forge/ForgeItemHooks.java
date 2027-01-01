@@ -45,6 +45,7 @@ public final class ForgeItemHooks {
         boolean hasCustomEntity(ItemStack stack);
         @Nullable Entity createEntity(Level level, Entity location, ItemStack stack);
         boolean isDamageable(ItemStack stack);
+        boolean canElytraFly(ItemStack stack, LivingEntity entity);
         /** The 1.20.1 Item.canBeDepleted, which mods override and Forge's isDamageable asks. */
         boolean canBeDepleted();
     }
