@@ -2,7 +2,7 @@
   "required": true,
   "package": "dev.universalcraft.render.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["BlockEntityModelDataMixin", "ForgeBlockEntityModelDataMixin", "LevelModelDataMixin", "BlockGetterAuxLightMixin", "BlockStateLightMixin"],
+  "mixins": ["BlockEntityModelDataMixin", "ForgeBlockEntityModelDataMixin", "LevelModelDataMixin", "BlockGetterAuxLightMixin", "BlockStateLightMixin", "LegacyShaderOverridesMixin"],
   "client": ["client.ClientLevelModelDataMixin", "client.BlockColorsAccess", "client.RecipeToastAccess", "client.PostEffectsMixin", "client.ClientPackFindersMixin", "client.GeneratedItemModelsMixin", "client.LegacyEggTintMixin"],
   "injectors": { "defaultRequire": 1 }
 }
