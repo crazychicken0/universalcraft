@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** tinkers12: a call rule whose shim gives a supertype (26.4's command arguments), and tinkers12's rules loading. */
@@ -77,12 +78,20 @@ class Tinkers12Test {
     @Test
     void theOldProjectileDispenserIsTheShimForOldMods() throws java.io.IOException {
         Rules rules = Rules.load(); // also checks every shim tinkers12.rules names
-        rules.source("1.20.1", true);
-        ClassWriter w = new ClassWriter(0);
-        w.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, "mod/Arrows", null, "net/minecraft/class_2965", null);
-        w.visitEnd();
-        ClassNode n = new ClassNode();
-        new ClassReader(rules.classes(w.toByteArray(), Map.of())).accept(n, 0);
-        assertEquals("dev/universalcraft/shim/T12ProjectileDispense", n.superName);
+        for (String version : List.of("1.20.1", "1.21.1")) {
+            rules.source(version, true);
+            ClassWriter w = new ClassWriter(0);
+            w.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, "mod/Arrows", null, "net/minecraft/class_2965", null);
+            w.visitEnd();
+            ClassNode n = new ClassNode();
+            new ClassReader(rules.classes(w.toByteArray(), Map.of())).accept(n, 0);
+            assertEquals("dev/universalcraft/shim/T12ProjectileDispense", n.superName, version);
+        }
+    }
+
+    @Test
+    void theProjectileDispenserShimSupportsBothLegacyOverridesAndNewItemConstructor() throws Exception {
+        assertFalse(java.lang.reflect.Modifier.isAbstract(dev.universalcraft.shim.T12ProjectileDispense.class.getModifiers()));
+        dev.universalcraft.shim.T12ProjectileDispense.class.getConstructor(net.minecraft.world.item.Item.class);
     }
 }

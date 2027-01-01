@@ -14,10 +14,13 @@ import net.minecraft.core.cauldron.CauldronInteractions;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.codec.RegistryFixedCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.random.WeightedList;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -34,6 +37,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -47,6 +51,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.biome.MobSpawnSettings;
+import net.minecraft.world.level.timers.TimerCallbacks;
+import net.minecraft.world.level.timers.TimerQueue;
+import net.minecraft.world.RandomSequences;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -70,6 +77,14 @@ public final class NeoCalls {
 
     public static Codec<MobSpawnSettings.SpawnerData> spawnerCodec() {
         return MobSpawnSettings.SpawnerData.CODEC.codec();
+    }
+
+    /** Old SpawnerData entries carry weight alongside type and count. Other codecs keep their data wrapper. */
+    public static <T> Codec<WeightedList<T>> weightedListCodec(Codec<T> element) {
+        if (element instanceof MapCodec.MapCodecCodec<T> map && map.codec() == MobSpawnSettings.SpawnerData.CODEC) {
+            return WeightedList.codec(map.codec());
+        }
+        return WeightedList.codec(element);
     }
 
     public static Codec<net.minecraft.world.item.crafting.Ingredient> ingredientCodec() {
@@ -107,6 +122,36 @@ public final class NeoCalls {
 
     public static TagKey<Item> trapdoorItems() {
         return TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("trapdoors"));
+    }
+
+    /** NeoForge 1.21.1 accepted a block TagKey here; 26.4's factory takes the registry's bound HolderSet. */
+    public static Tool.Rule minesAndDrops(TagKey<Block> blocks, float speed) {
+        return Tool.Rule.minesAndDrops(WorldRegistries.getOrCreateTag(BuiltInRegistries.BLOCK, blocks), speed);
+    }
+
+    /** 1.21.1 fake-level data supplied a callback registry; 26.4 TimerQueue owns its built-in codec instead. */
+    public static <T> TimerQueue<T> timerQueue(TimerCallbacks<T> callbacks) {
+        return new TimerQueue<>();
+    }
+
+    /** A 1.21.1 fake level supplied a seed; 26.4 initializes RandomSequences from saved defaults instead. */
+    public static RandomSequences randomSequences(long seed) {
+        return new RandomSequences();
+    }
+
+    /** ResourceKeyArgument became a serializable argument wrapper in 26.4. */
+    @SuppressWarnings("unchecked")
+    public static SerializableArgument.ContextfulBrigadierWrapper<ResourceKey<?>> resourceKey(ResourceKey<? extends Registry<?>> registry) {
+        return (SerializableArgument.ContextfulBrigadierWrapper<ResourceKey<?>>) T23Arguments.resourceKey(registry);
+    }
+
+    /** The old summonable-entity suggestion constant became an explicit server-side suggestion provider. */
+    public static com.mojang.brigadier.suggestion.SuggestionProvider<net.minecraft.commands.CommandSourceStack> summonableEntities() {
+        return net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, context, builder) -> {
+            BuiltInRegistries.ENTITY_TYPE.listElements().filter(type -> type.value().canSummon())
+                    .forEach(type -> builder.suggest(type.key().identifier().toString()));
+            return builder.buildFuture();
+        });
     }
 
     /** VillagerType(name), which holds nothing now. */
@@ -172,7 +217,7 @@ public final class NeoCalls {
 
     /** A 1.21.1 smithing trim constructor inferred its pattern from the template item. */
     public static Holder<net.minecraft.world.item.equipment.trim.TrimPattern> trimPattern(Ingredient template) {
-        var registry = WorldRegistries.current().lookupOrThrow(net.minecraft.core.registries.Registries.TRIM_PATTERN);
+        var registry = NeoRecipes.registries().lookupOrThrow(net.minecraft.core.registries.Registries.TRIM_PATTERN);
         if (template != null) {
             var item = template.getSingleItem();
             if (item.isPresent()) {
@@ -235,6 +280,14 @@ public final class NeoCalls {
         if (!(player instanceof ServerPlayer server)) return OptionalInt.empty();
         AbstractContainerMenu before = server.containerMenu;
         ForgeMenus.open(server, provider, buf -> writer.accept((RegistryFriendlyByteBuf) buf));
+        return server.containerMenu == before ? OptionalInt.empty() : OptionalInt.of(server.containerMenu.containerId);
+    }
+
+    /** Old two-argument openMenu(MenuProvider, BlockPos); 26.4 opens with the provider alone. */
+    public static OptionalInt openMenuAt(Player player, MenuProvider provider, BlockPos pos) {
+        if (!(player instanceof ServerPlayer server)) return OptionalInt.empty();
+        AbstractContainerMenu before = server.containerMenu;
+        ForgeMenus.open(server, provider, buf -> buf.writeBlockPos(pos));
         return server.containerMenu == before ? OptionalInt.empty() : OptionalInt.of(server.containerMenu.containerId);
     }
 

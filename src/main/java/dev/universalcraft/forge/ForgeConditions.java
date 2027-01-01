@@ -94,13 +94,19 @@ public final class ForgeConditions {
 
     /** Whether Forge conditions, a list or a single one, all pass. */
     public static boolean test(JsonElement conditions, ICondition.IContext context) {
-        if (conditions.isJsonArray()) {
-            return CraftingHelper.processConditions(conditions.getAsJsonArray(), context);
+        try {
+            if (conditions.isJsonArray()) {
+                return CraftingHelper.processConditions(conditions.getAsJsonArray(), context);
+            }
+            if (conditions.isJsonObject()) {
+                return CraftingHelper.getCondition(conditions.getAsJsonObject()).test(context);
+            }
+            throw new JsonSyntaxException("Conditions must be an array of JsonObjects");
+        } catch (JsonSyntaxException e) {
+            // A converted mod can have conditions owned by another mod that is not present on this loader.
+            if (e.getMessage() != null && e.getMessage().startsWith("Unknown condition type:")) return false;
+            throw e;
         }
-        if (conditions.isJsonObject()) {
-            return CraftingHelper.getCondition(conditions.getAsJsonObject()).test(context);
-        }
-        throw new JsonSyntaxException("Conditions must be an array of JsonObjects");
     }
 
     /** Whether at least one of several lists of Forge conditions passes. */

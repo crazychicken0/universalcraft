@@ -2,6 +2,7 @@ package dev.universalcraft.gui;
 
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingContext;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.impl.client.keymapping.KeyMappingExtensions;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.client.settings.IKeyConflictContext;
@@ -16,6 +17,11 @@ public final class ForgeKeys {
 
     public static void register(KeyMapping key, IKeyConflictContext context) {
         KeyMappingHelper.registerKeyMapping(key, of(context));
+    }
+
+    /** Fabric's registration helper sets this same field. Registering a mapping twice would be an error. */
+    public static void updateContext(KeyMapping key, IKeyConflictContext context) {
+        ((KeyMappingExtensions) key).fabric_setContext(of(context));
     }
 
     static KeyMappingContext of(IKeyConflictContext context) {

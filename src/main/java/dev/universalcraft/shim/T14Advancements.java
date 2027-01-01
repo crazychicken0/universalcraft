@@ -20,14 +20,20 @@ public final class T14Advancements {
     /** ServerAdvancementManager.getAllAdvancements: the advancements themselves, in the manager's order. */
     public static Collection<Advancement> all(ServerAdvancementManager manager) {
         List<Advancement> out = new ArrayList<>();
-        for (AdvancementHolder h : manager.getAllAdvancements()) out.add(h.value());
+        for (AdvancementHolder h : manager.getAllAdvancements()) out.add(remember(h));
         return out;
     }
 
     /** ServerAdvancementManager.get: old callers received the Advancement instead of its holder. */
     public static Advancement get(ServerAdvancementManager manager, ResourceLocation id) {
         AdvancementHolder holder = manager.get(id);
-        return holder == null ? null : holder.value();
+        return holder == null ? null : remember(holder);
+    }
+
+    /** Keeps the id while a reload manager's advancement is not yet in the running server's published manager. */
+    static Advancement remember(AdvancementHolder holder) {
+        C32Advancements.remember(holder);
+        return holder.value();
     }
 
     /**

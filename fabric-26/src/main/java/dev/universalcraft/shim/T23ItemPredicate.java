@@ -5,14 +5,21 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.predicates.DataComponentPredicate;
+import net.minecraft.advancements.predicates.DataComponentMatchers;
+import net.minecraft.advancements.predicates.MinMaxBounds;
+import net.minecraft.advancements.triggers.ConsumeItemTrigger;
+import net.minecraft.advancements.triggers.FilledBucketTrigger;
+import net.minecraft.advancements.triggers.FishingRodHookedTrigger;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 
@@ -25,11 +32,54 @@ import java.util.function.Function;
 public class T23ItemPredicate {
     private static final Map<Identifier, Function<JsonObject, ? extends T23ItemPredicate>> KINDS = new ConcurrentHashMap<>();
     public static final T23ItemPredicate ANY = new T23ItemPredicate();
+    private static final DataComponentPredicate.Type<Forge> FORGE_TYPE = new DataComponentPredicate.ConcreteType<>(Forge.CODEC);
+    private final net.minecraft.advancements.predicates.ItemPredicate universalcraft$vanilla;
+
+    public T23ItemPredicate() {
+        this.universalcraft$vanilla = null;
+    }
+
+    private T23ItemPredicate(net.minecraft.advancements.predicates.ItemPredicate vanilla) {
+        this.universalcraft$vanilla = vanilla;
+    }
+
+    /** ItemPredicate.Builder.build now returns the final vanilla record, while old Forge APIs return their base type. */
+    public static T23ItemPredicate build(net.minecraft.advancements.predicates.ItemPredicate.Builder builder) {
+        return new T23ItemPredicate(builder.build());
+    }
+
+    /** The 1.20 criterion factory now stores the newer record inside its optional item predicate. */
+    public static ConsumeItemTrigger.TriggerInstance usedItem(T23ItemPredicate predicate) {
+        return new ConsumeItemTrigger.TriggerInstance(Optional.empty(), Optional.of(predicate.universalcraft$asVanilla()));
+    }
+
+    public static FilledBucketTrigger.TriggerInstance filledBucket(T23ItemPredicate predicate) {
+        return new FilledBucketTrigger.TriggerInstance(Optional.empty(), Optional.of(predicate.universalcraft$asVanilla()));
+    }
+
+    public static FishingRodHookedTrigger.TriggerInstance fishedItem(T23ItemPredicate rod,
+            net.minecraft.advancements.predicates.entity.EntityPredicate entity, T23ItemPredicate item) {
+        return new FishingRodHookedTrigger.TriggerInstance(Optional.empty(),
+                Optional.ofNullable(rod).map(T23ItemPredicate::universalcraft$asVanilla),
+                net.minecraft.advancements.predicates.entity.EntityPredicate.wrap(Optional.ofNullable(entity)),
+                Optional.ofNullable(item).map(T23ItemPredicate::universalcraft$asVanilla));
+    }
+
+    private net.minecraft.advancements.predicates.ItemPredicate universalcraft$asVanilla() {
+        if (universalcraft$vanilla != null) return universalcraft$vanilla;
+        if (getClass() == T23ItemPredicate.class) {
+            return new net.minecraft.advancements.predicates.ItemPredicate(Optional.empty(), MinMaxBounds.Ints.ANY,
+                    DataComponentMatchers.ANY);
+        }
+        DataComponentMatchers components = new DataComponentMatchers(DataComponentExactPredicate.EMPTY,
+                Map.of(FORGE_TYPE, new Forge(serializeToJson())));
+        return new net.minecraft.advancements.predicates.ItemPredicate(Optional.empty(), MinMaxBounds.Ints.ANY, components);
+    }
 
     static {
         Registry.register(BuiltInRegistries.DATA_COMPONENT_PREDICATE_TYPE,
                 Identifier.fromNamespaceAndPath("universalcraft", "forge_item"),
-                new DataComponentPredicate.ConcreteType<>(Forge.CODEC));
+                FORGE_TYPE);
     }
 
     @SuppressWarnings("unchecked")
@@ -38,7 +88,7 @@ public class T23ItemPredicate {
     }
 
     public boolean test(ItemStack stack) {
-        return true;
+        return universalcraft$vanilla == null || universalcraft$vanilla.test(stack);
     }
 
     public JsonElement serializeToJson() {

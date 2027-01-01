@@ -16,6 +16,9 @@ dependencies {
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${loader_version}"
     ['asm', 'asm-tree', 'asm-commons', 'asm-analysis'].each { cliLibs "org.ow2.asm:${it}:9.9" }
+    cliLibs 'org.ow2.asm:asm-util:9.9'
+    compileOnly 'org.ow2.asm:asm-util:9.9'
+    testImplementation 'org.ow2.asm:asm-util:9.9'
     cliLibs 'com.google.code.gson:gson:2.13.2'
     // NightConfig, which Forge ships and mods use directly (LGPL-3.0): bundled as its own jar, and in the converter.
     ['core', 'toml'].each {
@@ -58,6 +61,21 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 21
     options.encoding = 'UTF-8'
 }
+
+def prismSmokeInstance = providers.gradleProperty('prismInstance')
+def prismSmokeDirectory = providers.gradleProperty('prismInstanceDirectory')
+def prismSmokeLauncher = providers.gradleProperty('prismLauncher').orElse('C:/Program Files/PrismLauncher/prismlauncher.exe')
+def prismClientSmoke = tasks.register('clientSmoke', Exec) {
+    group = 'verification'
+    description = 'Launches a Prism instance and waits for the UniversalCraft CLIENT_STARTED marker.'
+    onlyIf { prismSmokeInstance.isPresent() && prismSmokeDirectory.isPresent() }
+    commandLine 'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
+            rootProject.file('scripts/test-client-launch.ps1').absolutePath,
+            '-Instance', prismSmokeInstance.getOrElse(''),
+            '-InstanceDirectory', prismSmokeDirectory.getOrElse(''),
+            '-Launcher', prismSmokeLauncher.get()
+}
+tasks.named('check') { dependsOn prismClientSmoke }
 
 test {
     useJUnitPlatform()

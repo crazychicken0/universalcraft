@@ -10,6 +10,17 @@ class com/mojang/blaze3d/platform/SourceFactor com/mojang/renderpearl/api/pipeli
 class com/mojang/blaze3d/platform/DestFactor com/mojang/renderpearl/api/pipeline/BlendFactor
 class net/minecraft/client/resources/model/Material net/minecraft/client/resources/model/sprite/SpriteId
 
+# RegistryFriendlyByteBuf inherits these methods. T25Bufs already handles writeCollection.
+call net/minecraft/network/FriendlyByteBuf.readList(Lnet/minecraft/network/codec/StreamDecoder;)Ljava/util/List; PacketBuffers26.readList
+call net/minecraft/network/FriendlyByteBuf.readCollection(Ljava/util/function/IntFunction;Lnet/minecraft/network/codec/StreamDecoder;)Ljava/util/Collection; PacketBuffers26.readCollection
+call net/minecraft/network/FriendlyByteBuf.readMap(Lnet/minecraft/network/codec/StreamDecoder;Lnet/minecraft/network/codec/StreamDecoder;)Ljava/util/Map; PacketBuffers26.readMap
+call net/minecraft/network/FriendlyByteBuf.readMap(Ljava/util/function/IntFunction;Lnet/minecraft/network/codec/StreamDecoder;Lnet/minecraft/network/codec/StreamDecoder;)Ljava/util/Map; PacketBuffers26.readMapWithFactory
+call net/minecraft/network/FriendlyByteBuf.writeMap(Ljava/util/Map;Lnet/minecraft/network/codec/StreamEncoder;Lnet/minecraft/network/codec/StreamEncoder;)V PacketBuffers26.writeMap
+call net/minecraft/network/FriendlyByteBuf.readIntIdList()Lit/unimi/dsi/fastutil/ints/IntList; PacketBuffers26.readIntIdList
+call net/minecraft/network/FriendlyByteBuf.writeIntIdList(Lit/unimi/dsi/fastutil/ints/IntList;)V PacketBuffers26.writeIntIdList
+call net/minecraft/network/FriendlyByteBuf.readVec3()Lnet/minecraft/world/phys/Vec3; PacketBuffers26.readVec3
+call net/minecraft/network/FriendlyByteBuf.writeVec3(Lnet/minecraft/world/phys/Vec3;)V PacketBuffers26.writeVec3
+
 # Small helpers 26.4 removed or changed (shims in fabric-26 Compat26).
 call net/minecraft/util/Mth.clamp(III)I Compat26.clampInt
 call net/minecraft/util/Mth.clamp(FFF)F Compat26.clampFloat
@@ -18,7 +29,9 @@ call net/minecraft/util/Mth.clamp(JJJ)J Compat26.clampLong
 call net/minecraft/util/Mth.sin(F)F Compat26.sinFloat
 call net/minecraft/util/Mth.cos(F)F Compat26.cosFloat
 call net/minecraft/world/item/ItemStack.is(Lnet/minecraft/world/item/Item;)Z Compat26.stackIsItem
+call net/minecraft/world/item/DyeColor.getTextureDiffuseColor()I T25Server26.diffuseColor
 call net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase.is(Lnet/minecraft/world/level/block/Block;)Z Compat26.stateIsBlock
+call net/minecraft/world/level/material/FluidState.is(Lnet/minecraft/world/level/material/Fluid;)Z Compat26.stateIsFluid
 call net/minecraft/world/entity/EntityType.is(Lnet/minecraft/tags/TagKey;)Z Compat26.entityTypeIsTag
 call net/minecraft/commands/CommandSourceStack.hasPermission(I)Z Compat26.hasPermission
 call net/minecraft/world/entity/player/Player.displayClientMessage(Lnet/minecraft/network/chat/Component;Z)V Compat26.displayClientMessage

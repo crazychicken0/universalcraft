@@ -6,6 +6,22 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 
 public final class LEntity {
+    public static boolean func_184220_m(Entity rider, Entity vehicle) {
+        return rider.startRiding(vehicle);
+    }
+
+    public static boolean func_184207_aI(Entity entity) {
+        return entity.isVehicle();
+    }
+
+    public static boolean field_70145_X(Entity entity) {
+        return entity.noPhysics;
+    }
+
+    public static void field_70145_X_set(Entity entity, boolean noClip) {
+        entity.noPhysics = noClip;
+    }
+
     public static double field_70181_x(net.minecraft.world.entity.Entity e) {
         return e.getDeltaMovement().y;
     }

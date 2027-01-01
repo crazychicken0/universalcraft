@@ -40,6 +40,11 @@ public final class T21Data {
     private static final Set<String> ENTITY_KEYS = Set.of("player", "entity", "parent", "partner", "child", "villager",
             "zombie", "source_entity", "projectile", "lightning", "bystander", "shooter");
     private static final Set<String> ITEM_KEYS = Set.of("item", "rod");
+    private static final Set<String> ADDITIONAL_TOOLTIP_COMPONENTS = Set.of("minecraft:banner_patterns", "minecraft:bees",
+            "minecraft:block_entity_data", "minecraft:block_state", "minecraft:bundle_contents", "minecraft:charged_projectiles",
+            "minecraft:container", "minecraft:container_loot", "minecraft:firework_explosion", "minecraft:fireworks",
+            "minecraft:instrument", "minecraft:map_id", "minecraft:painting/variant", "minecraft:pot_decorations",
+            "minecraft:potion_contents", "minecraft:tropical_fish/pattern", "minecraft:written_book_content");
     private static final Pattern ENCHANTMENT = Pattern.compile("data/[^/]+/enchantment/.+\\.json");
     /** A registry entry that does not exist: a predicate holding it fails to load, with the game naming it. */
     static final String REFUSED = "universalcraft:untranslatable";
@@ -309,7 +314,9 @@ public final class T21Data {
         for (var x : o.entrySet()) {
             String key = x.getKey();
             JsonElement v = x.getValue();
-            if (key.equals("conditions") && v.isJsonArray()) {
+            if (key.equals("fabric:load_conditions")) {
+                out.add(key, v.deepCopy());
+            } else if (key.equals("conditions") && v.isJsonArray()) {
                 JsonArray list = conditions(v.getAsJsonArray());
                 if (keeps || !since("26.3")) out.add("conditions", list);
                 else if (!list.isEmpty()) out.add("condition", one(list));
@@ -365,8 +372,40 @@ public final class T21Data {
 
     private JsonArray functions(JsonArray list) {
         JsonArray out = new JsonArray();
-        for (JsonElement x : list) out.add(x.isJsonObject() ? function(x.getAsJsonObject()) : any(x));
+        for (JsonElement x : list) {
+            if (!x.isJsonObject()) {
+                out.add(any(x));
+                continue;
+            }
+            JsonObject old = x.getAsJsonObject();
+            out.add(function(old));
+            JsonElement tooltip = hiddenAdditionalTooltip(old);
+            if (tooltip != null) out.add(tooltip);
+        }
         return out;
+    }
+
+    /** 26.4 moved hide_additional_tooltip to tooltip_display.hidden_components. */
+    private JsonElement hiddenAdditionalTooltip(JsonObject old) {
+        if (!since("26.4") || !isString(old, "function") || !path(old.get("function").getAsString()).equals("copy_components")
+                || !old.has("include") || !old.get("include").isJsonArray()) return null;
+        JsonArray hidden = new JsonArray();
+        boolean found = false;
+        for (JsonElement value : old.getAsJsonArray("include")) {
+            if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString()) continue;
+            String component = value.getAsString();
+            if (component.equals("minecraft:hide_additional_tooltip")) found = true;
+            else if (ADDITIONAL_TOOLTIP_COMPONENTS.contains(component) && !hidden.contains(value)) hidden.add(value);
+        }
+        if (!found || hidden.isEmpty()) return null;
+        JsonObject display = new JsonObject();
+        display.add("hidden_components", hidden);
+        JsonObject components = new JsonObject();
+        components.add("minecraft:tooltip_display", display);
+        JsonObject function = new JsonObject();
+        function.addProperty("type", "minecraft:set_components");
+        function.add("components", components);
+        return function;
     }
 
     /** The one condition a list means. */
@@ -397,6 +436,12 @@ public final class T21Data {
     /** A loot condition written with the "condition" key. */
     private JsonElement condition(JsonObject old) {
         String type = old.get("condition").getAsString();
+        if (since("26.3") && type.equals("neoforge:can_item_perform_ability")) {
+            JsonObject never = new JsonObject();
+            never.addProperty("type", "minecraft:any_of");
+            never.add("terms", new JsonArray());
+            return never;
+        }
         boolean vanilla = vanilla(type);
         JsonObject o = new JsonObject();
         o.addProperty(since("26.3") ? "type" : "condition", type);
@@ -504,6 +549,15 @@ public final class T21Data {
                 if (!vanilla) problem("a mod's loot function with a 'type' of its own (" + type + ")");
                 continue;
             }
+            if (k.equals("include") && since("26.4") && path(type).equals("copy_components") && v.isJsonArray()) {
+                JsonArray include = new JsonArray();
+                for (JsonElement component : v.getAsJsonArray()) {
+                    if (!component.isJsonPrimitive() || !component.getAsJsonPrimitive().isString()
+                            || !component.getAsString().equals("minecraft:hide_additional_tooltip")) include.add(component);
+                }
+                o.add(k, include);
+                continue;
+            }
             if (k.equals("conditions") && v.isJsonArray()) {
                 JsonArray list = conditions(v.getAsJsonArray());
                 if (keeps || !since("26.3")) o.add(k, list);
@@ -565,6 +619,11 @@ public final class T21Data {
             case "set_damage" -> provider(o, "damage");
             case "set_ominous_bottle_amplifier" -> provider(o, "amplifier");
             case "set_random_dyes" -> provider(o, "number_of_dyes");
+            case "exploration_map" -> {
+                if (since("26.3") && isString(o, "destination") && o.get("destination").getAsString().equals("minecraft:village")) {
+                    o.addProperty("destination", "#minecraft:village");
+                }
+            }
             case "set_attributes" -> {
                 attributes(o);
                 each(o, "modifiers", "amount");

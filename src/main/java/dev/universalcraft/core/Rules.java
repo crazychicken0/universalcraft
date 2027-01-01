@@ -215,8 +215,24 @@ final class Rules {
         source(version, false, true);
     }
 
+    void preferProvidedClasses(Set<String> provided) {
+        // Carried definitions have constructors and nested classes that go together.
+        // Rendering data and input contexts, in contrast, use the compatibility types in the target's API.
+        classes.keySet().removeIf(n -> n.startsWith("net/neoforged/") && !usesTargetClientType(n) && provided.contains(n));
+        providedOverrides = true; // Rebuild even on the next selection of the same source.
+    }
+
+    static boolean usesTargetClientType(String name) {
+        return name.startsWith("net/neoforged/neoforge/client/model/data/")
+                || name.equals("net/neoforged/neoforge/client/ChunkRenderTypeSet")
+                || name.startsWith("net/neoforged/neoforge/client/settings/");
+    }
+
+    private boolean providedOverrides;
+
     private void source(String version, boolean forgeMods, boolean neoForgeMods) {
-        if (java.util.Objects.equals(source, version) && forge == forgeMods && neoforge == neoForgeMods) return;
+        if (!providedOverrides && java.util.Objects.equals(source, version) && forge == forgeMods && neoforge == neoForgeMods) return;
+        providedOverrides = false;
         source = version;
         forge = forgeMods;
         neoforge = neoForgeMods;
@@ -723,6 +739,7 @@ final class Rules {
         boolean changed = false;
         // Wrappers for method references are appended while this runs and need translating too.
         for (int k = 0; k < node.methods.size(); k++) changed |= body(node, node.methods.get(k), now);
+        changed |= ModernConstructorFactories.adapt(node);
         for (MethodNode m : node.methods) changed |= instances(m);
         for (MethodNode m : node.methods) changed |= detached(node, m, now);
         changed |= Records.translate(node, now, stubbed);

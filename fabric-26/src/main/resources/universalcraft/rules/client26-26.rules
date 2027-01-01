@@ -10,6 +10,18 @@ class net/minecraft/client/renderer/block/BlockModelShaper dev/universalcraft/sh
 call net/minecraft/client/Minecraft.getItemRenderer()Ldev/universalcraft/shim/ClientItemRenderer; ClientRenderers.itemRenderer
 call net/minecraft/client/renderer/entity/EntityRendererProvider$Context.getItemRenderer()Ldev/universalcraft/shim/ClientItemRenderer; ClientRenderers.contextItemRenderer
 call net/minecraft/client/Minecraft.getBlockRenderer()Ldev/universalcraft/shim/ClientBlockRenderDispatcher; ClientRenderers.blockRenderer
+call net/minecraft/client/renderer/entity/EntityRendererProvider$Context.getBlockRenderDispatcher()Ldev/universalcraft/shim/ClientBlockRenderDispatcher; ClientRenderers.entityBlockRenderer
+call net/minecraft/client/renderer/blockentity/BlockEntityRendererProvider$Context.getBlockRenderDispatcher()Ldev/universalcraft/shim/ClientBlockRenderDispatcher; ClientRenderers.blockEntityBlockRenderer
+call net/minecraft/client/renderer/entity/EntityRendererProvider$Context.getItemInHandRenderer()Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer; ClientRenderers.contextItemInHandRenderer
+name net/minecraft/client/renderer/blockentity/BlockEntityRendererProvider$Context.getModelSet()Lnet/minecraft/client/model/geom/EntityModelSet; entityModelSet
+call com/mojang/blaze3d/platform/NativeImage.asByteArray()[B NativeImages26.png
+class net/minecraft/client/model/ChestBoatModel dev/universalcraft/shim/ClientChestBoatModel
+adapt net/minecraft/client/model/Model.<init>(Ljava/util/function/Function;)V <init>(Lnet/minecraft/client/model/geom/ModelPart;Ljava/util/function/Function;)V up=ClientOldModels.emptyRoot(),$0
+adapt net/minecraft/client/renderer/entity/BoatRenderer.<init>(Lnet/minecraft/client/renderer/entity/EntityRendererProvider$Context;Z)V <init>(Lnet/minecraft/client/renderer/entity/EntityRendererProvider$Context;Lnet/minecraft/client/model/geom/ModelLayerLocation;)V up=$0,ClientOldModels.boatLayer($1)
+adapt net/minecraft/client/renderer/blockentity/PistonHeadRenderer.<init>(Lnet/minecraft/client/renderer/blockentity/BlockEntityRendererProvider$Context;)V <init>()V up=
+call com/mojang/blaze3d/platform/NativeImage.blendPixel(III)V NativeImages26.blend
+call com/mojang/blaze3d/platform/NativeImage.getPixelRGBA(II)I NativeImages26.pixelAbgr
+name com/mojang/blaze3d/platform/NativeImage.setPixelRGBA(III)V setPixelABGR
 call net/minecraft/client/resources/model/ModelManager.getBlockModelShaper()Ldev/universalcraft/shim/ClientBlockModelShaper; ClientRenderers.blockModelShaper
 
 ## Colours: ItemColor and ItemColors (see client26.rules), and BlockColor, which became a list of tint sources per block.
@@ -17,6 +29,8 @@ class net/minecraft/client/color/item/ItemColor dev/universalcraft/shim/ClientIt
 class net/minecraft/client/color/item/ItemColors dev/universalcraft/shim/ClientItemColors
 call net/minecraft/client/Minecraft.getItemColors()Ldev/universalcraft/shim/ClientItemColors; ClientColors.itemColors
 class net/minecraft/client/color/block/BlockColor dev/universalcraft/shim/ClientBlockColor
+get net/minecraft/client/color/block/BlockColors.blockColors:Ljava/util/Map; ClientColors26.blockColors
+get dev/universalcraft/shim/ClientItemColors.itemColors:Ljava/util/Map; ClientColors.itemColorRegistry
 call net/minecraft/client/color/block/BlockColors.register(Ldev/universalcraft/shim/ClientBlockColor;[Lnet/minecraft/world/level/block/Block;)V ClientColors26.registerBlock
 call net/minecraft/client/color/block/BlockColors.getColor(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/client/renderer/block/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;I)I ClientColors26.blockColor
 
@@ -32,3 +46,13 @@ call net/minecraft/client/renderer/entity/EntityRenderDispatcher.cameraOrientati
 call net/minecraft/client/Camera.getNearPlane()Lnet/minecraft/client/Camera$NearPlane; ClientFishing26.getNearPlane
 call net/minecraft/world/entity/player/Player.getAttackAnim(F)F ClientFishing26.getAttackAnim
 call net/minecraft/world/entity/LivingEntity.getAttackAnim(F)F ClientFishing26.getAttackAnim
+call net/minecraft/server/level/ServerPlayer.openMenu(Lnet/minecraft/world/MenuProvider;Lnet/minecraft/core/BlockPos;)Ljava/util/OptionalInt; NeoCalls.openMenuAt
+name net/minecraft/client/Options.graphicsMode()Lnet/minecraft/client/OptionInstance; graphicsPreset
+call net/minecraft/client/renderer/entity/EntityRendererProvider$Context.getModelManager()Lnet/minecraft/client/resources/model/ModelManager; ClientOldModels.modelManager
+adapt net/minecraft/client/model/EntityModel.<init>()V <init>(Lnet/minecraft/client/model/geom/ModelPart;)V up=ClientOldModels.emptyRoot()
+adapt net/minecraft/client/model/EntityModel.<init>(Ljava/util/function/Function;)V <init>(Lnet/minecraft/client/model/geom/ModelPart;Ljava/util/function/Function;)V up=ClientOldModels.emptyRoot(),$0
+adapt net/minecraft/client/renderer/entity/layers/ItemInHandLayer.<init>(Lnet/minecraft/client/renderer/entity/RenderLayerParent;Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;)V <init>(Lnet/minecraft/client/renderer/entity/RenderLayerParent;)V up=$0
+adapt net/minecraft/client/renderer/entity/layers/PlayerItemInHandLayer.<init>(Lnet/minecraft/client/renderer/entity/RenderLayerParent;Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;)V <init>(Lnet/minecraft/client/renderer/entity/RenderLayerParent;)V up=$0
+adapt net/minecraft/client/renderer/entity/layers/CustomHeadLayer.<init>(Lnet/minecraft/client/renderer/entity/RenderLayerParent;Lnet/minecraft/client/model/geom/EntityModelSet;Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;)V <init>(Lnet/minecraft/client/renderer/entity/RenderLayerParent;Lnet/minecraft/client/model/geom/EntityModelSet;Lnet/minecraft/client/renderer/PlayerSkinRenderCache;)V up=$0,$1,ClientOldModels.skinCache()
+adapt net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer.<init>(Lnet/minecraft/client/renderer/entity/RenderLayerParent;Lnet/minecraft/client/model/HumanoidModel;Lnet/minecraft/client/model/HumanoidModel;Lnet/minecraft/client/resources/model/ModelManager;)V <init>(Lnet/minecraft/client/renderer/entity/RenderLayerParent;Lnet/minecraft/client/renderer/entity/ArmorModelSet;Lnet/minecraft/client/renderer/entity/layers/EquipmentLayerRenderer;)V up=$0,ClientOldModels.armorSet($1;$2),ClientOldModels.equipmentRenderer()
+name net/minecraft/client/GraphicsPreset.getId()I ClientOldModels.graphicsPresetId

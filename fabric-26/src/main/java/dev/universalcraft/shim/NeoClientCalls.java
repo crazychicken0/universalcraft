@@ -102,8 +102,20 @@ public final class NeoClientCalls {
         return new NeoAbstractTexture(manager.getTexture(id));
     }
 
-    /** NeoForge's RenderTarget.enableStencil(): no-op on 26.4 where stencil is part of the target format. */
+    /** The target belongs to GameRenderer on 26.4. NeoForge setup runs inside Minecraft's constructor,
+     * before that renderer exists, so early stencil requests can arrive without a target. */
+    public static com.mojang.blaze3d.pipeline.RenderTarget mainRenderTarget(Minecraft client) {
+        return client.gameRenderer == null ? null : client.gameRenderer.mainRenderTarget();
+    }
+
+    /** The main target has a fixed D32_FLOAT depth attachment on 26.4. */
     public static void enableStencil(com.mojang.blaze3d.pipeline.RenderTarget target) {
+        C27Render.once("enableStencil", "26.4 does not support enabling stencil on an existing render target");
+    }
+
+    /** The generated override bridge casts this result to the FluidStack class supplied by NeoCarry. */
+    public static Object fluidStack(Object stack) {
+        return stack;
     }
 
     /** RenderType.bufferSize() (removed in 26.x): default ByteBufferBuilder capacity. */
@@ -123,6 +135,13 @@ public final class NeoClientCalls {
     public static net.minecraftforge.client.model.data.ModelData levelModelData(
             net.minecraft.client.renderer.block.BlockAndTintGetter level, net.minecraft.core.BlockPos pos) {
         return dev.universalcraft.models.ClientModels26.modelData(level, pos);
+    }
+
+    /** Virtual block views can supply block entities without implementing the client tint interface. */
+    public static net.minecraftforge.client.model.data.ModelData lightModelData(
+            net.minecraft.world.level.BlockAndLightGetter level, net.minecraft.core.BlockPos pos) {
+        if (level instanceof net.minecraft.client.renderer.block.BlockAndTintGetter tinted) return levelModelData(tinted, pos);
+        return modelData(level.getBlockEntity(pos));
     }
 
     /** BlockAndTintGetter.getShade(Direction, boolean): standard directional shading when not a full Level. */
@@ -168,6 +187,28 @@ public final class NeoClientCalls {
     public static int lightColor(net.minecraft.world.level.BlockAndLightGetter level,
             net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.BlockPos pos) {
         return net.minecraft.util.LightCoordsUtil.getLightCoords(level, pos);
+    }
+
+    /** Older render buffers asked for light without a block state. */
+    public static int lightColorNoState(net.minecraft.world.level.BlockAndLightGetter level,
+            net.minecraft.core.BlockPos pos) {
+        return net.minecraft.util.LightCoordsUtil.getLightCoords(level, pos);
+    }
+
+    /** BannerItem's old tooltip helper moved to the banner-pattern data component. */
+    public static void bannerTooltip(net.minecraft.world.item.ItemStack stack,
+            java.util.List<net.minecraft.network.chat.Component> tooltip) {
+        var layers = stack.get(net.minecraft.core.component.DataComponents.BANNER_PATTERNS);
+        if (layers == null) return;
+        Minecraft client = Minecraft.getInstance();
+        var context = client.level == null ? net.minecraft.world.item.Item.TooltipContext.EMPTY
+                : net.minecraft.world.item.Item.TooltipContext.of(client.level);
+        layers.addToTooltip(context, tooltip::add, net.minecraft.world.item.TooltipFlag.NORMAL, stack);
+    }
+
+    /** ItemStack.canElytraFly(entity) asked the equipped item, whose NeoForge hooks are adapted on Item. */
+    public static boolean canElytraFly(net.minecraft.world.item.ItemStack stack, net.minecraft.world.entity.LivingEntity entity) {
+        return dev.universalcraft.forge.ForgeItemHooks.item(stack.getItem()).canElytraFly(stack, entity);
     }
 
     /** ModelResourceLocation.standalone(Identifier) / getVariant() / id() -> Identifier has no variants in 26.4. */

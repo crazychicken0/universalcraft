@@ -1,9 +1,11 @@
 package dev.universalcraft.neo;
 
 import dev.universalcraft.forge.ForgeBootstrap;
+import dev.universalcraft.forge.ForgeConditionHooks;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import dev.universalcraft.shim.NeoCaps;
+import dev.universalcraft.shim.NeoDataMaps;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -56,6 +58,8 @@ public final class NeoBootstrap implements ModInitializer {
         Map<String, CustomValue.CvObject> mods = ForgeBootstrap.sorted(NeoMods.META);
         mods.values().removeIf(m -> !m.containsKey("mods"));
         if (mods.isEmpty()) return;
+        // NeoForge data uses the same converted Forge condition codecs as Forge data packs.
+        ForgeConditionHooks.register();
         mods.forEach((fabricId, neo) -> {
             for (CustomValue m : neo.get("mods").getAsArray()) {
                 CustomValue.CvObject o = m.getAsObject();
@@ -66,6 +70,7 @@ public final class NeoBootstrap implements ModInitializer {
         });
         NeoMods.post(FMLConstructModEvent::new);
         NeoRegistries.register(mods.values());
+        NeoDataMaps.register();
         NeoCapabilities.register();
         if (FMLEnvironment.dist.isClient()) NeoConfigs.load(ModConfig.Type.CLIENT);
         NeoConfigs.load(ModConfig.Type.COMMON);
@@ -80,8 +85,12 @@ public final class NeoBootstrap implements ModInitializer {
         LOG.info("Started converted NeoForge mods {}", mods.keySet());
     }
 
-    /** NeoForge posts these around the server's life; its starting event comes once the worlds are there. */
+    /** NeoForge posts these around the server's life; connected clients also become world-data ready on join. */
     private static void serverEvents() {
+        if (FMLEnvironment.dist.isClient()) {
+            net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register((handler, sender, client) ->
+                    NeoMods.worldDataReady());
+        }
         ServerBlockEntityEvents.BLOCK_ENTITY_LOAD.register((entity, level) -> NeoCaps.invalidateAt(level, entity.getBlockPos()));
         ServerBlockEntityEvents.BLOCK_ENTITY_UNLOAD.register((entity, level) -> NeoCaps.invalidateAt(level, entity.getBlockPos()));
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) ->

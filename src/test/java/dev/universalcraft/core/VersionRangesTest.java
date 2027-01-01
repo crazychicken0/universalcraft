@@ -33,6 +33,13 @@ class VersionRangesTest {
     }
 
     @Test
+    void neoForgeRangesCompareModVersionAcrossMinecraftPatchVersions() {
+        assertTrue(VersionRanges.neoForge("[1.21-3.1.3,)", "1.21.1-3.3.0"));
+        assertFalse(VersionRanges.neoForge("[1.21-3.4.0,)", "1.21.1-3.3.0"));
+        assertTrue(VersionRanges.neoForge("[1.21.1-3.3.0]", "1.21.1-3.3.0"));
+    }
+
+    @Test
     void reportNamesTheMismatchAndLeftOutMixins() {
         Report r = new Report();
         r.modId = "a";

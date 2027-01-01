@@ -3,6 +3,6 @@
   "package": "dev.universalcraft.visual37.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["V37SignTextMixin"],
-  "client": ["V37EntityIdMixin", "V37PaletteMixin"],
+  "client": ["V37EntityIdMixin", "V37PaletteMixin", "ClientModelProbeMixin"],
   "injectors": { "defaultRequire": 1 }
 }

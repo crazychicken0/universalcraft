@@ -44,6 +44,38 @@ class LegacyResourcesTest {
     }
 
     @Test
+    void inventoryUsesMetadataZeroForMissingColourSlotsOnTheSameParentOnly() {
+        String state = """
+                {"forge_marker":1,"defaults":{"model":"demo:door"},"variants":{
+                  "colour":{"0":{"textures":{"cloth":"blocks/wool_colored_white","trim":"blocks/gold_block"}},
+                            "1":{"textures":{"cloth":"blocks/wool_colored_red"}}}}}
+                """;
+        var out = new LegacyResources(t -> true).convert(files(
+                "assets/demo/models/item/door.json", "{\"parent\":\"demo:block/door\",\"textures\":{\"trim\":\"blocks/iron_block\"}}",
+                "assets/demo/blockstates/door.json", state,
+                "assets/demo/blockstates/other.json", state,
+                "assets/demo/models/item/other.json", "{\"parent\":\"demo:block/other\"}"));
+        var item = Converter.json(out.get("assets/demo/models/item/door.json"));
+        assertEquals("minecraft:block/white_wool", item.getAsJsonObject("textures").get("cloth").getAsString());
+        assertEquals("minecraft:block/iron_block", item.getAsJsonObject("textures").get("trim").getAsString());
+        assertEquals("{\"parent\":\"demo:block/other\"}", Converter.json(out.get("assets/demo/models/item/other.json")).toString());
+    }
+
+    @Test
+    void missingPreParentCanUseTheCorrespondingBlockModel() {
+        var out = new LegacyResources(t -> true).convert(files(
+                "assets/demo/models/item/counter.json", "{\"parent\":\"demo:block/counter_pre\"}",
+                "assets/demo/models/block/counter.json", "{}",
+                "assets/demo/models/item/valid.json", "{\"parent\":\"demo:block/valid_pre\"}",
+                "assets/demo/models/block/valid_pre.json", "{}",
+                "assets/demo/models/block/valid.json", "{}"));
+        assertEquals("demo:block/counter", Converter.json(out.get("assets/demo/models/item/counter.json")).get("parent").getAsString());
+        assertEquals("demo:block/valid_pre", Converter.json(out.get("assets/demo/models/item/valid.json")).get("parent").getAsString());
+        assertEquals("item_frame", LegacyResources.flattened("itemframe_background"));
+        assertEquals("fire_0", LegacyResources.flattened("fire_layer_0"));
+    }
+
+    @Test
     void whatCannotBeTranslatedIsNamed() {
         LegacyResources r = new LegacyResources(t -> false);
         r.convert(files("assets/m/blockstates/a.json", "{\"forge_marker\":1}",

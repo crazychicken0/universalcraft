@@ -10,6 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.ChunkRenderTypeSet;
 import net.minecraftforge.client.model.data.ModelData;
@@ -62,6 +63,11 @@ public interface ModelsBakedModel {
     }
 
     default ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
+        // NeoForge's old BlockAndTintGetter maps to the broader interface, including in model overrides.
+        return getModelData((BlockAndLightGetter) level, pos, state, data);
+    }
+
+    default ModelData getModelData(BlockAndLightGetter level, BlockPos pos, BlockState state, ModelData data) {
         return data;
     }
 

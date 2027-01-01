@@ -29,6 +29,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.ParseContext;
 import net.minecraft.commands.ServerPlayerSuggestionContext;
 import net.minecraft.commands.arguments.BooleanArgument;
+import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.DoubleArgument;
 import net.minecraft.commands.arguments.FloatArgument;
 import net.minecraft.commands.arguments.IntegerArgument;
@@ -73,6 +74,15 @@ public final class M27Arguments {
     private static final Map<M27ArgumentTypeInfo<?, ?>, SerializableArgument.Type<OldArgument>> TYPES = new ConcurrentHashMap<>();
 
     private M27Arguments() { }
+
+    /**
+     * The old DimensionArgument constructor (rule in mantle27-26.rules): 26.4 has a singleton, and the command packet
+     * can only encode that instance. Giving it back lets the old code pass it to {@link #argument}, which wraps it for
+     * Brigadier.
+     */
+    public static DimensionArgument dimension() {
+        return DimensionArgument.INSTANCE;
+    }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static SerializableArgument.Type<OldArgument> typeOf(M27ArgumentTypeInfo<?, ?> info) {
@@ -125,7 +135,11 @@ public final class M27Arguments {
     /** The serializable form of a raw argument type, or null to leave it as it is (see the class comment). */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static ArgumentType<?> wrap(ArgumentType<?> type) {
-        if (type == null || type instanceof SerializableArgument.BrigadierWrapper<?>) return null;
+        if (type == null) return null;
+        if (type instanceof CarriedEnum<?>) return type;
+        // A 26.4 wrapper may itself be rejected by Fabric's command registration bridge in some converted call paths.
+        // Recreate the Brigadier-facing wrapper from its serializable argument so validation sees the canonical type.
+        if (type instanceof SerializableArgument.BrigadierWrapper<?> wrapper) return wrapper.argument().toBrigadier();
         if (type instanceof BoolArgumentType) return BooleanArgument.bool();
         if (type instanceof IntegerArgumentType t) return IntegerArgument.integer(t.getMinimum(), t.getMaximum());
         if (type instanceof LongArgumentType t) return LongArgument.longArg(t.getMinimum(), t.getMaximum());
@@ -138,9 +152,46 @@ public final class M27Arguments {
                 case GREEDY_PHRASE -> StringArgument.greedyString();
             };
         }
+        if (type.getClass().getName().equals("net.neoforged.neoforge.server.command.EnumArgument")) {
+            return carriedEnum(type);
+        }
         M27ArgumentTypeInfo info = M27ArgumentTypeInfos.infoFor(type);
         if (info == null) return null;
         return new Wrapper(new OldArgument(info, (M27ArgumentTypeInfo.Template<?>) info.unpack(type), type));
+    }
+
+    /** A carried NeoForge enum keeps its Brigadier behavior, using the registered Forge enum type on the wire. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static <T> SerializableArgument.BrigadierWrapper<T> carriedEnum(ArgumentType<T> original) {
+        try {
+            var field = original.getClass().getDeclaredField("enumClass");
+            field.setAccessible(true);
+            if (field.get(original) instanceof Class<?> type && type.isEnum()) {
+                SerializableArgument<T> template = net.minecraftforge.server.command.EnumArgument.enumArgument((Class) type).argument();
+                return new CarriedEnum<>(original, template);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalArgumentException("Cannot read the enum type of " + original.getClass().getName(), e);
+        }
+        throw new IllegalArgumentException("Expected an enum class in " + original.getClass().getName());
+    }
+
+    private record CarriedEnum<T>(ArgumentType<T> original, SerializableArgument<T> argument)
+            implements SerializableArgument.BrigadierWrapper<T> {
+        @Override
+        public T parse(StringReader reader) throws CommandSyntaxException {
+            return original.parse(reader);
+        }
+
+        @Override
+        public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+            return original.listSuggestions(context, builder);
+        }
+
+        @Override
+        public Collection<String> getExamples() {
+            return original.getExamples();
+        }
     }
 
     /**
@@ -148,10 +199,19 @@ public final class M27Arguments {
      * type there, so it is given its serializable form first. The server's own tree then holds it too; parsing goes to
      * the mod's argument all the same.
      */
-    public static <T> RequiredArgumentBuilder<CommandSourceStack, T> argument(String name, ArgumentType<T> type) {
-        @SuppressWarnings("unchecked")
-        ArgumentType<T> wrapped = (ArgumentType<T>) wrap(type);
-        return Commands.argument(name, wrapped != null ? wrapped : type);
+    public static <T> RequiredArgumentBuilder<CommandSourceStack, T> argument(String name, Object type) {
+        ArgumentType<T> bridged;
+        if (type instanceof SerializableArgument.BrigadierWrapper<?> wrapper) {
+            bridged = (ArgumentType<T>) wrap(wrapper);
+        } else if (type instanceof SerializableArgument<?> serializable) {
+            bridged = (ArgumentType<T>) serializable.toBrigadier();
+        } else if (type instanceof ArgumentType<?> raw) {
+            ArgumentType<?> wrapped = wrap(raw);
+            bridged = (ArgumentType<T>) (wrapped == null ? raw : wrapped);
+        } else {
+            throw new IllegalArgumentException("Unsupported command argument " + type);
+        }
+        return Commands.argument(name, bridged);
     }
 
     /**

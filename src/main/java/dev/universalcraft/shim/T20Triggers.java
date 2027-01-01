@@ -32,7 +32,19 @@ public final class T20Triggers {
 
     /** CriterionTriggerInstance.getCriterion */
     public static ResourceLocation criterionId(CriterionTriggerInstance instance) {
-        return old(instance).method_806();
+        if (instance instanceof T20Instance old) return old.method_806();
+        Class<?> owner = instance.getClass().getEnclosingClass();
+        if (owner != null) {
+            for (var entry : BuiltInRegistries.TRIGGER_TYPES.entrySet()) {
+                if (instanceOwnedBy(instance.getClass(), entry.getValue())) return entry.getKey().location();
+            }
+        }
+        throw new IllegalStateException("UniversalCraft: no registered trigger owns instance " + instance.getClass().getName());
+    }
+
+    static boolean instanceOwnedBy(Class<?> instanceType, Object trigger) {
+        Class<?> owner = instanceType.getEnclosingClass();
+        return owner != null && owner.isInstance(trigger);
     }
 
     /** CriterionTriggerInstance.serializeToJson */
@@ -51,6 +63,6 @@ public final class T20Triggers {
 
     private static T20Instance old(CriterionTriggerInstance instance) {
         if (instance instanceof T20Instance old) return old;
-        throw new UnsupportedOperationException("UniversalCraft: the game's trigger instances have no id of their own: " + instance);
+        throw new UnsupportedOperationException("UniversalCraft: cannot serialize trigger instance " + instance.getClass().getName());
     }
 }

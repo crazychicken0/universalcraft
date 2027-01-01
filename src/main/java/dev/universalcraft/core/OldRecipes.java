@@ -15,6 +15,8 @@ import java.util.regex.Pattern;
  * it cannot read with only a log line, so anything that is not understood here is reported.
  */
 final class OldRecipes {
+    /** Ingredient-bearing field names used by common custom recipe codecs. */
+    private static final Set<String> INGREDIENT_FIELDS = Set.of("ingredient", "ingredients", "key", "charge", "shulker");
     private static final Pattern RECIPE = Pattern.compile("data/([^/]+)/recipe/(.+)\\.json");
     private static final Pattern TRIM_PATTERN = Pattern.compile("data/([^/]+)/trim_pattern/(.+)\\.json");
     private static final Pattern OTHER = Pattern.compile("data/[^/]+/(advancement|loot_table|worldgen|predicate|item_modifier)/.+\\.json");
@@ -33,6 +35,7 @@ final class OldRecipes {
     private final Map<String, Set<String>> populatedTagsByRecipe = new TreeMap<>();
     /** forge: item tags that neither the mods nor Forge define: empty on Forge too, unless another mod fills them. */
     private final Set<String> unfilled = new java.util.TreeSet<>();
+    private final Set<String> commonItemTags = new java.util.TreeSet<>();
     private boolean usedConditions;
 
     /** Moves Forge conditions to Fabric API's resource conditions instead of reporting them; needs Fabric API. */
@@ -69,6 +72,10 @@ final class OldRecipes {
         return this;
     }
 
+    static boolean needsTrimPattern(String source, String target) {
+        return source != null && Converter.compare(source, "1.21.5") < 0 && Converter.compare(target, "1.21.5") >= 0;
+    }
+
     /** Whether any file's conditions now need Fabric API's resource conditions. */
     boolean usedConditions() {
         return usedConditions;
@@ -100,6 +107,7 @@ final class OldRecipes {
             if (!path.matches()) continue;
             try {
                 JsonObject recipe = Converter.json(e.getValue());
+                collectCommonItemTags(recipe);
                 if (recipe(recipe)) {
                     if (fabricConditions) {
                         Set<String> populated = requiredTags(recipe);
@@ -115,9 +123,10 @@ final class OldRecipes {
             }
         }
         for (var e : files.entrySet()) if (ADVANCEMENT.matcher(e.getKey()).matches()) advancement(e);
+        bridgeCommonItemTags(files);
         problems.forEach((what, n) -> report.blockers.add(n + " data files use " + what + ", which nothing here reads"));
-        if (!unfilled.isEmpty()) report.warnings.add("recipes use " + unfilled.size() + " forge: tags that neither the supplied mods nor Forge define; they stay empty "
-                + "unless another installed mod fills them: " + String.join(", ", unfilled));
+        if (!unfilled.isEmpty()) report.warnings.add("recipes use " + unfilled.size() + " forge: tags that neither the supplied mods nor Forge define; "
+                + "common item tags may be filled by an installed mod's c: counterpart: " + String.join(", ", unfilled));
         if (unchecked > 0) report.warnings.add(unchecked + " advancement, loot table, worldgen or predicate files: the game's own parts were translated; parts of mods' own types were not checked");
     }
 
@@ -137,6 +146,49 @@ final class OldRecipes {
 
     private void problem(String what) {
         problems.merge(what, 1, Integer::sum);
+    }
+
+    /** Older Forge recipes and newer NeoForge mods use forge: and c: names for the same common item tags. */
+    private void collectCommonItemTags(JsonElement value) {
+        if (value.isJsonArray()) {
+            value.getAsJsonArray().forEach(this::collectCommonItemTags);
+        } else if (value.isJsonObject()) {
+            for (var field : value.getAsJsonObject().entrySet()) {
+                if (field.getKey().equals("tag") && field.getValue().isJsonPrimitive()
+                        && field.getValue().getAsJsonPrimitive().isString()) {
+                    String tag = field.getValue().getAsString();
+                    if (commonItemTag(tag)) commonItemTags.add(tag.substring("forge:".length()));
+                } else {
+                    collectCommonItemTags(field.getValue());
+                }
+            }
+        }
+    }
+
+    private static boolean commonItemTag(String tag) {
+        if (!tag.startsWith("forge:")) return false;
+        String path = tag.substring("forge:".length());
+        for (String prefix : Set.of("ingots/", "nuggets/", "dusts/", "plates/", "gears/", "rods/",
+                "gems/", "ores/", "raw_materials/", "storage_blocks/", "blocks/", "wires/")) {
+            if (path.startsWith(prefix) && path.length() > prefix.length()) return true;
+        }
+        return false;
+    }
+
+    private void bridgeCommonItemTags(Map<String, byte[]> files) {
+        for (String path : commonItemTags) {
+            String name = "data/forge/tags/item/" + path + ".json";
+            if (files.containsKey(name) || files.containsKey("data/forge/tags/items/" + path + ".json")) continue;
+            JsonObject optional = new JsonObject();
+            optional.addProperty("id", "#c:" + path);
+            optional.addProperty("required", false);
+            JsonArray values = new JsonArray();
+            values.add(optional);
+            JsonObject alias = new JsonObject();
+            alias.addProperty("replace", false);
+            alias.add("values", values);
+            files.put(name, Converter.bytes(alias));
+        }
     }
 
     private void advancement(Map.Entry<String, byte[]> e) {
@@ -195,8 +247,8 @@ final class OldRecipes {
         }
         if (type.startsWith("forge:")) problem("the recipe type " + type);
         changed |= dyedColors(r);
-        if (type.contains(":") && !type.startsWith("minecraft:")) return (codecIngredients && plainIngredients(r)) | changed; // read by the mod's own code
         String kind = type.substring(type.indexOf(':') + 1);
+        if (type.contains(":") && !type.startsWith("minecraft:")) return (codecIngredients && plainIngredients(r, kind)) | changed; // read by the mod's own code
         switch (kind) {
             case "crafting_shaped" -> {
                 JsonObject key = r.getAsJsonObject("key");
@@ -312,10 +364,14 @@ final class OldRecipes {
     /**
      * A mod's own recipe type that reads its ingredients with the game's codec: plain ones take the game's new form.
      * In the usual ingredient fields, at any depth (a sequenced recipe has its own ingredients), both items and tags;
-     * elsewhere only {"item": x}, which is nothing but an ingredient ({"tag": t} may be a fluid's there). Results are
-     * left alone.
+     * elsewhere item objects are flattened, and the common custom-codec fields in INGREDIENT_FIELDS are converted as
+     * ingredients. Other tag objects (such as a fluid's tag) and results are left alone.
      */
-    private boolean plainIngredients(JsonObject r) {
+    private boolean plainIngredients(JsonObject r, String kind) {
+        // Custom smithing codecs may supply the base themselves. These slot names also occur in
+        // unrelated fluid and metadata objects, so only treat them as ingredients on the recipe itself.
+        boolean smithing = r.has("template") && (r.has("base") || r.has("addition"))
+                && (kind.equals("smithing") || kind.startsWith("smithing_") || kind.endsWith("_smithing"));
         boolean changed = false;
         for (var e : r.entrySet()) {
             String field = e.getKey();
@@ -324,6 +380,8 @@ final class OldRecipes {
                 case "ingredient" -> plainIngredient(e.getValue());
                 case "ingredients" -> plainIngredientsList(e.getValue());
                 case "key" -> e.getValue().isJsonObject() ? keys(e.getValue().getAsJsonObject()) : plainIngredient(e.getValue());
+                case "charge", "shulker" -> plainIngredient(e.getValue());
+                case "template", "base", "addition" -> smithing ? plainIngredient(e.getValue()) : plain(e.getValue());
                 default -> plain(e.getValue());
             };
             if (!now.equals(e.getValue())) {
@@ -346,6 +404,24 @@ final class OldRecipes {
         JsonArray out = new JsonArray();
         for (JsonElement e : old.getAsJsonArray()) out.add(plainIngredient(e));
         return out;
+    }
+
+    /**
+     * NeoForge 1.21.1 accepts "children" and "ingredients" for the same list of alternatives. The fluid codec
+     * shares the compound id, so unwrap only plain item choices and leave amounts and typed fluid children alone.
+     */
+    private JsonElement neoItemCompound(JsonObject object) {
+        if (object.size() != 2 || !object.has("type") || !object.get("type").isJsonPrimitive()
+                || !object.get("type").getAsString().equals("neoforge:compound")) return null;
+        JsonElement choices = object.has("children") ? object.get("children") : object.get("ingredients");
+        if (choices == null || !choices.isJsonArray() || choices.getAsJsonArray().size() == 0) return null;
+        for (JsonElement choice : choices.getAsJsonArray()) {
+            if (!choice.isJsonObject()) return null;
+            JsonObject child = choice.getAsJsonObject();
+            JsonElement id = child.has("item") ? child.get("item") : child.get("tag");
+            if (child.size() != 1 || id == null || !id.isJsonPrimitive() || !id.getAsJsonPrimitive().isString()) return null;
+        }
+        return plainIngredient(choices);
     }
 
     /** One ingredient: {"item": x} as "x", {"tag": t} as "#t", a list of alternatives, and NeoForge's block_tag. */
@@ -374,6 +450,8 @@ final class OldRecipes {
         }
         if (!old.isJsonObject()) return old;
         JsonObject o = old.getAsJsonObject();
+        JsonElement compound = neoItemCompound(o);
+        if (compound != null) return compound;
         if (o.size() == 1 && o.has("item") && o.get("item").isJsonPrimitive()) return o.get("item");
         if (o.size() == 1 && o.has("tag") && o.get("tag").isJsonPrimitive()) {
             return new com.google.gson.JsonPrimitive("#" + o.get("tag").getAsString());
@@ -402,9 +480,11 @@ final class OldRecipes {
             String k = e.getKey();
             JsonElement now;
             if (k.equals("result") || k.equals("results")) now = e.getValue();
-            else if (k.equals("ingredient")) now = plainIngredient(e.getValue());
-            else if (k.equals("ingredients")) now = plainIngredientsList(e.getValue());
-            else if (k.equals("key") && e.getValue().isJsonObject()) now = keys(e.getValue().getAsJsonObject());
+            else if (INGREDIENT_FIELDS.contains(k)) {
+                if (k.equals("ingredients")) now = plainIngredientsList(e.getValue());
+                else if (k.equals("key") && e.getValue().isJsonObject()) now = keys(e.getValue().getAsJsonObject());
+                else now = plainIngredient(e.getValue());
+            }
             else now = plain(e.getValue());
             out.add(k, now);
         }
@@ -435,6 +515,10 @@ final class OldRecipes {
     private static final Set<String> FORGE_INGREDIENTS = Set.of("forge:difference", "forge:compound", "forge:nbt", "forge:intersection");
 
     private JsonElement ingredient(JsonElement old) {
+        if (codecIngredients && old.isJsonObject()) {
+            JsonElement compound = neoItemCompound(old.getAsJsonObject());
+            if (compound != null) return compound;
+        }
         // Forge's custom ingredients become Fabric API custom ingredients ("fabric:type") read by the Forge layer,
         // which reads their contents in the old form; a list holding any of them is Forge's compound ingredient.
         if (fabricConditions && old.isJsonArray()) {

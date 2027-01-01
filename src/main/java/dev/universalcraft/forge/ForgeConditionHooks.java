@@ -29,6 +29,7 @@ import java.util.Optional;
 /** Where {@link ForgeConditions} meets this game and Fabric API; fabric-26 has its own copy for 26.4. */
 public final class ForgeConditionHooks {
     private static final StreamCodec<ByteBuf, Recipe<?>> DISABLED_STREAM = StreamCodec.of((buf, recipe) -> { }, buf -> new DisabledRecipe());
+    private static boolean registered;
 
     private ForgeConditionHooks() {
     }
@@ -72,7 +73,8 @@ public final class ForgeConditionHooks {
         return null;
     }
 
-    public static void register() {
+    public static synchronized void register() {
+        if (registered) return;
         Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, ForgeConditions.CONDITIONAL, new RecipeSerializer<Recipe<?>>() {
             @Override
             public MapCodec<Recipe<?>> codec() {
@@ -87,6 +89,7 @@ public final class ForgeConditionHooks {
         });
         // Without Fabric API's resource conditions the converter keeps Forge conditions as blockers.
         if (FabricLoader.getInstance().isModLoaded("fabric-resource-conditions-api-v1")) Conditions.register();
+        registered = true;
     }
 
     private static ICondition.IContext context(@Nullable RegistryOps.RegistryInfoLookup lookup) {

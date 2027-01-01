@@ -94,7 +94,7 @@ public final class VanillaRegistry<V> extends net.minecraftforge.registries.Forg
 
     @Override
     public void register(ResourceLocation key, V value) {
-        ForgeRegistration.register(registry, key, () -> value);
+        ForgeRegistration.registerExisting(registry, key, value);
     }
 
     @Override

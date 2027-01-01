@@ -38,6 +38,7 @@ public final class S33Renderers {
     public static <T extends Entity> EntityRenderer<T, ?> entity(Identifier id, EntityRendererProvider<T> provider,
             EntityRendererProvider.Context context) {
         try {
+            ClientOldModels.capture(context);
             EntityRenderer<T, ?> made = provider.create(context);
             if (made == null) {
                 missingEntity(id);

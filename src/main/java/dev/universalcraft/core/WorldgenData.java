@@ -9,6 +9,7 @@ import com.google.gson.JsonParser;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -38,6 +39,9 @@ public final class WorldgenData {
     /** 26.4 renamed the vanilla mixed oak/birch forest placed feature when adding leaf litter. */
     private static final Map<String, String> FEATURE_IDS_26_4 = Map.of(
             "minecraft:trees_birch_and_oak", "minecraft:trees_birch_and_oak_leaf_litter");
+    /** 26.4 split the old boat entity types by wood; oak is the old default. */
+    private static final Map<String, String> ENTITY_IDS_26_4 = Map.of(
+            "minecraft:boat", "minecraft:oak_boat", "minecraft:chest_boat", "minecraft:oak_chest_boat");
     /**
      * biomes26: what the old trees kept below their trunk unless force_dirt was set, the blocks of #minecraft:dirt
      * other than grass and mycelium (TrunkPlacer.isDirt). 26.1 left only dirt, coarse dirt and rooted dirt in the tag;
@@ -55,18 +59,65 @@ public final class WorldgenData {
         for (String name : new ArrayList<>(files.keySet())) {
             Matcher m = WORLDGEN.matcher(name);
             if (!m.matches()) continue;
+            String text = new String(files.get(name), StandardCharsets.UTF_8);
+            String withoutComments = commentsRemoved(text);
             JsonElement json;
             try {
-                json = JsonParser.parseString(new String(files.get(name), StandardCharsets.UTF_8));
+                json = JsonParser.parseString(withoutComments);
             } catch (RuntimeException e) {
                 continue; // not ours to judge; the game reports it as it would have
             }
             String now = path(name, source, target);
             JsonElement out = convert(now, json, source, target);
-            if (now.equals(name) && out.equals(json)) continue;
+            if (now.equals(name) && out.equals(json) && withoutComments.equals(text)) continue;
             files.remove(name);
             files.put(now, GSON.toJson(out).getBytes(StandardCharsets.UTF_8));
         }
+        if (since(source, target, "26.4")) ensureStructureBiomeTags(files);
+    }
+
+    /** Old worldgen JSON accepts comments; 26.4's resource parser does not. Keep comment markers inside strings. */
+    private static String commentsRemoved(String source) {
+        StringBuilder out = new StringBuilder(source.length());
+        boolean string = false, escaped = false, lineComment = false, blockComment = false;
+        for (int i = 0; i < source.length(); i++) {
+            char c = source.charAt(i), next = i + 1 < source.length() ? source.charAt(i + 1) : '\0';
+            if (lineComment) {
+                if (c == '\n' || c == '\r') {
+                    out.append(c);
+                    lineComment = false;
+                } else out.append(' ');
+                continue;
+            }
+            if (blockComment) {
+                if (c == '*' && next == '/') {
+                    out.append("  ");
+                    i++;
+                    blockComment = false;
+                } else out.append(c == '\n' || c == '\r' ? c : ' ');
+                continue;
+            }
+            if (string) {
+                out.append(c);
+                if (escaped) escaped = false;
+                else if (c == '\\') escaped = true;
+                else if (c == '"') string = false;
+                continue;
+            }
+            if (c == '"') {
+                string = true;
+                out.append(c);
+            } else if (c == '/' && next == '/') {
+                out.append("  ");
+                i++;
+                lineComment = true;
+            } else if (c == '/' && next == '*') {
+                out.append("  ");
+                i++;
+                blockComment = true;
+            } else out.append(c);
+        }
+        return blockComment ? source : out.toString();
     }
 
     /** Where a data file goes on the target. */
@@ -87,7 +138,10 @@ public final class WorldgenData {
             out = spawns(out);
             out = carvers(out);
             out = randomOffsets(out);
-            if (since(source, target, "26.4")) out = renamedFeatureIds(out);
+            if (since(source, target, "26.4")) {
+                if (path.contains("/worldgen/structure/")) out = structureSpawns(out);
+                out = renamedWorldgenIds(out);
+            }
             if (path.contains("/worldgen/feature/") || path.contains("/worldgen/placed_feature/")) out = inline(out);
         }
         return out;
@@ -115,6 +169,73 @@ public final class WorldgenData {
             }
         }
         return out;
+    }
+
+    /** 26.4's weighted structure entries merge the spawner data fields with weight at the same level. */
+    private static JsonElement structureSpawns(JsonElement structure) {
+        if (!structure.isJsonObject()) return structure;
+        JsonObject out = structure.getAsJsonObject().deepCopy();
+        JsonElement overrides = out.get("spawn_overrides");
+        if (overrides == null || !overrides.isJsonObject()) return out;
+        for (var category : overrides.getAsJsonObject().entrySet()) {
+            if (!category.getValue().isJsonObject()) continue;
+            JsonObject override = category.getValue().getAsJsonObject();
+            JsonElement spawns = override.get("spawns");
+            if (spawns == null || !spawns.isJsonArray()) continue;
+            JsonArray flat = new JsonArray();
+            for (JsonElement spawn : spawns.getAsJsonArray()) {
+                if (spawn.isJsonObject()) {
+                    JsonObject weighted = spawn.getAsJsonObject();
+                    JsonElement data = weighted.get("data");
+                    if (weighted.has("weight") && data != null && data.isJsonObject()
+                            && data.getAsJsonObject().has("type") && data.getAsJsonObject().has("count")) {
+                        JsonObject entry = data.getAsJsonObject().deepCopy();
+                        entry.add("weight", weighted.get("weight"));
+                        flat.add(entry);
+                        continue;
+                    }
+                }
+                flat.add(spawn);
+            }
+            override.add("spawns", flat);
+        }
+        return out;
+    }
+
+    /** Add empty local biome tags for structures whose source jar references but does not ship those tags. */
+    private static void ensureStructureBiomeTags(Map<String, byte[]> files) {
+        Set<String> missing = new java.util.TreeSet<>();
+        Pattern tag = Pattern.compile("#(?:(?<namespace>[a-z0-9_.-]+):)?(?<path>[a-z0-9_./-]+)");
+        for (Map.Entry<String, byte[]> entry : files.entrySet()) {
+            Matcher m = Pattern.compile("data/([^/]+)/worldgen/structure/.+\\.json").matcher(entry.getKey());
+            if (!m.matches()) continue;
+            JsonElement json;
+            try {
+                json = JsonParser.parseString(new String(entry.getValue(), StandardCharsets.UTF_8));
+            } catch (RuntimeException ignored) {
+                continue;
+            }
+            JsonElement biomes = json.isJsonObject() ? json.getAsJsonObject().get("biomes") : null;
+            if (biomes == null) continue;
+            ArrayList<JsonElement> values = new ArrayList<>();
+            collectBiomeValues(biomes, values);
+            for (JsonElement value : values) {
+                if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString()) continue;
+                Matcher reference = tag.matcher(value.getAsString());
+                if (!reference.matches()) continue;
+                String namespace = reference.group("namespace") == null ? m.group(1) : reference.group("namespace");
+                if (!namespace.equals(m.group(1))) continue;
+                String path = "data/" + namespace + "/tags/worldgen/biome/" + reference.group("path") + ".json";
+                if (!files.containsKey(path)) missing.add(path);
+            }
+        }
+        byte[] emptyTag = "{\n  \"replace\": false,\n  \"values\": []\n}".getBytes(StandardCharsets.UTF_8);
+        for (String path : missing) files.putIfAbsent(path, emptyTag);
+    }
+
+    private static void collectBiomeValues(JsonElement element, List<JsonElement> values) {
+        if (element.isJsonArray()) element.getAsJsonArray().forEach(value -> collectBiomeValues(value, values));
+        else values.add(element);
     }
 
     private static boolean since(String source, String target, String version) {
@@ -212,19 +333,20 @@ public final class WorldgenData {
         });
     }
 
-    private static JsonElement renamedFeatureIds(JsonElement e) {
+    private static JsonElement renamedWorldgenIds(JsonElement e) {
         if (e.isJsonArray()) {
             JsonArray out = new JsonArray();
-            e.getAsJsonArray().forEach(x -> out.add(renamedFeatureIds(x)));
+            e.getAsJsonArray().forEach(x -> out.add(renamedWorldgenIds(x)));
             return out;
         }
         if (e.isJsonObject()) {
             JsonObject out = new JsonObject();
-            e.getAsJsonObject().entrySet().forEach(x -> out.add(x.getKey(), renamedFeatureIds(x.getValue())));
+            e.getAsJsonObject().entrySet().forEach(x -> out.add(x.getKey(), renamedWorldgenIds(x.getValue())));
             return out;
         }
         if (e.isJsonPrimitive() && e.getAsJsonPrimitive().isString()) {
-            String replacement = FEATURE_IDS_26_4.get(e.getAsString());
+            String id = e.getAsString();
+            String replacement = FEATURE_IDS_26_4.getOrDefault(id, ENTITY_IDS_26_4.get(id));
             if (replacement != null) return new com.google.gson.JsonPrimitive(replacement);
         }
         return e;

@@ -2,8 +2,11 @@ package dev.universalcraft.core;
 
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.commons.ClassRemapper;
 import org.objectweb.asm.commons.Remapper;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.MethodInsnNode;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -26,6 +29,7 @@ import java.util.function.Predicate;
  */
 final class NeoCarry {
     private static final String EVENT = "net/neoforged/bus/api/Event";
+    private static final String DATA_MAPS = "net/neoforged/neoforge/registries/datamaps/";
 
     private final Map<String, byte[]> files;
     /** The NeoForge version, and the game version it was made for. */
@@ -91,16 +95,50 @@ final class NeoCarry {
 
     /**
      * The files of the carried library: every class that may be taken, so that it is the same whichever mods asked, and
-     * NeoForge's tags (its other data is written for its own formats). Only {@link #needed} classes are checked.
+     * NeoForge's tags, damage types and data maps. Only {@link #needed} classes are checked.
      */
     Map<String, byte[]> library() {
         Map<String, byte[]> out = new LinkedHashMap<>();
         for (var e : files.entrySet()) {
             String name = e.getKey();
             if (name.endsWith(".class") ? available(name.substring(0, name.length() - 6))
-                    : name.startsWith("data/") && name.contains("/tags/") || name.startsWith("data/neoforge/damage_type/") || name.startsWith("assets/")) out.put(name, e.getValue());
+                    : name.startsWith("data/") && name.contains("/tags/") || name.startsWith("data/neoforge/damage_type/")
+                    || name.startsWith("data/neoforge/data_maps/") || name.startsWith("assets/")) out.put(name, e.getValue());
         }
         return out;
+    }
+
+    /**
+     * 26.4 block entities already implement ForgeBlockEntity. Once model types are shared, the carried
+     * extension and a mod's subinterface must refine that same default, or JVM lookup sees two unrelated
+     * implementations of getModelData. Leave mod methods and the carried getModelData body intact.
+     */
+    static void linkBlockEntityModelData(Map<String, byte[]> library) {
+        String path = "net/neoforged/neoforge/common/extensions/IBlockEntityExtension.class";
+        String base = "dev/universalcraft/render/ext/ForgeBlockEntity";
+        byte[] bytes = library.get(path);
+        if (bytes == null) return;
+        ClassNode extension = new ClassNode();
+        new ClassReader(bytes).accept(extension, 0);
+        if ((extension.access & Opcodes.ACC_INTERFACE) == 0 || extension.interfaces.contains(base)
+                || extension.methods.stream().noneMatch(m -> m.name.equals("getModelData")
+                && m.desc.equals("()Lnet/minecraftforge/client/model/data/ModelData;"))) return;
+        extension.interfaces.add(base);
+        if (extension.signature != null) extension.signature += "L" + base + ";";
+        // The 21.1 refresh hook asks Level for the old client cache. Fabric collects fresh data on each
+        // rebuild, so inherit ForgeBlockEntity's refresh hook in place of this unavailable cache lookup.
+        extension.methods.removeIf(method -> {
+            if (!method.name.equals("requestModelDataUpdate") || !method.desc.equals("()V")) return false;
+            for (var instruction : method.instructions) {
+                if (instruction instanceof MethodInsnNode call && call.owner.equals("net/minecraft/world/level/Level")
+                        && call.name.equals("getModelDataManager")
+                        && call.desc.equals("()Lnet/neoforged/neoforge/client/model/data/ModelDataManager;")) return true;
+            }
+            return false;
+        });
+        ClassWriter writer = new ClassWriter(0);
+        extension.accept(writer);
+        library.put(path, writer.toByteArray());
     }
 
     /** Why each of these classes does nothing yet, for those that only work once something of ours uses them. */
@@ -108,7 +146,12 @@ final class NeoCarry {
         Map<String, String> out = new TreeMap<>();
         for (String name : classes) {
             if (name.contains("/client/model/generators/") || name.contains("/common/data/") || name.startsWith("net/neoforged/neoforge/data/")) continue;
-            String why = event(name) ? "nothing fires this event"
+            // NeoDataMaps posts the carried event and reads ordinary data maps for server-side holder lookups.
+            if (name.equals(DATA_MAPS + "RegisterDataMapTypesEvent") || name.equals(DATA_MAPS + "DataMapType$Builder")) continue;
+            String why = name.equals(DATA_MAPS + "DataMapType")
+                    ? "server holder lookups only (client sync, conditions and custom mergers are unsupported)"
+                    : name.startsWith(DATA_MAPS + "builtin/") ? "read by holder lookups without automatic integration into vanilla mechanics"
+                    : event(name) ? "nothing fires this event"
                     : name.contains("/capabilities/") ? "capabilities are not looked up"
                     : name.contains("/registries/") ? "this registry is not created or read"
                     : name.contains("/attachment/") ? "attachments are not stored"

@@ -27,6 +27,11 @@ public final class ClientColors {
         return ITEMS.containsKey(item);
     }
 
+    /** Expose the old item-color lookup to transformed accessors. */
+    public static Map<Item, ClientItemColor> itemColorRegistry(ClientItemColors colors) {
+        return Map.copyOf(ITEMS);
+    }
+
     /** ItemColors.getColor(stack, tintIndex): -1 (no tint) for an item without a colour. */
     public static int itemColor(ItemStack stack, int tintIndex) {
         ClientItemColor color = ITEMS.get(stack.getItem());

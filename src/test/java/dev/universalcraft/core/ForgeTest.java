@@ -8,6 +8,7 @@ import net.minecraftforge.eventbus.api.Cancelable;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.event.IModBusEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -84,6 +85,16 @@ class ForgeTest {
     }
 
     @Test
+    void legacyForgeModBusEventsWithoutMarkerCanRegister() {
+        ForgeEventBus bus = new ForgeEventBus(IModBusEvent.class, true);
+        List<Knock> heard = new ArrayList<>();
+        bus.addListener(EventPriority.NORMAL, false, Knock.class, heard::add);
+        Knock event = new Knock();
+        bus.post(event);
+        assertEquals(List.of(event), heard);
+    }
+
+    @Test
     void configFilesRoundTrip() {
         Map<String, Object> in = new TreeMap<>(Map.of("s", "a \"q\" \\ \n#", "n", 5, "d", 1.5, "l", List.of("x", 2), "t", Map.of("b", true), "big", 1L << 40));
         assertEquals(in, new TreeMap<>(ConfigFile.parse(ConfigFile.write(in, p -> "note\nmore"))));
@@ -145,6 +156,22 @@ class ForgeTest {
         Report unfilled = new Report();
         new OldRecipes(Set.of()).convert(files, unfilled);
         assertTrue(unfilled.ok() && unfilled.warnings.stream().anyMatch(w -> w.contains("forge:ingots/tin")), () -> unfilled.toString());
+    }
+
+    @Test
+    void forgePathInfersSmithingTrimPatternForOldSourceAnd26Target() {
+        Map<String, byte[]> files = new TreeMap<>();
+        files.put("data/example/trim_pattern/stripes.json", "{\"template_item\":\"example:stripes_template\"}".getBytes(StandardCharsets.UTF_8));
+        files.put("data/example/recipe/trim.json", ("{\"type\":\"minecraft:smithing_trim\","
+                + "\"template\":{\"item\":\"example:stripes_template\"},\"base\":{\"item\":\"minecraft:iron_chestplate\"},"
+                + "\"addition\":{\"item\":\"minecraft:amethyst_shard\"}}")
+                .getBytes(StandardCharsets.UTF_8));
+
+        Report report = new Report();
+        ForgePath.oldRecipes(Set.of(), true, "1.20.1", "26.4").convert(files, report);
+
+        assertEquals("example:stripes", Converter.json(files.get("data/example/recipe/trim.json")).get("pattern").getAsString());
+        assertTrue(report.blockers.isEmpty(), () -> report.blockers.toString());
     }
 
     @Test

@@ -86,39 +86,47 @@ public final class Forge50Calls implements net.fabricmc.api.ModInitializer {
 
     /** MappedRegistry.unfreeze(), for mods that add entries after loading. */
     public static synchronized void unfreeze(net.minecraft.core.MappedRegistry<?> registry) {
-        setFrozen(registry, false);
-        UNFROZEN.add(registry);
-    }
-
-    /**
-     * MappedRegistry.freeze(). The game's refuses a registry whose tags are bound, which one opened again has: that is
-     * closed here, and the added entries get no tags.
-     */
-    @SuppressWarnings("unchecked")
-    public static synchronized <T> net.minecraft.core.Registry<T> freeze(net.minecraft.core.MappedRegistry<T> registry) {
-        if (!UNFROZEN.remove(registry)) return registry.freeze();
-        setFrozen(registry, true);
-        try {
-            var tags = net.minecraft.core.Holder.Reference.class.getDeclaredField("tags");
-            var bind = net.minecraft.core.Holder.Reference.class.getDeclaredMethod("bindTags", java.util.Collection.class);
-            tags.setAccessible(true);
-            bind.setAccessible(true);
-            for (var holder : registry.listElements().toList()) {
-                if (tags.get(holder) == null) bind.invoke(holder, java.util.List.of());
-            }
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Could not close " + registry + " again", e);
-        }
-        return registry;
-    }
-
-    private static void setFrozen(net.minecraft.core.MappedRegistry<?> registry, boolean value) {
         try {
             var frozen = net.minecraft.core.MappedRegistry.class.getDeclaredField("frozen");
             frozen.setAccessible(true);
-            frozen.setBoolean(registry, value);
+            if (frozen.getBoolean(registry)) {
+                frozen.setBoolean(registry, false);
+                UNFROZEN.add(registry);
+            }
         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("Could not change " + registry, e);
+            throw new IllegalStateException("Could not reopen " + registry.key(), e);
+        }
+    }
+
+    public static <T> net.minecraft.core.Registry<T> freeze(net.minecraft.core.MappedRegistry<T> registry) {
+        return closeReopened(registry, registry::freeze);
+    }
+
+    /** Run vanilla's holder binding, validation and component indexing, keeping the active data pack's tag sets. */
+    public static <T> net.minecraft.core.Registry<T> closeReopened(net.minecraft.core.MappedRegistry<T> registry,
+            java.util.function.Supplier<net.minecraft.core.Registry<T>> freeze) {
+        boolean reopened;
+        synchronized (Forge50Calls.class) {
+            reopened = UNFROZEN.remove(registry);
+        }
+        if (!reopened) return freeze.get();
+        try {
+            var tags = net.minecraft.core.MappedRegistry.class.getDeclaredField("allTags");
+            var unbound = tags.getType().getDeclaredMethod("unbound");
+            var refresh = net.minecraft.core.MappedRegistry.class.getDeclaredMethod("refreshTagsInHolders");
+            tags.setAccessible(true);
+            unbound.setAccessible(true);
+            refresh.setAccessible(true);
+            Object active = tags.get(registry);
+            tags.set(registry, unbound.invoke(null));
+            try {
+                return freeze.get();
+            } finally {
+                tags.set(registry, active);
+                refresh.invoke(registry);
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not restore tags of " + registry.key(), e);
         }
     }
 

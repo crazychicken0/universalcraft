@@ -31,6 +31,15 @@ public final class C27ItemProperties {
         GENERIC.put(name, property);
     }
 
+    public static void registerClamped(Item item, Identifier name, C27ClampedItemProperty property) {
+        register(item, name, property);
+    }
+
+    public static C27ClampedItemProperty registerGenericClamped(Identifier name, C27ClampedItemProperty property) {
+        registerGeneric(name, property);
+        return property;
+    }
+
     /** The value of the property for the stack; 0 for one nobody registered. */
     static float value(Identifier name, ItemStack stack, ClientLevel level, LivingEntity entity, int seed) {
         Map<Identifier, RangeSelectItemModelProperty> own = ITEMS.get(stack.getItem());

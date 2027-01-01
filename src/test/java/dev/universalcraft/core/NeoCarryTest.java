@@ -35,6 +35,7 @@ class NeoCarryTest {
         files.put(p + "common/Ours$Extra.class", type(p + "common/Ours$Extra", "java/lang/Object"));
         files.put(p + "items/Unused.class", type(p + "items/Unused", "java/lang/Object"));
         files.put(p + "mixins/Accessor.class", type(p + "mixins/Accessor", "java/lang/Object"));
+        files.put("data/neoforge/data_maps/item/furnace_fuels.json", new byte[0]);
         return new NeoCarry(files, Set.of(p + "common/Ours", p + "common/Ours$Inner")::contains);
     }
 
@@ -65,6 +66,16 @@ class NeoCarryTest {
         assertFalse(library.containsKey(p + "common/Ours$Inner.class"));
         assertFalse(library.containsKey(p + "mixins/Accessor.class"));
         assertFalse(library.containsKey("META-INF/neoforge.mods.toml"));
+        assertTrue(library.containsKey("data/neoforge/data_maps/item/furnace_fuels.json"));
         assertEquals(Map.of(p + "event/Ticked", "nothing fires this event"), carry.unwired(needed));
+    }
+
+    @Test
+    void reportsLimitsOfCarriedDataMapsWithoutFlaggingTheRegistrationEvent() throws IOException {
+        String prefix = "net/neoforged/neoforge/registries/datamaps/";
+        var limits = carry().unwired(Set.of(prefix + "RegisterDataMapTypesEvent", prefix + "DataMapType",
+                prefix + "DataMapType$Builder", prefix + "AdvancedDataMapType"));
+        assertEquals(Set.of(prefix + "DataMapType", prefix + "AdvancedDataMapType"), limits.keySet());
+        assertTrue(limits.get(prefix + "DataMapType").contains("client sync"));
     }
 }

@@ -4,11 +4,17 @@ import net.fabricmc.api.EnvType;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 import java.util.zip.ZipFile;
 
@@ -92,7 +98,7 @@ final class Translator {
         List<String> modShas = new ArrayList<>();
         for (Path p : paths) raw.add(new Raw(p, sha256(p)));
         for (Path p : all) modShas.add(sha256(p));
-        Path neo = findNeoforge(cli, cache);
+        Path neo = ensureNeoforge(raw, cli, cache);
         String setHash = setHash(uc, version, modShas, neo);
 
         boolean hit = true;
@@ -102,7 +108,7 @@ final class Translator {
         }
         if (!hit) {
             Files.deleteIfExists(gameDir.resolve(SKIPPED)); // what it lists was about other jars
-            convert(raw, cache, cli, neo, game, version, files, force, setHash);
+            convert(raw, cache, cli, neo, game, version, files, force, setHash, env == EnvType.CLIENT && !Main.dryRun());
         }
         else for (Raw r : raw) log("cache HIT " + r.name() + (r.jar == null ? " (not convertible)" : " -> " + r.jar.getFileName()));
 
@@ -167,6 +173,74 @@ final class Translator {
         return true;
     }
 
+    /** NeoForge's library for the mods this loader converts (Create, Moonlight, Quark, Supplementaries, Zeta...). */
+    private static final String NEOFORGE_GAME = "1.21.1";
+    private static final String NEOFORGE_VERSION = "21.1.219";
+    private static final String NEOFORGE_URL = "https://maven.neoforged.net/releases/net/neoforged/neoforge/"
+            + NEOFORGE_VERSION + "/neoforge-" + NEOFORGE_VERSION + "-universal.jar";
+    private static final String NEOFORGE_SHA256 = "a062142f38543701e3d4da385f19e8dd9d76d19625c204e9c0aca22ad491b4fd";
+
+    /**
+     * The NeoForge library: a file the user gave, or one the loader downloads into the cache when a NeoForge mod for
+     * the supported game version needs it. A download checks the known SHA-256, so a partial or wrong file is not used.
+     */
+    static Path ensureNeoforge(List<Raw> raw, Path cli, Path cache) {
+        return ensureNeoforge(raw, cli, cache, NEOFORGE_GAME, NEOFORGE_VERSION, NEOFORGE_URL, NEOFORGE_SHA256);
+    }
+
+    static Path ensureNeoforge(List<Raw> raw, Path cli, Path cache, String game, String version, String url, String sha256) {
+        Path found = findNeoforge(cli, cache);
+        if (found != null) return found;
+        boolean needed = false;
+        for (Raw r : raw) {
+            if ("NeoForge".equals(r.info.loader()) && (game.equals(r.info.minecraft()) || r.info.minecraft().isEmpty())) {
+                needed = true;
+                break;
+            }
+        }
+        if (!needed) return null;
+        Path target = cache.resolve("neoforge.jar");
+        try {
+            log("downloading NeoForge " + version + " for Minecraft " + game + " from " + url);
+            download(url, target, sha256);
+            log("downloaded NeoForge " + version + " to " + target);
+            return target;
+        } catch (IOException | RuntimeException e) {
+            error("could not download NeoForge " + version + " from " + url + ": " + e.getMessage()
+                    + "; NeoForge mods may be missing parts");
+            return null;
+        }
+    }
+
+    static void download(String url, Path file, String expectedSha256) throws IOException {
+        HttpClient client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL)
+                .connectTimeout(Duration.ofSeconds(30)).build();
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofMinutes(2))
+                .header("User-Agent", "UniversalCraft").GET().build();
+        HttpResponse<byte[]> response;
+        try {
+            response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("interrupted while downloading " + url, e);
+        }
+        if (response.statusCode() != 200) throw new IOException("HTTP " + response.statusCode() + " for " + url);
+        byte[] data = response.body();
+        String actual = sha256(data);
+        if (!actual.equalsIgnoreCase(expectedSha256)) {
+            throw new IOException("checksum mismatch for " + url + ": expected " + expectedSha256 + ", got " + actual);
+        }
+        Path parent = file.toAbsolutePath().getParent();
+        if (parent != null) Files.createDirectories(parent);
+        Path tmp = Files.createTempFile(parent, "neoforge", ".part");
+        try {
+            Files.write(tmp, data);
+            Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(tmp);
+        }
+    }
+
     static Path findNeoforge(Path cli, Path cache) {
         return findNeoforge(cli, cache, System.getProperty("uc.neoforge"));
     }
@@ -207,19 +281,29 @@ final class Translator {
                 + ", or pass -Duc.neoforge=<path>.";
     }
 
-    private static void convert(List<Raw> raw, Path cache, Path cli, Path neo, Path game, String version, ClientFiles files, boolean force, String setHash)
+    private static void convert(List<Raw> raw, Path cache, Path cli, Path neo, Path game, String version, ClientFiles files, boolean force, String setHash, boolean showLoading)
             throws IOException, InterruptedException {
+        Path done = cache.resolve("loading-" + UUID.randomUUID() + ".done");
+        Process loading = showLoading ? loadingWindow(done, cache) : null;
         Path out = Files.createDirectories(cache.resolve("tmp-" + System.nanoTime()));
-        List<String> cmd = new ArrayList<>(List.of(Paths.get(System.getProperty("java.home"), "bin", "java").toString(),
-                "-Xmx1200M", "-XX:+UseSerialGC", "-Djava.awt.headless=true", "-jar", cli.toString(), "--cache", game.toString(), "--target", version, "--out", out.toString()));
-        if (force) cmd.add("--force");
-        if (neo != null && Files.isRegularFile(neo)) { cmd.add("--neoforge"); cmd.add(neo.toAbsolutePath().toString()); }
-        for (Path w : files.fabricApi()) { cmd.add("--with"); cmd.add(w.toAbsolutePath().toString()); }
-        for (Raw r : raw) cmd.add(r.file.toAbsolutePath().toString());
         Path report = cache.resolve("convert-" + System.currentTimeMillis() + ".txt");
         log("converting " + raw.size() + " mod(s) in a child JVM for " + version + " (report " + report.getFileName() + ")");
         long t0 = System.nanoTime();
-        int code = new ProcessBuilder(cmd).redirectErrorStream(true).redirectOutput(report.toFile()).start().waitFor();
+        int code;
+        try {
+            code = runConverter(raw, cli, neo, game, version, files, force, out, report, "2G");
+            if (code != 0 && Files.readString(report, StandardCharsets.UTF_8).contains("OutOfMemoryError")) {
+                log("converter ran out of heap at 2G; retrying once with 3G");
+                try (Stream<Path> s = Files.walk(out)) { s.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete()); }
+                out = Files.createDirectories(cache.resolve("tmp-" + System.nanoTime()));
+                report = cache.resolve("convert-" + System.currentTimeMillis() + "-retry.txt");
+                code = runConverter(raw, cli, neo, game, version, files, force, out, report, "3G");
+            }
+        } finally {
+            Files.writeString(done, "done\n", StandardCharsets.UTF_8);
+            if (loading != null && !loading.waitFor(3, TimeUnit.SECONDS)) loading.destroy();
+            Files.deleteIfExists(done);
+        }
         log("converter finished in " + (System.nanoTime() - t0) / 1_000_000 + " ms, exit " + code);
         for (Raw r : raw) {
             r.jar = null;
@@ -246,6 +330,30 @@ final class Translator {
             Files.write(cache.resolve(r.key + ".verdict"), lines, StandardCharsets.UTF_8);
         }
         try (Stream<Path> s = Files.walk(out)) { s.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete()); }
+    }
+
+    private static int runConverter(List<Raw> raw, Path cli, Path neo, Path game, String version, ClientFiles files,
+                                    boolean force, Path out, Path report, String heap) throws IOException, InterruptedException {
+        List<String> cmd = new ArrayList<>(List.of(Paths.get(System.getProperty("java.home"), "bin", "java").toString(),
+                "-Xmx" + heap, "-XX:+UseSerialGC", "-Djava.awt.headless=true", "-jar", cli.toString(), "--cache", game.toString(), "--target", version, "--out", out.toString()));
+        if (force) cmd.add("--force");
+        if (neo != null && Files.isRegularFile(neo)) { cmd.add("--neoforge"); cmd.add(neo.toAbsolutePath().toString()); }
+        for (Path w : files.fabricApi()) { cmd.add("--with"); cmd.add(w.toAbsolutePath().toString()); }
+        for (Raw r : raw) cmd.add(r.file.toAbsolutePath().toString());
+        return new ProcessBuilder(cmd).redirectErrorStream(true).redirectOutput(report.toFile()).start().waitFor();
+    }
+
+    private static Process loadingWindow(Path done, Path dir) {
+        try {
+            Path bin = Paths.get(System.getProperty("java.home"), "bin");
+            Path java = Files.isRegularFile(bin.resolve("javaw.exe")) ? bin.resolve("javaw.exe") : bin.resolve("java");
+            Path self = Paths.get(Main.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+            return new ProcessBuilder(java.toString(), "-Xmx256M", "-cp", self.toString(), PopupWindow.class.getName(), "--snake", done.toString())
+                    .redirectErrorStream(true).redirectOutput(dir.resolve("loading-window.txt").toFile()).start();
+        } catch (Exception e) {
+            log("could not open loading window: " + e.getMessage());
+            return null;
+        }
     }
 
     /** The remembered answer, else the window's. Without a window: start without the mods that have problems. */
@@ -299,6 +407,14 @@ final class Translator {
     private static String hash(String s) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static String sha256(byte[] data) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(data));
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }

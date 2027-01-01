@@ -2,6 +2,10 @@
 class net/minecraft/world/item/Equipable dev/universalcraft/shim/T23Equipable
 # Forge mods before 1.20.5 subclass ItemPredicate, now a final record, to add their own kinds (T23ItemPredicate).
 <1.20.5:forge class net/minecraft/advancements/predicates/ItemPredicate dev/universalcraft/shim/T23ItemPredicate
+<1.20.5:forge call net/minecraft/advancements/predicates/ItemPredicate$Builder.build()Ldev/universalcraft/shim/T23ItemPredicate; T23ItemPredicate.build
+<1.20.5:forge call net/minecraft/advancements/triggers/ConsumeItemTrigger$TriggerInstance.usedItem(Ldev/universalcraft/shim/T23ItemPredicate;)Lnet/minecraft/advancements/triggers/ConsumeItemTrigger$TriggerInstance; T23ItemPredicate.usedItem
+<1.20.5:forge call net/minecraft/advancements/triggers/FilledBucketTrigger$TriggerInstance.filledBucket(Ldev/universalcraft/shim/T23ItemPredicate;)Lnet/minecraft/advancements/triggers/FilledBucketTrigger$TriggerInstance; T23ItemPredicate.filledBucket
+<1.20.5:forge call net/minecraft/advancements/triggers/FishingRodHookedTrigger$TriggerInstance.fishedItem(Ldev/universalcraft/shim/T23ItemPredicate;Lnet/minecraft/advancements/predicates/entity/EntityPredicate;Ldev/universalcraft/shim/T23ItemPredicate;)Lnet/minecraft/advancements/triggers/FishingRodHookedTrigger$TriggerInstance; T23ItemPredicate.fishedItem
 # FungusBlock(Properties, feature key, support block): the soil it grows on is now a tag given to the constructor.
 adapt net/minecraft/world/level/block/NetherFungusBlock.<init>(Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/level/block/Block;)V <init>(Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/tags/TagKey;Lnet/minecraft/world/level/block/state/BlockBehaviour$Properties;)V up=$1,$2,T23Blocks.fungusSoil,$0
 # Command argument types 26.4 removed (T23Arguments).

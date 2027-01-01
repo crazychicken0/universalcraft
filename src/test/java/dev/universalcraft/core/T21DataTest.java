@@ -2,6 +2,7 @@ package dev.universalcraft.core;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
@@ -24,6 +25,19 @@ class T21DataTest {
 
     private static JsonElement json(String s) {
         return JsonParser.parseString(s);
+    }
+
+    @Test
+    void fabricResourceConditionsKeepTheirConditionKey() {
+        Map<String, byte[]> files = new LinkedHashMap<>();
+        files.put("data/a/loot_table/test.json", "{\"fabric:load_conditions\":[{\"condition\":\"fabric:mod_loaded\",\"modid\":\"create\"}]}"
+                .getBytes(StandardCharsets.UTF_8));
+
+        T21Data.convert(files, "1.21.1", "26.4", null);
+
+        JsonObject condition = JsonParser.parseString(new String(files.get("data/a/loot_table/test.json"), StandardCharsets.UTF_8))
+                .getAsJsonObject().getAsJsonArray("fabric:load_conditions").get(0).getAsJsonObject();
+        assertEquals("fabric:mod_loaded", condition.get("condition").getAsString());
     }
 
     /** NeoForge's own tags, carried into a converted mod, name 1.21.1 ids that 26.4 renamed or split. */
@@ -163,6 +177,31 @@ class T21DataTest {
         JsonElement old = json("{\"pools\":[{\"rolls\":1,\"entries\":[{\"type\":\"minecraft:item\",\"name\":\"minecraft:stone\",\"functions\":[{\"function\":\"minecraft:looting_enchant\",\"count\":{\"min\":0,\"max\":2}}]}]}]}");
         JsonElement out = T21Data.translate("loot_table", old, "1.20.1", "26.4");
         assertTrue(out.toString().contains("\"type\":\"minecraft:enchanted_count_increase\",\"count\":{\"type\":\"minecraft:uniform\",\"min\":0,\"max\":2}"), out.toString());
+    }
+
+    @Test
+    void copyComponentsMovesAdditionalTooltipToTooltipDisplayIn26_4() {
+        JsonElement old = json("""
+                {"pools":[{"rolls":1,"entries":[{"type":"minecraft:item","name":"minecraft:stone","functions":[
+                  {"function":"minecraft:copy_components","source":"block_entity","include":["minecraft:banner_patterns","minecraft:hide_additional_tooltip"]}]}]}]}
+                """);
+        JsonElement out = T21Data.translate("loot_table", old, "1.20.1", "26.4");
+        assertEquals(json("""
+                {"pools":[{"rolls":1,"entries":[{"type":"minecraft:item","name":"minecraft:stone","modifier":[
+                  {"type":"minecraft:copy_components","source":"block_entity","include":["minecraft:banner_patterns"]},
+                  {"type":"minecraft:set_components","components":{"minecraft:tooltip_display":{"hidden_components":["minecraft:banner_patterns"]}}}]}]}]}
+                """), out);
+    }
+
+    @Test
+    void unsupportedNeoForgeAbilityConditionBecomesNeverTrueAndVillageMapUsesTag() {
+        JsonElement out = T21Data.translate("loot_table", json("""
+                {"pools":[{"rolls":1,"conditions":[{"condition":"neoforge:can_item_perform_ability","ability":"neoforge:mayfly"}],
+                  "entries":[{"type":"minecraft:item","name":"minecraft:map","functions":[
+                    {"function":"minecraft:exploration_map","destination":"minecraft:village"}]}]}]}
+                """), "1.20.1", "26.4");
+        assertTrue(out.toString().contains("\"type\":\"minecraft:any_of\",\"terms\":[]"), out.toString());
+        assertTrue(out.toString().contains("\"destination\":\"#minecraft:village\""), out.toString());
     }
 
     /** tinkers24: since 26.3 one bad file stops the server, so it goes, and so does whatever names it. */

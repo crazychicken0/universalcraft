@@ -8,6 +8,7 @@ import java.util.regex.Pattern;
 /** Whether a mod's version is one a dependency asks for: Maven ranges (Forge, NeoForge) and simple Fabric predicates. */
 public final class VersionRanges {
     private static final Pattern INTERVAL = Pattern.compile("([\\[(])([^\\[\\]()]*)([\\])])");
+    private static final Pattern NEO_VERSION = Pattern.compile("(\\d+\\.\\d+)(?:\\.\\d+)?-(.+)");
 
     private VersionRanges() { }
 
@@ -30,6 +31,38 @@ public final class VersionRanges {
             if (low && high) return true;
         }
         return !any;
+    }
+
+    /** NeoForge mods often publish versions as Minecraft-version-mod-version, while ranges compare only mod versions. */
+    public static boolean neoForge(String range, String version) {
+        if (maven(range, version)) return true;
+        Matcher found = NEO_VERSION.matcher(version);
+        if (!found.matches()) return false;
+        String game = found.group(1), mod = found.group(2);
+        Matcher interval = INTERVAL.matcher(range.replace(" ", ""));
+        boolean any = false;
+        while (interval.find()) {
+            any = true;
+            String[] ends = interval.group(2).split(",", -1);
+            if (ends.length == 1) {
+                String exact = neoMod(game, ends[0]);
+                if (exact != null && compare(mod, exact) == 0) return true;
+                continue;
+            }
+            if (ends.length != 2) return true;
+            String lowEnd = ends[0].isEmpty() ? null : neoMod(game, ends[0]);
+            String highEnd = ends[1].isEmpty() ? null : neoMod(game, ends[1]);
+            if ((!ends[0].isEmpty() && lowEnd == null) || (!ends[1].isEmpty() && highEnd == null)) continue;
+            boolean low = lowEnd == null || (interval.group(1).equals("[") ? compare(mod, lowEnd) >= 0 : compare(mod, lowEnd) > 0);
+            boolean high = highEnd == null || (interval.group(3).equals("]") ? compare(mod, highEnd) <= 0 : compare(mod, highEnd) < 0);
+            if (low && high) return true;
+        }
+        return !any;
+    }
+
+    private static String neoMod(String game, String endpoint) {
+        Matcher m = NEO_VERSION.matcher(endpoint);
+        return m.matches() && m.group(1).equals(game) ? m.group(2) : null;
     }
 
     /** One Fabric predicate string: space separated terms that must all hold. Anything not understood holds. */

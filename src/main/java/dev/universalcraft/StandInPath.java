@@ -24,6 +24,7 @@ import java.util.zip.ZipOutputStream;
  */
 final class StandInPath {
     private static final String FOLDER = "META-INF/universalcraft/standins";
+    private static boolean added;
 
     private StandInPath() { }
 
@@ -51,7 +52,8 @@ final class StandInPath {
         w.visitEnd();
         classes.put(name + ".class", w.toByteArray());
     }
-    static void add() {
+    static synchronized void add() {
+        if (added) return;
         try {
             Map<String, byte[]> classes = new TreeMap<>();
             for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
@@ -65,7 +67,10 @@ final class StandInPath {
             }
             int standIns = classes.size();
             serverSide(classes);
-            if (classes.isEmpty()) return;
+            if (classes.isEmpty()) {
+                added = true;
+                return;
+            }
             Path cache = Files.createDirectories(FabricLoader.getInstance().getGameDir().resolve("universalcraft").resolve("cache"));
             Path jar = cache.resolve("standins.jar");
             try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(jar))) {
@@ -76,6 +81,7 @@ final class StandInPath {
                 }
             }
             FabricLauncherBase.getLauncher().addToClassPath(jar);
+            added = true;
             if (standIns > 0) LoggerFactory.getLogger("UniversalCraft").warn("{} missing classes of forced mods have empty stand-ins", standIns);
         } catch (IOException e) {
             LoggerFactory.getLogger("UniversalCraft").error("Could not add the stand-ins of forced mods", e);

@@ -3,7 +3,10 @@ package dev.universalcraft.legacy.client;
 import dev.universalcraft.legacy.Gui;
 import dev.universalcraft.legacy.Net;
 import dev.universalcraft.legacy.forge.fml.common.network.simpleimpl.MessageContext;
+import dev.universalcraft.legacy.forge.fml.common.registry.EntityRegistry;
 import dev.universalcraft.legacy.forge.fml.relauncher.Side;
+import dev.universalcraft.shim.NeoClientCalls;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import dev.universalcraft.legacy.PeerMenu;
 import net.fabricmc.api.ClientModInitializer;
@@ -13,6 +16,7 @@ public final class LegacyClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         if (PeerMenu.type() == null) return;
+        for (var type : EntityRegistry.mounts()) NeoClientCalls.registerEntityRenderer(type, NoopRenderer::new);
         dev.universalcraft.shim.GuiScreens.registerMenuScreen(PeerMenu.type(),
                 (net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<PeerMenu, PeerScreens.Contained>) (menu, inventory, title) -> {
                     GuiContainer old = menu.old.screen instanceof GuiContainer screen ? screen : new Slots(menu.old);

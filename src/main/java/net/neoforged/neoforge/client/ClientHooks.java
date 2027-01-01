@@ -4,6 +4,8 @@ package net.neoforged.neoforge.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.chunk.RenderSectionRegion;
@@ -19,6 +21,7 @@ import org.joml.Vector3f;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * The rendering part of NeoForge 21.10's client hooks, from its signatures and behaviour. Other parts belong to other
@@ -26,6 +29,14 @@ import java.util.function.Function;
  */
 public final class ClientHooks {
     private ClientHooks() {}
+
+    /**
+     * Called by NeoForge's EntityRenderersEvent.RegisterLayerDefinitions. Older mods (Quark, Supplementaries through
+     * Moonlight) register their entity model layers here; without it every renderer that bakes its layer fails.
+     */
+    public static void registerLayerDefinition(ModelLayerLocation layer, Supplier<LayerDefinition> supplier) {
+        dev.universalcraft.shim.ClientLayers.registerModelLayer(layer, supplier);
+    }
 
     /** Asks mods, through AddSectionGeometryEvent on the game bus, what else to bake into the section at origin. */
     public static List<AddSectionGeometryEvent.AdditionalSectionRenderer> gatherAdditionalRenderers(BlockPos origin, Level level) {

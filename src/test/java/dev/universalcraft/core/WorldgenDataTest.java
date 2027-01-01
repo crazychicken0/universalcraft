@@ -77,6 +77,40 @@ class WorldgenDataTest {
                 """), placed.getAsJsonObject().getAsJsonArray("placement").get(0));
     }
 
+    @Test
+    void for26_4StructureSpawnsUseFlattenedWeightedEntries() {
+        JsonElement structure = WorldgenData.convert("data/supplementaries/worldgen/structure/galleon.json", json("""
+                {"spawn_overrides":{"monster":{"bounding_box":"piece","spawns":[
+                  {"type":"minecraft:pillager","weight":5,"minCount":1,"maxCount":2},
+                  {"type":"supplementaries:plunderer","weight":7,"minCount":1,"maxCount":1},
+                  {"weight":3,"data":{"type":"minecraft:magma_cube","count":{"type":"minecraft:uniform","min_inclusive":4,"max_inclusive":6}}}]}}}
+                """), "1.21.1", "26.4");
+        assertEquals(json("""
+                {"spawn_overrides":{"monster":{"bounding_box":"piece","spawns":[
+                  {"type":"minecraft:pillager","weight":5,"count":{"type":"minecraft:uniform","min_inclusive":1,"max_inclusive":2}},
+                  {"type":"supplementaries:plunderer","weight":7,"count":1},
+                  {"type":"minecraft:magma_cube","weight":3,"count":{"type":"minecraft:uniform","min_inclusive":4,"max_inclusive":6}}]}}}
+                """), structure);
+    }
+
+    @Test
+    void for26_4CreatesEmptyLocalBiomeTagsReferencedByStructures() {
+        Map<String, byte[]> files = new LinkedHashMap<>();
+        files.put("data/supplementaries/worldgen/structure/galleon.json", json("""
+                {"biomes":"#supplementaries:has_galleons"}
+                """).toString().getBytes(StandardCharsets.UTF_8));
+        files.put("data/supplementaries/worldgen/structure/road_sign.json", json("""
+                {"biomes":["#supplementaries:has_road_signs","#minecraft:has_structure/mineshaft"]}
+                """).toString().getBytes(StandardCharsets.UTF_8));
+
+        WorldgenData.convert(files, "1.21.1", "26.4");
+
+        assertEquals(json("{\"replace\":false,\"values\":[]}"),
+                JsonParser.parseString(new String(files.get("data/supplementaries/tags/worldgen/biome/has_galleons.json"), StandardCharsets.UTF_8)));
+        assertTrue(files.containsKey("data/supplementaries/tags/worldgen/biome/has_road_signs.json"));
+        assertFalse(files.containsKey("data/minecraft/tags/worldgen/biome/has_structure/mineshaft.json"));
+    }
+
     /** As the game's own cave_vines and end_gateway_return changed; the last one is 1.20.1's notation of a provider. */
     @Test
     void randomOffsetKeepsItsProviders() {
@@ -107,6 +141,23 @@ class WorldgenDataTest {
     }
 
     @Test
+    void for26_4LegacyBoatEntitiesUseOakVariants() {
+        JsonElement pool = WorldgenData.convert("data/supplementaries/worldgen/template_pool/galleon/boats.json", json("""
+                {"elements":[{"element":{"type":"minecraft:single","location":"supplementaries:galleon/boat",
+                  "processors":"minecraft:empty","projection":"rigid","entity":"minecraft:boat"},"weight":1},
+                  {"entity":"minecraft:chest_boat"}]}
+                """), "1.21.1", "26.4");
+        assertEquals(json("""
+                {"elements":[{"element":{"type":"minecraft:single","location":"supplementaries:galleon/boat",
+                  "processors":"minecraft:empty","projection":"rigid","entity":"minecraft:oak_boat"},"weight":1},
+                  {"entity":"minecraft:oak_chest_boat"}]}
+                """), pool);
+        JsonElement oldTarget = WorldgenData.convert("data/supplementaries/worldgen/template_pool/galleon/boats.json",
+                json("{\"entity\":\"minecraft:boat\"}"), "1.21.1", "1.21.10");
+        assertEquals(json("{\"entity\":\"minecraft:boat\"}"), oldTarget);
+    }
+
+    @Test
     void filesAreMovedAndOthersLeftAlone() {
         Map<String, byte[]> files = new LinkedHashMap<>();
         files.put("data/t/worldgen/configured_feature/g.json", GEODE.getBytes(StandardCharsets.UTF_8));
@@ -115,5 +166,20 @@ class WorldgenDataTest {
         assertFalse(files.containsKey("data/t/worldgen/configured_feature/g.json"));
         assertTrue(files.containsKey("data/t/worldgen/feature/g.json"));
         assertEquals("{\"Name\": \"x\"}", new String(files.get("data/t/recipe/r.json"), StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void worldgenCommentsAreRemovedWithoutChangingStringValues() {
+        String source = "{\n  // lenient worldgen comment\n  \"name\": \"supplementaries:road_sign/https://example.invalid/a//b\",\n"
+                + "  \"elements\": []\n}";
+        Map<String, byte[]> files = new LinkedHashMap<>();
+        String path = "data/supplementaries/worldgen/template_pool/road_sign/feature_pool.json";
+        files.put(path, source.getBytes(StandardCharsets.UTF_8));
+
+        WorldgenData.convert(files, "1.21.1", "26.4");
+
+        String converted = new String(files.get(path), StandardCharsets.UTF_8);
+        assertEquals("supplementaries:road_sign/https://example.invalid/a//b", JsonParser.parseString(converted).getAsJsonObject().get("name").getAsString());
+        assertFalse(converted.contains("lenient worldgen comment"));
     }
 }

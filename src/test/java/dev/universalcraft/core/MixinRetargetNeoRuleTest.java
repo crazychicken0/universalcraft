@@ -11,6 +11,7 @@ import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -77,9 +78,10 @@ class MixinRetargetNeoRuleTest {
     private static byte[] caller(String accessor, String desc) {
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         w.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, "mod/Caller", null, "java/lang/Object", null);
-        MethodVisitor m = w.visitMethod(Opcodes.ACC_PUBLIC, "call", "(L" + accessor + ";)" + desc, null, null);
+        MethodVisitor m = w.visitMethod(Opcodes.ACC_PUBLIC, "call", "(Ljava/lang/Object;)" + desc, null, null);
         m.visitCode();
         m.visitVarInsn(Opcodes.ALOAD, 1);
+        m.visitTypeInsn(Opcodes.CHECKCAST, accessor);
         m.visitMethodInsn(Opcodes.INVOKEINTERFACE, accessor, "getField", "()" + desc, true);
         m.visitInsn(Opcodes.ARETURN);
         m.visitMaxs(0, 0);
@@ -112,12 +114,15 @@ class MixinRetargetNeoRuleTest {
         ClassNode callerNode = new ClassNode();
         new ClassReader(files.get("mod/Caller.class")).accept(callerNode, 0);
         List<String> gets = new ArrayList<>();
+        List<String> casts = new ArrayList<>();
         for (MethodNode mn : callerNode.methods) {
             for (AbstractInsnNode i : mn.instructions) {
                 if (i instanceof FieldInsnNode f && f.getOpcode() == Opcodes.GETFIELD) gets.add(f.owner + "." + f.name + ":" + f.desc);
+                if (i instanceof TypeInsnNode t && t.getOpcode() == Opcodes.CHECKCAST) casts.add(t.desc);
             }
         }
         assertEquals(List.of(target + ".providers:Ljava/util/Map;"), gets);
+        assertEquals(List.of(target), casts);
     }
 
     private static byte[] staticAccessorMixin(String target, String name, String field, String desc) {

@@ -151,7 +151,8 @@ public final class ModelsEmit {
 
         @Override
         public List<ModelsBakedQuad> getQuads(BlockState state, Direction side, RandomSource random, ModelData data, RenderType renderType) {
-            ChunkSectionLayer wanted = ModelsRenderTypes.layer(renderType);
+            // As in ModelsSimpleBakedModel, only block draws filter by terrain layer.
+            ChunkSectionLayer wanted = state == null ? null : ModelsRenderTypes.layer(renderType);
             List<BlockStateModelPart> parts = new ArrayList<>();
             model.collectParts(random != null ? random : RandomSource.create(42L), parts);
             List<ModelsBakedQuad> out = new ArrayList<>();

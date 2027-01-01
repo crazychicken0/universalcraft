@@ -82,14 +82,14 @@ The launcher may warn that this version is modified and not made by Mojang. That
    `~/Library/Application Support/minecraft`, on Linux `~/.minecraft`.
 4. Copy the folders `versions` and `libraries` from the zip into it. Let your system merge them with the folders that are already there.
 5. Open the launcher, go to **Installations** and click **New installation**.
-6. Choose the version **universalcraft-0.5.4-26.4**. It is near the end of the list, with the other installed versions.
+6. Choose the version **universalcraft-0.5.6-26.4**. It is near the end of the list, with the other installed versions.
 7. Under **Game directory**, choose a new, empty folder, so your other worlds and mods stay apart. Click **Create**.
 8. Make a folder `mods` in that game directory, put your mods in it and start the installation.
 ## The first start
 
 - Put the **original mod files** in `mods`, exactly as you downloaded them, with the other mods they need.
 - The first start with new mods takes longer. UniversalCraft downloads Minecraft's files for the versions your mods were made for,
-  and translates the mods. Later starts use the stored result.
+  and translates the mods. A small loading window lets you play Snake while it works. Later starts use the stored result.
 - If a mod has known problems, a window lists them and asks what to do: load it anyway, start without it, or quit.
   Tinkers' Construct and Farmer's Delight show this window too; choose to load them anyway.
 - Your mod files are never changed. Translated copies and reports are in `.universalcraft` in the game folder.

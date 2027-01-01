@@ -154,6 +154,14 @@ public class ModelsBlockModel implements ModelsUnbakedModel {
         return bake(baker, this, sprites, state, location, true);
     }
 
+    /**
+     * The bake call shape Moonlight's CustomGeometry (Supplementaries' jar, flower box, timber, rope knots) uses:
+     * no model location. Item overrides need the location, so they are not baked on this path.
+     */
+    public ModelsBakedModel bake(ModelsModelBaker baker, Function<SpriteId, TextureAtlasSprite> sprites, ModelsModelState state) {
+        return bake(baker, this, sprites, state, null, true);
+    }
+
     public ModelsBakedModel bake(ModelsModelBaker baker, ModelsBlockModel model, Function<SpriteId, TextureAtlasSprite> sprites, ModelsModelState state,
                                  Identifier location, boolean guiLight3d) {
         Transformation root = customData.getRootTransform();

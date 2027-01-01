@@ -14,6 +14,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 
 /** Old game methods that 26.4 removed or changed, for rules in minecraft26.rules. Drafted by Antigravity, reviewed. */
 public final class Compat26 {
@@ -47,6 +49,11 @@ public final class Compat26 {
     // Replaces BlockState.is(Block)
     public static boolean stateIsBlock(BlockBehaviour.BlockStateBase state, Block block) {
         return state.getBlock() == block;
+    }
+
+    // Compare exact registered fluids. Forge keeps separate source and flowing types, vanilla 26.4 merges them.
+    public static boolean stateIsFluid(FluidState state, Fluid fluid) {
+        return state.getType() == fluid;
     }
 
     // Replaces EntityType.is(TagKey)

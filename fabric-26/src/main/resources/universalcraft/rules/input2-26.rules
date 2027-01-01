@@ -4,6 +4,12 @@ field com/mojang/blaze3d/platform/InputConstants$Type.KEYSYM:Lcom/mojang/blaze3d
 field com/mojang/blaze3d/platform/InputConstants$Type.SCANCODE:Lcom/mojang/blaze3d/platform/InputConstants$Type; com/mojang/blaze3d/platform/InputConstants$Type.KEYBOARD:Lcom/mojang/blaze3d/platform/InputConstants$Type;
 <26.1 call com/mojang/blaze3d/platform/InputConstants$Type.getOrCreate(I)Lcom/mojang/blaze3d/platform/InputConstants$Key; InputKeys.keyOf
 <26.1 call com/mojang/blaze3d/platform/InputConstants$Key.getValue()I InputKeys.valueOf
+<26.1 call com/mojang/blaze3d/platform/InputConstants.getKey(Ljava/lang/String;)Lcom/mojang/blaze3d/platform/InputConstants$Key; InputKeys.namedKey
+# Forge and NeoForge expose the same conflict contexts, including a setter usable after registration.
+<26.4:neoforge class net/neoforged/neoforge/client/settings/IKeyConflictContext net/minecraftforge/client/settings/IKeyConflictContext
+<26.4:neoforge class net/neoforged/neoforge/client/settings/KeyConflictContext net/minecraftforge/client/settings/KeyConflictContext
+call net/minecraft/client/KeyMapping.setKeyConflictContext(Lnet/minecraftforge/client/settings/IKeyConflictContext;)V InputKeys.setKeyConflictContext
+call net/minecraft/client/KeyMapping.getKeyConflictContext()Lnet/minecraftforge/client/settings/IKeyConflictContext; InputForge.contextOf
 call net/minecraft/client/MouseHandler.xpos()D InputKeys.mouseXpos
 call net/minecraft/client/MouseHandler.ypos()D InputKeys.mouseYpos
 # Mods made for 1.21.9 - 1.21.11 already use the event objects, but read and make them with GLFW's numbers.

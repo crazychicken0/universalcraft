@@ -1,0 +1,402 @@
+# UCPlay, 26.4, 1280x720, GUI scale 2. Run only on the fresh copy of the test world.
+cmd gamemode creative
+cmd weather clear
+cmd time set noon
+cmd gamerule advance_time false
+cmd tp @s 8.5 150 0.5 0 20
+wait 40
+cmd fill -4 149 -5 20 149 12 minecraft:smooth_stone
+cmd setblock 2 150 5 tconstruct:part_builder
+cmd setblock 4 150 5 tconstruct:tinker_station
+block 2 150 5 tconstruct:part_builder
+block 4 150 5 tconstruct:tinker_station
+cmd tp @s 2.5 150 2.5 0 20
+cmd gamemode survival
+
+# Use the part builder to make three stone parts. Search the visible recipe buttons for each output.
+cmd give @s tconstruct:pattern 1
+cmd give @s minecraft:cobblestone 64
+wait 10
+use 2 150 5 north
+wait 20
+clickitem tconstruct:pattern
+clickitem minecraft:cobblestone
+wait 10
+find 0 tconstruct:pick_head 291,130 291,112 310,112 328,112 346,112 310,130 328,130 346,130 291,148 310,148 328,148 346,148 291,166 310,166 328,166 346,166
+shot part-builder
+take tconstruct:pick_head
+cmd give @s tconstruct:pattern 1
+clickitem tconstruct:pattern
+wait 10
+find 0 tconstruct:tool_handle 291,112 310,112 328,112 346,112 310,130 328,130 346,130 291,148 310,148 328,148 346,148 291,166 310,166 328,166 346,166
+take tconstruct:tool_handle
+cmd give @s tconstruct:pattern 1
+clickitem tconstruct:pattern
+wait 10
+find 0 tconstruct:tool_binding 291,112 310,112 328,112 346,112 310,130 328,130 346,130 291,148 310,148 328,148 346,148 291,166 310,166 328,166 346,166
+take tconstruct:tool_binding
+wait 10
+inventory
+close
+
+# Assemble a real pickaxe, inspect its output slot, then mine iron with it.
+cmd tp @s 4.5 150 2.5 0 20
+wait 10
+use 4 150 5 north
+wait 20
+press 177 106
+wait 5
+press 111 106
+wait 15
+clickitem tconstruct:pick_head
+wait 5
+clickitem tconstruct:tool_handle
+wait 5
+clickitem tconstruct:tool_binding
+slotis 4 tconstruct:pickaxe 1 80
+slots
+wait 10
+shot tinker-station
+click 4 shift
+wait 10
+close
+has tconstruct:pickaxe 1 80
+cmd setblock 8 151 9 minecraft:iron_ore
+cmd tp @s 8.5 150 7.5 0 0
+wait 10
+slot 8
+wait 20
+shot pickaxe-held
+mine 8 151 9
+block 8 151 9 minecraft:air 80
+cmd tp @s 8.5 150 9.5 0 0
+has minecraft:raw_iron 1 100
+inventory
+
+# Melt a clay ball with solid fuel and verify the actual fluid arrived in the melter tank.
+cmd tp @s 0.5 150 2.5 0 20
+cmd setblock 0 150 5 tconstruct:seared_heater[facing=north]
+cmd setblock 0 151 5 tconstruct:seared_melter[facing=north]
+block 0 151 5 tconstruct:seared_melter[in_structure=true] 80
+cmd give @s minecraft:coal 1
+cmd give @s minecraft:clay_ball 1
+wait 10
+use 0 151 5 north
+screenis slimeknights.tconstruct.smeltery.client.screen.MelterScreen 80
+clickitem minecraft:coal left
+click 3
+slotis 3 minecraft:coal 1 80
+clickitem minecraft:clay_ball left
+click 0
+slotis 0 minecraft:clay_ball 1 60
+block 0 150 5 tconstruct:seared_heater[active=true] 80
+slotis 0 empty 0 320
+shot melter
+close
+cmd execute if data block 0 151 5 {tank:{FluidName:"tconstruct:molten_clay",Amount:250}}
+# Build a multiblock smeltery; a melter has only one fluid tank and cannot alloy.
+cmd fill 27 149 0 40 149 12 minecraft:smooth_stone
+cmd fill 30 150 4 34 150 8 tconstruct:seared_bricks
+cmd fill 30 151 4 34 152 4 tconstruct:seared_bricks
+cmd fill 30 151 8 34 152 8 tconstruct:seared_bricks
+cmd fill 30 151 5 30 152 7 tconstruct:seared_bricks
+cmd fill 34 151 5 34 152 7 tconstruct:seared_bricks
+cmd setblock 31 151 4 tconstruct:seared_fuel_tank
+cmd setblock 33 151 4 tconstruct:seared_drain[facing=north]
+cmd setblock 32 151 4 tconstruct:smeltery_controller[facing=north]
+cmd tp @s 32.5 150 1.5 0 10
+block 32 151 4 tconstruct:smeltery_controller[in_structure=true] 100
+block 33 151 4 tconstruct:seared_drain[in_structure=true] 100
+cmd item replace entity @s hotbar.5 with minecraft:lava_bucket
+slot 5
+use 31 151 4 north
+cmd item replace entity @s hotbar.5 with minecraft:lava_bucket
+use 31 151 4 north
+cmd item replace entity @s hotbar.5 with minecraft:lava_bucket
+use 31 151 4 north
+cmd item replace entity @s hotbar.5 with minecraft:lava_bucket
+use 31 151 4 north
+cmd data get block 31 151 4
+cmd give @s minecraft:copper_ingot 1
+cmd give @s create:zinc_ingot 1
+wait 10
+use 32 151 4 north
+screen
+clickitem minecraft:copper_ingot shift
+clickitem create:zinc_ingot shift
+wait 460
+cmd data get block 32 151 4
+cmd execute if data block 32 151 4 {tank:{fluids:[{FluidName:"tconstruct:molten_brass",Amount:180}]}}
+shot create-brass-in-tinkers
+close
+wait 10
+# Cast the alloy through the drain that formed with the smeltery into Create's brass ingot.
+cmd setblock 33 150 3 tconstruct:seared_table
+cmd setblock 33 151 3 tconstruct:seared_faucet[facing=north]
+wait 20
+block 33 151 4 tconstruct:seared_drain[in_structure=true] 80
+cmd data get block 33 151 4
+cmd data get block 32 151 4
+cmd tp @s 33.5 150 1.5 0 20
+cmd item replace entity @s hotbar.0 with tconstruct:ingot_cast
+slot 0
+use 33 150 3 up
+cmd data get block 33 150 3
+slot 1
+use 33 151 3 north
+cmd data get block 33 151 3
+cmd data get block 32 151 4
+wait 80
+cmd data get block 33 150 3
+cmd data get block 32 151 4
+use 33 150 3 up
+has create:brass_ingot 1 80
+shot create-brass-cast
+
+# Check all five content namespaces together in the survival inventory and hotbar.
+cmd item replace entity @s hotbar.1 with create:cogwheel
+cmd item replace entity @s hotbar.2 with quark:blaze_lantern
+cmd item replace entity @s hotbar.3 with supplementaries:jar
+cmd item replace entity @s hotbar.4 with cfm:chair_oak
+cmd item replace entity @s hotbar.5 with tconstruct:sword[custom_data={tic_materials:["tconstruct:iron","tconstruct:wood","tconstruct:wood"]}]
+cmd item replace entity @s hotbar.6 with tconstruct:molten_gold_bucket
+cmd item replace entity @s hotbar.7 with create:wrench
+inventory
+has create:cogwheel 1 60
+has quark:blaze_lantern 1 60
+has supplementaries:jar 1 60
+has cfm:chair_oak 1 60
+has tconstruct:sword 1 60
+slot 5
+cmd tp @s 8.5 150 -1 0 15
+wait 30
+shot sword-held
+inv
+wait 20
+screen
+shot mixed-inventory
+close
+wait 10
+
+# Place each block by using its hotbar item on the platform. Check the resulting client block states.
+cmd gamemode creative
+cmd tp @s 6.5 150 2.5 0 20
+slot 1
+wait 10
+use 6 149 5 up
+block 6 150 5 create:cogwheel 80
+cmd tp @s 8.5 150 2.5 0 20
+slot 2
+wait 10
+use 8 149 5 up
+block 8 150 5 quark:blaze_lantern 80
+cmd tp @s 10.5 150 2.5 0 20
+slot 3
+wait 10
+# Mob capture reserves ordinary use on a jar. Verify that it stays in hand, then sneak to place it.
+use 10 149 5 up
+wait 5
+block 10 150 5 minecraft:air 20
+has supplementaries:jar 1 20
+sneak true
+use 10 149 5 up
+block 10 150 5 supplementaries:jar 80
+sneak false
+cmd tp @s 12.5 150 2.5 0 20
+slot 4
+wait 10
+use 12 149 5 up
+block 12 150 5 cfm:chair_oak 80
+wait 10
+use 12 150 5 north
+wait 15
+cmd execute on vehicle if entity @s[type=cfm:mountable_block] run give @p minecraft:stick
+has minecraft:stick 1 60
+cmd ride @s dismount
+slot 7
+cmd tp @s 8.5 150 -1 0 12
+wait 30
+shot mixed-blocks
+tabs
+badnames tconstruct:tools
+creative tconstruct:tools
+wait 25
+shot creative-tools
+close
+wait 10
+
+# A south-facing creative motor drives the near cog at +16 RPM and its neighbour at -16 RPM.
+# Keep the camera fixed on the gear faces. Compare their teeth in the stopped and powered shots.
+slot 0
+cmd tp @s 17 150 7.8 180 3
+cmd setblock 16 151 5 create:cogwheel[axis=z]
+cmd setblock 17 151 5 create:cogwheel[axis=z]
+block 16 151 5 create:cogwheel[axis=z] 80
+block 17 151 5 create:cogwheel[axis=z] 80
+wait 30
+shot create-stopped
+cmd setblock 16 151 4 create:creative_motor[facing=south]
+block 16 151 4 create:creative_motor[facing=south] 80
+wait 60
+cmd data get block 16 151 5 Speed
+cmd data get block 17 151 5 Speed
+cmd execute if data block 16 151 5 {Speed:16.0f}
+cmd execute if data block 17 151 5 {Speed:-16.0f}
+shot create-powered-a
+wait 3
+shot create-powered-b
+wait 6
+shot create-powered-c
+
+# Attach a bracket with the item and capture the same angle before and after.
+cmd tp @s 20.5 150 7.8 180 3
+cmd setblock 20 151 5 create:cogwheel[axis=z]
+block 20 151 5 create:cogwheel[axis=z] 80
+cmd item replace entity @s hotbar.6 with create:wooden_bracket
+has create:wooden_bracket 1 60
+slot 6
+wait 20
+bracketinfo 20 151 5 absent
+shot create-bracket-before
+use 20 151 5 up
+wait 20
+cmd execute if data block 20 151 5 {Bracket:{id:"create:wooden_bracket"}}
+bracketinfo 20 151 5 present
+shot create-bracket-after
+
+# Exercise the Create pulley renderer and Quark's right-click item listener with super glue.
+cmd fill 21 149 0 26 149 12 minecraft:smooth_stone
+cmd execute if block 22 149 10 minecraft:smooth_stone
+cmd tp @s 22.5 150 10.5 180 10
+wait 100
+shot pulley-baseline
+perf pulley_baseline 100 16.7
+cmd setblock 22 151 5 create:rope_pulley[axis=z]
+block 22 151 5 create:rope_pulley[axis=z] 80
+wait 100
+perf pulley_static 100 16.7
+cmd setblock 22 151 4 create:creative_motor[facing=south]
+wait 100
+cmd data get block 22 151 5 Speed
+perf pulley_powered 100 16.7
+cmd item replace entity @s hotbar.6 with create:super_glue
+slot 6
+wait 10
+shot create-pulley
+cmd setblock 24 151 5 minecraft:stone
+cmd setblock 25 151 5 minecraft:stone
+cmd tp @s 24.5 150 8.5 180 0
+glueclick 24 151 5 south
+wait 5
+glueclick 25 151 5 south
+wait 20
+cmd execute if entity @e[type=create:super_glue,distance=..12]
+shot super-glue-applied
+use 22 151 5 north
+wait 20
+cmd setblock 23 151 5 minecraft:stone
+use 22 151 5 north
+wait 10
+shot super-glue
+
+# Inspect native item models with managed textures, separate from the basic shape probe.
+cmd item replace entity @s hotbar.1 with quark:oak_chest
+cmd item replace entity @s hotbar.2 with supplementaries:flag_red
+cmd item replace entity @s hotbar.3 with tconstruct:blaze_head
+cmd item replace entity @s hotbar.4 with quark:crab_spawn_egg
+has quark:oak_chest 1 60
+has supplementaries:flag_red 1 60
+has tconstruct:blaze_head 1 60
+has quark:crab_spawn_egg 1 60
+inv
+wait 20
+shot special-inventory
+close
+wait 20
+
+# Quark's Trowel chooses one placeable block from a hotbar containing several mods' blocks.
+cmd tp @s 27.5 150 7.5 0 20
+cmd item replace entity @s hotbar.0 with quark:trowel
+slot 0
+use 27 149 10 up
+wait 20
+cmd execute unless block 27 150 10 minecraft:air
+shot quark-trowel-modded-block
+
+# Supplementaries' jar stores cookies and a block entity records its contents.
+cmd tp @s 10.5 150 2.5 0 20
+cmd item replace entity @s hotbar.0 with minecraft:cookie 3
+slot 0
+use 10 150 5 north
+wait 10
+cmd data get block 10 150 5
+cmd execute if data block 10 150 5 {Items:[{id:"minecraft:cookie",count:1}]}
+shot supplementaries-cookie-jar
+
+# The legacy Furniture oven has a working container, separate from the chair sitting test.
+cmd setblock 36 150 5 cfm:oven
+cmd tp @s 36.5 150 2.5 0 20
+cmd item replace entity @s hotbar.0 with minecraft:stick
+slot 0
+use 36 150 5 north
+screen
+slots
+shot furniture-oven
+close
+wait 10
+
+# Use the Oddities crate, whose inventory and screen are supplied by Quark when the add-on is loaded.
+cmd tp @s 14.5 150 2.5 0 20
+cmd item replace entity @s hotbar.5 with quark:crate
+slot 5
+wait 10
+use 14 149 5 up
+block 14 150 5 quark:crate 80
+wait 10
+use 14 150 5 north
+screenis org.violetmoon.quark.addons.oddities.client.screen.CrateScreen 80
+cmd give @s minecraft:emerald 9
+has minecraft:emerald 9 60
+clickitem minecraft:emerald
+slotis 0 minecraft:emerald 9 80
+has minecraft:emerald 0 60
+clickitem tconstruct:pickaxe
+slotis 1 tconstruct:pickaxe 1 80
+has tconstruct:pickaxe 0 60
+shot oddities-crate
+close
+wait 10
+
+# Exercise integrated-server save and reload, then let the game close itself.
+rejoin
+has tconstruct:pickaxe 0 80
+cmd execute if data block 0 151 5 {tank:{FluidName:"tconstruct:molten_clay",Amount:250}}
+block 4 150 5 tconstruct:tinker_station 80
+block 6 150 5 create:cogwheel 80
+block 8 150 5 quark:blaze_lantern 80
+block 10 150 5 supplementaries:jar 80
+block 12 150 5 cfm:chair_oak 80
+block 16 151 4 create:creative_motor[facing=south] 80
+block 17 151 5 create:cogwheel[axis=z] 80
+cmd execute if data block 17 151 5 {Speed:-16.0f}
+cmd execute if data block 20 151 5 {Bracket:{id:"create:wooden_bracket"}}
+cmd execute if data block 10 150 5 {Items:[{id:"minecraft:cookie",count:1}]}
+block 14 150 5 quark:crate 80
+cmd tp @s 14.5 150 2.5 0 20
+wait 10
+use 14 150 5 north
+screenis org.violetmoon.quark.addons.oddities.client.screen.CrateScreen 80
+slotis 0 minecraft:emerald 9 80
+slotis 1 tconstruct:pickaxe 1 80
+take minecraft:emerald
+has minecraft:emerald 9 60
+take tconstruct:pickaxe
+has tconstruct:pickaxe 1 60
+close
+inventory
+slot 8
+cmd tp @s 8.5 150 -1 0 12
+wait 40
+shot rejoined
+wait 20
+quit

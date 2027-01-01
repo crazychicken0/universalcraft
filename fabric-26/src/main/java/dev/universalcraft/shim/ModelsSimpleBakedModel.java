@@ -64,8 +64,14 @@ public class ModelsSimpleBakedModel implements ModelsBakedModel {
     @Override
     public List<ModelsBakedQuad> getQuads(BlockState state, Direction side, RandomSource random, ModelData data, RenderType renderType) {
         List<ModelsBakedQuad> list = getQuads(state, side, random);
+        // Forge passes a null state for items. Their render type selects a sheet for the whole pass,
+        // which may blend even when every sprite on it is opaque or cutout (e.g. Mantle tool parts).
+        if (state == null || list.isEmpty()) return list;
+        // A composite can use different areas of the same sprite for solid and translucent parts.
+        // Only infer the layer from the whole sprite when the model left it unspecified.
+        if (blockRenderTypes != null && renderType != null) return blockRenderTypes.contains(renderType) ? list : List.of();
         ChunkSectionLayer wanted = ModelsRenderTypes.layer(renderType);
-        if (wanted == null || list.isEmpty()) return list;
+        if (wanted == null) return list;
         List<ModelsBakedQuad> out = new ArrayList<>();
         for (ModelsBakedQuad q : list) {
             if (layerOf(q) == wanted) out.add(q);

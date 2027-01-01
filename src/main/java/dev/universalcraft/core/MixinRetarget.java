@@ -12,10 +12,13 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.InsnNode;
+import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.InvokeDynamicInsnNode;
+import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TypeInsnNode;
+import org.objectweb.asm.tree.VarInsnNode;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -282,6 +285,14 @@ final class MixinRetarget {
                     if (x.getOpcode() == Opcodes.INVOKESTATIC) {
                         m.instructions.set(x, new FieldInsnNode(Opcodes.GETSTATIC, r[0], r[1], r[2]));
                     } else {
+                        AbstractInsnNode receiverCast = x.getPrevious();
+                        while (receiverCast != null && receiverCast.getOpcode() < 0) {
+                            receiverCast = receiverCast.getPrevious();
+                        }
+                        if (receiverCast instanceof TypeInsnNode cast && cast.getOpcode() == Opcodes.CHECKCAST
+                                && cast.desc.equals(x.owner)) {
+                            m.instructions.remove(cast);
+                        }
                         m.instructions.insertBefore(x, new TypeInsnNode(Opcodes.CHECKCAST, r[0]));
                         m.instructions.set(x, new FieldInsnNode(Opcodes.GETFIELD, r[0], r[1], r[2]));
                     }
@@ -480,6 +491,11 @@ final class MixinRetarget {
         if (pairs.isEmpty()) return false;
         List<Runnable> points = points(m, a, pairs, notes);
         boolean turnStatic = false;
+        if (points == null && pairs.size() == 1 && selectors.size() == 1 && returnsFit(m, pairs.getFirst(), false)
+                && wrapConstructor(c, m, a, pairs.getFirst().to, rules)) {
+            notes.add("adjusted wrapped constructor and its Operation.call arguments");
+            points = List.of();
+        }
         if (points == null) {
             Pair into = extracted(m, a, pairs);
             if (into == null) return false;
@@ -815,6 +831,68 @@ final class MixinRetarget {
     }
 
     // ---- injection points ----
+
+    /**
+     * Handle an explicit constructor hook that lost reference arguments. The old wrapper still gets every
+     * parameter, with null in the removed positions. When it calls the original operation we must also
+     * remove those positions from its varargs, including when the wrapper changed a surviving argument.
+     */
+    static boolean wrapConstructor(ClassNode c, MethodNode m, AnnotationNode a, MethodNode target, Rules rules) {
+        if (!Mixins.simple(a).equals("WrapOperation") || Mixins.points(a).size() != 1 || Verifier.value(a, "slice") != null) return false;
+        AnnotationNode at = Mixins.points(a).getFirst();
+        String selector = MixinPoints.target(at);
+        if (!MixinPoints.kind(at).equals("NEW") || selector == null || !selector.startsWith("(")) return false;
+        String owner = MixinSelector.parse(selector).newType();
+        String key = owner + ".<init>";
+        String old = selector.substring(0, selector.indexOf(')') + 1) + "V";
+        Rules.Hook hook = rules.hook("*", (key + old)::equals);
+        if (hook == null || !hook.owner().equals("*") || !hook.now().startsWith(key + "(")) return false;
+        String next = hook.now().substring(key.length());
+        String updated = next.substring(0, next.indexOf(')') + 1) + "L" + owner + ";";
+        if (MixinPoints.find(target, at, MixinSelector.parse(updated)).count() != 1) return false;
+
+        Type[] before = Type.getArgumentTypes(old), after = Type.getArgumentTypes(next);
+        String operation = Mixins.EXTRAS + "injector/wrapoperation/Operation;";
+        if (before.length <= after.length || !m.desc.equals(selector.replace(")", operation + ")"))) return false;
+        var plan = MixinHandlers.plan(before, after, before.length, null, i -> false);
+        List<Integer> retained = new ArrayList<>();
+        for (int i = 0; i < before.length; i++) {
+            String source = plan.sources().get(i);
+            if (source == null) {
+                if (before[i].getSort() < Type.ARRAY) return false;
+            } else {
+                if (!source.equals("$" + retained.size())) return false;
+                retained.add(i);
+            }
+        }
+        if (retained.size() != after.length) return false;
+        MethodInsnNode invoke = null;
+        for (AbstractInsnNode insn : m.instructions) {
+            if (insn instanceof MethodInsnNode call && call.owner.equals(Type.getType(operation).getInternalName())) {
+                if (invoke != null || !call.name.equals("call") || !call.desc.equals("([Ljava/lang/Object;)Ljava/lang/Object;")) return false;
+                invoke = call;
+            }
+        }
+        var shape = new Mixins.Shape(Type.getArgumentTypes(m.desc), 0, before.length);
+        if (invoke == null || MixinHandlers.forward(c, m, shape, plan, after, true, rules) == null) return false;
+        int array = m.maxLocals++;
+        var project = new InsnList();
+        project.add(new VarInsnNode(Opcodes.ASTORE, array));
+        project.add(new LdcInsnNode(retained.size()));
+        project.add(new TypeInsnNode(Opcodes.ANEWARRAY, "java/lang/Object"));
+        for (int i = 0; i < retained.size(); i++) {
+            project.add(new InsnNode(Opcodes.DUP));
+            project.add(new LdcInsnNode(i));
+            project.add(new VarInsnNode(Opcodes.ALOAD, array));
+            project.add(new LdcInsnNode(retained.get(i)));
+            project.add(new InsnNode(Opcodes.AALOAD));
+            project.add(new InsnNode(Opcodes.AASTORE));
+        }
+        m.maxStack += 4;
+        m.instructions.insertBefore(invoke, project);
+        Mixins.set(at, "target", updated);
+        return true;
+    }
 
     /** Edits that bring every {@code @At} back to life, or null if one of them cannot be. */
     private List<Runnable> points(MethodNode m, AnnotationNode a, List<Pair> pairs, Set<String> notes) {

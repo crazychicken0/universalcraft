@@ -86,6 +86,10 @@ put net/minecraft/client/player/ClientInput.leftImpulse:F C27Render.setLeftImpul
 class net/minecraft/client/renderer/blockentity/SignRenderer net/minecraft/client/renderer/blockentity/StandingSignRenderer
 call net/minecraft/client/renderer/Sheets.addWoodType(Lnet/minecraft/world/level/block/state/properties/WoodType;)V C27Render.addWoodType
 call net/minecraft/client/renderer/ItemBlockRenderTypes.setRenderLayer(Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/client/renderer/rendertype/RenderType;)V C27Render.setRenderLayer
+## Vanilla's clamped overload and lambdas also passed to Forge's wider property overload.
+<1.21.4 class net/minecraft/client/renderer/item/ClampedItemPropertyFunction dev/universalcraft/shim/C27ClampedItemProperty
+call net/minecraft/client/renderer/item/ItemProperties.register(Lnet/minecraft/world/item/Item;Lnet/minecraft/resources/Identifier;Ldev/universalcraft/shim/C27ClampedItemProperty;)V C27ItemProperties.registerClamped
+call net/minecraft/client/renderer/item/ItemProperties.registerGeneric(Lnet/minecraft/resources/Identifier;Ldev/universalcraft/shim/C27ClampedItemProperty;)Ldev/universalcraft/shim/C27ClampedItemProperty; C27ItemProperties.registerGenericClamped
 call net/minecraft/client/renderer/item/ItemProperties.register(Lnet/minecraft/world/item/Item;Lnet/minecraft/resources/Identifier;Lnet/minecraft/client/renderer/item/properties/numeric/RangeSelectItemModelProperty;)V C27ItemProperties.register
 call net/minecraft/client/renderer/item/ItemProperties.registerGeneric(Lnet/minecraft/resources/Identifier;Lnet/minecraft/client/renderer/item/properties/numeric/RangeSelectItemModelProperty;)V C27ItemProperties.registerGeneric
 class net/minecraft/client/renderer/texture/atlas/SpriteSourceType dev/universalcraft/shim/C27SpriteSourceType

@@ -108,8 +108,9 @@ final class StandIns {
         } else if (!itf && (name.startsWith("net/minecraftforge/") || name.startsWith("net/neoforged/")) && (use.event || name.contains("Event"))) {
             boolean neo = name.startsWith("net/neoforged/");
             parent = neo ? "net/neoforged/bus/api/Event" : "net/minecraftforge/eventbus/api/Event";
-            // So that a listener on the mod's own bus is accepted too; on the other bus the mark does no harm.
-            interfaces.add(neo ? "net/neoforged/fml/event/IModBusEvent" : "net/minecraftforge/fml/event/IModBusEvent");
+            // Without source metadata the bus is unknown. The Neo event bus accepts this marker on either bus;
+            // known source classes take the earlier branch and preserve their actual IModBusEvent membership.
+            if (neo) interfaces.add("dev/universalcraft/neo/UnknownBusEvent");
         }
         ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_MAXS);
         w.visit(Opcodes.V17, itf ? Opcodes.ACC_PUBLIC | Opcodes.ACC_INTERFACE | Opcodes.ACC_ABSTRACT : Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER,

@@ -8,8 +8,13 @@ class net/minecraft/commands/synchronization/ArgumentTypeInfo$Template dev/unive
 class net/minecraft/commands/synchronization/ArgumentTypeInfos dev/universalcraft/shim/M27ArgumentTypeInfos
 class net/minecraft/commands/synchronization/SingletonArgumentInfo dev/universalcraft/shim/M27SingletonArgumentInfo
 class net/minecraft/commands/synchronization/SingletonArgumentInfo$Template dev/universalcraft/shim/M27SingletonArgumentInfo$Template
+# DimensionArgument is a singleton in 26.4 and its constructor private; old mods made one with new (Moonlight's
+# ChangeDimensionCommand), and the command packet encodes only the game's own instance.
+new net/minecraft/commands/arguments/DimensionArgument()V M27Arguments.dimension
 # Commands.argument: Fabric API refuses raw argument types there (they must be SerializableArguments), so old mods'
 # raw types are given their serializable form first (M27Arguments.argument; the mixin covers the rest of the tree).
 <26.1 call net/minecraft/commands/Commands.argument(Ljava/lang/String;Lcom/mojang/brigadier/arguments/ArgumentType;)Lcom/mojang/brigadier/builder/RequiredArgumentBuilder; M27Arguments.argument
+# NeoForge's EnumArgument changed into a serializable wrapper by 26.4; use the shared Forge compatibility shim.
+<1.21.2:neoforge class net/neoforged/neoforge/server/command/EnumArgument net/minecraftforge/server/command/EnumArgument
 # RequiredArgumentBuilder.suggests: the same for raw suggestion providers (they become server-only suggestions).
 <26.1 call com/mojang/brigadier/builder/RequiredArgumentBuilder.suggests(Lcom/mojang/brigadier/suggestion/SuggestionProvider;)Lcom/mojang/brigadier/builder/RequiredArgumentBuilder; M27Arguments.suggests

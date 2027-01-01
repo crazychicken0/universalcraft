@@ -56,9 +56,11 @@ public final class NeoMods {
     private static final Map<String, ModContainer> CONTAINERS = new LinkedHashMap<>();
     private static final Queue<QueuedWork> LATER = new ArrayDeque<>();
     private static final Queue<DeferredWorldData> WORLD_DATA = new ArrayDeque<>();
+    private static final ThreadLocal<Object> WORLD_DATA_OWNER = new ThreadLocal<>();
+    private static boolean WORLD_DATA_READY;
 
-    private record QueuedWork(ModContainer mod, Runnable work) { }
-    private record DeferredWorldData(ModContainer mod, Runnable work) { }
+    private record QueuedWork(ModContainer mod, Runnable work, Object owner) { }
+    private record DeferredWorldData(Object key, ModContainer mod, Runnable work) { }
 
     private NeoMods() {
     }
@@ -155,10 +157,14 @@ public final class NeoMods {
             synchronized (LATER) {
                 if ((queued = LATER.poll()) == null) return;
             }
+            QueuedWork current = queued;
             try {
-                as(queued.mod(), queued.work());
+                withWorldDataOwner(current, () -> as(current.mod(), current.work()));
             } catch (RuntimeException | Error e) {
-                if (commonSetup && worldDataUnavailable(e)) deferWorldData(queued.mod(), queued.work());
+                if (commonSetup && worldDataUnavailable(e)) {
+                    discardWorldDataWork(current);
+                    if (!deferWorldData(current.mod(), current, current.work())) throw e;
+                }
                 else throw e;
             }
         }
@@ -166,7 +172,18 @@ public final class NeoMods {
 
     public static void later(ModContainer mod, Runnable work) {
         synchronized (LATER) {
-            LATER.add(new QueuedWork(mod, work));
+            LATER.add(new QueuedWork(mod, work, WORLD_DATA_OWNER.get()));
+        }
+    }
+
+    static void withWorldDataOwner(Object owner, Runnable work) {
+        Object before = WORLD_DATA_OWNER.get();
+        WORLD_DATA_OWNER.set(owner);
+        try {
+            work.run();
+        } finally {
+            if (before == null) WORLD_DATA_OWNER.remove();
+            else WORLD_DATA_OWNER.set(before);
         }
     }
 
@@ -180,19 +197,41 @@ public final class NeoMods {
     }
 
     /** Runs only common-setup listeners whose world-backed registry or tag read was not ready yet. */
-    static void deferWorldData(ModContainer mod, Runnable work) {
-        synchronized (WORLD_DATA) {
-            WORLD_DATA.add(new DeferredWorldData(mod, work));
+    static void discardWorldDataWork(Object owner) {
+        synchronized (LATER) {
+            LATER.removeIf(queued -> queued.owner() == owner);
         }
     }
 
-    /** Called when a server has loaded its world registries and tags. */
+    static boolean deferWorldData(ModContainer mod, Object key, Runnable work) {
+        discardWorldDataWork(key);
+        synchronized (WORLD_DATA) {
+            if (WORLD_DATA_READY) return false;
+            if (WORLD_DATA.stream().anyMatch(item -> item.key() == key)) return true;
+            WORLD_DATA.add(new DeferredWorldData(key, mod, work));
+            return true;
+        }
+    }
+
+    /** Called when server data is ready, or when a client has joined and received its remote registries and tags. */
     static void worldDataReady() {
         List<DeferredWorldData> deferred;
         synchronized (WORLD_DATA) {
+            if (WORLD_DATA_READY) return;
+            WORLD_DATA_READY = true;
             deferred = new ArrayList<>(WORLD_DATA);
             WORLD_DATA.clear();
         }
-        for (DeferredWorldData item : deferred) as(item.mod(), item.work());
+        Throwable failure = null;
+        for (DeferredWorldData item : deferred) {
+            try {
+                withWorldDataOwner(item.key(), () -> as(item.mod(), item.work()));
+            } catch (RuntimeException | Error e) {
+                if (failure == null) failure = e;
+                else failure.addSuppressed(e);
+            }
+        }
+        if (failure instanceof RuntimeException runtime) throw runtime;
+        if (failure instanceof Error error) throw error;
     }
 }

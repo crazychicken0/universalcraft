@@ -1,15 +1,21 @@
 package dev.universalcraft.loader;
 
+import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -34,6 +40,38 @@ class TranslatorTest {
 
         Path explicit = Files.writeString(dir.resolve("custom-neo.jar"), "explicit");
         assertEquals(explicit, Translator.findNeoforge(cli, cache, explicit.toString()));
+    }
+
+    @Test
+    void downloadsNeoForgeOnlyWhenANeoForgeModNeedsItAndChecksTheHash() throws Exception {
+        byte[] data = "neo-download-test".getBytes(StandardCharsets.UTF_8);
+        String sha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(data));
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/neoforge.jar", exchange -> {
+            exchange.sendResponseHeaders(200, data.length);
+            exchange.getResponseBody().write(data);
+            exchange.close();
+        });
+        server.start();
+        try {
+            Path cli = dir.resolve("cli/uc-cli.jar");
+            Path cache = Files.createDirectories(dir.resolve("cache"));
+            String url = "http://127.0.0.1:" + server.getAddress().getPort() + "/neoforge.jar";
+            Translator.Raw neo = new Translator.Raw(dir.resolve("create.jar"), "a", new ModJar("create.jar", Set.of("create"), "NeoForge", "1.21.1"));
+            Translator.Raw fabric = new Translator.Raw(dir.resolve("other.jar"), "b", new ModJar("other.jar", Set.of("other"), "Fabric", "1.21.1"));
+
+            assertNull(Translator.ensureNeoforge(List.of(fabric), cli, cache, "1.21.1", "21.1.219", url, sha));
+            assertFalse(Files.exists(cache.resolve("neoforge.jar")));
+
+            assertNull(Translator.ensureNeoforge(List.of(neo), cli, cache, "1.21.1", "21.1.219", url, "00"));
+            assertFalse(Files.exists(cache.resolve("neoforge.jar")), "a bad checksum must not leave a file in the cache");
+
+            Path got = Translator.ensureNeoforge(List.of(neo), cli, cache, "1.21.1", "21.1.219", url, sha);
+            assertEquals(cache.resolve("neoforge.jar"), got);
+            assertArrayEquals(data, Files.readAllBytes(got));
+        } finally {
+            server.stop(0);
+        }
     }
 
     @Test

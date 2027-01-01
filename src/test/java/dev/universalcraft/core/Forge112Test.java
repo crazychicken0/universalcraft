@@ -2,10 +2,13 @@ package dev.universalcraft.core;
 
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Label;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.TypeInsnNode;
 
@@ -75,6 +78,95 @@ class Forge112Test {
         assertEquals("dev/universalcraft/legacy/Block$Sub", layer.map("net/minecraft/block/Block$Sub"));
         assertEquals("dev/universalcraft/legacy/forge/fml/common/Mod", layer.map("net/minecraftforge/fml/common/Mod"));
         assertEquals("dev/universalcraft/legacy/missing/world/level/block/Block", layer.map("net/minecraft/world/level/block/Block"));
+    }
+
+    private static final String ENTITY = "net/minecraft/world/entity/Entity";
+    private static final String MOUNT = "dev/universalcraft/legacy/LegacyMount";
+    private static final String ENTITY_SHIM = "dev/universalcraft/legacy/game/LEntity";
+    private static final List<String> MOUNT_TABLE = List.of(
+            "net/minecraft/entity/Entity " + ENTITY + " ~game/LEntity",
+            "net/minecraft/world/World net/minecraft/world/level/Level",
+            "net/minecraft/nbt/NBTTagCompound net/minecraft/nbt/CompoundTag");
+
+    private static byte[] oldSeat(boolean saves, boolean cleanup) {
+        ClassWriter w = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
+        w.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC, "demo/Seat", null, "net/minecraft/entity/Entity", null);
+        String world = "(Lnet/minecraft/world/World;)V";
+        method(w, Opcodes.ACC_PUBLIC, "<init>", world, m -> {
+            m.visitVarInsn(Opcodes.ALOAD, 0);
+            m.visitVarInsn(Opcodes.ALOAD, 1);
+            m.visitMethodInsn(Opcodes.INVOKESPECIAL, "net/minecraft/entity/Entity", "<init>", world, false);
+            m.visitVarInsn(Opcodes.ALOAD, 0);
+            m.visitInsn(Opcodes.ICONST_1);
+            m.visitFieldInsn(Opcodes.PUTFIELD, "demo/Seat", "field_70145_X", "Z");
+            m.visitInsn(Opcodes.RETURN);
+        });
+        method(w, Opcodes.ACC_PUBLIC, "<init>", "(Lnet/minecraft/world/World;Lnet/minecraft/entity/Entity;)V", m -> {
+            m.visitVarInsn(Opcodes.ALOAD, 0);
+            m.visitVarInsn(Opcodes.ALOAD, 1);
+            m.visitMethodInsn(Opcodes.INVOKESPECIAL, "demo/Seat", "<init>", world, false);
+            m.visitInsn(Opcodes.RETURN);
+        });
+        method(w, Opcodes.ACC_PUBLIC, "func_70042_X", "()D", m -> {
+            m.visitInsn(Opcodes.DCONST_0);
+            m.visitInsn(Opcodes.DRETURN);
+        });
+        method(w, Opcodes.ACC_PUBLIC, "func_70030_z", "()V", m -> {
+            if (cleanup) {
+                Label occupied = new Label();
+                m.visitVarInsn(Opcodes.ALOAD, 0);
+                m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "demo/Seat", "func_184207_aI", "()Z", false);
+                m.visitJumpInsn(Opcodes.IFNE, occupied);
+                m.visitVarInsn(Opcodes.ALOAD, 0);
+                m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "demo/Seat", "func_70106_y", "()V", false);
+                m.visitLabel(occupied);
+            }
+            m.visitInsn(Opcodes.RETURN);
+        });
+        method(w, Opcodes.ACC_PROTECTED, "func_70088_a", "()V", m -> m.visitInsn(Opcodes.RETURN));
+        String tag = "(Lnet/minecraft/nbt/NBTTagCompound;)V";
+        method(w, Opcodes.ACC_PROTECTED, "func_70037_a", tag, m -> m.visitInsn(Opcodes.RETURN));
+        method(w, Opcodes.ACC_PROTECTED, "func_70014_b", tag, m -> {
+            if (saves) {
+                m.visitVarInsn(Opcodes.ALOAD, 1);
+                m.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "net/minecraft/nbt/NBTTagCompound", "write", "()V", false);
+            }
+            m.visitInsn(Opcodes.RETURN);
+        });
+        return w.toByteArray();
+    }
+
+    @Test
+    void transientMountSuppliesItsClassToTheBaseConstructorAndRetainsEntityShims() {
+        var shim = new ClassInfo(ENTITY_SHIM, Opcodes.ACC_PUBLIC, "java/lang/Object", List.of());
+        shim.methods.put("field_70145_X_set(L" + ENTITY + ";Z)V", Opcodes.ACC_STATIC);
+        shim.methods.put("func_184207_aI(L" + ENTITY + ";)Z", Opcodes.ACC_STATIC);
+        shim.methods.put("func_70106_y(L" + ENTITY + ";)V", Opcodes.ACC_STATIC);
+        var base = new ClassInfo(MOUNT, Opcodes.ACC_PUBLIC, ENTITY, List.of());
+        var seat = new ClassInfo("demo/Seat", Opcodes.ACC_PUBLIC, MOUNT, List.of());
+        Forge112 layer = new Forge112(MOUNT_TABLE, Map.of(MOUNT, base, seat.name, seat, ENTITY_SHIM, shim)::get);
+        ClassNode node = layer.rename(oldSeat(false, true));
+        layer.rewrite(node);
+        assertEquals(MOUNT, node.superName);
+        var constructor = node.methods.getFirst().instructions;
+        assertEquals(Type.getObjectType(node.name), ((LdcInsnNode) constructor.get(2)).cst);
+        MethodInsnNode call = (MethodInsnNode) constructor.get(3);
+        assertEquals(MOUNT, call.owner);
+        assertEquals("(Lnet/minecraft/world/level/Level;Ljava/lang/Class;)V", call.desc);
+        var other = node.methods.get(1);
+        assertEquals("(Lnet/minecraft/world/level/Level;L" + ENTITY + ";)V", other.desc);
+        assertEquals(node.name, ((MethodInsnNode) other.instructions.get(2)).owner);
+        assertEquals(List.of("field_70145_X_set", "func_184207_aI", "func_70106_y"), node.methods.stream()
+                .flatMap(m -> Arrays.stream(m.instructions.toArray()))
+                .filter(i -> i instanceof MethodInsnNode c && c.owner.equals(ENTITY_SHIM) && c.getOpcode() == Opcodes.INVOKESTATIC)
+                .map(i -> ((MethodInsnNode) i).name).toList());
+    }
+
+    @Test
+    void persistentOrOrdinaryEntitiesAreNeverReparentedAsTransientMounts() {
+        Forge112 layer = new Forge112(MOUNT_TABLE, n -> null);
+        assertEquals(ENTITY, layer.rename(oldSeat(true, true)).superName);
+        assertEquals(ENTITY, layer.rename(oldSeat(false, false)).superName);
     }
 
     @Test

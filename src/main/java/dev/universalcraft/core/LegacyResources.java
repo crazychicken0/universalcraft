@@ -38,6 +38,7 @@ final class LegacyResources {
 
     Map<String, byte[]> convert(Map<String, byte[]> files) {
         Map<String, byte[]> out = new LinkedHashMap<>();
+        Map<String, JsonObject> inventoryColours = new LinkedHashMap<>();
         files.forEach((name, data) -> {
             Matcher m;
             if ((m = LANG.matcher(name)).matches()) {
@@ -47,8 +48,8 @@ final class LegacyResources {
             } else if (BLOCKSTATE.matcher(name).matches() || MODEL.matcher(name).matches()) {
                 try {
                     JsonObject json = Converter.json(data);
-                    if (!BLOCKSTATE.matcher(name).matches()) model(name, json);
-                    else if (json.has("forge_marker")) json = forge(name, json, out);
+                    if (!BLOCKSTATE.matcher(name).matches()) model(name, json, files);
+                    else if (json.has("forge_marker")) json = forge(name, json, out, inventoryColours);
                     else blockstate(name, json);
                     out.put(name, Converter.bytes(json));
                 } catch (RuntimeException bad) { // malformed in any way
@@ -57,6 +58,17 @@ final class LegacyResources {
                 }
             } else {
                 out.put(name, data);
+            }
+        });
+        inventoryColours.forEach((path, defaults) -> {
+            if (!out.containsKey(path)) return;
+            try {
+                JsonObject item = Converter.json(out.get(path));
+                if (defaults.get("parent").equals(item.get("parent"))) {
+                    out.put(path, Converter.bytes(merge(defaults, item)));
+                }
+            } catch (RuntimeException ignored) {
+                // Malformed models have already been reported above.
             }
         });
         itemDefinitions(out);
@@ -148,7 +160,7 @@ final class LegacyResources {
      * Forge's own blockstate format: defaults, overridden by variants named either by a whole state ({@code a=x,b=y}) or
      * by one property's value. Textures a variant sets become a small model of their own.
      */
-    private JsonObject forge(String file, JsonObject json, Map<String, byte[]> out) {
+    private JsonObject forge(String file, JsonObject json, Map<String, byte[]> out, Map<String, JsonObject> inventoryColours) {
         Matcher m = Pattern.compile("assets/([^/]+)/blockstates/(.+)\\.json").matcher(file);
         if (!m.matches()) return json;
         String namespace = m.group(1), name = m.group(2);
@@ -185,6 +197,23 @@ final class LegacyResources {
             if (variant != null) converted.add(stateKey(key), variant);
         });
         JsonElement inventory = variants.get("inventory");
+        // A bare item stack had metadata zero. Some inventory models inherit a block model but
+        // leave its dye slots for the colour variant. Only fill slots on that same parent.
+        JsonElement colours = variants.has("colour") ? variants.get("colour") : variants.get("color");
+        if (colours != null && colours.isJsonObject() && colours.getAsJsonObject().has("0")) {
+            JsonObject zero = first(colours.getAsJsonObject().get("0"));
+            JsonObject base = inventory == null ? defaults.deepCopy() : merge(defaults, first(inventory));
+            if (base.has("model") && zero.has("textures") && !zero.has("model")) {
+                variant(base);
+                JsonObject colour = new JsonObject(), textures = new JsonObject();
+                colour.add("parent", base.get("model"));
+                zero.getAsJsonObject("textures").entrySet().forEach(t -> {
+                    if (t.getValue().isJsonPrimitive()) textures.addProperty(t.getKey(), texture(file, t.getValue().getAsString()));
+                });
+                colour.add("textures", textures);
+                inventoryColours.put("assets/" + namespace + "/models/item/" + name + ".json", colour);
+            }
+        }
         if (inventory != null) {
             JsonObject item = forgeVariant(file, namespace, name, merge(defaults, first(inventory)), out);
             if (item != null) {
@@ -260,7 +289,16 @@ final class LegacyResources {
         v.addProperty("model", model.substring(0, colon + 1) + "block/" + model.substring(colon + 1));
     }
 
-    private void model(String file, JsonObject json) {
+    private void model(String file, JsonObject json, Map<String, byte[]> files) {
+        if (ITEM_MODEL.matcher(file).matches() && json.has("parent") && json.get("parent").isJsonPrimitive()) {
+            String parent = json.get("parent").getAsString();
+            if (parent.endsWith("_pre") && parent.contains(":block/")) {
+                String path = "assets/" + parent.replace(":", "/models/");
+                if (!files.containsKey(path + ".json") && files.containsKey(path.substring(0, path.length() - 4) + ".json")) {
+                    json.addProperty("parent", parent.substring(0, parent.length() - 4));
+                }
+            }
+        }
         if (!json.has("textures")) return;
         JsonObject textures = json.getAsJsonObject("textures");
         for (String key : Set.copyOf(textures.keySet())) textures.addProperty(key, texture(file, textures.get(key).getAsString()));
@@ -280,6 +318,7 @@ final class LegacyResources {
     }
 
     private static final Map<String, String> RENAMED = Map.ofEntries(
+            Map.entry("itemframe_background", "item_frame"), Map.entry("fire_layer_0", "fire_0"), Map.entry("fire_layer_1", "fire_1"),
             Map.entry("stonebrick", "stone_bricks"), Map.entry("brick", "bricks"), Map.entry("nether_brick", "nether_bricks"),
             Map.entry("quartz_block_lines_top", "quartz_pillar_top"), Map.entry("quartz_block_lines", "quartz_pillar"),
             Map.entry("furnace_front_off", "furnace_front"), Map.entry("hardened_clay", "terracotta"),
