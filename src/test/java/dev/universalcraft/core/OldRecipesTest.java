@@ -34,6 +34,29 @@ class OldRecipesTest {
     }
 
     @Test
+    void gunSmithCountedMaterialsConvertIngredientsWithoutTouchingOtherRecipes() {
+        Map<String, byte[]> files = new HashMap<>();
+        String source = """
+                {"type":"tacz:gun_smith_table_crafting","materials":[
+                  {"item":{"tag":"c:rods/wooden"},"count":8},
+                  {"item":{"item":"minecraft:iron_ingot"},"count":1}],
+                 "result":{"item":{"id":"minecraft:painting"}}}
+                """;
+        files.put(PATH, source.getBytes(StandardCharsets.UTF_8));
+        String other = "data/example/recipe/other.json";
+        files.put(other, source.replace("tacz:gun_smith_table_crafting", "example:other").getBytes(StandardCharsets.UTF_8));
+        var original = Converter.json(files.get(PATH));
+        new OldRecipes(new TreeSet<>()).codecIngredients(true).convert(files, new Report());
+        var recipe = Converter.json(files.get(PATH));
+        var materials = recipe.getAsJsonArray("materials");
+        assertEquals("#c:rods/wooden", materials.get(0).getAsJsonObject().get("item").getAsString());
+        assertEquals(8, materials.get(0).getAsJsonObject().get("count").getAsInt());
+        assertEquals("minecraft:iron_ingot", materials.get(1).getAsJsonObject().get("item").getAsString());
+        assertEquals(original.get("result"), recipe.get("result"));
+        assertEquals(original.get("materials").getAsJsonArray().get(0), Converter.json(files.get(other)).getAsJsonArray("materials").get(0));
+    }
+
+    @Test
     void customRecipeInputFieldsConvertTagIngredientsButKeepFluidTags() {
         Map<String, byte[]> files = new HashMap<>();
         files.put(PATH, ("{\"type\":\"supplementaries:add_charges\","

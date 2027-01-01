@@ -379,6 +379,8 @@ final class OldRecipes {
             JsonElement now = switch (field) {
                 case "ingredient" -> plainIngredient(e.getValue());
                 case "ingredients" -> plainIngredientsList(e.getValue());
+                case "materials" -> r.has("type") && r.get("type").getAsString().equals("tacz:gun_smith_table_crafting")
+                        ? gunSmithMaterials(e.getValue()) : plain(e.getValue());
                 case "key" -> e.getValue().isJsonObject() ? keys(e.getValue().getAsJsonObject()) : plainIngredient(e.getValue());
                 case "charge", "shulker" -> plainIngredient(e.getValue());
                 case "template", "base", "addition" -> smithing ? plainIngredient(e.getValue()) : plain(e.getValue());
@@ -390,6 +392,19 @@ final class OldRecipes {
             }
         }
         return changed;
+    }
+
+    /** TaCZ's counted materials use the game ingredient codec inside each entry's item field. */
+    private JsonElement gunSmithMaterials(JsonElement old) {
+        if (!old.isJsonArray()) return old;
+        JsonArray out = new JsonArray();
+        for (JsonElement entry : old.getAsJsonArray()) {
+            if (!entry.isJsonObject()) { out.add(entry); continue; }
+            JsonObject material = entry.getAsJsonObject().deepCopy();
+            if (material.has("item")) material.add("item", plainIngredient(material.get("item")));
+            out.add(material);
+        }
+        return out;
     }
 
     private JsonElement keys(JsonObject key) {
