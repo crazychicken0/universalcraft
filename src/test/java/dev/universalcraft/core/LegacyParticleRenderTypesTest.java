@@ -43,6 +43,28 @@ class LegacyParticleRenderTypesTest {
     }
 
     @Test
+    void handsTheGameAStandInForATypeItCannotReplace() {
+        ClassWriter writer = new ClassWriter(0);
+        writer.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, "example/Particle", null, "java/lang/Object", null);
+        MethodVisitor get = writer.visitMethod(Opcodes.ACC_STATIC, "get", "()L" + TYPE + ";", null, null);
+        get.visitCode();
+        get.visitFieldInsn(Opcodes.GETSTATIC, "example/OldType", "CACHED", "Lexample/OldType;");
+        get.visitInsn(Opcodes.ARETURN); get.visitMaxs(1, 0); get.visitEnd();
+        writer.visitEnd();
+        Map<String, byte[]> classes = new HashMap<>();
+        classes.put("example/OldType.class", implementation());
+        classes.put("example/Particle.class", writer.toByteArray());
+        Universe target = new Universe(List.of(Map.of(TYPE, new ClassInfo(TYPE, Opcodes.ACC_PUBLIC | Opcodes.ACC_FINAL, "java/lang/Object", List.of()))));
+
+        assertEquals(2, LegacyParticleRenderTypes.adapt(classes, target));
+
+        assertFalse(read(classes.get("example/OldType.class")).interfaces.contains(TYPE));
+        assertTrue(read(classes.get("example/Particle.class")).methods.stream()
+                .flatMap(m -> java.util.Arrays.stream(m.instructions.toArray()))
+                .anyMatch(i -> i instanceof MethodInsnNode c && c.name.equals("unsupportedType")));
+    }
+
+    @Test
     void doesNothingWhenTargetRenderTypeIsNotFinal() {
         Map<String, byte[]> classes = new HashMap<>();
         classes.put("example/OldType.class", implementation());

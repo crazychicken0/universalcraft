@@ -1,0 +1,15 @@
+cmd gamemode creative
+cmd weather clear
+cmd time set noon
+cmd tp @s 8.5 150 0.5 0 10
+wait 20
+cmd fill -4 149 -5 20 149 20 minecraft:smooth_stone
+wait 40
+cmd give @s tacz:modern_kinetic_gun
+wait 20
+shot tacz-held
+inv
+wait 10
+shot tacz-inventory
+close
+quit

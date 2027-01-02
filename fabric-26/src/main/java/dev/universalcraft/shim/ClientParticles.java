@@ -25,6 +25,11 @@ public final class ClientParticles {
     static final ParticleRenderType PARTICLE_SHEET_TRANSLUCENT = new ParticleRenderType("universalcraft:particle_sheet_translucent", "ucpt");
     static final ParticleRenderType PARTICLE_SHEET_LIT = new ParticleRenderType("universalcraft:particle_sheet_lit", "ucpl");
 
+    /** A mod's own render type that draws with its own code: 26.4 has no place for it, so nothing is drawn. */
+    public static ParticleRenderType unsupportedType(Object old) {
+        return ParticleRenderType.NO_RENDER;
+    }
+
     public static ParticleRenderType terrainSheet() {
         return TERRAIN_SHEET;
     }

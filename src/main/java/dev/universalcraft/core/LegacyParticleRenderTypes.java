@@ -3,6 +3,8 @@ package dev.universalcraft.core;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.LdcInsnNode;
@@ -20,6 +22,7 @@ import java.util.Set;
 final class LegacyParticleRenderTypes {
     private static final String TYPE = "net/minecraft/client/particle/ParticleRenderType";
     private static final String PARTICLE = "net/minecraft/client/particle/Particle";
+    private static final String SHIM = "dev/universalcraft/shim/ClientParticles";
     private static final String OLD_SHEET_SHIM = "dev/universalcraft/shim/ClientOldSheetParticle";
     private static final String OLD_GET_TYPE = "getRenderType()L" + TYPE + ";";
     private static final String NEW_GET_TYPE = "getGroup()L" + TYPE + ";";
@@ -49,8 +52,6 @@ final class LegacyParticleRenderTypes {
                 if (insn instanceof TypeInsnNode made && made.getOpcode() == Opcodes.NEW && implementers.contains(made.desc)) constructed.add(made.desc);
             }
         }
-        if (constructed.isEmpty() && !renameParticleMethod) return 0;
-
         Set<String> supported = new HashSet<>(constructed);
         for (var entry : classes.entrySet()) {
             if (!entry.getKey().endsWith(".class")) continue;
@@ -65,7 +66,7 @@ final class LegacyParticleRenderTypes {
         for (var entry : classes.entrySet()) {
             if (!entry.getKey().endsWith(".class")) continue;
             ClassNode node = read(entry.getValue());
-            boolean changed = supported.contains(node.name) && node.interfaces.remove(TYPE);
+            boolean changed = implementers.contains(node.name) && node.interfaces.remove(TYPE);
             if (renameParticleMethod && isParticle(node.name, target, own)) {
                 for (MethodNode method : node.methods) {
                     if (method.name.equals("getRenderType") && method.desc.equals("()L" + TYPE + ";")) {
@@ -75,6 +76,19 @@ final class LegacyParticleRenderTypes {
                 }
             }
             for (MethodNode method : node.methods) {
+                // A type that cannot become a plain record (it takes arguments, or is cached) stays the mod's own
+                // class. Where it is handed on as the game's type, the game gets a stand-in.
+                boolean returnsType = method.desc.endsWith(")L" + TYPE + ";");
+                for (var insn : method.instructions.toArray()) {
+                    boolean stored = insn instanceof FieldInsnNode put && put.desc.equals("L" + TYPE + ";")
+                            && (put.getOpcode() == Opcodes.PUTFIELD || put.getOpcode() == Opcodes.PUTSTATIC);
+                    if ((stored || returnsType && insn.getOpcode() == Opcodes.ARETURN)
+                            && produces(previous(insn), implementers, supported)) {
+                        method.instructions.insertBefore(insn, new MethodInsnNode(Opcodes.INVOKESTATIC, SHIM, "unsupportedType",
+                                "(Ljava/lang/Object;)L" + TYPE + ";", false));
+                        changed = true;
+                    }
+                }
                 for (var insn = method.instructions.getFirst(); insn != null; insn = insn.getNext()) {
                     if (insn instanceof TypeInsnNode made && made.getOpcode() == Opcodes.NEW && supported.contains(made.desc)) {
                         made.desc = TYPE;
@@ -108,6 +122,21 @@ final class LegacyParticleRenderTypes {
             }
         }
         return adapted;
+    }
+
+    private static AbstractInsnNode previous(AbstractInsnNode insn) {
+        do { insn = insn.getPrevious(); } while (insn != null && insn.getOpcode() < 0);
+        return insn;
+    }
+
+    /** Whether this instruction leaves one of the mod's remaining own render types on the stack. */
+    private static boolean produces(AbstractInsnNode insn, Set<String> implementers, Set<String> replaced) {
+        String desc = insn instanceof MethodInsnNode call ? call.desc.substring(call.desc.indexOf(')') + 1)
+                : insn instanceof FieldInsnNode get && (get.getOpcode() == Opcodes.GETFIELD || get.getOpcode() == Opcodes.GETSTATIC) ? get.desc
+                : null;
+        if (desc == null || !desc.startsWith("L")) return false;
+        String type = desc.substring(1, desc.length() - 1);
+        return implementers.contains(type) && !replaced.contains(type);
     }
 
     private static boolean isParticle(String owner, Universe target, Map<String, ClassInfo> own) {
