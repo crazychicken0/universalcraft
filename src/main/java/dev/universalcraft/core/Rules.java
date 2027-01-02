@@ -928,9 +928,38 @@ final class Rules {
     }
 
     private boolean call(ClassNode node, MethodNode m, MethodInsnNode i, Universe now) {
+        if (rawGl(i)) {
+            silence(m, i);
+            return true;
+        }
         return translate(node, m, i, now) | kind(i, now);
     }
 
+    /**
+     * A direct OpenGL call. The game draws through its own backend, Vulkan by default, where there is no OpenGL context
+     * and LWJGL ends the whole program at the first such call; on the OpenGL backend it would change state the game
+     * believes it knows.
+     */
+    static boolean rawGl(MethodInsnNode i) {
+        return i.getOpcode() == Opcodes.INVOKESTATIC && i.owner.matches("org/lwjgl/opengl/(GL\\d\\d|ARB|EXT|KHR|NV)\\w*");
+    }
+
+    /** Takes the call out: its arguments are dropped and it answers zero or null. */
+    static void silence(MethodNode m, MethodInsnNode i) {
+        Type[] args = Type.getArgumentTypes(i.desc);
+        for (int a = args.length - 1; a >= 0; a--) {
+            m.instructions.insertBefore(i, new InsnNode(args[a].getSize() == 2 ? Opcodes.POP2 : Opcodes.POP));
+        }
+        int push = switch (Type.getReturnType(i.desc).getSort()) {
+            case Type.VOID -> Opcodes.NOP;
+            case Type.LONG -> Opcodes.LCONST_0;
+            case Type.FLOAT -> Opcodes.FCONST_0;
+            case Type.DOUBLE -> Opcodes.DCONST_0;
+            case Type.OBJECT, Type.ARRAY -> Opcodes.ACONST_NULL;
+            default -> Opcodes.ICONST_0;
+        };
+        m.instructions.set(i, new InsnNode(push));
+    }
     /** A class that became an interface, or the reverse, is called with another instruction. */
     private static boolean kind(MethodInsnNode i, Universe now) {
         boolean itf;

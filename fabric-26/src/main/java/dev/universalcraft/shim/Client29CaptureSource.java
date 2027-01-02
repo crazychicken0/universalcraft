@@ -17,6 +17,11 @@ public final class Client29CaptureSource extends RenderBufferSource {
         this.capture = capture;
     }
 
+    /** Where what is written ends up, for what is submitted whole. */
+    public net.minecraft.client.renderer.SubmitNodeCollector collector() {
+        return capture.collector();
+    }
+
     @Override
     public VertexConsumer getBuffer(RenderType type) {
         last = type;

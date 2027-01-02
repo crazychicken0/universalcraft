@@ -409,4 +409,55 @@ public final class NeoClientCalls {
     public static net.minecraft.locale.Language i18nLanguage() {
         return net.minecraft.locale.Language.getInstance();
     }
+
+    private static boolean handEventBroken;
+
+    /**
+     * NeoForge's RenderHandEvent, before the game draws a hand in first person: whether a mod cancelled it, having
+     * drawn the hand itself (TaCZ's guns). What it writes into the buffers goes to this frame.
+     */
+    public static boolean renderHand(net.minecraft.world.InteractionHand hand, com.mojang.blaze3d.vertex.PoseStack pose,
+            net.minecraft.client.renderer.SubmitNodeCollector collector, int light, float partialTick, float pitch, float swing,
+            float equip, net.minecraft.world.item.ItemStack stack) {
+        if (handEventBroken || dev.universalcraft.neo.NeoMods.converted().isEmpty()) return false;
+        RenderCapture capture = new RenderCapture(collector);
+        Client29CaptureSource buffers = new Client29CaptureSource(capture);
+        Client29CaptureSource was = Client29Level.drawing(buffers);
+        try {
+            Class<?> type = Class.forName("net.neoforged.neoforge.client.event.RenderHandEvent", false, NeoClientCalls.class.getClassLoader());
+            var event = (net.neoforged.bus.api.Event) type.getConstructors()[0].newInstance(hand, pose, buffers, light, partialTick,
+                    pitch, swing, equip, stack);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
+            capture.submit();
+            return ((net.neoforged.bus.api.ICancellableEvent) event).isCanceled();
+        } catch (ClassNotFoundException absent) {
+            handEventBroken = true; // no mod here listens for it
+            return false;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            handEventBroken = true;
+            org.slf4j.LoggerFactory.getLogger("UniversalCraft").error("UniversalCraft: a mod's first-person hand drawing failed; hands are drawn as usual", e);
+            return false;
+        } finally {
+            Client29Level.drawing(was);
+        }
+    }
+
+    /** ModelPart.getAllParts(), a stream before 26.4. */
+    public static java.util.stream.Stream<net.minecraft.client.model.geom.ModelPart> getAllParts(net.minecraft.client.model.geom.ModelPart part) {
+        return part.getAllParts().stream();
+    }
+
+    /** PlayerRenderer.renderRightHand(pose, buffers, light, player): the bare arm and its sleeve. */
+    public static void renderRightHand(net.minecraft.client.renderer.entity.player.AvatarRenderer renderer, com.mojang.blaze3d.vertex.PoseStack pose,
+            RenderBuffers buffers, int light, net.minecraft.client.player.AbstractClientPlayer player) {
+        if (buffers instanceof Client29CaptureSource source) renderer.submitRightHand(pose, source.collector(), light, player.getSkin().body().texturePath(),
+                player.isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart.RIGHT_SLEEVE));
+    }
+
+    /** PlayerRenderer.renderLeftHand(pose, buffers, light, player): the bare arm and its sleeve. */
+    public static void renderLeftHand(net.minecraft.client.renderer.entity.player.AvatarRenderer renderer, com.mojang.blaze3d.vertex.PoseStack pose,
+            RenderBuffers buffers, int light, net.minecraft.client.player.AbstractClientPlayer player) {
+        if (buffers instanceof Client29CaptureSource source) renderer.submitLeftHand(pose, source.collector(), light, player.getSkin().body().texturePath(),
+                player.isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart.LEFT_SLEEVE));
+    }
 }
