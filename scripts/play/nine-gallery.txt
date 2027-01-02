@@ -52,7 +52,7 @@ wait 35
 shot quark-blocks-4
 cmd gamemode creative
 cmd tp @s 416 262 2
-wait 40
+wait 100
 blocks create 400 250 8 16
 wait 60
 cmd gamemode spectator

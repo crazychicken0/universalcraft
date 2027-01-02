@@ -14,11 +14,21 @@ public final class NeoClientBootstrap implements ClientModInitializer {
         registerParticles();
         registerMenuScreens();
         NeoMods.post(FMLClientSetupEvent::new);
+        registerFluidModels();
         // Mods such as Zeta subscribe to layer registration during client setup, so post it after that.
         registerLayerDefinitions();
         NeoBootstrap.finish();
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents.ENTITY_LOAD.register(
                 (entity, level) -> NeoGameEvents.postEntityJoin(entity, level, false));
+    }
+
+    /** The shim is in the 26.4 module, which this one cannot name. */
+    private static void registerFluidModels() {
+        try {
+            Class.forName("dev.universalcraft.shim.NeoFluidModels").getMethod("register").invoke(null);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            System.err.println("UniversalCraft: NeoForge fluids get no textures: " + e);
+        }
     }
 
     /** NeoForge's EntityRenderersEvent.RegisterLayerDefinitions, when the carried library has it. */
