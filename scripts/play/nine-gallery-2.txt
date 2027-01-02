@@ -1,0 +1,96 @@
+# The rest of the nine-mod run: every item and block of the Furniture Mod, Tinkers' Construct and Mantle, photographed.
+cmd gamemode creative
+cmd weather clear
+cmd time set noon
+cmd gamerule advance_time false
+cmd gamerule random_tick_speed 0
+cmd tp @s 0 180 0
+wait 60
+gallery cfm 0
+wait 25
+shot cfm-items-0
+close
+gallery cfm 1
+wait 25
+shot cfm-items-1
+close
+gallery tconstruct 0
+wait 25
+shot tconstruct-items-0
+close
+gallery tconstruct 1
+wait 25
+shot tconstruct-items-1
+close
+gallery tconstruct 2
+wait 25
+shot tconstruct-items-2
+close
+gallery mantle 0
+wait 25
+shot mantle-items-0
+close
+cmd gamemode creative
+cmd tp @s 16 262 2
+wait 100
+blocks cfm 16 250 8 16
+wait 80
+cmd gamemode spectator
+cmd tp @s 15.5 259 -1 0 42
+wait 35
+shot cfm-blocks-0
+cmd tp @s 15.5 259 13 0 42
+wait 35
+shot cfm-blocks-1
+cmd tp @s 15.5 259 27 0 42
+wait 35
+shot cfm-blocks-2
+cmd tp @s 15.5 259 41 0 42
+wait 35
+shot cfm-blocks-3
+cmd tp @s 15.5 259 55 0 42
+wait 35
+shot cfm-blocks-4
+cmd gamemode creative
+cmd tp @s 416 262 2
+wait 100
+blocks tconstruct 416 250 8 16
+wait 80
+cmd gamemode spectator
+cmd tp @s 415.5 259 -1 0 42
+wait 35
+shot tconstruct-blocks-0
+cmd tp @s 415.5 259 13 0 42
+wait 35
+shot tconstruct-blocks-1
+cmd tp @s 415.5 259 27 0 42
+wait 35
+shot tconstruct-blocks-2
+cmd tp @s 415.5 259 41 0 42
+wait 35
+shot tconstruct-blocks-3
+cmd tp @s 415.5 259 55 0 42
+wait 35
+shot tconstruct-blocks-4
+cmd gamemode creative
+cmd tp @s 816 262 2
+wait 100
+blocks mantle 816 250 8 16
+wait 80
+cmd gamemode spectator
+cmd tp @s 815.5 259 -1 0 42
+wait 35
+shot mantle-blocks-0
+cmd tp @s 815.5 259 13 0 42
+wait 35
+shot mantle-blocks-1
+cmd tp @s 815.5 259 27 0 42
+wait 35
+shot mantle-blocks-2
+cmd tp @s 815.5 259 41 0 42
+wait 35
+shot mantle-blocks-3
+cmd tp @s 815.5 259 55 0 42
+wait 35
+shot mantle-blocks-4
+quit

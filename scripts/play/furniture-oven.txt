@@ -1,4 +1,4 @@
-﻿# MrCrayfish's Furniture Mod oven: open it, put beef on a rack, press the switch, take a look when cooked.
+# MrCrayfish's Furniture Mod oven: open it, put beef on a rack, press the switch, take a look when cooked.
 # Build the floor before teleporting onto it: a player who fell is out of reach and the server ignores clicks.
 cmd gamemode creative
 cmd time set noon
