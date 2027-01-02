@@ -428,3 +428,4 @@ new net/minecraft/client/renderer/entity/layers/ArrowLayer(Lnet/minecraft/client
 adapt net/minecraft/client/renderer/entity/layers/WingsLayer.<init>(Lnet/minecraft/client/renderer/entity/RenderLayerParent;Lnet/minecraft/client/model/geom/EntityModelSet;)V <init>(Lnet/minecraft/client/renderer/entity/RenderLayerParent;Lnet/minecraft/client/model/geom/EntityModelSet;Lnet/minecraft/client/renderer/entity/layers/EquipmentLayerRenderer;)V up=$0,$1,NeoClientCalls.equipmentLayers()
 <1.21.2:neoforge call com/mojang/blaze3d/systems/RenderSystem.bindTexture(I)V NeoGl.bindTexture
 new net/minecraft/client/renderer/entity/layers/BeeStingerLayer(Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;)V NeoClientCalls.beeStingerLayer
+<1.21.2:neoforge call net/minecraft/world/level/storage/WorldData.worldGenOptions()Lnet/minecraft/world/level/levelgen/WorldOptions; NeoCalls.worldGenOptions

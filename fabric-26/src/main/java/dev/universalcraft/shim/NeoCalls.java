@@ -1068,4 +1068,9 @@ public final class NeoCalls {
     public static com.mojang.serialization.Codec<?> recipeCodec() {
         return net.minecraft.world.item.crafting.Recipe.DIRECT_CODEC;
     }
+
+    /** WorldData.worldGenOptions(): 26.4 keeps them with the server's world generation settings. */
+    public static net.minecraft.world.level.levelgen.WorldOptions worldGenOptions(net.minecraft.world.level.storage.WorldData data) {
+        return net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer().getWorldGenSettings().options();
+    }
 }
