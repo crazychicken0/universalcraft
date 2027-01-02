@@ -51,27 +51,6 @@ cmd tp @s 15.5 259 55 0 42
 wait 35
 shot quark-blocks-4
 cmd gamemode creative
-cmd tp @s 216 262 2
-wait 40
-blocks supplementaries 200 250 8 16
-wait 60
-cmd gamemode spectator
-cmd tp @s 215.5 259 -1 0 42
-wait 35
-shot supplementaries-blocks-0
-cmd tp @s 215.5 259 13 0 42
-wait 35
-shot supplementaries-blocks-1
-cmd tp @s 215.5 259 27 0 42
-wait 35
-shot supplementaries-blocks-2
-cmd tp @s 215.5 259 41 0 42
-wait 35
-shot supplementaries-blocks-3
-cmd tp @s 215.5 259 55 0 42
-wait 35
-shot supplementaries-blocks-4
-cmd gamemode creative
 cmd tp @s 416 262 2
 wait 40
 blocks create 400 250 8 16
@@ -92,4 +71,25 @@ shot create-blocks-3
 cmd tp @s 415.5 259 55 0 42
 wait 35
 shot create-blocks-4
+cmd gamemode creative
+cmd tp @s 216 262 2
+wait 40
+blocks supplementaries 200 250 8 16
+wait 60
+cmd gamemode spectator
+cmd tp @s 215.5 259 -1 0 42
+wait 35
+shot supplementaries-blocks-0
+cmd tp @s 215.5 259 13 0 42
+wait 35
+shot supplementaries-blocks-1
+cmd tp @s 215.5 259 27 0 42
+wait 35
+shot supplementaries-blocks-2
+cmd tp @s 215.5 259 41 0 42
+wait 35
+shot supplementaries-blocks-3
+cmd tp @s 215.5 259 55 0 42
+wait 35
+shot supplementaries-blocks-4
 quit

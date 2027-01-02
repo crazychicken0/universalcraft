@@ -29,8 +29,8 @@ has checked all its screenshots or played it by hand.
 | Mod | Status | Notes |
 |---|---|---|
 | Create 6.0.10 | Launches with issues | Nine-mod client play passed. Powered gears, brackets, a Super Glue joined two-block arm on a powered mechanical bearing, and pump rotation passed checks. Fluid transfer from the Tinkers smeltery to a Create tank was not proven; the final fixture destabilized the Tinkers multiblock and crashed during structure ticking. |
-| Supplementaries 3.8.5 | Launches with issues | The jar's own model is not drawn, only its contents (seen by the user), although the model check passed it. Jar liquids, the faucet and the faucet with Create are not checked. |
-| Quark 4.1-482 (with Quark Oddities) | Launches with issues | Nine-mod client play passed. The Oddities crate GUI accepted and saved an emerald and pickaxe; a hopper-fed copper pipe moved an emerald into a crate, verified by inventory data and screenshot. Quark's Trowel placed a block from a mixed-mod hotbar. Its other items and blocks still need a visual check. |
+| Supplementaries 3.8.5 | Launches with issues | Item icons look right. A placed block that Moonlight builds itself crashes the game when drawn (old quad format), probably also why the jar did not draw. Jar liquids and the faucet are not checked. |
+| Quark 4.1-482 (with Quark Oddities) | Launches with issues | Crate, copper pipe and Trowel checks passed; item icons and the placed blocks viewed look right. The Tiny Potato block is not drawn. The Matrix Enchanting Table crash is fixed; its look is not checked. |
 | CC: Tweaked | Untested | Server only (2026-12-28): starts and runs a startup script, also after a restart. |
 | TaCZ 1.2.0 | Launches with issues | Loads into a world and the gun item can be given and carried, but guns draw as the missing model (26.4 has no stand-in for the custom item renderer), hand and camera mixins are left out, particles are not drawn, and the game hangs on quit. |
 | Create Aeronautics | Untested | Planned for later. |
