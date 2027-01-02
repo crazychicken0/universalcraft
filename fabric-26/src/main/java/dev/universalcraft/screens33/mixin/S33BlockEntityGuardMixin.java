@@ -2,6 +2,7 @@ package dev.universalcraft.screens33.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.universalcraft.shim.S33Guard;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -12,6 +13,7 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
 
 /** Block entity renderers of converted mods cannot close the game (see S33Guard). */
 @Mixin(BlockEntityRenderDispatcher.class)
@@ -40,6 +42,20 @@ public abstract class S33BlockEntityGuardMixin {
         try {
             original.call(state, S33Guard.copy(pose), collector, camera);
         } catch (Throwable t) {
+            S33Guard.failed("block entity renderer", renderer, t);
+        }
+    }
+
+    // The game catches a renderer's exception itself, inside the methods above, and writes a crash report about it, which
+    // asks Windows about the hardware: a tenth of a second, every frame. So it is caught before the game sees it.
+    @WrapOperation(method = "submit", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderer;submit(Lnet/minecraft/client/renderer/blockentity/state/BlockEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V"))
+    private void universalcraft$quietSubmit(BlockEntityRenderer<?, ?> renderer, BlockEntityRenderState state, PoseStack pose,
+            SubmitNodeCollector collector, CameraRenderState camera, Operation<Void> original) {
+        try {
+            original.call(renderer, state, pose, collector, camera);
+        } catch (Throwable t) {
+            if (!S33Guard.converted(renderer)) throw t;
             S33Guard.failed("block entity renderer", renderer, t);
         }
     }

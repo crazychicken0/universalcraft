@@ -549,6 +549,40 @@ public final class Play implements ClientModInitializer {
                 LOG.info("UCPLAY keys down:{} (window active {}, mouse grabbed {}, screen {})", held, mc.isWindowActive(),
                         mc.mouseHandler.isMouseGrabbed(), mc.gui.screen() != null);
             }
+            case "profile" -> {
+                // profile SECONDS: samples the render thread from another one and logs where it spends its time.
+                Thread render = Thread.currentThread();
+                long end = System.currentTimeMillis() + Integer.parseInt(a[1]) * 1000L;
+                Thread sampler = new Thread(() -> {
+                    java.util.Map<String, Integer> self = new java.util.HashMap<>(), inclusive = new java.util.HashMap<>();
+                    int samples = 0;
+                    try {
+                        while (System.currentTimeMillis() < end) {
+                            StackTraceElement[] stack = render.getStackTrace();
+                            if (stack.length > 0) {
+                                samples++;
+                                self.merge(stack[0].getClassName() + "." + stack[0].getMethodName(), 1, Integer::sum);
+                                java.util.Set<String> seen = new java.util.HashSet<>();
+                                for (StackTraceElement e : stack) {
+                                    String name = e.getClassName() + "." + e.getMethodName();
+                                    if (seen.add(name)) inclusive.merge(name, 1, Integer::sum);
+                                }
+                            }
+                            Thread.sleep(10);
+                        }
+                    } catch (InterruptedException e) {
+                        return;
+                    }
+                    LOG.info("UCPLAY profile {} samples", samples);
+                    for (var map : java.util.List.of(self, inclusive)) {
+                        String kind = map == self ? "self" : "inclusive";
+                        map.entrySet().stream().sorted((x, y) -> y.getValue() - x.getValue()).limit(map == self ? 15 : 60)
+                                .forEach(e -> LOG.info("UCPLAY profile {} {} {}", kind, e.getValue(), e.getKey()));
+                    }
+                }, "ucplay-profile");
+                sampler.setDaemon(true);
+                sampler.start();
+            }
             case "mine" -> {
                 mining = new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
                 miningTicks = 0;
