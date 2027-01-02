@@ -382,4 +382,21 @@ public final class NeoClientCalls {
     public static Object getBlockEntityRenderer(ClientItemRenderer renderer) {
         return null;
     }
+
+    /** Quark's accessor for ModelManager's baked models, which has nothing to reach here: the models mods registered. */
+    public static java.util.Map<?, ?> getBakedRegistry(Object modelManager) {
+        return dev.universalcraft.models.ModelsLegacyModels.bakedMap();
+    }
+
+    /** LanguageManager.getJavaLocale() */
+    public static java.util.Locale getJavaLocale(net.minecraft.client.resources.language.LanguageManager languages) {
+        String[] code = languages.getSelected().split("_", 2);
+        return code.length < 2 ? java.util.Locale.of(code[0]) : java.util.Locale.of(code[0], code[1].toUpperCase(java.util.Locale.ROOT));
+    }
+
+    /** NativeImage.read(format, stream): the format is the file's now. */
+    public static com.mojang.blaze3d.platform.NativeImage readImage(com.mojang.blaze3d.platform.NativeImage.Format format,
+            java.io.InputStream stream) throws java.io.IOException {
+        return com.mojang.blaze3d.platform.NativeImage.read(stream);
+    }
 }

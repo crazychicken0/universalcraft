@@ -369,3 +369,6 @@ new net/minecraft/client/renderer/texture/SpriteContents(Lnet/minecraft/resource
 <1.21.2:neoforge call net/minecraft/server/ReloadableServerResources.getRegistryLookup()Lnet/minecraft/core/HolderLookup$Provider; NeoCalls.getRegistryLookup
 <1.21.2:neoforge call net/minecraft/server/ReloadableServerResources.getConditionContext()Lnet/neoforged/neoforge/common/conditions/ICondition$IContext; NeoCalls.getConditionContext
 <1.21.2:neoforge call net/mehvahdjukaar/moonlight/api/platform/ForgeHelper.conditionalOps(Lcom/mojang/serialization/DynamicOps;Lnet/minecraft/core/HolderLookup$Provider;Lnet/minecraft/server/packs/resources/SimplePreparableReloadListener;)Lnet/minecraft/resources/RegistryOps; NeoCalls.conditionalOps
+<1.21.2:neoforge call org/violetmoon/quark/mixin/mixins/client/accessor/AccessorModelManager.getBakedRegistry()Ljava/util/Map; NeoClientCalls.getBakedRegistry
+<1.21.2:neoforge call net/minecraft/client/resources/language/LanguageManager.getJavaLocale()Ljava/util/Locale; NeoClientCalls.getJavaLocale
+<1.21.2:neoforge call com/mojang/blaze3d/platform/NativeImage.read(Lcom/mojang/blaze3d/platform/NativeImage$Format;Ljava/io/InputStream;)Lcom/mojang/blaze3d/platform/NativeImage; NeoClientCalls.readImage
