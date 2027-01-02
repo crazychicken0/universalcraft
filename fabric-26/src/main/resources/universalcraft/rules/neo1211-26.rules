@@ -431,3 +431,9 @@ new net/minecraft/client/renderer/entity/layers/BeeStingerLayer(Lnet/minecraft/c
 <1.21.2:neoforge call net/minecraft/world/level/storage/WorldData.worldGenOptions()Lnet/minecraft/world/level/levelgen/WorldOptions; NeoCalls.worldGenOptions
 # Debug packets are gone; the game never sent them outside its own development.
 <1.21.2:neoforge call net/minecraft/network/protocol/game/DebugPackets.sendNeighborsUpdatePacket(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V NeoCalls.debugNeighbors
+# The old weighted entries (a Supplementaries flute picks its song name with them).
+<1.21.2:neoforge class net/minecraft/util/random/WeightedEntry$Wrapper dev/universalcraft/shim/WeightedWrapper
+<1.21.2:neoforge call net/minecraft/util/random/WeightedEntry.wrap(Ljava/lang/Object;I)Ldev/universalcraft/shim/WeightedWrapper; WeightedWrapper.wrap
+<1.21.2:neoforge call net/minecraft/util/random/WeightedRandom.getRandomItem(Lnet/minecraft/util/RandomSource;Ljava/util/List;)Ljava/util/Optional; WeightedWrapper.pick
+# The section is no longer asked for when reading a chunk's own structure start.
+<1.21.2:neoforge call net/minecraft/world/level/StructureManager.getStartForStructure(Lnet/minecraft/core/SectionPos;Lnet/minecraft/world/level/levelgen/structure/Structure;Lnet/minecraft/world/level/chunk/StructureAccess;)Lnet/minecraft/world/level/levelgen/structure/StructureStart; NeoCalls.structureStart

@@ -1075,4 +1075,10 @@ public final class NeoCalls {
     }
 
     public static void debugNeighbors(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) { }
+
+    public static net.minecraft.world.level.levelgen.structure.StructureStart structureStart(net.minecraft.world.level.StructureManager structures,
+            net.minecraft.core.SectionPos section, net.minecraft.world.level.levelgen.structure.Structure structure,
+            net.minecraft.world.level.chunk.StructureAccess access) {
+        return structures.getStartForStructure(structure, access);
+    }
 }
