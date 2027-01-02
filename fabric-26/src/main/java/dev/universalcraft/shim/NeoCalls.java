@@ -870,4 +870,26 @@ public final class NeoCalls {
     public static net.minecraft.nbt.CompoundTag customDataUnsafe(net.minecraft.world.item.component.CustomData data) {
         return (net.minecraft.nbt.CompoundTag) CUSTOM_DATA_TAG.get(data);
     }
+
+    /** Containers.dropContentsOnDestroy, gone in 26.4: a removed container drops what it holds. */
+    public static void dropContentsOnDestroy(net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.world.level.block.state.BlockState newState, net.minecraft.world.level.Level level,
+            net.minecraft.core.BlockPos pos) {
+        if (state.is(newState.getBlock())) return;
+        if (level.getBlockEntity(pos) instanceof net.minecraft.world.Container container) {
+            net.minecraft.world.Containers.dropContents(level, pos, container);
+            level.updateNeighbourForOutputSignal(pos, state.getBlock());
+        }
+    }
+
+    /** NeoForge's enchanting power of a block; 26.4 knows it by a block tag. */
+    public static float enchantPowerBonus(net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.world.level.LevelReader level, net.minecraft.core.BlockPos pos) {
+        return state.is(net.minecraft.tags.BlockTags.ENCHANTMENT_POWER_PROVIDER) ? 1 : 0;
+    }
+
+    /** DimensionType.natural, gone in 26.4: an overworld-like dimension, open to the sky. */
+    public static boolean natural(net.minecraft.world.level.dimension.DimensionType type) {
+        return type.hasSkyLight() && !type.hasCeiling();
+    }
 }

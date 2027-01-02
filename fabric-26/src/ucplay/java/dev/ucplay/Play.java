@@ -79,6 +79,20 @@ public final class Play implements ClientModInitializer {
         if (!file.isFile()) {
             return;
         }
+        // Frame rate over the whole run, one line a second. A hitch is a long gap between two client ticks.
+        long[] sample = new long[4]; // last tick, ticks this second, worst gap, worst frame
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            long now = System.nanoTime();
+            if (sample[0] != 0) sample[2] = Math.max(sample[2], now - sample[0]);
+            sample[0] = now;
+            sample[3] = Math.max(sample[3], client.getFrameTimeNs());
+            if (++sample[1] >= 20) {
+                Screen open = client.gui.screen();
+                LOG.info("UCFPS fps={} worst_frame_ms={} worst_tick_gap_ms={} screen={}", client.getFps(), sample[3] / 1_000_000,
+                        sample[2] / 1_000_000, open == null ? "none" : open.getClass().getSimpleName());
+                sample[1] = sample[2] = sample[3] = 0;
+            }
+        });
         try {
             for (String line : Files.readAllLines(file.toPath(), StandardCharsets.UTF_8)) {
                 line = line.strip();

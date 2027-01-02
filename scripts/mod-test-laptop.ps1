@@ -61,7 +61,7 @@ $loader = Get-ChildItem "$root\src\loader\build\libs\*.jar" | Where-Object Name 
     Sort-Object Length -Descending | Select-Object -First 1
 $base = "$shared\client\base"
 $cp = @($loader.FullName) + @(Get-Content "$base\classpath.txt" | ForEach-Object { "$base\lib\$_" })
-$javaArgs = @('-Xmx4G', '-XX:StackShadowPages=38', '-Duc.popupAnswer=load', "-Duc.gameCache=$old\versions",
+$javaArgs = @('-Xmx4G', '-Xlog:gc:file=gc.log:uptime', '-XX:StackShadowPages=38', '-Duc.popupAnswer=load', "-Duc.gameCache=$old\versions",
     '-Dminecraft.api.discovery.host=http://127.0.0.1:9/minecraft/client', '--enable-native-access=ALL-UNNAMED',
     '--add-exports', 'java.base/jdk.internal.misc=ALL-UNNAMED', "-Dorg.lwjgl.system.SharedLibraryExtractPath=$root\run\natives",
     '-cp', ($cp -join ';'), 'dev.universalcraft.loader.Main', '--username', 'Tester', '--version', '26.4', '--gameDir', $game,
@@ -103,6 +103,11 @@ if ($crash) {
     '--- crash'
     Get-Content $crash.FullName | Select-String '^Description:|Exception|Error:|^Caused by|^\s+at ' | Select-Object -First 22 | ForEach-Object { $_.Line }
 }
-$keep = @($log, "$root\run\err.txt", "$root\build.log", "$game\screenshots", $crash.FullName) | Where-Object { $_ -and (Test-Path $_) }
+$fps = @(Select-String -LiteralPath $log -Pattern 'UCFPS fps=(\d+) worst_frame_ms=(\d+) worst_tick_gap_ms=(\d+)' -ErrorAction SilentlyContinue | ForEach-Object { ,@([int]$_.Matches[0].Groups[1].Value, [int]$_.Matches[0].Groups[3].Value) })
+if ($fps.Count) {
+    $rates = @($fps | ForEach-Object { $_[0] } | Sort-Object)
+    "fps: median $($rates[[int]($rates.Count / 2)]), lowest $($rates[0]); seconds with a hitch over 250 ms: $(@($fps | Where-Object { $_[1] -gt 250 }).Count) of $($fps.Count)"
+}
+$keep = @($log, "$game\gc.log", "$root\run\err.txt", "$root\build.log", "$game\screenshots", $crash.FullName) | Where-Object { $_ -and (Test-Path $_) }
 if ($keep) { Compress-Archive -Path $keep -DestinationPath "$root\result.zip" -Force }
 exit 0

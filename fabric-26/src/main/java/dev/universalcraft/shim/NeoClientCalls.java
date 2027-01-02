@@ -318,4 +318,16 @@ public final class NeoClientCalls {
     public static boolean isHoveredOrFocused(net.minecraft.client.gui.components.AbstractWidget widget) {
         return widget.isHovered() || widget.isFocused();
     }
+
+    /** BookModel.setupAnim took the four numbers itself before 26.4 put them in a state. */
+    public static void bookSetupAnim(net.minecraft.client.model.object.book.BookModel model, float time, float rightPage,
+            float leftPage, float open) {
+        model.setupAnim(net.minecraft.client.model.object.book.BookModel.State.forAnimation(time, rightPage, leftPage, open));
+    }
+
+    /** Model.render drew the model into a buffer; 26.4 calls it renderToBuffer. */
+    public static void bookRender(net.minecraft.client.model.object.book.BookModel model, com.mojang.blaze3d.vertex.PoseStack pose,
+            com.mojang.blaze3d.vertex.VertexConsumer buffer, int light, int overlay, int color) {
+        model.renderToBuffer(pose, buffer, light, overlay, color);
+    }
 }
