@@ -93,7 +93,7 @@ has checked all its screenshots or played it by hand.
 
 | Mod | Status | Notes |
 |---|---|---|
-| MrCrayfish's Furniture Mod 6.3.2 | Launches with issues | Nine-mod run passes. Oven cooking is not checked. |
+| MrCrayfish's Furniture Mod 6.3.2 | Launches with issues | Nine-mod run passes. The oven cooks, with its screen and switch (2027-01-02). The mod's client side is not loaded yet (its special block renderers, the mirror entity, some item textures). |
 | MalisisDoors 7.3.0 | Untested | |
 | ComputerCraft (CC: Tweaked 1.89.2) | Untested | |
 | Morph | Untested | |

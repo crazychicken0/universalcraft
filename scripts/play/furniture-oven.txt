@@ -1,0 +1,41 @@
+﻿# MrCrayfish's Furniture Mod oven: open it, put beef on a rack, press the switch, take a look when cooked.
+# Build the floor before teleporting onto it: a player who fell is out of reach and the server ignores clicks.
+cmd gamemode creative
+cmd time set noon
+cmd fill 0 249 -46 8 249 -37 minecraft:smooth_stone
+cmd tp @s 4.5 250 -38.5 180 25
+wait 60
+cmd setblock 4 250 -41 cfm:oven
+cmd setblock 6 250 -41 minecraft:crafting_table
+wait 40
+use 6 250 -41 SOUTH
+wait 30
+screen
+close
+wait 20
+cmd item replace entity @s hotbar.0 with minecraft:beef
+wait 20
+use 4 250 -41 SOUTH
+wait 30
+screen
+slots
+clickitem minecraft:beef left
+wait 10
+click 0
+wait 20
+press 274 80
+wait 40
+slots
+shot oven-screen
+close
+wait 900
+cmd data get block 4 250 -41
+cmd tp @s 4.5 250 -39 180 30
+wait 30
+shot oven
+use 4 250 -41 SOUTH
+wait 30
+slots
+shot oven-done
+close
+quit

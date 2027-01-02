@@ -28,13 +28,23 @@ public final class Gui {
     /** The menu a mod's handler gives for this id, or null. */
     public static PeerMenu create(Object mod, int id, int containerId, Player player, Level world, int x, int y, int z) {
         IGuiHandler handler = HANDLERS.get(mod);
-        if (handler == null) return null;
+        if (handler == null) {
+            warn("no GUI handler is registered for " + mod.getClass().getName() + ", screen " + id);
+            return null;
+        }
         PeerMenu.NEXT_ID.set(containerId);
         try {
-            return handler.getServerGuiElement(id, player, world, x, y, z) instanceof Container container ? container.menu : null;
+            Object element = handler.getServerGuiElement(id, player, world, x, y, z);
+            if (element instanceof Container container) return container.menu;
+            warn("the GUI handler of " + mod.getClass().getName() + " gave " + element + " for screen " + id);
+            return null;
         } finally {
             PeerMenu.NEXT_ID.set(0);
         }
+    }
+
+    private static void warn(String why) {
+        org.slf4j.LoggerFactory.getLogger("UniversalCraft").warn("UniversalCraft: a 1.12.2 screen did not open: {}", why);
     }
 
     /** What the client needs to ask its own half of the handler for the same screen. */
