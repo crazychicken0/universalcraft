@@ -32,7 +32,7 @@ has checked all its screenshots or played it by hand.
 | Supplementaries 3.8.5 | Launches with issues | Item icons and most placed blocks look right; jars draw and hold water, lava, honey and cookies. A cod bucket now goes into a jar (2027-01-01), but only its water shows, not the fish. A faucet moves water from a cauldron into a jar. The globe and tater jar are not drawn. |
 | Quark 4.1-482 (with Quark Oddities) | Launches with issues | Crate, copper pipe and Trowel checks passed; item icons and the placed blocks viewed look right. The Tiny Potato block draws (2027-01-02); the potato in a Supplementaries jar is not checked. The Matrix Enchanting Table crash is fixed; its look is not checked. |
 | CC: Tweaked | Untested | Server only (2026-12-28): starts and runs a startup script, also after a restart. |
-| TaCZ 1.2.0 | Launches with issues | Smoke test (2027-01-01) joins a world and passes all 19 steps. Guns draw as a large missing-model box (26.4 has no stand-in for the custom item renderer), so they cannot be used properly; some hand and player-model mixins are left out, particles are not drawn, and the game hangs on quit. |
+| TaCZ 1.2.0 | Launches with issues | Smoke test (2027-01-01) joins a world and passes all 19 steps. Guns draw as a large missing-model box (26.4 has no stand-in for the custom item renderer), so they cannot be used properly; some hand and player-model mixins are left out, and particles are not drawn. The hang on quit is fixed (2027-01-02). |
 | Create Aeronautics | Untested | Planned for later. |
 
 ## 1.20.1 Fabric
@@ -50,7 +50,7 @@ has checked all its screenshots or played it by hand.
 
 | Mod | Status | Notes |
 |---|---|---|
-| Tinkers' Construct 3.12.1.231 | Works well | Some overlays are not drawn, such as a banner on a shield. Also in the nine-mod run. |
+| Tinkers' Construct 3.12.1.231 | Works well | Some overlays are not drawn, such as a banner on a shield. Its placed fluids drew as missing textures until 2027-01-02; they draw now. Also in the nine-mod run. |
 | Farmer's Delight 1.3.4 | Works well | The canvas sign editor shows an oak board, but writing works. |
 | Quark 4.0-462 (with Quark Oddities) | Doesn't launch | Failed while changing advancements (2026-12-30). A later fix is untested. |
 | Supplementaries 3.1.44 | Doesn't launch | Failed on optional data from its library (2026-12-30). A later fix is untested. |

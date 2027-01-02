@@ -69,6 +69,9 @@ public final class Main {
         System.setProperty("uc.version", VERSION);
 
         new UcLauncher(env).launch(args);
+        // The client's main returns once the game has shut down. A mod's non-daemon thread would then hold the process
+        // until the game's shutdown watchdog kills it and reports a crash. The server's main returns with it running.
+        if (env == EnvType.CLIENT) System.exit(0);
     }
 
     static void addMod(Path jar) {
