@@ -366,3 +366,6 @@ new net/minecraft/client/renderer/texture/SpriteContents(Lnet/minecraft/resource
 <1.21.2:neoforge call dev/universalcraft/shim/ClientItemRenderer.getBlockEntityRenderer()Lnet/minecraft/client/renderer/BlockEntityWithoutLevelRenderer; NeoClientCalls.getBlockEntityRenderer
 <1.21.2:neoforge implement net/minecraft/server/packs/resources/PreparableReloadListener dev/universalcraft/shim/NeoReloadListener
 <1.21.2:neoforge call net/minecraft/util/GsonHelper.fromJson(Lcom/google/gson/Gson;Ljava/io/Reader;Ljava/lang/Class;Z)Ljava/lang/Object; NeoCalls.fromJson
+<1.21.2:neoforge call net/minecraft/server/ReloadableServerResources.getRegistryLookup()Lnet/minecraft/core/HolderLookup$Provider; NeoCalls.getRegistryLookup
+<1.21.2:neoforge call net/minecraft/server/ReloadableServerResources.getConditionContext()Lnet/neoforged/neoforge/common/conditions/ICondition$IContext; NeoCalls.getConditionContext
+<1.21.2:neoforge call net/mehvahdjukaar/moonlight/api/platform/ForgeHelper.conditionalOps(Lcom/mojang/serialization/DynamicOps;Lnet/minecraft/core/HolderLookup$Provider;Lnet/minecraft/server/packs/resources/SimplePreparableReloadListener;)Lnet/minecraft/resources/RegistryOps; NeoCalls.conditionalOps

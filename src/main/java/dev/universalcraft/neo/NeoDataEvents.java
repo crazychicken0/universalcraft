@@ -18,9 +18,17 @@ public final class NeoDataEvents {
 
     private NeoDataEvents() { }
 
+    private static final java.util.Map<Object, Object> REGISTRIES = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    /** The registries a data load ran with, which NeoForge let mods ask the loaded resources for. */
+    public static Object registries(Object resources) {
+        return REGISTRIES.get(resources);
+    }
+
     /** The listeners mods add to this data load, without NeoForge's wrapper, which has the old reload method. */
     public static List<Object> reloadListeners(Object resources, Object registries) {
         List<Object> out = new ArrayList<>();
+        REGISTRIES.put(resources, registries);
         Event event = post(RELOAD, resources, registries);
         if (event == null) return out;
         try {

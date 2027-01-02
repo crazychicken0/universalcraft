@@ -1004,4 +1004,29 @@ public final class NeoCalls {
             throw new com.google.gson.JsonParseException(e);
         }
     }
+
+    /** ReloadableServerResources.getRegistryLookup() */
+    public static net.minecraft.core.HolderLookup.Provider getRegistryLookup(net.minecraft.server.ReloadableServerResources resources) {
+        return (net.minecraft.core.HolderLookup.Provider) dev.universalcraft.neo.NeoDataEvents.registries(resources);
+    }
+
+    /** ReloadableServerResources.getConditionContext(): NeoForge's empty context, which knows no tags. */
+    public static Object getConditionContext(net.minecraft.server.ReloadableServerResources resources) {
+        try {
+            return Class.forName("net.neoforged.neoforge.common.conditions.ICondition$IContext", true, NeoCalls.class.getClassLoader())
+                    .getField("EMPTY").get(null);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * Moonlight's ForgeHelper.conditionalOps, which reaches NeoForge's ContextAwareReloadListener through an accessor
+     * mixin that has no target here. Without NeoForge's context the plain registry ops read the same files.
+     */
+    public static <T> net.minecraft.resources.RegistryOps<T> conditionalOps(com.mojang.serialization.DynamicOps<T> ops,
+            net.minecraft.core.HolderLookup.Provider registries,
+            net.minecraft.server.packs.resources.SimplePreparableReloadListener<?> listener) {
+        return registries.createSerializationContext(ops);
+    }
 }
