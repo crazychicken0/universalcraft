@@ -892,4 +892,23 @@ public final class NeoCalls {
     public static boolean natural(net.minecraft.world.level.dimension.DimensionType type) {
         return type.hasSkyLight() && !type.hasCeiling();
     }
+
+    /** SignBlockEntity.createCommandSourceStack, gone in 26.4: who a sign's text is resolved as. */
+    public static net.minecraft.commands.CommandSourceStack signCommandSource(net.minecraft.world.entity.player.Player player,
+            net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return null;
+        var source = server.getServer().createCommandSourceStack().withSource(net.minecraft.commands.CommandSource.NULL)
+                .withLevel(server).withPosition(net.minecraft.world.phys.Vec3.atCenterOf(pos));
+        return player == null ? source : source.withEntity(player);
+    }
+
+    /** ComponentUtils.updateForEntity, which 26.4 calls resolve with a context. */
+    public static net.minecraft.network.chat.MutableComponent updateForEntity(net.minecraft.commands.CommandSourceStack source,
+            net.minecraft.network.chat.Component text, net.minecraft.world.entity.Entity entity, int depth)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        if (source == null) return text.copy();
+        var context = net.minecraft.network.chat.ResolutionContext.builder().withSource(source);
+        if (entity != null) context.withEntityOverride(entity);
+        return net.minecraft.network.chat.ComponentUtils.resolve(context.build(), text, depth);
+    }
 }
