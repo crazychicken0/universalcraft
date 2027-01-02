@@ -1,6 +1,6 @@
 # Test mods
 
-Status on a Minecraft 26.4 host, as of 2027-01-01. It comes from logs, test reports and work notes; nothing was re-run
+Status on a Minecraft 26.4 host, as of 2027-01-02. It comes from logs, test reports and work notes; nothing was re-run
 to write it.
 
 - **Untested:** never played in the client. Some of these do start on a server, as the notes say.
@@ -28,8 +28,8 @@ has checked all its screenshots or played it by hand.
 
 | Mod | Status | Notes |
 |---|---|---|
-| Create 6.0.10 | Launches with issues | Item icons and most placed blocks look right. Its OBJ models and fluid textures draw (2027-01-01); the display board and lectern controller are not drawn, and the washing recipes it makes up at load time are missing. Glued contraption movement works; fluid from a Tinkers' smeltery into a Create tank is not proven. |
-| Supplementaries 3.8.5 | Launches with issues | Item icons and most placed blocks look right; jars draw and hold water, lava, honey and cookies. A cod bucket now goes into a jar (2027-01-01), but only its water shows, not the fish. A faucet moves water from a cauldron into a jar. The globe is not drawn; the tater jar is not checked. |
+| Create 6.0.10 | Launches with issues | Item icons and most placed blocks look right; OBJ models and fluid textures draw. A Create pump drains a Tinkers' smeltery, and a smeltery pours into a Create tank (2027-01-02). Closing a world with steam engines no longer hangs. The display board and the controller on a lectern are not drawn. Glued contraption movement works. |
+| Supplementaries 3.8.5 | Launches with issues | Item icons and most placed blocks look right; jars draw and hold water, lava, honey and cookies. Globes draw (2027-01-02). A cod bucket goes into a jar, but only its water shows, not the fish. A faucet moves water from a cauldron into a jar. The tater jar is not checked. |
 | Quark 4.1-482 (with Quark Oddities) | Launches with issues | Crate, copper pipe and Trowel checks passed; item icons and the placed blocks viewed look right. The Tiny Potato block draws (2027-01-02); the potato in a Supplementaries jar is not checked. The Matrix Enchanting Table crash is fixed; its look is not checked. |
 | CC: Tweaked | Untested | Server only (2026-12-28): starts and runs a startup script, also after a restart. |
 | TaCZ 1.2.0 | Launches with issues | 1.2.0-hotfix2, 2027-01-02: guns and ammo draw in the inventory and in first person with arms; the AK-47 fires (a pig died), reloads with R from spare ammo and aims down sights, with muzzle flash and ejected casings. Not checked yet: other fire modes and guns, attachments, the gun smith table, sounds, other players seeing the gun. Scope lenses lose their stencil effect (raw OpenGL), and some hand and player-model mixins are left out. |
