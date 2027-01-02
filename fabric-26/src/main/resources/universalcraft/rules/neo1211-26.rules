@@ -437,3 +437,7 @@ new net/minecraft/client/renderer/entity/layers/BeeStingerLayer(Lnet/minecraft/c
 <1.21.2:neoforge call net/minecraft/util/random/WeightedRandom.getRandomItem(Lnet/minecraft/util/RandomSource;Ljava/util/List;)Ljava/util/Optional; WeightedWrapper.pick
 # The section is no longer asked for when reading a chunk's own structure start.
 <1.21.2:neoforge call net/minecraft/world/level/StructureManager.getStartForStructure(Lnet/minecraft/core/SectionPos;Lnet/minecraft/world/level/levelgen/structure/Structure;Lnet/minecraft/world/level/chunk/StructureAccess;)Lnet/minecraft/world/level/levelgen/structure/StructureStart; NeoCalls.structureStart
+# Textures a mod draws itself (Supplementaries' globe).
+<1.21.2:neoforge class net/minecraft/client/renderer/texture/DynamicTexture dev/universalcraft/shim/NeoDynamicTexture
+<1.21.2:neoforge call net/minecraft/client/renderer/texture/TextureManager.register(Ljava/lang/String;Ldev/universalcraft/shim/NeoDynamicTexture;)Lnet/minecraft/resources/Identifier; NeoDynamicTexture.registerNamed
+<1.21.2:neoforge call net/minecraft/client/renderer/texture/TextureManager.register(Lnet/minecraft/resources/Identifier;Ldev/universalcraft/shim/NeoAbstractTexture;)V NeoDynamicTexture.registerAt
