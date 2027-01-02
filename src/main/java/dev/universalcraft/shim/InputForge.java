@@ -33,4 +33,15 @@ public final class InputForge {
         IKeyConflictContext c = CONTEXTS.get(key);
         return c == null ? KeyConflictContext.UNIVERSAL : c;
     }
+
+    /** NeoForge 1.21.1's KeyMapping(name, conflictContext, modifier, type, code, category). The modifier is not kept. */
+    public static KeyMapping keyMappingModified(String name, IKeyConflictContext context, Object modifier,
+                                                InputConstants.Type type, int code, String category) {
+        return keyMapping(name, context, type.getOrCreate(code), category);
+    }
+
+    /** KeyMapping(name, conflictContext, type, code, category) */
+    public static KeyMapping keyMappingTyped(String name, IKeyConflictContext context, InputConstants.Type type, int code, String category) {
+        return keyMapping(name, context, type.getOrCreate(code), category);
+    }
 }

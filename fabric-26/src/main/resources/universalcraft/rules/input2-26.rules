@@ -24,3 +24,5 @@ call net/minecraft/client/input/CharacterEvent.modifiers()I InputKeys.charMods
 <26.1 call net/minecraft/client/input/MouseButtonInfo.modifiers()I InputKeys.buttonMods
 <26.1 call net/minecraft/client/input/MouseButtonEvent.button()I InputKeys.mouseButton
 <26.1 call net/minecraft/client/input/MouseButtonEvent.modifiers()I InputKeys.mouseMods
+new net/minecraft/client/KeyMapping(Ljava/lang/String;Lnet/minecraftforge/client/settings/IKeyConflictContext;Lnet/neoforged/neoforge/client/settings/KeyModifier;Lcom/mojang/blaze3d/platform/InputConstants$Type;ILjava/lang/String;)V InputForge.keyMappingModified
+new net/minecraft/client/KeyMapping(Ljava/lang/String;Lnet/minecraftforge/client/settings/IKeyConflictContext;Lcom/mojang/blaze3d/platform/InputConstants$Type;ILjava/lang/String;)V InputForge.keyMappingTyped

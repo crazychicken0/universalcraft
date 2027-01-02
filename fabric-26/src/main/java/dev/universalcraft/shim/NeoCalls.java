@@ -981,4 +981,27 @@ public final class NeoCalls {
     public static boolean isAreaLoadedReader(net.minecraft.world.level.LevelReader level, net.minecraft.core.BlockPos pos, int range) {
         return level.hasChunksAt(pos.offset(-range, -range, -range), pos.offset(range, range, range));
     }
+
+    /** PacketFlow.isClientbound() */
+    public static boolean isClientbound(net.minecraft.network.protocol.PacketFlow flow) {
+        return flow == net.minecraft.network.protocol.PacketFlow.CLIENTBOUND;
+    }
+
+    /** PacketFlow.isServerbound() */
+    public static boolean isServerbound(net.minecraft.network.protocol.PacketFlow flow) {
+        return flow == net.minecraft.network.protocol.PacketFlow.SERVERBOUND;
+    }
+
+    /** GsonHelper.fromJson(gson, reader, type, lenient) */
+    public static Object fromJson(com.google.gson.Gson gson, java.io.Reader reader, Class<?> type, boolean lenient) {
+        try {
+            com.google.gson.stream.JsonReader json = new com.google.gson.stream.JsonReader(reader);
+            json.setStrictness(lenient ? com.google.gson.Strictness.LENIENT : com.google.gson.Strictness.STRICT);
+            Object value = gson.getAdapter(type).read(json);
+            if (value == null) throw new com.google.gson.JsonParseException("JSON data was null or empty");
+            return value;
+        } catch (java.io.IOException e) {
+            throw new com.google.gson.JsonParseException(e);
+        }
+    }
 }

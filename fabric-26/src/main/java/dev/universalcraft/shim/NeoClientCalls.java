@@ -366,4 +366,20 @@ public final class NeoClientCalls {
     public static boolean useShaderTransparency() {
         return false;
     }
+
+    /** Minecraft.getOverlay(), which the gui answers for now. */
+    public static net.minecraft.client.gui.screens.Overlay getOverlay(net.minecraft.client.Minecraft minecraft) {
+        return minecraft.gui.overlay();
+    }
+
+    /** Minecraft.getEntityModels() for mods set up before the game has made its model manager: vanilla's layers. */
+    public static net.minecraft.client.model.geom.EntityModelSet getEntityModels(net.minecraft.client.Minecraft minecraft) {
+        return minecraft.getModelManager() == null
+                ? net.minecraft.client.model.geom.EntityModelSet.vanilla() : minecraft.getEntityModels();
+    }
+
+    /** ItemRenderer.getBlockEntityRenderer(): the renderer items used by default, which no longer exists. */
+    public static Object getBlockEntityRenderer(ClientItemRenderer renderer) {
+        return null;
+    }
 }

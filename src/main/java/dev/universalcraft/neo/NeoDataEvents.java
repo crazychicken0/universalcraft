@@ -44,6 +44,26 @@ public final class NeoDataEvents {
         post(SYNC, playerList, player);
     }
 
+    /** RegisterClientReloadListenersEvent, on each mod's own bus: where a mod adds the readers of its assets. */
+    public static void clientReloadListeners(Object resourceManager) {
+        String name = "net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent";
+        try {
+            Class<?> type = Class.forName(name, true, NeoDataEvents.class.getClassLoader());
+            var constructor = type.getConstructors()[0];
+            NeoMods.post(mod -> {
+                try {
+                    return (Event & net.neoforged.fml.event.IModBusEvent) constructor.newInstance(resourceManager);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            });
+        } catch (ClassNotFoundException absent) {
+            // No installed mod uses it.
+        } catch (RuntimeException | LinkageError e) {
+            System.err.println("UniversalCraft: could not fire " + name + ": " + e);
+        }
+    }
+
     private static Event post(String name, Object... args) {
         try {
             Class<?> type = Class.forName(name, true, NeoDataEvents.class.getClassLoader());

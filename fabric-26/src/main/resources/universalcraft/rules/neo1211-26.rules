@@ -359,3 +359,10 @@ new net/minecraft/client/renderer/texture/SpriteContents(Lnet/minecraft/resource
 <1.21.2:neoforge call net/minecraft/world/level/BlockGetter.getAuxLightManager(Lnet/minecraft/core/BlockPos;)Lnet/neoforged/neoforge/common/world/AuxiliaryLightManager; NeoCalls.getAuxLightManagerOfGetter
 <1.21.2:neoforge call net/minecraft/world/level/LevelReader.isAreaLoaded(Lnet/minecraft/core/BlockPos;I)Z NeoCalls.isAreaLoadedReader
 <1.21.2:neoforge call net/minecraft/client/Minecraft.useShaderTransparency()Z NeoClientCalls.useShaderTransparency
+<1.21.2:neoforge call net/minecraft/network/protocol/PacketFlow.isClientbound()Z NeoCalls.isClientbound
+<1.21.2:neoforge call net/minecraft/network/protocol/PacketFlow.isServerbound()Z NeoCalls.isServerbound
+<1.21.2:neoforge call net/minecraft/client/Minecraft.getOverlay()Lnet/minecraft/client/gui/screens/Overlay; NeoClientCalls.getOverlay
+<1.21.2:neoforge call net/minecraft/client/Minecraft.getEntityModels()Lnet/minecraft/client/model/geom/EntityModelSet; NeoClientCalls.getEntityModels
+<1.21.2:neoforge call dev/universalcraft/shim/ClientItemRenderer.getBlockEntityRenderer()Lnet/minecraft/client/renderer/BlockEntityWithoutLevelRenderer; NeoClientCalls.getBlockEntityRenderer
+<1.21.2:neoforge implement net/minecraft/server/packs/resources/PreparableReloadListener dev/universalcraft/shim/NeoReloadListener
+<1.21.2:neoforge call net/minecraft/util/GsonHelper.fromJson(Lcom/google/gson/Gson;Ljava/io/Reader;Ljava/lang/Class;Z)Ljava/lang/Object; NeoCalls.fromJson
