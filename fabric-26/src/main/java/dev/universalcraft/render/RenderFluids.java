@@ -78,7 +78,7 @@ public final class RenderFluids {
             if (REGISTERED.contains(fluid)) continue;
             FluidType type = ForgeFluids.type(fluid);
             if (type == ForgeFluids.EMPTY_TYPE || type == ForgeFluids.WATER_TYPE || type == ForgeFluids.LAVA_TYPE) continue;
-            if (FluidRenderingRegistry.get(fluid) != null) continue;
+            if (FluidRenderingRegistry.getOverride(fluid) != null) continue;
             IClientFluidTypeExtensions ext = extensions(type);
             if (ext == IClientFluidTypeExtensions.DEFAULT || ext.getStillTexture() == null) continue;
             Identifier still = ext.getStillTexture(), flowing = ext.getFlowingTexture(), overlay = ext.getOverlayTexture();
@@ -86,6 +86,26 @@ public final class RenderFluids {
                     overlay == null ? null : new Material(overlay), new Tint(ext)));
             REGISTERED.add(fluid);
         }
+    }
+
+    /**
+     * The model of a registered fluid from the textures its mod names now, made at its first use after a reload into
+     * the given cache; null if the fluid is not one of these. A mod may only learn its textures during the reload
+     * (Mantle reads them from resource files), after the bake has already asked.
+     */
+    public static FluidModel late(Fluid fluid, Map<Fluid, FluidModel> cache) {
+        if (!REGISTERED.contains(fluid)) return null;
+        return cache.computeIfAbsent(fluid, f -> {
+            IClientFluidTypeExtensions ext = extensions(ForgeFluids.type(f));
+            Identifier still = ext.getStillTexture(), flowing = ext.getFlowingTexture(), overlay = ext.getOverlayTexture();
+            if (still == null) return null;
+            var atlas = net.minecraft.client.Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS);
+            var sprite = atlas.getSprite(still);
+            if (sprite == atlas.missingSprite()) return null;
+            return new FluidModel(net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT, new Material.Baked(sprite, false),
+                    new Material.Baked(atlas.getSprite(flowing == null ? still : flowing), false),
+                    overlay == null ? null : new Material.Baked(atlas.getSprite(overlay), false), new Tint(ext));
+        });
     }
 
     /**
