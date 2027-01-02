@@ -477,4 +477,9 @@ public final class NeoClientCalls {
             boolean overrideLimiter, double x, double y, double z, double dx, double dy, double dz) {
         level.addParticle(options, overrideLimiter, false, x, y, z, dx, dy, dz);
     }
+
+    /** new PackMetadataSection(description, packFormat), which now takes the range of formats. */
+    public static net.minecraft.server.packs.metadata.pack.PackMetadataSection packMetadata(net.minecraft.network.chat.Component description, int format) {
+        return new net.minecraft.server.packs.metadata.pack.PackMetadataSection(description, W26World.packFormats(format, java.util.Optional.empty()));
+    }
 }

@@ -45,12 +45,17 @@ public final class NeoClientPackFinders {
         } catch (NoSuchMethodException e) {
             throw new IllegalStateException("Unsupported AddPackFindersEvent constructor", e);
         }
-        NeoMods.post(mod -> {
-            try {
-                return (Event & IModBusEvent) constructor.newInstance(type, add, false);
-            } catch (ReflectiveOperationException e) {
-                throw new IllegalStateException("AddPackFindersEvent", e);
-            }
-        });
+        try {
+            NeoMods.post(mod -> {
+                try {
+                    return (Event & IModBusEvent) constructor.newInstance(type, add, false);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException("AddPackFindersEvent", e);
+                }
+            });
+        } catch (RuntimeException | LinkageError e) {
+            // A world must still load without a mod's extra packs.
+            org.slf4j.LoggerFactory.getLogger("UniversalCraft").error("UniversalCraft: a mod could not offer its {} packs; they are missing", type, e);
+        }
     }
 }
