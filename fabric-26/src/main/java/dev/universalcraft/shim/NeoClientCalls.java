@@ -345,4 +345,20 @@ public final class NeoClientCalls {
             net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher dispatcher) {
         return net.minecraft.client.Minecraft.getInstance().gameRenderer.mainCamera();
     }
+
+    /** Camera.forwardVector gave out a vector; it is read-only now. */
+    public static org.joml.Vector3f forwardVector(net.minecraft.client.Camera camera) {
+        return new org.joml.Vector3f(camera.forwardVector());
+    }
+
+    /** Camera.upVector gave out a vector; it is read-only now. */
+    public static org.joml.Vector3f upVector(net.minecraft.client.Camera camera) {
+        return new org.joml.Vector3f(camera.upVector());
+    }
+
+    /** Camera.leftVector gave out a vector; it is read-only now. */
+    public static org.joml.Vector3f leftVector(net.minecraft.client.Camera camera) {
+        return new org.joml.Vector3f(camera.leftVector());
+    }
+
 }

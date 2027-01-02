@@ -56,4 +56,20 @@ public class ClientBlockRenderDispatcher {
         ModelsRender.tesselateBlock(getModelRenderer(), level, model, state, pos, poseStack, buffer, true, RandomSource.create(), seed,
                 OverlayTexture.NO_OVERLAY, model.getModelData(level, pos, state, ClientModels26.modelData(level, pos)), null);
     }
+
+    /** renderSingleBlock(state, pose, buffers, light, overlay): the block's model on its own, as held or carried blocks are drawn. */
+    public void renderSingleBlock(BlockState state, PoseStack poseStack, RenderBuffers buffers, int light, int overlay) {
+        if (state.getRenderShape() != RenderShape.MODEL) return;
+        ModelsBakedModel model = getBlockModel(state);
+        RandomSource random = RandomSource.create();
+        for (int i = -1; i < 6; i++) {
+            net.minecraft.core.Direction side = i < 0 ? null : net.minecraft.core.Direction.from3DDataValue(i);
+            random.setSeed(42L);
+            for (ModelsBakedQuad quad : model.getQuads(state, side, random)) {
+                VertexConsumer buffer = buffers.getBuffer(
+                        dev.universalcraft.models.ModelsEmit.toVanilla(quad).materialInfo().itemRenderType());
+                ModelsRender.putBulkData(buffer, poseStack.last(), quad, 1, 1, 1, light, overlay);
+            }
+        }
+    }
 }
