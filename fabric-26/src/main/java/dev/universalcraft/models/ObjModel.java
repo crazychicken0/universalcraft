@@ -103,9 +103,9 @@ record ObjModel(List<Face> faces, boolean shade) implements IUnbakedGeometry<Obj
                             var normal = indices.length > 2 ? at(normals, indices[2]) : null;
                             vertices[i - 1] = new Vertex(pos, uv, normal);
                         }
+                        // Faces without a material are not drawn, as in Forge: exporters leave helper shapes behind.
                         Material m = materials.get(material);
-                        String texture = m == null ? "#particle" : m.texture;
-                        faces.add(new Face(group, texture, emissive && m != null ? m.light : 0, vertices));
+                        if (m != null) faces.add(new Face(group, m.texture, emissive ? m.light : 0, vertices));
                     }
                 }
             }
