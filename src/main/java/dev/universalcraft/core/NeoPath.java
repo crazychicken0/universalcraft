@@ -400,6 +400,8 @@ final class NeoPath {
         Universe closed = new Universe(List.of(own, target.classes, converter.provided));
         Universe before = new Universe(List.of(own, rules.renamed(Converter.bridged(from, bridge, roots.get(0).report), target.classes), converter.provided));
         for (Jar j : changed) {
+            int widened = WidenedParameters.adapt(j.out, closed);
+            if (widened > 0) j.report.warnings.add("repointed " + widened + " call(s) to game methods that accept a broader type now");
             List<byte[]> classes = Converter.classFiles(j.out);
             if (j == library) {
                 // Only the classes the mods can reach are checked and opened.

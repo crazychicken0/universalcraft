@@ -29,7 +29,7 @@ has checked all its screenshots or played it by hand.
 | Mod | Status | Notes |
 |---|---|---|
 | Create 6.0.10 | Launches with issues | Item icons and most placed blocks look right. Something draws a huge untextured slab; the saw, display board and lectern controller are not drawn; two items show a red "no" sign. Glued contraption movement works; fluid from a Tinkers' smeltery into a Create tank is not proven. |
-| Supplementaries 3.8.5 | Launches with issues | Item icons look right. A placed block that Moonlight builds itself crashes the game when drawn (old quad format), probably also why the jar did not draw. Jar liquids and the faucet are not checked. |
+| Supplementaries 3.8.5 | Launches with issues | Item icons and most placed blocks look right; all its blocks can be placed without a crash. A few show a missing shape, and the doormat and spring launcher arm are not drawn. Jar liquids and the faucet are not checked. |
 | Quark 4.1-482 (with Quark Oddities) | Launches with issues | Crate, copper pipe and Trowel checks passed; item icons and the placed blocks viewed look right. The Tiny Potato block is not drawn. The Matrix Enchanting Table crash is fixed; its look is not checked. |
 | CC: Tweaked | Untested | Server only (2026-12-28): starts and runs a startup script, also after a restart. |
 | TaCZ 1.2.0 | Launches with issues | Loads into a world and the gun item can be given and carried, but guns draw as the missing model (26.4 has no stand-in for the custom item renderer), hand and camera mixins are left out, particles are not drawn, and the game hangs on quit. |

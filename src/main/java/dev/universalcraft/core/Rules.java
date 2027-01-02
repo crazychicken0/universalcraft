@@ -225,6 +225,10 @@ final class Rules {
     static boolean usesTargetClientType(String name) {
         return name.startsWith("net/neoforged/neoforge/client/model/data/")
                 || name.equals("net/neoforged/neoforge/client/ChunkRenderTypeSet")
+                // NeoForge's quad tools write vertex data that 26.4 quads no longer have.
+                || name.equals("net/neoforged/neoforge/client/model/pipeline/QuadBakingVertexConsumer")
+                || name.equals("net/neoforged/neoforge/client/model/IQuadTransformer")
+                || name.equals("net/neoforged/neoforge/client/model/QuadTransformers")
                 || name.startsWith("net/neoforged/neoforge/client/settings/");
     }
 

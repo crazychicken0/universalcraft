@@ -330,4 +330,19 @@ public final class NeoClientCalls {
             com.mojang.blaze3d.vertex.VertexConsumer buffer, int light, int overlay, int color) {
         model.renderToBuffer(pose, buffer, light, overlay, color);
     }
+
+    public static double guiScale(com.mojang.blaze3d.platform.Window window) {
+        return window.getGuiScale();
+    }
+
+    /** ModelPart.copyFrom copied the pose, which loadPose and storePose do now. */
+    public static void copyFrom(net.minecraft.client.model.geom.ModelPart part, net.minecraft.client.model.geom.ModelPart from) {
+        part.loadPose(from.storePose());
+    }
+
+    /** The block entity render dispatcher kept the camera it drew for. */
+    public static net.minecraft.client.Camera dispatcherCamera(
+            net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher dispatcher) {
+        return net.minecraft.client.Minecraft.getInstance().gameRenderer.mainCamera();
+    }
 }

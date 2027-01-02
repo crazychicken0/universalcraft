@@ -922,4 +922,39 @@ public final class NeoCalls {
             net.minecraft.world.level.LevelAccessor level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.Rotation rotation) {
         return state.rotate(rotation);
     }
+
+    /** BlockState.getValues was a map of property to value before it became a stream of pairs. */
+    public static java.util.Map<net.minecraft.world.level.block.state.properties.Property<?>, Comparable<?>> getValues(
+            net.minecraft.world.level.block.state.BlockState state) {
+        java.util.Map<net.minecraft.world.level.block.state.properties.Property<?>, Comparable<?>> values = new java.util.LinkedHashMap<>();
+        state.getValues().forEach(value -> values.put(value.property(), value.value()));
+        return values;
+    }
+
+    public static int getTagEnchantmentLevel(net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> enchantment,
+            net.minecraft.world.item.ItemStack stack) {
+        return net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(enchantment, stack);
+    }
+
+    /** Attribute modifiers are shown unless the tooltip display component says otherwise, which they no longer know. */
+    public static boolean showInTooltip(net.minecraft.world.item.component.ItemAttributeModifiers modifiers) {
+        return true;
+    }
+
+    /** NeoForge's rail shape query, which most rails answer with their shape property. */
+    public static net.minecraft.world.level.block.state.properties.RailShape getRailDirection(
+            net.minecraft.world.level.block.BaseRailBlock rail, net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.entity.vehicle.minecart.AbstractMinecart cart) {
+        return state.getValue(rail.getShapeProperty());
+    }
+
+    public static String getString(net.minecraft.network.chat.FormattedText text) {
+        StringBuilder out = new StringBuilder();
+        text.visitWithoutResult(part -> {
+            out.append(part);
+            return java.util.Optional.empty();
+        });
+        return out.toString();
+    }
 }

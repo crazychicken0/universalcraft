@@ -315,3 +315,15 @@ call net/minecraft/client/gui/components/AbstractWidget.isHoveredOrFocused()Z Ne
 <1.21.2:neoforge call net/minecraft/network/chat/ComponentUtils.updateForEntity(Lnet/minecraft/commands/CommandSourceStack;Lnet/minecraft/network/chat/Component;Lnet/minecraft/world/entity/Entity;I)Lnet/minecraft/network/chat/MutableComponent; NeoCalls.updateForEntity
 <1.21.2:neoforge call net/minecraft/world/level/Level.isAreaLoaded(Lnet/minecraft/core/BlockPos;I)Z NeoCalls.isAreaLoaded
 <1.21.2:neoforge call net/minecraft/world/level/block/state/BlockState.rotate(Lnet/minecraft/world/level/LevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/Rotation;)Lnet/minecraft/world/level/block/state/BlockState; NeoCalls.rotate
+<1.21.2:neoforge class net/neoforged/neoforge/client/model/pipeline/QuadBakingVertexConsumer dev/universalcraft/shim/NeoQuadBaker
+<1.21.2:neoforge class net/neoforged/neoforge/client/model/IQuadTransformer dev/universalcraft/shim/NeoQuadTransformer
+<1.21.2:neoforge class net/neoforged/neoforge/client/model/QuadTransformers dev/universalcraft/shim/NeoQuadTransformers
+<1.21.2:neoforge call net/minecraft/world/level/block/state/BlockState.getValues()Ljava/util/Map; NeoCalls.getValues
+<1.21.2:neoforge call net/minecraft/world/item/enchantment/EnchantmentHelper.getTagEnchantmentLevel(Lnet/minecraft/core/Holder;Lnet/minecraft/world/item/ItemStack;)I NeoCalls.getTagEnchantmentLevel
+<1.21.2:neoforge call net/minecraft/world/item/component/ItemAttributeModifiers.showInTooltip()Z NeoCalls.showInTooltip
+<1.21.2:neoforge call net/minecraft/world/level/block/BaseRailBlock.getRailDirection(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/vehicle/minecart/AbstractMinecart;)Lnet/minecraft/world/level/block/state/properties/RailShape; NeoCalls.getRailDirection
+<1.21.2:neoforge call net/minecraft/network/chat/FormattedText.getString()Ljava/lang/String; NeoCalls.getString
+<1.21.2:neoforge call com/mojang/blaze3d/platform/Window.getGuiScale()D NeoClientCalls.guiScale
+<1.21.2:neoforge call net/minecraft/client/model/geom/ModelPart.copyFrom(Lnet/minecraft/client/model/geom/ModelPart;)V NeoClientCalls.copyFrom
+<1.21.2:neoforge get net/minecraft/client/renderer/blockentity/BlockEntityRenderDispatcher.camera:Lnet/minecraft/client/Camera; NeoClientCalls.dispatcherCamera
+<1.21.2:neoforge implement com/mojang/blaze3d/vertex/VertexConsumer dev/universalcraft/shim/OldVertexConsumer
