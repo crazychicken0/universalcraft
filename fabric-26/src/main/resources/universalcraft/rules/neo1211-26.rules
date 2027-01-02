@@ -363,7 +363,8 @@ new net/minecraft/client/renderer/texture/SpriteContents(Lnet/minecraft/resource
 <1.21.2:neoforge call net/minecraft/network/protocol/PacketFlow.isServerbound()Z NeoCalls.isServerbound
 <1.21.2:neoforge call net/minecraft/client/Minecraft.getOverlay()Lnet/minecraft/client/gui/screens/Overlay; NeoClientCalls.getOverlay
 <1.21.2:neoforge call net/minecraft/client/Minecraft.getEntityModels()Lnet/minecraft/client/model/geom/EntityModelSet; NeoClientCalls.getEntityModels
-<1.21.2:neoforge call dev/universalcraft/shim/ClientItemRenderer.getBlockEntityRenderer()Lnet/minecraft/client/renderer/BlockEntityWithoutLevelRenderer; NeoClientCalls.getBlockEntityRenderer
+<1.21.2:neoforge class net/minecraft/client/renderer/BlockEntityWithoutLevelRenderer dev/universalcraft/shim/LegacyItemRenderer
+<1.21.2:neoforge call dev/universalcraft/shim/ClientItemRenderer.getBlockEntityRenderer()Ldev/universalcraft/shim/LegacyItemRenderer; NeoClientCalls.getBlockEntityRenderer
 <1.21.2:neoforge implement net/minecraft/server/packs/resources/PreparableReloadListener dev/universalcraft/shim/NeoReloadListener
 <1.21.2:neoforge call net/minecraft/util/GsonHelper.fromJson(Lcom/google/gson/Gson;Ljava/io/Reader;Ljava/lang/Class;Z)Ljava/lang/Object; NeoCalls.fromJson
 <1.21.2:neoforge call net/minecraft/server/ReloadableServerResources.getRegistryLookup()Lnet/minecraft/core/HolderLookup$Provider; NeoCalls.getRegistryLookup
@@ -373,3 +374,5 @@ new net/minecraft/client/renderer/texture/SpriteContents(Lnet/minecraft/resource
 <1.21.2:neoforge call net/minecraft/client/resources/language/LanguageManager.getJavaLocale()Ljava/util/Locale; NeoClientCalls.getJavaLocale
 <1.21.2:neoforge call com/mojang/blaze3d/platform/NativeImage.read(Lcom/mojang/blaze3d/platform/NativeImage$Format;Ljava/io/InputStream;)Lcom/mojang/blaze3d/platform/NativeImage; NeoClientCalls.readImage
 <1.21.2:neoforge call net/minecraft/client/Minecraft.renderNames()Z NeoClientCalls.renderNames
+<1.21.2:neoforge call net/minecraft/commands/arguments/ParticleArgument.readParticle(Lcom/mojang/brigadier/StringReader;Lnet/minecraft/core/HolderLookup$Provider;)Lnet/minecraft/core/particles/ParticleOptions; NeoCalls.readParticle
+<1.21.2:neoforge get net/minecraft/client/resources/language/I18n.language:Lnet/minecraft/locale/Language; NeoClientCalls.i18nLanguage

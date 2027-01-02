@@ -134,7 +134,11 @@ public final class ModelsLoadingPlugin implements PreparableModelLoadingPlugin<M
             return NeoModelSwap.wrap(ctx.state(), ModelsBlockModel26.wrap(model));
         });
         context.modifyItemModelAfterBake().register((model, ctx) -> {
-            if (!(ctx.sourceModel() instanceof CuboidItemModelWrapper.Unbaked u) || !ModelsLegacyModels.usesForgeLoader(u.model())) return model;
+            if (!(ctx.sourceModel() instanceof CuboidItemModelWrapper.Unbaked u)) return model;
+            if (!dev.universalcraft.neo.NeoMods.converted().isEmpty() && ModelsLegacyModels.drawnByCode(u.model())) {
+                return new NeoItemModel26(u.model(), model, ctx.transformation());
+            }
+            if (!ModelsLegacyModels.usesForgeLoader(u.model())) return model;
             return new ModelsItemModel26(u.model(), model, ctx.transformation());
         });
         // Models mods asked for by name, baked so that ModelManager.getModel finds them.

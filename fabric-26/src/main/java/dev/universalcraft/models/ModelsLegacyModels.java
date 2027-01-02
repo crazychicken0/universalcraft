@@ -80,6 +80,17 @@ public final class ModelsLegacyModels {
         return uses;
     }
 
+    /** Whether the model's parents end in "builtin/entity": the item is drawn by its mod's code. */
+    static boolean drawnByCode(Identifier id) {
+        Set<Identifier> seen = new java.util.HashSet<>();
+        for (Identifier at = id; at != null && seen.add(at); ) {
+            JsonObject o = raw.get(at);
+            at = o != null && o.has("parent") && o.get("parent").isJsonPrimitive() ? Identifier.tryParse(o.get("parent").getAsString()) : null;
+            if (at != null && at.getPath().equals("builtin/entity")) return true;
+        }
+        return false;
+    }
+
     private static final Map<Identifier, Boolean> USES = new ConcurrentHashMap<>();
 
     /** The model as 1.20.1 read it, parents not yet linked; null when there is no such file. */

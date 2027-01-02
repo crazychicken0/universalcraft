@@ -15,8 +15,13 @@ import java.util.function.Consumer;
 public final class NeoClientPackFinders {
     private NeoClientPackFinders() {}
 
+    /** The mod-provided packs of one kind: resource packs of the client, or data packs of a world. */
+    public static RepositorySource source(PackType type) {
+        return source(add -> post(type, add));
+    }
+
     public static RepositorySource source() {
-        return source(NeoClientPackFinders::post);
+        return source(PackType.CLIENT_RESOURCES);
     }
 
     static RepositorySource source(Consumer<Consumer<RepositorySource>> register) {
@@ -29,7 +34,7 @@ public final class NeoClientPackFinders {
         return output -> sources.get().forEach(source -> source.loadPacks(output));
     }
 
-    private static void post(Consumer<RepositorySource> add) {
+    private static void post(PackType type, Consumer<RepositorySource> add) {
         if (NeoMods.converted().isEmpty()) return;
         Constructor<?> constructor;
         try {
@@ -42,7 +47,7 @@ public final class NeoClientPackFinders {
         }
         NeoMods.post(mod -> {
             try {
-                return (Event & IModBusEvent) constructor.newInstance(PackType.CLIENT_RESOURCES, add, false);
+                return (Event & IModBusEvent) constructor.newInstance(type, add, false);
             } catch (ReflectiveOperationException e) {
                 throw new IllegalStateException("AddPackFindersEvent", e);
             }

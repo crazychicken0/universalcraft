@@ -708,7 +708,16 @@ public final class Converter {
     static byte[] zip(Map<String, byte[]> files) throws IOException {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         try (ZipOutputStream out = new ZipOutputStream(buffer)) {
+            // Folder entries too, as mods' own jars have them: a mod may ask its jar for a folder (TaCZ's default gun pack).
+            java.util.Set<String> folders = new java.util.HashSet<>();
             for (var e : files.entrySet()) {
+                String name = e.getKey();
+                for (int slash = name.indexOf('/'); slash >= 0; slash = name.indexOf('/', slash + 1)) {
+                    String folder = name.substring(0, slash + 1);
+                    if (!folders.add(folder) || files.containsKey(folder)) continue;
+                    out.putNextEntry(new ZipEntry(folder));
+                    out.closeEntry();
+                }
                 out.putNextEntry(new ZipEntry(e.getKey()));
                 out.write(e.getValue());
                 out.closeEntry();

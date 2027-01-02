@@ -380,7 +380,7 @@ public final class NeoClientCalls {
 
     /** ItemRenderer.getBlockEntityRenderer(): the renderer items used by default, which no longer exists. */
     public static Object getBlockEntityRenderer(ClientItemRenderer renderer) {
-        return null;
+        return new LegacyItemRenderer(null, null);
     }
 
     /** Quark's accessor for ModelManager's baked models, which has nothing to reach here: the models mods registered. */
@@ -403,5 +403,10 @@ public final class NeoClientCalls {
     /** Minecraft.renderNames(): names are drawn while the HUD is. */
     public static boolean renderNames() {
         return !net.minecraft.client.Minecraft.getInstance().gui.hud.isHidden();
+    }
+
+    /** I18n's field of the loaded language, which mods open with an access transformer. */
+    public static net.minecraft.locale.Language i18nLanguage() {
+        return net.minecraft.locale.Language.getInstance();
     }
 }

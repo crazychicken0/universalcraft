@@ -1029,4 +1029,27 @@ public final class NeoCalls {
             net.minecraft.server.packs.resources.SimplePreparableReloadListener<?> listener) {
         return registries.createSerializationContext(ops);
     }
+
+    /** ParticleArgument.readParticle(reader, registries): read now by the command argument itself. */
+    public static net.minecraft.core.particles.ParticleOptions readParticle(com.mojang.brigadier.StringReader reader,
+            net.minecraft.core.HolderLookup.Provider registries) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        // The game's own two private steps: the type's id, then its options as NBT.
+        try {
+            java.lang.reflect.Method readType = null, read = null;
+            for (var method : net.minecraft.commands.arguments.ParticleArgument.class.getDeclaredMethods()) {
+                if (method.getName().equals("readParticleType")) readType = method;
+                if (method.getName().equals("readParticle") && method.getParameterCount() == 4) read = method;
+            }
+            readType.setAccessible(true);
+            read.setAccessible(true);
+            Object type = readType.invoke(null, reader, registries.lookupOrThrow(net.minecraft.core.registries.Registries.PARTICLE_TYPE));
+            var parser = net.minecraft.nbt.TagParser.create(registries.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE));
+            return (net.minecraft.core.particles.ParticleOptions) read.invoke(null, parser, reader, type, registries);
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            if (e.getCause() instanceof com.mojang.brigadier.exceptions.CommandSyntaxException syntax) throw syntax;
+            throw new IllegalStateException(e.getCause());
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        }
+    }
 }
