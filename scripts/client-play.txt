@@ -117,8 +117,8 @@ use 31 151 4 north
 cmd item replace entity @s hotbar.5 with minecraft:lava_bucket
 use 31 151 4 north
 cmd data get block 31 151 4
-cmd give @s minecraft:copper_ingot 1
-cmd give @s create:zinc_ingot 1
+cmd give @s minecraft:copper_ingot 2
+cmd give @s create:zinc_ingot 2
 wait 10
 use 32 151 4 north
 screen
@@ -126,32 +126,36 @@ clickitem minecraft:copper_ingot shift
 clickitem create:zinc_ingot shift
 wait 460
 cmd data get block 32 151 4
-cmd execute if data block 32 151 4 {tank:{fluids:[{FluidName:"tconstruct:molten_brass",Amount:180}]}}
+cmd execute if data block 32 151 4 {tank:{fluids:[{FluidName:"tconstruct:molten_brass",Amount:360}]}}
 shot create-brass-in-tinkers
 close
 wait 10
-# Cast the alloy through the drain that formed with the smeltery into Create's brass ingot.
-cmd setblock 33 150 3 tconstruct:seared_table
-cmd setblock 33 151 3 tconstruct:seared_faucet[facing=north]
-wait 20
-block 33 151 4 tconstruct:seared_drain[in_structure=true] 80
-cmd data get block 33 151 4
-cmd data get block 32 151 4
-cmd tp @s 33.5 150 1.5 0 20
-cmd item replace entity @s hotbar.0 with tconstruct:ingot_cast
-slot 0
-use 33 150 3 up
-cmd data get block 33 150 3
-slot 1
-use 33 151 3 north
+
+# Pump molten brass from the Tinkers drain through a Create fluid pipe and powered pump into a
+# Create tank. The pump moves the smeltery fluid through Create pipes while powered by a separate
+# motor and cogwheel.
+cmd setblock 33 151 0 create:fluid_tank
+cmd setblock 33 151 1 create:fluid_pipe
+cmd setblock 33 151 3 create:fluid_pipe
+cmd setblock 31 151 2 create:creative_motor[facing=east]
+cmd setblock 32 151 2 create:cogwheel[axis=z]
+cmd setblock 33 151 2 create:mechanical_pump[facing=north]
+block 33 151 0 create:fluid_tank 80
+block 33 151 1 create:fluid_pipe 80
+block 33 151 3 create:fluid_pipe 80
+block 32 151 2 create:cogwheel[axis=z] 80
+block 31 151 2 create:creative_motor[facing=east] 80
+block 33 151 2 create:mechanical_pump[facing=north] 80
+cmd data get block 31 151 2
+cmd data get block 32 151 2
+cmd data get block 33 151 2
 cmd data get block 33 151 3
+cmd data get block 33 151 1
+wait 100
 cmd data get block 32 151 4
-wait 80
-cmd data get block 33 150 3
-cmd data get block 32 151 4
-use 33 150 3 up
-has create:brass_ingot 1 80
-shot create-brass-cast
+cmd data get block 33 151 0
+cmd execute if data block 33 151 0 {TankContent:{FluidName:"tconstruct:molten_brass",Amount:360}}
+shot tinkers-to-create-tank
 
 # Check all five content namespaces together in the survival inventory and hotbar.
 cmd item replace entity @s hotbar.1 with create:cogwheel

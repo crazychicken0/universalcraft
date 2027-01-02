@@ -28,11 +28,11 @@ has checked all its screenshots or played it by hand.
 
 | Mod | Status | Notes |
 |---|---|---|
-| Create 6.0.10 | Launches with issues | Nine-mod client play passed. Powered gears, brackets, and a Super Glue joined two-block arm on a powered mechanical bearing passed assertions. A Tinkers tank with a Create pump is not checked. |
+| Create 6.0.10 | Launches with issues | Nine-mod client play passed. Powered gears, brackets, a Super Glue joined two-block arm on a powered mechanical bearing, and pump rotation passed checks. Fluid transfer from the Tinkers smeltery to a Create tank was not proven; the final fixture destabilized the Tinkers multiblock and crashed during structure ticking. |
 | Supplementaries 3.8.5 | Launches with issues | Nine-mod run passes. Jar liquids, the faucet and the faucet with Create are not checked. |
 | Quark 4.1-482 (with Quark Oddities) | Works well | Nine-mod client play passed. The Oddities crate GUI accepted and saved an emerald and pickaxe; a hopper-fed copper pipe moved an emerald into a crate, verified by inventory data and screenshot. Quark's Trowel placed a block from a mixed-mod hotbar. |
 | CC: Tweaked | Untested | Server only (2026-12-28): starts and runs a startup script, also after a restart. |
-| TaCZ 1.2.0 | Untested | |
+| TaCZ 1.2.0 | Launches with issues | Client launch with TaCZ 1.2.0 fails in its bundled simplebedrockmodel particle renderer; SnowStormParticle calls a renderer constructor the 26.4 adapter does not support. Gameplay remains untested. |
 | Create Aeronautics | Untested | Planned for later. |
 
 ## 1.20.1 Fabric
