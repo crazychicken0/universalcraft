@@ -29,7 +29,7 @@ has checked all its screenshots or played it by hand.
 | Mod | Status | Notes |
 |---|---|---|
 | Create 6.0.10 | Launches with issues | Item icons and most placed blocks look right. Its OBJ models and fluid textures draw (2027-01-01); the display board and lectern controller are not drawn; two items show a red "no" sign. Glued contraption movement works; fluid from a Tinkers' smeltery into a Create tank is not proven. |
-| Supplementaries 3.8.5 | Launches with issues | Item icons and most placed blocks look right; jars draw and hold water, lava, honey and cookies. Honey shows a missing texture, a fish cannot be put in a jar, and the faucet moved nothing. |
+| Supplementaries 3.8.5 | Launches with issues | Item icons and most placed blocks look right; jars draw and hold water, lava, honey and cookies. A cod bucket now goes into a jar (2027-01-01), but only its water shows, not the fish. The faucet moved nothing, and the globe and tater jar are not drawn. |
 | Quark 4.1-482 (with Quark Oddities) | Launches with issues | Crate, copper pipe and Trowel checks passed; item icons and the placed blocks viewed look right. The Tiny Potato block is not drawn. The Matrix Enchanting Table crash is fixed; its look is not checked. |
 | CC: Tweaked | Untested | Server only (2026-12-28): starts and runs a startup script, also after a restart. |
 | TaCZ 1.2.0 | Launches with issues | Smoke test (2027-01-01) joins a world and passes all 19 steps. Guns draw as a large missing-model box (26.4 has no stand-in for the custom item renderer), so they cannot be used properly; some hand and player-model mixins are left out, particles are not drawn, and the game hangs on quit. |
