@@ -1058,9 +1058,14 @@ public final class NeoCalls {
         try {
             return (com.mojang.serialization.Codec<?>) Class.forName("net.neoforged.neoforge.common.conditions.ConditionalOps",
                     false, NeoCalls.class.getClassLoader()).getMethod("createConditionalCodecWithConditions", com.mojang.serialization.Codec.class)
-                    .invoke(null, net.minecraft.world.item.crafting.Recipe.CODEC);
+                    .invoke(null, net.minecraft.world.item.crafting.Recipe.DIRECT_CODEC);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("ConditionalOps", e);
         }
+    }
+
+    /** Recipe.CODEC as it was: the recipe itself, where the game's now reads a holder. */
+    public static com.mojang.serialization.Codec<?> recipeCodec() {
+        return net.minecraft.world.item.crafting.Recipe.DIRECT_CODEC;
     }
 }

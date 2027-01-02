@@ -57,8 +57,8 @@ new net/minecraft/world/level/levelgen/feature/rootplacers/RootPlacerType(Lcom/m
 new net/minecraft/world/level/levelgen/feature/treedecorators/TreeDecoratorType(Lcom/mojang/serialization/Codec;)V W26World.treeDecoratorType
 # BlockStateProvider.CODEC reads a Holder since 26.3; the old typed codec is TYPED_CODEC.
 <26.3 get net/minecraft/world/level/levelgen/feature/stateproviders/BlockStateProvider.CODEC:Lcom/mojang/serialization/Codec; W26World.providerCodec
-# PackMetadataSection.TYPE was split into client/server/fallback types; legacy mod pack metadata is client metadata.
-field net/minecraft/server/packs/metadata/pack/PackMetadataSection.TYPE:Lnet/minecraft/server/packs/metadata/MetadataSectionType; net/minecraft/server/packs/metadata/pack/PackMetadataSection.CLIENT_TYPE:Lnet/minecraft/server/packs/metadata/MetadataSectionType;
+# PackMetadataSection.TYPE was split into client/server/fallback types; 26.4 reads the fallback one for either kind of pack.
+field net/minecraft/server/packs/metadata/pack/PackMetadataSection.TYPE:Lnet/minecraft/server/packs/metadata/MetadataSectionType; net/minecraft/server/packs/metadata/pack/PackMetadataSection.FALLBACK_TYPE:Lnet/minecraft/server/packs/metadata/MetadataSectionType;
 # Item.craftingRemainingItem became an ItemStackTemplate; older bytecode still expects the Item.
 <26.4 get net/minecraft/world/item/Item.craftingRemainingItem:Lnet/minecraft/world/item/Item; T21Items.craftingRemainingItem
 <26.4 put net/minecraft/world/item/Item.craftingRemainingItem:Lnet/minecraft/world/item/Item; T21Items.setCraftingRemainingItem

@@ -423,3 +423,7 @@ new net/minecraft/server/packs/metadata/pack/PackMetadataSection(Lnet/minecraft/
 new net/minecraft/client/renderer/entity/layers/CrossedArmsItemLayer(Lnet/minecraft/client/renderer/entity/RenderLayerParent;Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;)V NeoClientCalls.crossedArmsItemLayer
 new net/minecraft/client/renderer/entity/layers/ArrowLayer(Lnet/minecraft/client/renderer/entity/EntityRendererProvider$Context;Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;)V NeoClientCalls.arrowLayer
 <1.21.2:neoforge get net/minecraft/world/item/crafting/Recipe.CONDITIONAL_CODEC:Lcom/mojang/serialization/Codec; NeoCalls.conditionalRecipeCodec
+<1.21.2:neoforge get net/minecraft/world/item/crafting/Recipe.CODEC:Lcom/mojang/serialization/Codec; NeoCalls.recipeCodec
+<1.21.2:neoforge call com/mojang/blaze3d/systems/RenderSystem.texParameter(III)V NeoGl.texParameter
+adapt net/minecraft/client/renderer/entity/layers/WingsLayer.<init>(Lnet/minecraft/client/renderer/entity/RenderLayerParent;Lnet/minecraft/client/model/geom/EntityModelSet;)V <init>(Lnet/minecraft/client/renderer/entity/RenderLayerParent;Lnet/minecraft/client/model/geom/EntityModelSet;Lnet/minecraft/client/renderer/entity/layers/EquipmentLayerRenderer;)V up=$0,$1,NeoClientCalls.equipmentLayers()
+<1.21.2:neoforge call com/mojang/blaze3d/systems/RenderSystem.bindTexture(I)V NeoGl.bindTexture

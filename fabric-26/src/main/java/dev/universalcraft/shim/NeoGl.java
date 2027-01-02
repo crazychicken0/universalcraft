@@ -77,4 +77,8 @@ public final class NeoGl {
         }
         return none;
     }
+
+    public static void texParameter(int a, int b, int c) {}
+
+    public static void bindTexture(int a) {}
 }

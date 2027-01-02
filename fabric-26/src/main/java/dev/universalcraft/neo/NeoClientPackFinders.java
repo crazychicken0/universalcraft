@@ -31,7 +31,13 @@ public final class NeoClientPackFinders {
             register.accept(collected::add);
             return List.copyOf(collected);
         });
-        return output -> sources.get().forEach(source -> source.loadPacks(output));
+        return output -> sources.get().forEach(source -> {
+            try {
+                source.loadPacks(output);
+            } catch (RuntimeException | LinkageError e) {
+                org.slf4j.LoggerFactory.getLogger("UniversalCraft").error("UniversalCraft: a mod's pack could not be read; it is missing", e);
+            }
+        });
     }
 
     private static void post(PackType type, Consumer<RepositorySource> add) {

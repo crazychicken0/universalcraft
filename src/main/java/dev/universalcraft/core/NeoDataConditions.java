@@ -18,7 +18,36 @@ import java.util.TreeSet;
 final class NeoDataConditions {
     private static final String KEY = "neoforge:conditions", FABRIC_KEY = "fabric:load_conditions";
 
+    /**
+     * A data pack of the mod may block the game's own recipes to put its versions in their place. Since recipes became a
+     * registry that advancements point into, a world with one of those missing does not load, so they are left in: both
+     * versions can then be crafted.
+     */
+    static void keepVanillaRecipes(Map<String, byte[]> files, Report report) {
+        for (String name : new ArrayList<>(files.keySet())) {
+            if (!name.equals("pack.mcmeta") && !name.endsWith("/pack.mcmeta")) continue;
+            try {
+                JsonObject meta = JsonParser.parseString(new String(files.get(name), StandardCharsets.UTF_8)).getAsJsonObject();
+                if (!meta.has("filter")) continue;
+                JsonArray blocked = meta.getAsJsonObject("filter").getAsJsonArray("block"), kept = new JsonArray();
+                for (JsonElement one : blocked) {
+                    JsonObject entry = one.getAsJsonObject();
+                    // A missing namespace or path is a pattern that takes everything, recipes with it.
+                    boolean vanilla = !entry.has("namespace") || "minecraft".matches(entry.get("namespace").getAsString());
+                    if (!(vanilla && entry.has("path") && entry.get("path").getAsString().startsWith("recipe"))) kept.add(entry);
+                }
+                if (kept.size() == blocked.size()) continue;
+                if (kept.isEmpty()) meta.remove("filter");
+                else meta.getAsJsonObject("filter").add("block", kept);
+                files.put(name, new GsonBuilder().setPrettyPrinting().create().toJson(meta).getBytes(StandardCharsets.UTF_8));
+                report.warnings.add(name + ": the game's own recipes it blocks are kept");
+            } catch (RuntimeException e) { // not a pack description this can read
+                report.warnings.add(name + " could not be read: " + e.getMessage());
+            }
+        }
+    }
     static void convert(Map<String, byte[]> files, Report report) {
+        keepVanillaRecipes(files, report);
         Set<String> unknown = new TreeSet<>(), unread = new TreeSet<>();
         for (String name : new ArrayList<>(files.keySet())) {
             if (!name.startsWith("data/") || !name.endsWith(".json")) continue;

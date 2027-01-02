@@ -500,4 +500,17 @@ public final class NeoClientCalls {
             net.minecraft.client.renderer.entity.EntityRendererProvider.Context context, net.minecraft.client.renderer.entity.LivingEntityRenderer renderer) {
         return new net.minecraft.client.renderer.entity.layers.ArrowLayer(renderer, context);
     }
+
+    /** The renderer of worn equipment, which WingsLayer is handed since 26.4. */
+    public static net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer equipmentLayers() {
+        var game = net.minecraft.client.Minecraft.getInstance();
+        try {
+            var field = net.minecraft.client.renderer.entity.EntityRenderDispatcher.class.getDeclaredField("equipmentAssets");
+            field.setAccessible(true);
+            var assets = (net.minecraft.client.resources.model.EquipmentAssetManager) field.get(game.getEntityRenderDispatcher());
+            return new net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer(assets, game.getPalettedTextureManager());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
 }

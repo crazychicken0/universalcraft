@@ -43,6 +43,6 @@ class World26PackMetadataRulesTest {
         byte[] adapted = rules.members(writer.toByteArray(), new Universe(List.of(Map.of())));
         new ClassReader(adapted).accept(converted, 0);
         FieldInsnNode field = (FieldInsnNode) converted.methods.getFirst().instructions.getFirst();
-        assertEquals("CLIENT_TYPE", field.name);
+        assertEquals("FALLBACK_TYPE", field.name);
     }
 }
