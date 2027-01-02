@@ -372,3 +372,4 @@ new net/minecraft/client/renderer/texture/SpriteContents(Lnet/minecraft/resource
 <1.21.2:neoforge call org/violetmoon/quark/mixin/mixins/client/accessor/AccessorModelManager.getBakedRegistry()Ljava/util/Map; NeoClientCalls.getBakedRegistry
 <1.21.2:neoforge call net/minecraft/client/resources/language/LanguageManager.getJavaLocale()Ljava/util/Locale; NeoClientCalls.getJavaLocale
 <1.21.2:neoforge call com/mojang/blaze3d/platform/NativeImage.read(Lcom/mojang/blaze3d/platform/NativeImage$Format;Ljava/io/InputStream;)Lcom/mojang/blaze3d/platform/NativeImage; NeoClientCalls.readImage
+<1.21.2:neoforge call net/minecraft/client/Minecraft.renderNames()Z NeoClientCalls.renderNames

@@ -49,6 +49,12 @@ public class ClientItemRenderer {
         return buffers.getBuffer(type);
     }
 
+    /** getFoilBuffer(buffers, type, isItem, foil): as for armour, with glint where 26.4 has one for the type. */
+    public static com.mojang.blaze3d.vertex.VertexConsumer getFoilBuffer(RenderBuffers buffers,
+            net.minecraft.client.renderer.rendertype.RenderType type, boolean isItem, boolean foil) {
+        return getArmorFoilBuffer(buffers, type, false, foil);
+    }
+
     protected ClientItemRenderer() {
     }
 

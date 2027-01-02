@@ -399,4 +399,9 @@ public final class NeoClientCalls {
             java.io.InputStream stream) throws java.io.IOException {
         return com.mojang.blaze3d.platform.NativeImage.read(stream);
     }
+
+    /** Minecraft.renderNames(): names are drawn while the HUD is. */
+    public static boolean renderNames() {
+        return !net.minecraft.client.Minecraft.getInstance().gui.hud.isHidden();
+    }
 }
