@@ -18,7 +18,7 @@ if ($Client) {
         if ((Test-Path $menu) -and (Get-Content $menu -TotalCount 1) -eq 'MENU_FAIL') { Start-Sleep 5; break }
         # A crashed game can sit for minutes saving the world: its report says enough.
         if (Get-ChildItem "$game\crash-reports\*.txt" -ErrorAction SilentlyContinue) { [void]$p.WaitForExit(20000); break }
-        if (Select-String -Path "$game\logs\latest.log" -Pattern 'screen=DatapackLoadFailureScreen' -Quiet -ErrorAction SilentlyContinue) { break }
+        if ((Get-Content "$game\logs\latest.log" -Tail 20 -ErrorAction SilentlyContinue) -match 'screen=DatapackLoadFailureScreen') { break }
         [void]$p.WaitForExit(2000)
     }
     $state = if ($p.HasExited) { "exited $($p.ExitCode)" } else { 'stopped by the harness (time limit or failed menu)' }
@@ -89,6 +89,9 @@ try {
     Stop-ScheduledTask -TaskName $task -ErrorAction SilentlyContinue
     Unregister-ScheduledTask -TaskName $task -Confirm:$false
 }
+# Nothing may keep the log and the screenshots open.
+Get-CimInstance Win32_Process -Filter "name='java.exe'" | Where-Object { $_.CommandLine -match 'UniversalCraftDemo' } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; Start-Sleep 2 }
 $state = if (Test-Path "$root\state.txt") { Get-Content "$root\state.txt" } else { 'no result written' }
 "client: $state after $([int]($watch.Elapsed - $runStart).TotalSeconds) s"
 

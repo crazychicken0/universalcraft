@@ -102,7 +102,9 @@ public final class ModelsEmit {
         e.tintIndex(q.getTintIndex());
         e.ambientOcclusion(q.hasAmbientOcclusion() ? TriState.DEFAULT : TriState.FALSE);
         e.shadeDirectionOverride(q.isShade() ? null : Direction.UP);
-        if (sprite != null) e.atlas(QuadAtlas.ofLocation(sprite.atlasLocation()));
+        // A sprite a mod made itself belongs to neither of the atlases a quad can name.
+        QuadAtlas atlas = sprite == null ? null : QuadAtlas.ofLocation(sprite.atlasLocation());
+        if (atlas != null) e.atlas(atlas);
         e.chunkLayer(layer != null ? layer : sprite != null ? ChunkSectionLayer.byTransparency(sprite.contents().transparency()) : ChunkSectionLayer.SOLID);
         if (itemType != null) e.itemRenderType(sprite == null ? itemType : ofAtlas(itemType, sprite));
         e.emit();

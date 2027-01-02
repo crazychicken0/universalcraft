@@ -95,4 +95,25 @@ public abstract class BlockEvent extends Event {
             return blockSnapshots;
         }
     }
+
+    /** A block is about to tell its neighbours it changed; cancelling keeps them unaware. */
+    public static class NeighborNotifyEvent extends BlockEvent implements ICancellableEvent {
+        private final java.util.EnumSet<net.minecraft.core.Direction> notifiedSides;
+        private final boolean forceRedstoneUpdate;
+
+        public NeighborNotifyEvent(Level level, BlockPos pos, BlockState state,
+                                   java.util.EnumSet<net.minecraft.core.Direction> notifiedSides, boolean forceRedstoneUpdate) {
+            super(level, pos, state);
+            this.notifiedSides = notifiedSides;
+            this.forceRedstoneUpdate = forceRedstoneUpdate;
+        }
+
+        public java.util.EnumSet<net.minecraft.core.Direction> getNotifiedSides() {
+            return notifiedSides;
+        }
+
+        public boolean getForceRedstoneUpdate() {
+            return forceRedstoneUpdate;
+        }
+    }
 }

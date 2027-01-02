@@ -122,7 +122,13 @@ public final class ModelsBlockModel26 implements BlockStateModel, FabricBlockSta
             ModelsBakedModel legacy = legacy(part);
             if (legacy == null) continue;
             ModelData own = legacy.getModelData(level, pos, state, data(level, pos));
-            return new Material.Baked(legacy.getParticleIcon(own), false);
+            // A model may have no particle icon, or ask for one that is not there: the block's own then.
+            try {
+                var icon = legacy.getParticleIcon(own);
+                if (icon != null) return new Material.Baked(icon, false);
+            } catch (RuntimeException e) {
+                break;
+            }
         }
         return wrapped.particleMaterial();
     }

@@ -957,4 +957,28 @@ public final class NeoCalls {
         });
         return out.toString();
     }
+
+    /** NeoForge's extra block light per chunk: not stored yet, so a block that sets it stays unlit. */
+    public static net.neoforged.neoforge.common.world.AuxiliaryLightManager getAuxLightManager(
+            net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+        return new net.neoforged.neoforge.common.world.AuxiliaryLightManager() {
+            @Override
+            public void setLightAt(net.minecraft.core.BlockPos at, int light) {
+            }
+
+            @Override
+            public int getLightAt(net.minecraft.core.BlockPos at) {
+                return 0;
+            }
+        };
+    }
+
+    public static net.neoforged.neoforge.common.world.AuxiliaryLightManager getAuxLightManagerOfGetter(
+            net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos) {
+        return getAuxLightManager((net.minecraft.world.level.Level) null, pos);
+    }
+
+    public static boolean isAreaLoadedReader(net.minecraft.world.level.LevelReader level, net.minecraft.core.BlockPos pos, int range) {
+        return level.hasChunksAt(pos.offset(-range, -range, -range), pos.offset(range, range, range));
+    }
 }

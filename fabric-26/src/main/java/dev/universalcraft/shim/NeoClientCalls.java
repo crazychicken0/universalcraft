@@ -361,4 +361,9 @@ public final class NeoClientCalls {
         return new org.joml.Vector3f(camera.leftVector());
     }
 
+
+    /** Whether the fabulous transparency shaders are on, which the level renderer answers for itself now. */
+    public static boolean useShaderTransparency() {
+        return false;
+    }
 }
