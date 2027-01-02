@@ -34,14 +34,29 @@ public final class InputForge {
         return c == null ? KeyConflictContext.UNIVERSAL : c;
     }
 
-    /** NeoForge 1.21.1's KeyMapping(name, conflictContext, modifier, type, code, category). The modifier is not kept. */
+    /** NeoForge 1.21.1's KeyMapping(name, conflictContext, modifier, type, code, category). */
     public static KeyMapping keyMappingModified(String name, IKeyConflictContext context, Object modifier,
                                                 InputConstants.Type type, int code, String category) {
-        return keyMapping(name, context, type.getOrCreate(code), category);
+        KeyMapping k = keyMapping(name, context, type.getOrCreate(InputKeys.bindingKey(type, code)), category);
+        MODIFIERS.put(k, String.valueOf(modifier));
+        return k;
     }
 
     /** KeyMapping(name, conflictContext, type, code, category) */
     public static KeyMapping keyMappingTyped(String name, IKeyConflictContext context, InputConstants.Type type, int code, String category) {
-        return keyMapping(name, context, type.getOrCreate(code), category);
+        return keyMapping(name, context, type.getOrCreate(InputKeys.bindingKey(type, code)), category);
+    }
+
+    private static final java.util.Map<KeyMapping, String> MODIFIERS = new java.util.WeakHashMap<>();
+
+    /** Whether the key that has to be held with this one is held. One bound without a modifier needs none. */
+    public static boolean modifierHeld(KeyMapping key) {
+        int need = switch (MODIFIERS.getOrDefault(key, "NONE")) {
+            case "SHIFT" -> 1;
+            case "CONTROL" -> 2;
+            case "ALT" -> 4;
+            default -> 0;
+        };
+        return (InputKeys.currentMods() & need) == need;
     }
 }

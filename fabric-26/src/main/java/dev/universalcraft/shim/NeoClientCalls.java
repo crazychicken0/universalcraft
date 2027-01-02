@@ -460,4 +460,21 @@ public final class NeoClientCalls {
         if (buffers instanceof Client29CaptureSource source) renderer.submitLeftHand(pose, source.collector(), light, player.getSkin().body().texturePath(),
                 player.isModelPartShown(net.minecraft.world.entity.player.PlayerModelPart.LEFT_SLEEVE));
     }
+
+    /** RenderType.energySwirl, which 26.4 keeps in RenderTypes. */
+    public static net.minecraft.client.renderer.rendertype.RenderType energySwirl(net.minecraft.resources.Identifier texture, float u, float v) {
+        return net.minecraft.client.renderer.rendertype.RenderTypes.energySwirl(texture, u, v);
+    }
+
+    /** NeoForge's KeyMapping.isActiveAndMatches: bound to this key, where the binding applies now. */
+    public static boolean isActiveAndMatches(net.minecraft.client.KeyMapping mapping, com.mojang.blaze3d.platform.InputConstants.Key key) {
+        return key != com.mojang.blaze3d.platform.InputConstants.UNKNOWN && key.equals(InputBridge.boundKey(mapping))
+                && InputForge.contextOf(mapping).isActive() && InputForge.modifierHeld(mapping);
+    }
+
+    /** ClientLevel.addParticle(options, overrideLimiter, ...): 26.4 also asks whether it is always shown. */
+    public static void addParticle(net.minecraft.client.multiplayer.ClientLevel level, net.minecraft.core.particles.ParticleOptions options,
+            boolean overrideLimiter, double x, double y, double z, double dx, double dy, double dz) {
+        level.addParticle(options, overrideLimiter, false, x, y, z, dx, dy, dz);
+    }
 }

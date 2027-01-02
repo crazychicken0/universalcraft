@@ -10,27 +10,30 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-/** NeoForge's tick and frame events whose classes come with the carried NeoForge library, so they are made by name. */
+/** NeoForge's tick, frame and input events whose classes come with the carried NeoForge library, so they are made by name. */
 public final class NeoTicks {
     private static final Map<String, Optional<Constructor<?>>> TYPES = new HashMap<>();
 
     private NeoTicks() {}
 
-    /** Posts {@code net.neoforged.neoforge.event.<name>}, whose one constructor takes {@code arg}. */
-    public static void post(String name, Object arg) {
-        if (NeoMods.converted().isEmpty()) return;
+    /** Posts {@code net.neoforged.neoforge.<name>}, made by its one constructor; the event, or null if there is none. */
+    public static Event post(String name, Object... args) {
+        if (NeoMods.converted().isEmpty()) return null;
         Optional<Constructor<?>> type;
         synchronized (TYPES) { // ticked by the server and the client threads
             type = TYPES.computeIfAbsent(name, NeoTicks::find);
         }
-        if (type.isEmpty()) return;
+        if (type.isEmpty()) return null;
         try {
-            NeoForge.EVENT_BUS.post((Event) type.get().newInstance(arg));
+            Event event = (Event) type.get().newInstance(args);
+            NeoForge.EVENT_BUS.post(event);
+            return event;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             synchronized (TYPES) {
                 TYPES.put(name, Optional.empty());
             }
             LoggerFactory.getLogger("UniversalCraft").error("UniversalCraft: a mod's listener for {} failed; it is not sent again", name, e);
+            return null;
         }
     }
 

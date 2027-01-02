@@ -3,6 +3,6 @@
   "package": "dev.universalcraft.render.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["NeoPlayerTickMixin", "BlockEntityModelDataMixin", "ForgeBlockEntityModelDataMixin", "LevelModelDataMixin", "BlockGetterAuxLightMixin", "BlockStateLightMixin", "LegacyShaderOverridesMixin", "ServerPackFindersMixin"],
-  "client": ["NoTextureMixin", "NoModelMixin", "LateFluidModelMixin", "OldModelDrawMixin", "client.ClientLevelModelDataMixin", "client.BlockColorsAccess", "client.RecipeToastAccess", "client.PostEffectsMixin", "client.ClientPackFindersMixin", "client.GeneratedItemModelsMixin", "client.LegacyEggTintMixin", "client.NeoHandMixin", "client.NeoFrameMixin"],
+  "client": ["NoTextureMixin", "NoModelMixin", "LateFluidModelMixin", "OldModelDrawMixin", "client.ClientLevelModelDataMixin", "client.BlockColorsAccess", "client.RecipeToastAccess", "client.PostEffectsMixin", "client.ClientPackFindersMixin", "client.GeneratedItemModelsMixin", "client.LegacyEggTintMixin", "client.NeoHandMixin", "client.NeoFrameMixin", "client.NeoKeyInputMixin", "client.NeoMouseInputMixin"],
   "injectors": { "defaultRequire": 1 }
 }

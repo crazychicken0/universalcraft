@@ -3,6 +3,8 @@ package dev.ucplay;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.world.inventory.ContainerInput;
@@ -518,6 +520,34 @@ public final class Play implements ClientModInitializer {
                 boolean took = open.mouseClicked(event, false);
                 open.mouseReleased(event);
                 LOG.info("UCPLAY press taken {}", took);
+            }
+            case "mouse", "key" -> {
+                // mouse left|right down|up, key NAME down|up (an InputConstants KEY_ name): the input as the window would
+                // send it, for what mods read off their own keys. The test window has no focus, so it is told it grabbed.
+                try {
+                    var grabbed = mc.mouseHandler.getClass().getDeclaredField("mouseGrabbed");
+                    grabbed.setAccessible(true);
+                    grabbed.setBoolean(mc.mouseHandler, true);
+                    var focused = mc.getWindow().getClass().getDeclaredField("focused");
+                    focused.setAccessible(true);
+                    focused.setBoolean(mc.getWindow(), true);
+                    int action = InputConstants.class.getField(a[2].equals("down") ? "PRESS" : "RELEASE").getInt(null);
+                    if (a[0].equals("mouse")) {
+                        int button = InputConstants.class.getField("MOUSE_BUTTON_" + a[1].toUpperCase()).getInt(null);
+                        mc.mouseHandler.onButton(mc.getWindow().handle(), new MouseButtonInfo(button, 0), action);
+                    } else {
+                        int code = InputConstants.class.getField("KEY_" + a[1].toUpperCase()).getInt(null);
+                        mc.keyboardHandler.keyPress(mc.getWindow().handle(), action, new KeyEvent(code, 0, 0, false));
+                    }
+                } catch (ReflectiveOperationException e) {
+                    return e.toString();
+                }
+                StringBuilder held = new StringBuilder();
+                for (var mapping : mc.options.keyMappings) {
+                    if (mapping.isDown()) held.append(' ').append(mapping.getName());
+                }
+                LOG.info("UCPLAY keys down:{} (window active {}, mouse grabbed {}, screen {})", held, mc.isWindowActive(),
+                        mc.mouseHandler.isMouseGrabbed(), mc.gui.screen() != null);
             }
             case "mine" -> {
                 mining = new BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
