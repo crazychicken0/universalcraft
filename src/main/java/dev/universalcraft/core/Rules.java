@@ -941,7 +941,9 @@ final class Rules {
      * believes it knows.
      */
     static boolean rawGl(MethodInsnNode i) {
-        return i.getOpcode() == Opcodes.INVOKESTATIC && i.owner.matches("org/lwjgl/opengl/(GL\\d\\d|ARB|EXT|KHR|NV)\\w*");
+        return i.getOpcode() == Opcodes.INVOKESTATIC && (i.owner.matches("org/lwjgl/opengl/(GL\\d\\d|ARB|EXT|KHR|NV)\\w*")
+                // The old wrapper the game had for the same calls.
+                || i.owner.equals("com/mojang/blaze3d/platform/GlStateManager") && i.name.startsWith("_"));
     }
 
     /** Takes the call out: its arguments are dropped and it answers zero or null. */

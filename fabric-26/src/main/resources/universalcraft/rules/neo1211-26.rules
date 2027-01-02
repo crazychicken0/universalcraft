@@ -420,3 +420,6 @@ new net/minecraft/client/renderer/texture/SpriteContents(Lnet/minecraft/resource
 <1.21.2:neoforge call net/minecraft/client/multiplayer/ClientLevel.addParticle(Lnet/minecraft/core/particles/ParticleOptions;ZDDDDDD)V NeoClientCalls.addParticle
 new net/minecraft/server/packs/metadata/pack/PackMetadataSection(Lnet/minecraft/network/chat/Component;I)V NeoClientCalls.packMetadata
 <1.21.2:neoforge call org/lwjgl/opengl/GL.getCapabilities()Lorg/lwjgl/opengl/GLCapabilities; NeoGl.getCapabilities
+new net/minecraft/client/renderer/entity/layers/CrossedArmsItemLayer(Lnet/minecraft/client/renderer/entity/RenderLayerParent;Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;)V NeoClientCalls.crossedArmsItemLayer
+new net/minecraft/client/renderer/entity/layers/ArrowLayer(Lnet/minecraft/client/renderer/entity/EntityRendererProvider$Context;Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;)V NeoClientCalls.arrowLayer
+<1.21.2:neoforge get net/minecraft/world/item/crafting/Recipe.CONDITIONAL_CODEC:Lcom/mojang/serialization/Codec; NeoCalls.conditionalRecipeCodec

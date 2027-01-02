@@ -1052,4 +1052,15 @@ public final class NeoCalls {
             throw new IllegalStateException(e);
         }
     }
+
+    /** NeoForge's Recipe.CONDITIONAL_CODEC: a recipe with the conditions under which it loads. */
+    public static com.mojang.serialization.Codec<?> conditionalRecipeCodec() {
+        try {
+            return (com.mojang.serialization.Codec<?>) Class.forName("net.neoforged.neoforge.common.conditions.ConditionalOps",
+                    false, NeoCalls.class.getClassLoader()).getMethod("createConditionalCodecWithConditions", com.mojang.serialization.Codec.class)
+                    .invoke(null, net.minecraft.world.item.crafting.Recipe.CODEC);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("ConditionalOps", e);
+        }
+    }
 }

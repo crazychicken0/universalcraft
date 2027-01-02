@@ -486,4 +486,18 @@ public final class NeoClientCalls {
     public static net.minecraft.server.packs.metadata.pack.PackMetadataSection packMetadata(net.minecraft.network.chat.Component description, int format) {
         return new net.minecraft.server.packs.metadata.pack.PackMetadataSection(description, W26World.packFormats(format, java.util.Optional.empty()));
     }
+
+    /** new CrossedArmsItemLayer(parent, itemInHandRenderer): the layer draws the item from the render state now. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static net.minecraft.client.renderer.entity.layers.CrossedArmsItemLayer crossedArmsItemLayer(
+            net.minecraft.client.renderer.entity.RenderLayerParent parent, net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer items) {
+        return new net.minecraft.client.renderer.entity.layers.CrossedArmsItemLayer(parent);
+    }
+
+    /** new ArrowLayer(context, renderer), whose arguments 26.4 takes the other way round. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static net.minecraft.client.renderer.entity.layers.ArrowLayer arrowLayer(
+            net.minecraft.client.renderer.entity.EntityRendererProvider.Context context, net.minecraft.client.renderer.entity.LivingEntityRenderer renderer) {
+        return new net.minecraft.client.renderer.entity.layers.ArrowLayer(renderer, context);
+    }
 }
