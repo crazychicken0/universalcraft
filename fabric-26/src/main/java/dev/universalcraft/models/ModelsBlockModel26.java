@@ -87,7 +87,14 @@ public final class ModelsBlockModel26 implements BlockStateModel, FabricBlockSta
             if (data == null) data = data(level, pos);
             ModelData own = legacy.getModelData(level, pos, state, data);
             random.setSeed(seed);
-            for (RenderType type : legacy.getRenderTypes(state, random, own)) {
+            Iterable<RenderType> types = legacy.getRenderTypes(state, random, own);
+            // A model that leaves the choice to its block's registered layer is asked for that layer, as Forge did: some
+            // only give their quads to it.
+            if (types == net.minecraftforge.client.ChunkRenderTypeSet.MATERIAL) {
+                java.util.List<RenderType> registered = dev.universalcraft.shim.C27Render.registeredLayers(state.getBlock());
+                if (registered != null) types = registered;
+            }
+            for (RenderType type : types) {
                 ChunkSectionLayer layer = ModelsRenderTypes.layer(type);
                 for (Direction side : SIDES) {
                     if (side != null && cullTest.test(side)) continue;

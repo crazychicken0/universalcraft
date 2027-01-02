@@ -389,6 +389,7 @@ final class Rules {
         String owner = p[1].substring(0, dot), key = p[1].substring(dot + 1);
         switch (p[0]) {
             case "name" -> {
+                if (p[2].indexOf('.') >= 0) throw new IllegalArgumentException("name takes a plain member name; use call for a shim");
                 if (key.indexOf('(') < 0) names.field(owner, key, p[2]);
                 else names.method(owner, key, p[2]);
             }

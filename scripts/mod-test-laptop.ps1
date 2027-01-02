@@ -18,6 +18,7 @@ if ($Client) {
         if ((Test-Path $menu) -and (Get-Content $menu -TotalCount 1) -eq 'MENU_FAIL') { Start-Sleep 5; break }
         # A crashed game can sit for minutes saving the world: its report says enough.
         if (Get-ChildItem "$game\crash-reports\*.txt" -ErrorAction SilentlyContinue) { [void]$p.WaitForExit(20000); break }
+        if (Select-String -Path "$game\logs\latest.log" -Pattern 'screen=DatapackLoadFailureScreen' -Quiet -ErrorAction SilentlyContinue) { break }
         [void]$p.WaitForExit(2000)
     }
     $state = if ($p.HasExited) { "exited $($p.ExitCode)" } else { 'stopped by the harness (time limit or failed menu)' }

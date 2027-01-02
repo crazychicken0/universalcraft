@@ -1,0 +1,66 @@
+cmd gamemode survival
+cmd weather clear
+cmd time set noon
+cmd gamerule advance_time false
+cmd fill -4 249 -46 8 249 -36 minecraft:stone
+cmd tp @s 0.5 250 -39.5
+wait 60
+cmd setblock -2 250 -42 supplementaries:jar
+cmd item replace entity @s hotbar.0 with minecraft:water_bucket
+cmd tp @s -1.5 250 -39.5
+slot 0
+wait 20
+use -2 250 -42 SOUTH
+wait 20
+cmd setblock -1 250 -42 supplementaries:jar
+cmd item replace entity @s hotbar.0 with minecraft:lava_bucket
+cmd tp @s -0.5 250 -39.5
+slot 0
+wait 20
+use -1 250 -42 SOUTH
+wait 20
+cmd setblock 0 250 -42 supplementaries:jar
+cmd item replace entity @s hotbar.0 with minecraft:honey_bottle
+cmd tp @s 0.5 250 -39.5
+slot 0
+wait 20
+use 0 250 -42 SOUTH
+wait 20
+cmd setblock 1 250 -42 supplementaries:jar
+cmd item replace entity @s hotbar.0 with minecraft:cookie 8
+cmd tp @s 1.5 250 -39.5
+slot 0
+wait 20
+use 1 250 -42 SOUTH
+wait 20
+cmd setblock 2 250 -42 supplementaries:jar
+cmd item replace entity @s hotbar.0 with minecraft:tropical_fish_bucket
+cmd tp @s 2.5 250 -39.5
+slot 0
+wait 20
+use 2 250 -42 SOUTH
+wait 20
+cmd setblock 4 251 -42 minecraft:water_cauldron[level=3]
+cmd setblock 4 250 -41 supplementaries:jar
+cmd setblock 4 251 -41 supplementaries:faucet[facing=south]
+cmd tp @s 4.5 250 -38.5
+cmd item replace entity @s hotbar.0 with minecraft:air
+wait 20
+use 4 251 -41 SOUTH
+wait 300
+cmd item replace entity @s hotbar.0 with minecraft:air
+cmd tp @s 0.5 250 -39.3 180 28
+wait 30
+shot jars
+cmd tp @s 4.5 250 -38.6 180 12
+wait 20
+shot faucet
+cmd data get block -2 250 -42
+cmd data get block -1 250 -42
+cmd data get block 0 250 -42
+cmd data get block 1 250 -42
+cmd data get block 2 250 -42
+cmd data get block 4 250 -41
+block 4 251 -41 supplementaries:faucet
+wait 20
+quit

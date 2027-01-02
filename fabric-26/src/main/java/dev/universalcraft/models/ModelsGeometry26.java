@@ -77,7 +77,17 @@ public record ModelsGeometry26(Identifier id) implements UnbakedGeometry {
                 any = true;
             }
         }
-        if (!any) out.addUnculledFace(ModelsEmit.placeholder(baked.getParticleIcon()));
+        // A model that only draws with a block state has no quads here, and its particle icon may be unset.
+        if (!any) {
+            net.minecraft.client.renderer.texture.TextureAtlasSprite sprite = null;
+            try {
+                sprite = baked.getParticleIcon();
+            } catch (RuntimeException e) {
+                // Some ask the game for another block's model, which is not there while models are still baking.
+            }
+            if (sprite == null) sprite = collect(baker).getAll().getFirst().materialInfo().sprite();
+            out.addUnculledFace(ModelsEmit.placeholder(sprite));
+        }
         QuadCollection quads = out.build();
         LEGACY.put(quads, baked);
         return quads;

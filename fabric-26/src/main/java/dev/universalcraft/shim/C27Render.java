@@ -338,12 +338,22 @@ public final class C27Render {
         once("layer", "render layers are chosen from the textures since 26.1; a mod's own choice is not used");
     }
 
+    /** The layers mods registered for their blocks, which their old models still ask to be drawn in. */
+    private static final java.util.Map<net.minecraft.world.level.block.Block, java.util.List<RenderType>> BLOCK_LAYERS =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
     public static void setRenderLayerBlock(net.minecraft.world.level.block.Block block, RenderType type) {
-        once("layer", "render layers are chosen from the textures since 26.1; a mod's own choice is not used");
+        BLOCK_LAYERS.put(block, java.util.List.of(type));
     }
 
     public static void setRenderLayerBlockPredicate(net.minecraft.world.level.block.Block block, java.util.function.Predicate<RenderType> types) {
-        once("layer", "render layers are chosen from the textures since 26.1; a mod's own choice is not used");
+        java.util.List<RenderType> wanted = java.util.stream.Stream.of(solid(), cutout(), translucent()).filter(types).toList();
+        if (!wanted.isEmpty()) BLOCK_LAYERS.put(block, wanted);
+    }
+
+    /** The layers registered for a block, or null. */
+    public static java.util.List<RenderType> registeredLayers(net.minecraft.world.level.block.Block block) {
+        return BLOCK_LAYERS.get(block);
     }
 
     public static <T> Codec<T> validate(Codec<T> codec, Function<T, DataResult<T>> check) {
