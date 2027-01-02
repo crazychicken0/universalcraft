@@ -47,7 +47,10 @@ cmd tp @s 4.5 250 -38.5
 cmd item replace entity @s hotbar.0 with minecraft:air
 wait 20
 use 4 251 -41 SOUTH
-wait 300
+wait 60
+# The first click only makes a command-placed faucet notice the water; the second opens it.
+use 4 251 -41 SOUTH
+wait 240
 cmd item replace entity @s hotbar.0 with minecraft:air
 cmd tp @s 0.5 250 -39.3 180 28
 wait 30
