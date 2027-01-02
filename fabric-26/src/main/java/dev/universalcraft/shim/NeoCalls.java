@@ -1081,4 +1081,8 @@ public final class NeoCalls {
             net.minecraft.world.level.chunk.StructureAccess access) {
         return structures.getStartForStructure(structure, access);
     }
+
+    public static boolean structureValid(net.minecraft.world.level.levelgen.structure.StructureStart start) {
+        return !start.getPieces().isEmpty();
+    }
 }

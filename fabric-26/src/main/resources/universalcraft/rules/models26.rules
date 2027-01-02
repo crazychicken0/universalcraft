@@ -12,6 +12,8 @@
 <1.21.2:forge class net/minecraft/client/renderer/block/model/BlockModel dev/universalcraft/shim/ModelsBlockModel
 <1.21.2:forge class net/minecraft/client/resources/model/cuboid/CuboidModel$Deserializer dev/universalcraft/shim/ModelsBlockModel$Deserializer
 <1.21.2:forge class net/minecraft/client/resources/model/cuboid/CuboidModelElement dev/universalcraft/shim/ModelsBlockElement
+<1.21.2:forge class net/minecraft/client/resources/model/cuboid/CuboidModelElement$Deserializer dev/universalcraft/shim/ModelsBlockElement$Deserializer
+<1.21.2:forge class net/minecraft/client/resources/model/cuboid/CuboidFace$Deserializer dev/universalcraft/shim/ModelsBlockElementFace$Deserializer
 <1.21.2:forge class net/minecraft/client/resources/model/cuboid/CuboidFace dev/universalcraft/shim/ModelsBlockElementFace
 <1.21.2:forge class net/minecraft/client/resources/model/cuboid/CuboidRotation dev/universalcraft/shim/ModelsBlockElementRotation
 <1.21.2:forge class net/minecraft/client/resources/model/cuboid/FaceBakery dev/universalcraft/shim/ModelsFaceBakery
@@ -25,6 +27,7 @@ class net/minecraft/client/renderer/block/model/ItemOverrides dev/universalcraft
 class net/minecraft/client/resources/model/SimpleBakedModel dev/universalcraft/shim/ModelsSimpleBakedModel
 class net/minecraft/client/resources/model/SimpleBakedModel$Builder dev/universalcraft/shim/ModelsSimpleBakedModel$Builder
 class net/minecraft/client/renderer/block/model/BlockFaceUV dev/universalcraft/shim/ModelsBlockFaceUV
+class net/minecraft/client/renderer/block/model/BlockFaceUV$Deserializer dev/universalcraft/shim/ModelsBlockFaceUV$Deserializer
 
 ## Material is SpriteId; the atlas manager finds its sprite
 call net/minecraft/client/resources/model/sprite/SpriteId.sprite()Lnet/minecraft/client/renderer/texture/TextureAtlasSprite; ModelsShims.materialSprite

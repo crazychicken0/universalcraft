@@ -441,3 +441,4 @@ new net/minecraft/client/renderer/entity/layers/BeeStingerLayer(Lnet/minecraft/c
 <1.21.2:neoforge class net/minecraft/client/renderer/texture/DynamicTexture dev/universalcraft/shim/NeoDynamicTexture
 <1.21.2:neoforge call net/minecraft/client/renderer/texture/TextureManager.register(Ljava/lang/String;Ldev/universalcraft/shim/NeoDynamicTexture;)Lnet/minecraft/resources/Identifier; NeoDynamicTexture.registerNamed
 <1.21.2:neoforge call net/minecraft/client/renderer/texture/TextureManager.register(Lnet/minecraft/resources/Identifier;Ldev/universalcraft/shim/NeoAbstractTexture;)V NeoDynamicTexture.registerAt
+<1.21.2:neoforge call net/minecraft/world/level/levelgen/structure/StructureStart.isValid()Z NeoCalls.structureValid
