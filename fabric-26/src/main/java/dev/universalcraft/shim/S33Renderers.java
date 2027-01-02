@@ -32,6 +32,9 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class S33Renderers {
     private static final Set<String> MISSING_ENTITY = ConcurrentHashMap.newKeySet();
 
+    /** The context the latest entity renderer was made from: what layers that now ask for one are handed. */
+    static volatile EntityRendererProvider.Context making;
+
     private S33Renderers() {
     }
 
@@ -39,6 +42,7 @@ public final class S33Renderers {
             EntityRendererProvider.Context context) {
         try {
             ClientOldModels.capture(context);
+            making = context;
             EntityRenderer<T, ?> made = provider.create(context);
             if (made == null) {
                 missingEntity(id);

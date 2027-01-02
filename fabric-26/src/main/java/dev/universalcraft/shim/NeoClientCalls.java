@@ -513,4 +513,11 @@ public final class NeoClientCalls {
             throw new IllegalStateException(e);
         }
     }
+
+    /** new BeeStingerLayer(renderer): 26.4 also hands it the context the renderer is made from. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static net.minecraft.client.renderer.entity.layers.BeeStingerLayer beeStingerLayer(
+            net.minecraft.client.renderer.entity.LivingEntityRenderer renderer) {
+        return new net.minecraft.client.renderer.entity.layers.BeeStingerLayer(renderer, S33Renderers.making);
+    }
 }
