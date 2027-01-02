@@ -916,4 +916,10 @@ public final class NeoCalls {
     public static boolean isAreaLoaded(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, int range) {
         return level.hasChunksAt(pos.offset(-range, -range, -range), pos.offset(range, range, range));
     }
+
+    /** NeoForge's BlockState.rotate with a level and position, which most blocks answer as the plain rotation. */
+    public static net.minecraft.world.level.block.state.BlockState rotate(net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.world.level.LevelAccessor level, net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.Rotation rotation) {
+        return state.rotate(rotation);
+    }
 }

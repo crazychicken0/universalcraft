@@ -1,0 +1,47 @@
+cmd gamemode creative
+cmd weather clear
+cmd time set noon
+cmd gamerule advance_time false
+cmd gamerule random_tick_speed 0
+cmd tp @s 16 262 2
+wait 60
+blocks create 0 250 8 16
+wait 60
+cmd gamemode spectator
+cmd tp @s 15.5 257 2 0 42
+wait 25
+shot create-row-0
+cmd tp @s 15.5 257 8 0 42
+wait 25
+shot create-row-1
+cmd tp @s 15.5 257 14 0 42
+wait 25
+shot create-row-2
+cmd tp @s 15.5 257 20 0 42
+wait 25
+shot create-row-3
+cmd tp @s 15.5 257 26 0 42
+wait 25
+shot create-row-4
+cmd tp @s 15.5 257 32 0 42
+wait 25
+shot create-row-5
+cmd tp @s 15.5 257 38 0 42
+wait 25
+shot create-row-6
+cmd tp @s 15.5 257 44 0 42
+wait 25
+shot create-row-7
+cmd tp @s 15.5 257 50 0 42
+wait 25
+shot create-row-8
+cmd tp @s 15.5 257 56 0 42
+wait 25
+shot create-row-9
+cmd tp @s 15.5 257 62 0 42
+wait 25
+shot create-row-10
+cmd tp @s 15.5 257 68 0 42
+wait 25
+shot create-row-11
+quit
