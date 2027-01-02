@@ -144,6 +144,24 @@ public final class ForgeTransfer {
         }
     }
 
+    // ---- for NeoForge's side (dev.universalcraft.neo.NeoTransfer) ----
+
+    public static Storage<FluidVariant> fluids(IFluidHandler handler) {
+        return new FluidHandlerStorage(handler);
+    }
+
+    public static Storage<ItemVariant> items(IItemHandler handler) {
+        return new ItemHandlerStorage(handler);
+    }
+
+    public static IFluidHandler handler(Storage<FluidVariant> storage) {
+        return new StorageFluidHandler(storage);
+    }
+
+    public static IItemHandler handler(Storage<ItemVariant> storage, boolean items) {
+        return new StorageItemHandler(storage);
+    }
+
     // ---- Forge handlers seen from Fabric ----
 
     static final class FluidHandlerStorage implements Storage<FluidVariant> {

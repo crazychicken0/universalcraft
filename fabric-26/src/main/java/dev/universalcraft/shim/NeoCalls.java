@@ -1073,4 +1073,6 @@ public final class NeoCalls {
     public static net.minecraft.world.level.levelgen.WorldOptions worldGenOptions(net.minecraft.world.level.storage.WorldData data) {
         return net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer().getWorldGenSettings().options();
     }
+
+    public static void debugNeighbors(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) { }
 }

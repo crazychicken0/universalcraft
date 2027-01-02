@@ -1,0 +1,41 @@
+cmd gamemode creative
+cmd time set noon
+cmd fill -4 199 -4 5 199 6 minecraft:smooth_stone
+cmd tp @s 2.5 200 4.5 150 20
+wait 60
+cmd setblock 0 200 0 tconstruct:seared_bricks
+cmd setblock -1 201 0 tconstruct:seared_bricks
+cmd setblock 1 201 0 tconstruct:seared_fuel_tank
+cmd setblock 0 201 1 tconstruct:seared_drain[facing=south]
+cmd setblock 0 201 -1 tconstruct:smeltery_controller[facing=north]
+wait 60
+cmd data get block 0 201 -1
+cmd data merge block 0 201 -1 {tank:{fluids:[{FluidName:"tconstruct:molten_iron",Amount:900}],capacity:1080}}
+cmd setblock 0 200 2 create:fluid_tank
+cmd setblock 0 201 2 tconstruct:seared_faucet[facing=south]
+wait 40
+cmd data get block 0 201 -1
+cmd clear @s
+use 0 201 2
+cmd data get block 0 201 2
+wait 20
+shot smeltery-pouring
+wait 60
+cmd data get block 0 200 2
+cmd data get block 0 201 -1
+shot smeltery-after
+cmd data get block 0 200 2
+cmd setblock 0 201 2 minecraft:air
+cmd setblock 0 200 2 minecraft:air
+cmd data merge block 0 201 -1 {tank:{fluids:[{FluidName:"tconstruct:molten_copper",Amount:900}],capacity:1080}}
+cmd setblock 0 201 3 create:fluid_tank
+cmd setblock 0 201 2 create:mechanical_pump[facing=south]
+cmd setblock 1 201 2 create:cogwheel[axis=z]
+cmd setblock 1 201 3 create:creative_motor[facing=north]
+wait 300
+cmd data get block 0 201 3
+cmd data get block 0 201 -1
+cmd tp @s 4.5 201 5.5 130 20
+wait 40
+shot pump
+quit

@@ -429,3 +429,5 @@ adapt net/minecraft/client/renderer/entity/layers/WingsLayer.<init>(Lnet/minecra
 <1.21.2:neoforge call com/mojang/blaze3d/systems/RenderSystem.bindTexture(I)V NeoGl.bindTexture
 new net/minecraft/client/renderer/entity/layers/BeeStingerLayer(Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;)V NeoClientCalls.beeStingerLayer
 <1.21.2:neoforge call net/minecraft/world/level/storage/WorldData.worldGenOptions()Lnet/minecraft/world/level/levelgen/WorldOptions; NeoCalls.worldGenOptions
+# Debug packets are gone; the game never sent them outside its own development.
+<1.21.2:neoforge call net/minecraft/network/protocol/game/DebugPackets.sendNeighborsUpdatePacket(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)V NeoCalls.debugNeighbors

@@ -107,6 +107,15 @@ public final class Play implements ClientModInitializer {
             return;
         }
         LOG.info("UCPLAY {} steps from {}", steps.size(), file);
+        try {
+            // A command that throws says only that it did; at debug level the game also says why.
+            Class.forName("org.apache.logging.log4j.core.config.Configurator")
+                    .getMethod("setLevel", String.class, Class.forName("org.apache.logging.log4j.Level"))
+                    .invoke(null, "net.minecraft.commands.Commands",
+                            Class.forName("org.apache.logging.log4j.Level").getField("DEBUG").get(null));
+        } catch (ReflectiveOperationException e) {
+            LOG.warn("UCPLAY command errors stay hidden: {}", e.toString());
+        }
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
     }
 

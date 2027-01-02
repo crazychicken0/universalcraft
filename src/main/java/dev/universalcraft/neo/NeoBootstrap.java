@@ -72,6 +72,7 @@ public final class NeoBootstrap implements ModInitializer {
         NeoRegistries.register(mods.values());
         NeoDataMaps.register();
         NeoCapabilities.register();
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("fabric-transfer-api-v1")) NeoTransfer.join();
         if (FMLEnvironment.dist.isClient()) NeoConfigs.load(ModConfig.Type.CLIENT);
         NeoConfigs.load(ModConfig.Type.COMMON);
         NeoForge.EVENT_BUS.start();
