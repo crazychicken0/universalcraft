@@ -460,7 +460,25 @@ public final class Play implements ClientModInitializer {
                 rejoinTicks = 0;
                 mc.disconnectFromWorld(Component.literal("ucplay"));
             }
-            case "quit" -> mc.stop();
+            case "quit" -> {
+                // Should stopping hang, say where every thread is.
+                Thread watch = new Thread(() -> {
+                    try {
+                        Thread.sleep(30_000);
+                    } catch (InterruptedException e) {
+                        return;
+                    }
+                    Thread.getAllStackTraces().forEach((thread, stack) -> {
+                        if (stack.length == 0) return;
+                        StringBuilder text = new StringBuilder();
+                        for (int i = 0; i < Math.min(stack.length, 30); i++) text.append("\n\tat ").append(stack[i]);
+                        LOG.info("UCPLAY stuck thread {} {}{}", thread.getName(), thread.getState(), text);
+                    });
+                }, "ucplay-quit-watch");
+                watch.setDaemon(true);
+                watch.start();
+                mc.stop();
+            }
             case "slots" -> {
                 var menu = player.containerMenu;
                 LOG.info("UCPLAY menu {} {} slots, carried {}", menu.getClass().getName(), menu.slots.size(), describe(menu.getCarried()));
