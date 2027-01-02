@@ -364,6 +364,40 @@ public final class Play implements ClientModInitializer {
                 select.setAccessible(true);
                 select.invoke(screen, tab);
             }
+            case "gallery" -> {
+                // gallery NAMESPACE PAGE: every item of a mod as the game draws it, to be looked at in a screenshot.
+                List<ItemStack> items = new ArrayList<>();
+                for (var item : BuiltInRegistries.ITEM) {
+                    if (BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(a[1])) items.add(new ItemStack(item));
+                }
+                int page = Integer.parseInt(a[2]);
+                mc.gui.setScreen(new Screen(Component.literal("gallery")) {
+                    @Override
+                    public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor g) {
+                        g.fill(0, 0, width, height, 0xFF8B8B8B);
+                        int columns = width / 24, perPage = columns * (height / 24);
+                        for (int i = page * perPage; i < Math.min(items.size(), (page + 1) * perPage); i++) {
+                            int at = i - page * perPage;
+                            g.item(items.get(i), 4 + at % columns * 24, 4 + at / columns * 24);
+                        }
+                    }
+                });
+                LOG.info("UCPLAY gallery {} items {}", a[1], items.size());
+            }
+            case "blocks" -> {
+                // blocks NAMESPACE X Y Z COLUMNS: places every block of a mod, two apart, and logs which is where.
+                int x = Integer.parseInt(a[2]), y = Integer.parseInt(a[3]), z = Integer.parseInt(a[4]);
+                int columns = Integer.parseInt(a[5]), i = 0;
+                for (var block : BuiltInRegistries.BLOCK) {
+                    Identifier id = BuiltInRegistries.BLOCK.getKey(block);
+                    if (!id.getNamespace().equals(a[1])) continue;
+                    int bx = x + i % columns * 2, bz = z + i / columns * 2;
+                    command(mc, "setblock " + bx + " " + (y - 1) + " " + bz + " minecraft:smooth_stone");
+                    command(mc, "setblock " + bx + " " + y + " " + bz + " " + id);
+                    LOG.info("UCPLAY block {} at {} {} {} {}", i++, bx, y, bz, id);
+                }
+                LOG.info("UCPLAY blocks {} placed {}", a[1], i);
+            }
             case "tabs" -> {
                 int i = 0;
                 for (CreativeModeTab tab : BuiltInRegistries.CREATIVE_MODE_TAB) {

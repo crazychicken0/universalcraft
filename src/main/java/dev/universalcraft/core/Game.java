@@ -301,6 +301,18 @@ public final class Game {
      * refused. An empty input has no files.
      */
     static Map<String, byte[]> unzip(byte[] zip) throws IOException {
+        Map<String, byte[]> files = entries(zip);
+        // A mod that packs its own copy of the Mixin library would take over from the game's and break every mixin.
+        files.keySet().removeIf(Game::bundledMixin);
+        return files;
+    }
+
+    static boolean bundledMixin(String name) {
+        return name.startsWith("org/spongepowered/asm/") || name.startsWith("org/spongepowered/tools/")
+                || name.startsWith("META-INF/services/org.spongepowered.");
+    }
+
+    private static Map<String, byte[]> entries(byte[] zip) throws IOException {
         Map<String, byte[]> out = new java.util.LinkedHashMap<>();
         if (zip.length == 0) return out;
         Path file = Files.createTempFile("uc-unzip", ".jar");
