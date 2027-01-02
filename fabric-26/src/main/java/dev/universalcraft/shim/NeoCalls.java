@@ -911,4 +911,9 @@ public final class NeoCalls {
         if (entity != null) context.withEntityOverride(entity);
         return net.minecraft.network.chat.ComponentUtils.resolve(context.build(), text, depth);
     }
+
+    /** NeoForge's Level.isAreaLoaded: whether every chunk within that many blocks is there. */
+    public static boolean isAreaLoaded(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, int range) {
+        return level.hasChunksAt(pos.offset(-range, -range, -range), pos.offset(range, range, range));
+    }
 }
