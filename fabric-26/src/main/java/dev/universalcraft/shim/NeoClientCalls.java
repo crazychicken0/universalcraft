@@ -425,11 +425,15 @@ public final class NeoClientCalls {
         Client29CaptureSource was = Client29Level.drawing(buffers);
         try {
             Class<?> type = Class.forName("net.neoforged.neoforge.client.event.RenderHandEvent", false, NeoClientCalls.class.getClassLoader());
-            var event = (net.neoforged.bus.api.Event) type.getConstructors()[0].newInstance(hand, pose, buffers, light, partialTick,
+            // Its own copy: a listener that fails between push and pop must not leave the game's unbalanced.
+            var own = S33Guard.copy(pose);
+            var event = (net.neoforged.bus.api.Event) type.getConstructors()[0].newInstance(hand, own, buffers, light, partialTick,
                     pitch, swing, equip, stack);
             net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
             capture.submit();
-            return ((net.neoforged.bus.api.ICancellableEvent) event).isCanceled();
+            boolean canceled = ((net.neoforged.bus.api.ICancellableEvent) event).isCanceled();
+            if (!canceled) pose.last().set(own.last()); // what a listener moved the vanilla hand by
+            return canceled;
         } catch (ClassNotFoundException absent) {
             handEventBroken = true; // no mod here listens for it
             return false;

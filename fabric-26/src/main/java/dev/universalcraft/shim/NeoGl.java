@@ -58,4 +58,23 @@ public final class NeoGl {
     public static void stencilOp(int a, int b, int c) {}
 
     public static void viewport(int a, int b, int c, int d) {}
+
+    private static org.lwjgl.opengl.GLCapabilities none;
+
+    /**
+     * GL.getCapabilities(), which throws where there is no OpenGL context: a list with nothing in it, so that a mod takes
+     * the drawing path that needs no OpenGL feature.
+     */
+    public static synchronized org.lwjgl.opengl.GLCapabilities getCapabilities() {
+        if (none == null) {
+            try {
+                var field = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+                field.setAccessible(true);
+                none = (org.lwjgl.opengl.GLCapabilities) ((sun.misc.Unsafe) field.get(null)).allocateInstance(org.lwjgl.opengl.GLCapabilities.class);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        return none;
+    }
 }

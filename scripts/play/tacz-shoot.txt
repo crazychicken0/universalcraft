@@ -1,0 +1,32 @@
+cmd gamemode survival
+cmd time set noon
+cmd fill -3 249 -3 3 249 6 minecraft:smooth_stone
+cmd tp @s 0.5 250 0.5 0 12
+wait 60
+cmd item replace entity @s hotbar.0 with tacz:modern_kinetic_gun[minecraft:custom_data={GunId:"tacz:ak47",GunFireMode:"AUTO",GunCurrentAmmoCount:30}]
+cmd item replace entity @s inventory.0 with tacz:ammo[minecraft:custom_data={AmmoId:"tacz:762x39"}] 60
+cmd summon minecraft:pig 0.5 250 5.5 {NoAI:1b}
+wait 100
+shot shoot-idle
+cmd data get entity @s SelectedItem.components."minecraft:custom_data"
+mouse left down
+wait 6
+shot shoot-firing
+wait 20
+mouse left up
+wait 40
+cmd data get entity @s SelectedItem.components."minecraft:custom_data"
+cmd data get entity @e[type=minecraft:pig,limit=1] Health
+key r down
+wait 4
+key r up
+wait 20
+shot shoot-reloading
+wait 100
+cmd data get entity @s SelectedItem.components."minecraft:custom_data"
+mouse right down
+wait 30
+shot shoot-aim
+mouse right up
+wait 10
+quit

@@ -86,7 +86,7 @@ public final class NeoItemModel26 implements ItemModel, SpecialModelRenderer<Neo
         Client29CaptureSource buffers = new Client29CaptureSource(capture);
         Client29CaptureSource was = Client29Level.drawing(buffers);
         try {
-            renderer(item).renderByItem(drawn.stack(), drawn.context(), pose, buffers, light, overlay);
+            renderer(item).renderByItem(drawn.stack(), drawn.context(), dev.universalcraft.shim.S33Guard.copy(pose), buffers, light, overlay);
             capture.submit();
         } catch (RuntimeException | LinkageError e) {
             BROKEN.add(item);
