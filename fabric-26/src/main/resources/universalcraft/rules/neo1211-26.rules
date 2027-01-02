@@ -305,3 +305,4 @@ call net/minecraft/client/gui/components/AbstractWidget.isHoveredOrFocused()Z Ne
 <1.21.2:neoforge call net/minecraft/world/item/component/ItemContainerContents.nonEmptyItemsCopy()Ljava/util/List; NeoCalls.containerNonEmptyItemsCopy
 <1.21.2:neoforge call net/minecraft/world/item/component/ItemContainerContents.getSlots()I NeoCalls.containerSlots
 <1.21.2:neoforge call net/minecraft/world/item/component/ItemContainerContents.getStackInSlot(I)Lnet/minecraft/world/item/ItemStack; NeoCalls.containerStackInSlot
+<1.21.2:neoforge call net/minecraft/world/item/component/CustomData.getUnsafe()Lnet/minecraft/nbt/CompoundTag; NeoCalls.customDataUnsafe

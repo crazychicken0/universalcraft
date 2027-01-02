@@ -6,7 +6,7 @@ to write it.
 - **Untested:** never played in the client. Some of these do start on a server, as the notes say.
 - **Doesn't launch:** the last recorded normal start failed.
 - **Launches with issues:** runs, with known bugs or with much of the mod still unchecked.
-- **Works well:** its main features were tested in scripted play.
+- **Works well:** its main features were tested in scripted play, and its items and placed blocks were looked at in screenshots.
 
 "Nine-mod run" is the run of 2027-01-01 on branch `round50b` (commit `db7d2a3`, not merged or released): Create,
 Supplementaries, Quark with Quark Oddities, Furniture and Tinkers' Construct in one client, with Zeta, Moonlight and
@@ -29,10 +29,10 @@ has checked all its screenshots or played it by hand.
 | Mod | Status | Notes |
 |---|---|---|
 | Create 6.0.10 | Launches with issues | Nine-mod client play passed. Powered gears, brackets, a Super Glue joined two-block arm on a powered mechanical bearing, and pump rotation passed checks. Fluid transfer from the Tinkers smeltery to a Create tank was not proven; the final fixture destabilized the Tinkers multiblock and crashed during structure ticking. |
-| Supplementaries 3.8.5 | Launches with issues | Nine-mod run passes. Jar liquids, the faucet and the faucet with Create are not checked. |
-| Quark 4.1-482 (with Quark Oddities) | Works well | Nine-mod client play passed. The Oddities crate GUI accepted and saved an emerald and pickaxe; a hopper-fed copper pipe moved an emerald into a crate, verified by inventory data and screenshot. Quark's Trowel placed a block from a mixed-mod hotbar. |
+| Supplementaries 3.8.5 | Launches with issues | The jar's own model is not drawn, only its contents (seen by the user), although the model check passed it. Jar liquids, the faucet and the faucet with Create are not checked. |
+| Quark 4.1-482 (with Quark Oddities) | Launches with issues | Nine-mod client play passed. The Oddities crate GUI accepted and saved an emerald and pickaxe; a hopper-fed copper pipe moved an emerald into a crate, verified by inventory data and screenshot. Quark's Trowel placed a block from a mixed-mod hotbar. Its other items and blocks still need a visual check. |
 | CC: Tweaked | Untested | Server only (2026-12-28): starts and runs a startup script, also after a restart. |
-| TaCZ 1.2.0 | Launches with issues | Client launch with TaCZ 1.2.0 fails in its bundled simplebedrockmodel particle renderer; SnowStormParticle calls a renderer constructor the 26.4 adapter does not support. Gameplay remains untested. |
+| TaCZ 1.2.0 | Launches with issues | Loads into a world and the gun item can be given and carried, but guns draw as the missing model (26.4 has no stand-in for the custom item renderer), hand and camera mixins are left out, particles are not drawn, and the game hangs on quit. |
 | Create Aeronautics | Untested | Planned for later. |
 
 ## 1.20.1 Fabric

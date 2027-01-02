@@ -22,6 +22,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class GuiContainerMixin extends Screen implements GuiContainerHooks {
     @Shadow protected int leftPos;
     @Shadow protected int topPos;
+    @Shadow @org.spongepowered.asm.mixin.Final protected int imageWidth;
+    @Shadow @org.spongepowered.asm.mixin.Final protected int imageHeight;
+
+    // Forge's and NeoForge's accessors, which add-ons to other screens use too.
+    public int getGuiLeft() { return leftPos; }
+    public int getGuiTop() { return topPos; }
+    public int getXSize() { return imageWidth; }
+    public int getYSize() { return imageHeight; }
 
     private GuiContainerMixin(Component title) { super(title); }
 

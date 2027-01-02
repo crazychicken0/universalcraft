@@ -5,11 +5,15 @@ cmd tp @s 8.5 150 0.5 0 10
 wait 20
 cmd fill -4 149 -5 20 149 20 minecraft:smooth_stone
 wait 40
-cmd give @s tacz:modern_kinetic_gun
-wait 20
+cmd give @s tacz:modern_kinetic_gun[minecraft:custom_data={GunId:"tacz:glock_17",GunFireMode:"SEMI",GunCurrentAmmoCount:17,HasBulletInBarrel:1b}]
+wait 60
 shot tacz-held
 inv
-wait 10
+wait 20
 shot tacz-inventory
 close
+wait 10
+cmd gamemode survival
+cmd setblock 8 151 6 minecraft:glass
+wait 10
 quit

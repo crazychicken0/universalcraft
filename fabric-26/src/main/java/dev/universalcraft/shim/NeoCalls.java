@@ -853,4 +853,21 @@ public final class NeoCalls {
             throw new IllegalStateException(name, e);
         }
     }
+
+    private static final java.lang.invoke.VarHandle CUSTOM_DATA_TAG = customDataTag();
+
+    private static java.lang.invoke.VarHandle customDataTag() {
+        try {
+            return java.lang.invoke.MethodHandles.privateLookupIn(net.minecraft.world.item.component.CustomData.class,
+                    java.lang.invoke.MethodHandles.lookup()).findVarHandle(net.minecraft.world.item.component.CustomData.class,
+                    "tag", net.minecraft.nbt.CompoundTag.class);
+        } catch (ReflectiveOperationException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
+    /** CustomData.getUnsafe: the tag itself, not a copy. Callers must only read it. */
+    public static net.minecraft.nbt.CompoundTag customDataUnsafe(net.minecraft.world.item.component.CustomData data) {
+        return (net.minecraft.nbt.CompoundTag) CUSTOM_DATA_TAG.get(data);
+    }
 }
